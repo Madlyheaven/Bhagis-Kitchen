@@ -29,8 +29,8 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="bg-[#F9F5ED] py-12">
-      <div className="mx-auto max-w-6xl px-4">
+    <section id="faq" className="bg-[#F9F5ED] py-12">
+      <div className="site-container">
         <div className="grid gap-8 md:grid-cols-2 md:items-start">
           <div className="flex h-80 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1B4332] via-[#2D6A4F] to-[#40916C] text-center text-white">
             <div>

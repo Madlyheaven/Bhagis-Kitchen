@@ -19,7 +19,7 @@ export function WhatsAppButton() {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="fixed bottom-4 right-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg sm:h-14 sm:w-14"
+      className="fixed bottom-4 right-4 z-50 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: [0.95, 1, 0.95], opacity: 1 }}
       transition={{

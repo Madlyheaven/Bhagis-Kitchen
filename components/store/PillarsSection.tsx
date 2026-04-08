@@ -24,7 +24,7 @@ export function PillarsSection() {
 
   return (
     <section className="bg-[#1B4332] py-12">
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="site-container">
         <header className="mb-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#74C69D]">
             Why Choose Us
@@ -34,7 +34,7 @@ export function PillarsSection() {
           </h2>
         </header>
 
-        <div className="grid gap-8 md:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 sm:gap-8 md:grid-cols-4">
           {pillars.map((pillar) => (
             <div key={pillar.title} className="text-center text-sm text-white/80">
               <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#74C69D]/60 bg-white/5 text-3xl">
@@ -51,4 +51,3 @@ export function PillarsSection() {
     </section>
   );
 }
-

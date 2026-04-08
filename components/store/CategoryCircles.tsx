@@ -1,21 +1,23 @@
+import Link from "next/link";
+
 const categories = [
-  { emoji: "⚖️", label: "Slimming" },
-  { emoji: "👶", label: "Kids Special" },
-  { emoji: "🥜", label: "Healthy Snacks" },
-  { emoji: "🌶️", label: "Kaaram Podi's" },
-  { emoji: "🦴", label: "Bones Strength" },
-  { emoji: "💆", label: "Hair Care" },
-  { emoji: "✨", label: "Skin Care" },
-  { emoji: "🩺", label: "Diabetic Care" },
-  { emoji: "🤰", label: "Pregnancy Care" },
-  { emoji: "🛡️", label: "Immunity" },
-  { emoji: "🍵", label: "Tea Blends" },
+  { emoji: "SL", label: "Slimming", href: "/products?q=slim" },
+  { emoji: "K", label: "Kids Special", href: "/products?q=kids" },
+  { emoji: "HS", label: "Healthy Snacks", href: "/products?q=snacks" },
+  { emoji: "KP", label: "Kaaram Podi's", href: "/products?q=podi" },
+  { emoji: "BS", label: "Bones Strength", href: "/products?q=bones" },
+  { emoji: "HC", label: "Hair Care", href: "/products?q=hair" },
+  { emoji: "SC", label: "Skin Care", href: "/products?q=skin" },
+  { emoji: "DC", label: "Diabetic Care", href: "/products?q=diabetic" },
+  { emoji: "PC", label: "Pregnancy Care", href: "/products?q=pregnancy" },
+  { emoji: "IM", label: "Immunity", href: "/products?q=immunity" },
+  { emoji: "TB", label: "Tea Blends", href: "/products?q=tea" },
 ];
 
 export function CategoryCircles() {
   return (
     <section className="bg-[#FFFDF7] py-12">
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="site-container">
         <header className="mb-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#40916C]">
             Our Range
@@ -28,22 +30,21 @@ export function CategoryCircles() {
           </p>
         </header>
 
-        <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-11">
+        <div className="grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-6 md:grid-cols-11">
           {categories.map((cat) => (
-            <button
+            <Link
               key={cat.label}
-              type="button"
-              className="flex flex-col items-center gap-2 text-center text-xs font-semibold text-[#1A2614]"
+              href={cat.href}
+              className="flex flex-col items-center gap-2 text-center font-semibold text-[#1A2614]"
             >
-              <span className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#D4E8DA] bg-[#F9F5ED] text-3xl transition-transform hover:scale-105 hover:border-[#2D6A4F]">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#D4E8DA] bg-[#F9F5ED] text-xs transition-transform hover:scale-105 hover:border-[#2D6A4F] sm:h-[70px] sm:w-[70px] sm:text-sm lg:h-20 lg:w-20">
                 {cat.emoji}
               </span>
-              <span className="max-w-[80px] leading-tight">{cat.label}</span>
-            </button>
+              <span className="max-w-[72px] text-[10px] leading-tight sm:text-xs">{cat.label}</span>
+            </Link>
           ))}
         </div>
       </div>
     </section>
   );
 }
-

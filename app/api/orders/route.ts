@@ -16,7 +16,6 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // TODO: implement order creation, Razorpay, Shiprocket
+  // TODO: implement order email via Resend only (no payment gateway, no shipping integration)
   return NextResponse.json({ ok: true });
 }
-
