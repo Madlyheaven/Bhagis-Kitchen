@@ -22,6 +22,8 @@ export function CartDrawer({
   onRemoveItem,
   onUpdateQuantity,
 }: CartDrawerProps) {
+  const canProceedToCheckout = items.length > 0 && subtotal > 0;
+
   return (
     <>
       <div
@@ -111,13 +113,23 @@ export function CartDrawer({
             <span>Subtotal</span>
             <span>Rs. {subtotal.toFixed(2)}</span>
           </div>
-          <Link
-            href="/checkout"
-            onClick={() => onOpenChange(false)}
-            className="block w-full rounded-xl bg-[#1B4332] px-4 py-3 text-center text-sm font-bold text-white"
-          >
-            Proceed to checkout
-          </Link>
+          {canProceedToCheckout ? (
+            <Link
+              href="/checkout"
+              onClick={() => onOpenChange(false)}
+              className="block w-full rounded-xl bg-[#1B4332] px-4 py-3 text-center text-sm font-bold text-white"
+            >
+              Proceed to checkout
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="block w-full cursor-not-allowed rounded-xl bg-[#B7C8BB] px-4 py-3 text-center text-sm font-bold text-white/80"
+            >
+              Proceed to checkout
+            </button>
+          )}
         </footer>
       </aside>
     </>

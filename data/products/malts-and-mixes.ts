@@ -17,6 +17,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
       "Easy to add to daily routines when you want a fruit-and-vegetable based mix.",
       "Works well for people who prefer minimal-ingredient nutrition powders.",
       "A convenient option for regular use in drinks and light wellness routines.",
+      "Excellent for skin care routines and promoting a healthy glow.",
     ],
     howToUse: [
       "Mix 1 to 2 teaspoons in water, warm water, or fresh juice.",
@@ -43,6 +44,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
       "Almonds, seeds, and oats make the mix more hearty and satisfying.",
       "A versatile nutrition powder for those who prefer a beauty-and-wellness style blend.",
       "Easy to include in milk, smoothies, or breakfast routines.",
+      "Formulated with collagen and biotin to support skin care and beauty health.",
     ],
     howToUse: [
       "Mix 1 to 2 teaspoons in warm milk, smoothies, or water.",
@@ -72,6 +74,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
   },
   {
     name: "ABCD Super Nutrition Powder (Amla, Beetroot, Carrot & Dry Dates)",
+    isTrending: true,
     category: "Malts and Mixes",
     priceOptions: [
       { quantity: "100g", price: 199 },
@@ -86,6 +89,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
       "Amla, beetroot, and carrot create a naturally balanced flavor profile.",
       "Easy to mix into drinks for a convenient daily wellness habit.",
       "A practical option for people who prefer simple ingredient combinations.",
+      "Rich in ingredients known for skin care and maintaining a healthy glow.",
     ],
     howToUse: [
       "Mix 1 to 2 teaspoons in water, warm water, or juice.",
@@ -103,6 +107,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
   },
   {
     name: "Premium Dry Fruit Nutrition Powder",
+    isTrending: true,
     category: "Malts and Mixes",
     priceOptions: [
       { quantity: "100g", price: 199 },
@@ -150,6 +155,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
       "Jaggery brings a traditional sweetness to the drink.",
       "Cardamom adds aroma and makes the malt feel more comforting.",
       "A tasty option for those who enjoy vegetable-based nutrition drinks.",
+      "Beetroot is highly beneficial for a skin care and detox routine.",
     ],
     howToUse: [
       "Mix 1 to 2 teaspoons in warm milk or water and stir well.",
@@ -161,7 +167,8 @@ export const maltsAndMixes: ProductContentEntry[] = [
       "Store in an airtight container in a cool and dry place. Keep away from moisture and reseal after every use.",
   },
   {
-    name: "SlimFit Nutrition Malt",
+    name: "Slim - Fit Nutrition Malt",
+    isTrending: true,
     category: "Malts and Mixes",
     priceOptions: [
       { quantity: "100g", price: 149 },
@@ -169,7 +176,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
       { quantity: "500g", price: 669 },
     ],
     description:
-      "SlimFit Nutrition Malt is a thoughtfully blended mix made with sprouted horse gram, barley, chia seeds, flax seeds, pumpkin seeds, cucumber seeds, sunflower seeds, cumin, fennel seeds, watermelon seeds, wheat, urad dal, and palm jaggery. It has a hearty grain-and-seed profile with a warm, lightly spiced finish, making it a filling nutrition drink option.",
+      "Slim - Fit Nutrition Malt is a thoughtfully blended mix made with sprouted horse gram, barley, chia seeds, flax seeds, pumpkin seeds, cucumber seeds, sunflower seeds, cumin, fennel seeds, watermelon seeds, wheat, urad dal, and palm jaggery. It has a hearty grain-and-seed profile with a warm, lightly spiced finish, making it a filling nutrition drink option.",
     healthBenefits: [
       "Combines grains, dals, and seeds in one hearty malt blend.",
       "Horse gram, barley, and seeds give the drink a filling texture.",
@@ -233,9 +240,11 @@ export const maltsAndMixes: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store in an airtight container in a cool, dry place away from direct sunlight. Use a dry spoon for every serving.",
+    tags: ["kids"],
   },
   {
     name: "Healthy Weight Gain Porridge Mix",
+    isTrending: true,
     category: "Malts and Mixes",
     priceOptions: [
       { quantity: "100g", price: 119 },
@@ -275,6 +284,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store in an airtight container in a cool and dry place. Keep away from moisture and use a dry spoon each time.",
+    tags: ["kids"],
   },
   {
     name: "Carrot Vitality Malt",
@@ -292,6 +302,7 @@ export const maltsAndMixes: ProductContentEntry[] = [
       "Jaggery lends a traditional sweet touch.",
       "Cardamom adds a pleasing aroma and warmth.",
       "A simple and tasty malt option for daily use.",
+      "Carrots provide essential vitamins that support healthy skin care.",
     ],
     howToUse: [
       "Mix 1 to 2 teaspoons in warm milk or water and stir well.",
@@ -303,14 +314,14 @@ export const maltsAndMixes: ProductContentEntry[] = [
       "Store in an airtight container in a cool, dry place. Keep sealed tightly after opening and always use a dry spoon.",
   },
   {
-    name: "SlimDTox Herbal Tea Mix",
+    name: "Slim N D-Tox Herbal Mix",
     category: "Malts and Mixes",
     priceOptions: [
       { quantity: "50g", price: 199 },
       { quantity: "100g", price: 399 },
     ],
     description:
-      "SlimDTox Herbal Tea Mix is a herbal infusion blend made with senna leaves, cinnamon, liquorice, psyllium husk, and fennel seeds. It has a warm, mildly sweet, and herbal taste profile that works well as a light tea routine, especially for those who enjoy spiced and seed-based herbal beverages.",
+      "Slim N D-Tox Herbal Mix Herbal Tea Mix is a herbal infusion blend made with senna leaves, cinnamon, liquorice, psyllium husk, and fennel seeds. It has a warm, mildly sweet, and herbal taste profile that works well as a light tea routine, especially for those who enjoy spiced and seed-based herbal beverages.",
     healthBenefits: [
       "Made with herbs and spices for a light tea-style wellness routine.",
       "Cinnamon and fennel add warmth and aroma to the infusion.",

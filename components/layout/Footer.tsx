@@ -1,12 +1,12 @@
-
 import Link from "next/link";
 
-const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX";
+const whatsappNumber =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX";
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I need help with my order")}`;
 
 export function Footer() {
   return (
-    <footer className="mt-10 bg-[#0D2117] text-[13px] text-white/80">
+    <footer className="bg-[#0D2117] text-[13px] text-white/80">
       <div className="bg-[#1B4332]">
         <div className="site-container flex flex-col items-start justify-between gap-4 py-8 md:flex-row md:items-center">
           <div>
@@ -14,12 +14,14 @@ export function Footer() {
               Join Our Wellness Community
             </h3>
             <p className="mt-1 text-xs text-white/70">
-              Get exclusive deals, homestyle food tips, and early access to new dishes.
+              Get exclusive deals, homestyle food tips, and early access to new
+              dishes.
             </p>
           </div>
           <form action="/contact-us" className="flex w-full max-w-md gap-2">
             <input
-              type="email" name="email"
+              type="email"
+              name="email"
               placeholder="Enter your email address..."
               className="h-10 flex-1 rounded-full border border-white/30 bg-white/10 px-4 text-xs text-white placeholder:text-white/60 outline-none"
             />
@@ -40,15 +42,17 @@ export function Footer() {
               BK
             </span>
             <span>
-              Bhagi&apos;s <span className="italic text-[#74C69D]">Kitchen</span>
+              Bhagi&apos;s{" "}
+              <span className="italic text-[#74C69D]">Kitchen</span>
             </span>
           </div>
           <p className="mb-5 max-w-xs text-xs text-white/60">
-            At Bhagi&apos;s Kitchen, we believe in the power of natural ingredients,
-            family recipes and slow cooking to transform everyday health.
+            At Bhagi&apos;s Kitchen, we believe in the power of natural
+            ingredients, family recipes and slow cooking to transform everyday
+            health.
           </p>
           <div className="mb-4 flex gap-2">
-            <FooterPill href="/products">Shop</FooterPill>
+            <FooterPill href="/products">Shop All</FooterPill>
             <FooterPill href="/contact-us">Contact</FooterPill>
             <FooterPill href="/#faq">FAQ</FooterPill>
             <FooterPill href={whatsappHref} external>
@@ -65,7 +69,6 @@ export function Footer() {
           <FooterLink href="/products?q=kids">Kids Special</FooterLink>
           <FooterLink href="/products?q=hair">Hair Care</FooterLink>
           <FooterLink href="/products?q=skin">Skin Care</FooterLink>
-          <FooterLink href="/products?q=tea">Tea Blends</FooterLink>
           <FooterLink href="/products?q=slim">Weight Management</FooterLink>
         </div>
 
@@ -74,7 +77,9 @@ export function Footer() {
             Information
           </h4>
           <FooterLink href="/privacy-policy">Privacy Policy</FooterLink>
-          <FooterLink href="/refund-policy">Cancellation and Refund Policy</FooterLink>
+          <FooterLink href="/refund-policy">
+            Cancellation and Refund Policy
+          </FooterLink>
           <FooterLink href="/shipping-policy">Shipping Policy</FooterLink>
           <FooterLink href="/terms-of-service">Terms of Service</FooterLink>
           <FooterLink href="/contact-us">Contact Us</FooterLink>
@@ -84,7 +89,9 @@ export function Footer() {
           <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
             Need Help?
           </h4>
-          <FooterLink href="/contact-us">Track Your Order</FooterLink>
+          <FooterLink href="https://www.delhivery.com/tracking" external>
+            Track Your Order
+          </FooterLink>
           <FooterLink href="/#faq">FAQ</FooterLink>
           <FooterLink href={whatsappHref} external>
             WhatsApp Us
@@ -169,4 +176,3 @@ function FooterPill({
     </Link>
   );
 }
-

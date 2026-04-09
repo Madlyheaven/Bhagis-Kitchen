@@ -3,6 +3,7 @@ import type { ProductContentEntry } from "@/data/products/guilt-free-sweets";
 export const vegPickles: ProductContentEntry[] = [
   {
     name: "Authentic Andhra Gongura Pickle",
+    isTrending: true,
     category: "Veg Pickles",
     priceOptions: [
       { quantity: "100g", price: 69 },
@@ -90,6 +91,7 @@ export const vegPickles: ProductContentEntry[] = [
       "Mustard, menthi, and garlic create a classic Andhra-style profile.",
       "A flavorful side accompaniment for rice, chapati, and curd rice.",
       "A traditional choice for those who enjoy amla-based pickles.",
+      "Amla is a great source of Vitamin C which contributes to healthy skin care.",
     ],
     howToUse: [
       "Serve a small portion with hot rice and ghee.",
@@ -149,6 +151,7 @@ export const vegPickles: ProductContentEntry[] = [
   },
   {
     name: "Lemon Pickle (Nimmakaya Pachadi)",
+    isTrending: true,
     category: "Veg Pickles",
     priceOptions: [
       { quantity: "100g", price: 79 },
@@ -221,6 +224,7 @@ export const vegPickles: ProductContentEntry[] = [
   },
   {
     name: "Authentic Andhra Avakai",
+    isTrending: true,
     category: "Veg Pickles",
     priceOptions: [
       { quantity: "100g", price: 69 },

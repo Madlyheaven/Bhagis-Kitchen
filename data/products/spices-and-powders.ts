@@ -3,6 +3,7 @@ import type { ProductContentEntry } from "@/data/products/guilt-free-sweets";
 export const spicesAndPowders: ProductContentEntry[] = [
   {
     name: "Traditional Biryani Masala",
+    isTrending: true,
     category: "Spices and Powders",
     priceOptions: [
       { quantity: "100g", price: 89 },
@@ -114,6 +115,7 @@ export const spicesAndPowders: ProductContentEntry[] = [
   },
   {
     name: "Vellulli Kaaram Podi",
+    isTrending: true,
     category: "Spices and Powders",
     priceOptions: [
       { quantity: "100g", price: 79 },
@@ -434,6 +436,7 @@ export const spicesAndPowders: ProductContentEntry[] = [
   },
   {
     name: "Vitamin Rich Karam Podi",
+    isTrending: true,
     category: "Spices and Powders",
     priceOptions: [
       { quantity: "100g", price: 169 },
@@ -591,6 +594,7 @@ export const spicesAndPowders: ProductContentEntry[] = [
       "Jeera and dhaniya help balance the podi with savory depth.",
       "Amchur gives the mix a pleasant tangy finish.",
       "A flavorful podi option for those who enjoy earthy and nutty spice powders.",
+      "Flaxseeds support maintaining a healthy glow and skin care routines.",
     ],
     howToUse: [
       "Mix with hot rice and ghee or sesame oil.",

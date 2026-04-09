@@ -1,8 +1,8 @@
 const perks = [
   "🚚 Free Shipping on Rs.899/-",
-  "🎁 Pick a Freebie on Rs.1999/-",
+  "🎁 Pick a Freebie on Rs.1499/-",
   "🌿 100% Natural Ingredients",
-  "🔒 Secure Payments",
+  "🙅‍♀️ No Added Preservatives Or Artificial Colors",
 ];
 
 export function PerksBar() {

@@ -83,6 +83,7 @@ export const hairOils: ProductContentEntry[] = [
   },
   {
     name: "Rosemary Herbal Hair Revive Oil",
+    isTrending: true,
     category: "Hair Oils",
     priceOptions: [
       { quantity: "30ml", price: 89 },
@@ -112,6 +113,7 @@ export const hairOils: ProductContentEntry[] = [
   },
   {
     name: "Onion Strength & Shine Hair Oil",
+    isTrending: true,
     category: "Hair Oils",
     priceOptions: [
       { quantity: "30ml", price: 89 },
@@ -141,6 +143,7 @@ export const hairOils: ProductContentEntry[] = [
   },
   {
     name: "Advanced Hair Growth & Repair Oil",
+    isTrending: true,
     category: "Hair Oils",
     priceOptions: [
       { quantity: "30ml", price: 149 },

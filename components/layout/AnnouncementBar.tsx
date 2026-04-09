@@ -1,7 +1,9 @@
 const messages = [
   "🚚 Free shipping on Rs.899/-",
-  "🎁 Pick a freebie on Rs.1999/-",
+  "🎁 Pick a freebie on Rs.1499/-",
   "🌿 100% Natural & Homestyle",
+  "🌍 PAN India Delivery",
+  "🤗 Guilt Free Snacking",
 ];
 
 export function AnnouncementBar() {

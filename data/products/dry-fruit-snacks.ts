@@ -17,6 +17,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
       "Almonds and cow ghee add depth and satisfying richness.",
       "Curry leaves, jeera, and coriander add a homestyle savory flavor.",
       "A flavorful roasted snack option for tea time or midday cravings.",
+      "A great addition to your skin care routine, thanks to nourishing seeds.",
     ],
     howToUse: [
       "Enjoy straight from the pack as a ready-to-eat snack.",
@@ -115,6 +116,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   },
   {
     name: "Masala Kaju",
+    isTrending: true,
     category: "Dry Fruit Snacks",
     priceOptions: [
       { quantity: "200g", price: 269 },
@@ -233,6 +235,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   },
   {
     name: "Dry Fruit Mix",
+    isTrending: true,
     category: "Dry Fruit Snacks",
     priceOptions: [
       { quantity: "200g", price: 329 },
@@ -331,6 +334,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   },
   {
     name: "Roasted & Salted Dry Fruit Mix",
+    isTrending: true,
     category: "Dry Fruit Snacks",
     priceOptions: [
       { quantity: "200g", price: 349 },

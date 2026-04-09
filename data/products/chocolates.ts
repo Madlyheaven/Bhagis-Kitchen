@@ -32,6 +32,7 @@ export const chocolates: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store in a cool, dry place away from heat and direct sunlight. Refrigerate in warmer weather and keep in an airtight box for best texture.",
+    tags: ["kids"],
   },
   {
     name: "Roasted Almond Choclates",
@@ -58,6 +59,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["Roasted Almonds", "Milk Chocolate", "Dark Chocolate"],
     storageInformation:
       "Store in a cool, dry place away from direct sunlight. Refrigerate during hot weather and keep sealed after opening.",
+    tags: ["kids"],
   },
   {
     name: "Midnight Delight (Dark Chocolates)",
@@ -84,6 +86,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["Dark Chocolate"],
     storageInformation:
       "Store in a cool, dry place away from heat and moisture. Keep in an airtight container for best texture and taste.",
+    tags: ["kids"],
   },
   {
     name: "Cashew Chocolates",
@@ -110,6 +113,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["Roasted Cashew", "Milk Chocolate", "Dark Chocolate"],
     storageInformation:
       "Store in a cool and dry place away from direct heat. Refrigerate in warmer climates and keep sealed well after opening.",
+    tags: ["kids"],
   },
   {
     name: "Milky Hearts ( White Chocolates)",
@@ -136,6 +140,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["White Chocolate"],
     storageInformation:
       "Store in a cool, dry place away from heat and sunlight. Refrigerate in warm weather and keep sealed to preserve texture.",
+    tags: ["kids"],
   },
   {
     name: "Strawberry Chocolates",
@@ -162,6 +167,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["Strawberry Chocolate"],
     storageInformation:
       "Store in a cool, dry place away from sunlight and heat. Keep refrigerated in warm weather and store in an airtight box.",
+    tags: ["kids"],
   },
   {
     name: "Pistachio Chocolates",
@@ -188,6 +194,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["Pistachio Chocolate", "Roasted Pista"],
     storageInformation:
       "Store in a cool and dry place, away from heat and moisture. Refrigerate in warmer conditions and keep sealed after opening.",
+    tags: ["kids"],
   },
   {
     name: "White and Brown Layers",
@@ -214,6 +221,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["White Chocolate", "Milk Chocolate", "Dark Chocolate"],
     storageInformation:
       "Store in a cool, dry place away from heat. Refrigerate during warm weather and keep protected in an airtight box.",
+    tags: ["kids"],
   },
   {
     name: "White and Strawberry Layers",
@@ -240,6 +248,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["Strawberry Chocolate", "White Chocolate"],
     storageInformation:
       "Store in a cool, dry place away from heat and sunlight. Refrigerate in warmer weather and keep sealed after opening.",
+    tags: ["kids"],
   },
   {
     name: "White and Pista Layers",
@@ -266,6 +275,7 @@ export const chocolates: ProductContentEntry[] = [
     ingredients: ["White Chocolate", "Pista Chocolate"],
     storageInformation:
       "Store in a cool and dry place away from direct sunlight. Refrigerate during warm conditions and seal tightly after opening.",
+    tags: ["kids"],
   },
   {
     name: "Dubai Kunafa Chocolate",
@@ -300,6 +310,8 @@ export const chocolates: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store refrigerated or in a cool dry place away from heat. Keep sealed properly to preserve texture, especially in warm weather.",
+    isTrending: true,
+    tags: ["kids"],
   },
   {
     name: "Kunafa Bites",
@@ -335,9 +347,12 @@ export const chocolates: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store refrigerated or in a cool place away from heat. Keep in an airtight container and consume fresh for best texture.",
+    isTrending: true,
+    tags: ["kids"],
   },
   {
     name: "Desert Date Choclates",
+    isTrending: true,
     category: "Chocolates",
     priceOptions: [
       { quantity: "5 Piece", price: 199 },
@@ -370,5 +385,6 @@ export const chocolates: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store in a cool, dry place or refrigerate in warm weather. Keep sealed in an airtight box to preserve freshness and texture.",
+    tags: ["kids"],
   },
 ];

@@ -10,6 +10,9 @@ export type ProductContentEntry = {
   howToUse: string[];
   ingredients: string[];
   storageInformation: string;
+  reviews?: { user: string; rating: number; text: string }[];
+  isTrending?: boolean;
+  tags?: string[];
 };
 
 export const guiltFreeSweets: ProductContentEntry[] = [
@@ -35,13 +38,21 @@ export const guiltFreeSweets: ProductContentEntry[] = [
       "Pairs well with warm milk, tea, or coffee.",
       "Can be served as a traditional after-meal sweet.",
     ],
-    ingredients: [
-      "Black Gram Powder",
-      "Organic Jaggery Powder",
-      "Cow Ghee",
-    ],
+    ingredients: ["Black Gram Powder", "Organic Jaggery Powder", "Cow Ghee"],
     storageInformation:
       "Store in an airtight container in a cool, dry place away from moisture. Refrigerate during hot weather to retain freshness and texture.",
+    tags: ["kids"],
+    reviews: [
+      { user: "Amit", rating: 5, text: "Absolutely delicious and fresh!" },
+      { user: "Priya", rating: 4, text: "Loved the traditional taste." },
+      {
+        user: "Ravi",
+        rating: 5,
+        text: "Perfect for gifting, everyone loved it.",
+      },
+      { user: "Sneha", rating: 4, text: "Healthy and tasty, will buy again." },
+      { user: "Vikram", rating: 5, text: "Reminds me of home!" },
+    ],
   },
   {
     name: "Ragi Dry Fruit Laddu",
@@ -75,9 +86,11 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store in an airtight container in a cool, dry place. Keep away from direct sunlight and refrigerate in warm climates for longer freshness.",
+    tags: ["kids"],
   },
   {
     name: "Dry Fruit Laddu",
+    isTrending: true,
     category: "Guilt Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 299 },
@@ -112,6 +125,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store in an airtight container in a cool and dry place. Refrigerate if the weather is hot to preserve freshness and taste.",
+    tags: ["kids"],
   },
   {
     name: "Dry Fruits Chikki",
@@ -149,6 +163,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     ],
     storageInformation:
       "Store in an airtight container in a cool, dry place. Keep away from humidity to maintain its crisp texture.",
+    tags: ["kids"],
   },
   {
     name: "Nuvvula Laddu",
@@ -197,6 +212,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
       "Black dates provide natural sweetness and energy.",
       "Ground nuts and sesame seeds make the laddu more filling.",
       "A balanced sweet snack with nuts, seeds, and natural sweetness.",
+      "Flax seeds are a fantastic source of Omega-3s that promote healthy skin care.",
     ],
     howToUse: [
       "Have 1 laddu in the morning or as an evening snack.",
@@ -249,6 +265,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   },
   {
     name: "Gondh Laddu",
+    isTrending: true,
     category: "Guilt Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 279 },
@@ -321,6 +338,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   },
   {
     name: "Omega 3 Booster Laddu",
+    isTrending: true,
     category: "Guilt Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 259 },
@@ -335,6 +353,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
       "Sesame seeds add a wholesome traditional element.",
       "Honey and dates reduce the need for heavily refined sweetness.",
       "A smart snack option when you want something rich yet simple.",
+      "Essential Omega-3 fatty acids help maintain skin care, hydration, and smoothness.",
     ],
     howToUse: [
       "Enjoy 1 laddu as a morning, evening, or pre-workout snack.",

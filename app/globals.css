@@ -25,6 +25,19 @@ body {
   animation: marquee 28s linear infinite;
 }
 
+@keyframes loading-bar {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-loading-bar {
+  animation: loading-bar 1.4s ease-in-out infinite;
+}
+
 
 
 /* Footer responsive grid */

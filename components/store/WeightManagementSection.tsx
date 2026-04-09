@@ -16,9 +16,9 @@ const items = [
     rating: "4.89",
   },
   {
-    id: "slimfit-nutrition-malt",
+    id: "slim-fit-nutrition-malt",
     emoji: "SM",
-    name: "SlimFit Nutrition Malt",
+    name: "Slim - Fit Nutrition Malt",
     subtitle: "Seed-and-grain malt for a filling routine",
     priceNow: 149,
     priceWas: 179,
@@ -34,9 +34,9 @@ const items = [
     rating: "4.83",
   },
   {
-    id: "slimdtox-herbal-tea-mix",
+    id: "slim-n-d-tox-herbal-mix",
     emoji: "TEA",
-    name: "SlimDTox Herbal Tea Mix",
+    name: "Slim N D-Tox Herbal Mix",
     subtitle: "Warm herbal infusion for a light tea routine",
     priceNow: 199,
     priceWas: 229,

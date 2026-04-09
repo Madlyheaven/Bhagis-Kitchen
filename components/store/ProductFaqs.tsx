@@ -22,14 +22,14 @@ export function ProductFaqs({ faqs }: ProductFaqsProps) {
         </h2>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         {faqs.map((faq, index) => {
           const open = index === openIndex;
 
           return (
             <div
               key={faq.question}
-              className="rounded-[24px] border border-[#E6EFE8] bg-white p-6 shadow-[0_12px_32px_rgba(27,67,50,0.05)]"
+              className="self-start rounded-[24px] border border-[#E6EFE8] bg-white p-6 shadow-[0_12px_32px_rgba(27,67,50,0.05)]"
             >
               <button
                 type="button"

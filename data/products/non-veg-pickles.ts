@@ -44,6 +44,7 @@ export const nonVegPickles: ProductContentEntry[] = [
   },
   {
     name: "Chicken Boneless Pickle",
+    isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
       { quantity: "250g", price: 299 },
@@ -85,6 +86,7 @@ export const nonVegPickles: ProductContentEntry[] = [
   },
   {
     name: "Gongura Chicken Pickle (Boneless)",
+    isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
       { quantity: "250g", price: 349 },
@@ -290,6 +292,7 @@ export const nonVegPickles: ProductContentEntry[] = [
   },
   {
     name: "Gongura Prawns Pickle",
+    isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
       { quantity: "250g", price: 419 },
