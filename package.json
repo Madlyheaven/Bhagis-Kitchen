@@ -24,7 +24,8 @@
     "tailwind-merge": "^3.5.0",
     "zod": "^4.3.6",
     "lucia": "^3.2.0",
-    "@lucia-auth/adapter-drizzle": "^1.1.0"
+    "@lucia-auth/adapter-drizzle": "^1.1.0",
+    "@aws-sdk/client-s3": "^3.670.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
