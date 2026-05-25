@@ -254,9 +254,9 @@ export default function CheckoutPage() {
             </Button>
           </div>
         ) : (
-          <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="mx-auto grid max-w-5xl gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start">
             {/* Form Section */}
-            <div className="rounded-[28px] border border-[#D4E8DA] bg-white p-6 shadow-[0_12px_30px_rgba(27,67,50,0.04)] sm:p-8 lg:col-span-7">
+            <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white p-4 sm:p-8 shadow-[0_12px_30px_rgba(27,67,50,0.04)] lg:col-span-7">
               <h2 className="mb-6 border-b border-[#EEF4EF] pb-4 font-serif text-2xl font-semibold text-[#1B4332]">
                 1. Delivery Details
               </h2>
@@ -296,7 +296,7 @@ export default function CheckoutPage() {
                       onChange={handleInputChange}
                       onBlur={handleBlur}
                       placeholder="10 digit number"
-                      className={`w-full rounded-r-xl border ${formErrors.mobile ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`}
+                      className={`flex-1 min-w-0 rounded-r-xl border ${formErrors.mobile ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`}
                     />
                   </div>
                   {formErrors.mobile && <p className="mt-1 text-xs text-red-500">{formErrors.mobile}</p>}
@@ -336,7 +336,7 @@ export default function CheckoutPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                <div className="grid grid-cols-2 gap-3 sm:gap-6">
                   <div>
                     <label htmlFor="pincode" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                       Pincode <span className="text-red-500">*</span>
@@ -396,7 +396,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Application Cart Review Summary */}
-            <div className="rounded-[28px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] to-[#FFFDF7] p-6 shadow-[0_12px_30px_rgba(27,67,50,0.06)] sm:p-8 lg:col-span-5 lg:sticky lg:top-24">
+            <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] to-[#FFFDF7] p-4 sm:p-8 shadow-[0_12px_30px_rgba(27,67,50,0.06)] lg:col-span-5 lg:sticky lg:top-24">
               <h2 className="mb-6 font-serif text-2xl font-semibold text-[#1B4332]">
                 2. Order Summary
               </h2>
@@ -438,7 +438,7 @@ export default function CheckoutPage() {
               </div>
 
               <div className="mt-4">
-                <Button asChild variant="outline" className="w-full rounded-2xl border-2 border-[#D4E8DA] bg-white py-5 text-sm font-bold uppercase tracking-wider text-[#40916C] transition-colors hover:bg-[#F0FAF3] hover:text-[#1B4332]">
+                <Button asChild variant="outline" className="w-full rounded-2xl border-2 border-[#D4E8DA] bg-white py-5 text-[11px] sm:text-sm font-bold uppercase tracking-tight sm:tracking-wider text-[#40916C] transition-colors hover:bg-[#F0FAF3] hover:text-[#1B4332]">
                   <Link href="/products" className="flex items-center justify-center gap-2">
                     <ShoppingBag className="h-4 w-4" /> Want to Add more items ?
                   </Link>
@@ -526,7 +526,7 @@ export default function CheckoutPage() {
                 <Button
                   onClick={handleCheckout}
                   disabled={!isFormValid}
-                  className="w-full flex items-center justify-center rounded-full bg-[#1B4332] py-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center rounded-full bg-[#1B4332] py-6 text-[12px] sm:text-[13px] font-bold uppercase tracking-normal sm:tracking-[0.14em] text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed"
                 >
                   Confirm & Place via WhatsApp
                 </Button>

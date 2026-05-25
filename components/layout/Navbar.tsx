@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCart } from "@/components/store/CartProvider";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   ChevronDown,
@@ -12,15 +13,6 @@ import {
   X,
 } from "lucide-react";
 import { CartDrawer } from "../store/CartDrawer";
-import {
-  CART_UPDATED_EVENT,
-  getCartCount,
-  getCartSubtotal,
-  getStoredCart,
-  removeStoredCartItem,
-  updateStoredCartQuantity,
-  type CartItem,
-} from "@/lib/cart";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -29,7 +21,6 @@ const navLinks = [
     label: "Shop by Category",
     href: "/products",
     items: [
-      "Malts and Mixes",
       "Guilt Free Sweets",
       "Dry Fruit Snacks",
       "Chocolates",
@@ -37,7 +28,8 @@ const navLinks = [
       "Non Veg Pickles",
       "Spices and Powders",
       "Hair Oils",
-      "Combo Packs",
+      "Malts and Mixes",
+      // "Combo Packs", // Archived: not currently offered
     ],
   },
   { label: "Kids Special", href: "/products?q=kids" },
@@ -51,23 +43,23 @@ const menuPdfHref = "/downloads/Final-Menu.pdf";
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
+  const {
+    items,
+    cartCount,
+    subtotal,
+    isCartOpen,
+    openCart,
+    closeCart,
+    removeItem,
+    updateQuantity,
+  } = useCart();
+
   const [query, setQuery] = useState("");
-  const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [items, setItems] = useState<CartItem[]>([]);
   const categoryRef = useRef<HTMLLIElement>(null);
-
-  useEffect(() => {
-    const syncCart = () => setItems(getStoredCart());
-
-    syncCart();
-    window.addEventListener(CART_UPDATED_EVENT, syncCart);
-
-    return () => window.removeEventListener(CART_UPDATED_EVENT, syncCart);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) {
@@ -95,9 +87,6 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [categoryOpen]);
 
-  const cartCount = useMemo(() => getCartCount(items), [items]);
-  const subtotal = useMemo(() => getCartSubtotal(items), [items]);
-
   const closeMenu = () => {
     setMenuOpen(false);
     setMobileCategoryOpen(false);
@@ -107,7 +96,9 @@ export function Navbar() {
     event.preventDefault();
 
     const trimmed = query.trim();
-    router.push(trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : "/products");
+    if (!trimmed) return;
+
+    router.push(`/products?q=${encodeURIComponent(trimmed)}`);
     setSearchOpen(false);
   };
 
@@ -205,7 +196,8 @@ export function Navbar() {
                 />
                 <button
                   type="submit"
-                  className="ml-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#2D6A4F]"
+                  disabled={!query.trim()}
+                  className="ml-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#2D6A4F] disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   Go
                 </button>
@@ -223,7 +215,7 @@ export function Navbar() {
               {pathname !== "/checkout" && (
                 <button
                   type="button"
-                  onClick={() => setCartOpen(true)}
+                  onClick={() => openCart()}
                   className="relative inline-flex items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold text-white"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
@@ -260,7 +252,7 @@ export function Navbar() {
               {pathname !== "/checkout" && (
                 <button
                   type="button"
-                  onClick={() => setCartOpen(true)}
+                  onClick={() => openCart()}
                   className="relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold text-white"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
@@ -292,7 +284,8 @@ export function Navbar() {
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white"
+                disabled={!query.trim()}
+                className="shrink-0 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Go
               </button>
@@ -396,12 +389,12 @@ export function Navbar() {
       </aside>
 
       <CartDrawer
-        open={cartOpen}
-        onOpenChange={setCartOpen}
+        open={isCartOpen}
+        onOpenChange={(open) => (open ? openCart() : closeCart())}
         items={items}
         subtotal={subtotal}
-        onRemoveItem={removeStoredCartItem}
-        onUpdateQuantity={updateStoredCartQuantity}
+        onRemoveItem={removeItem}
+        onUpdateQuantity={updateQuantity}
       />
     </>
   );

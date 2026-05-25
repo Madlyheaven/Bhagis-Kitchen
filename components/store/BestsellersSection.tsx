@@ -6,15 +6,27 @@ import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButto
 import { getProductHref } from "@/lib/product-content";
 
 const bestsellers = [
+  // Archived: Combo Pack — not currently offered
+  // {
+  //   id: "30-day-slim-transformation-kit",
+  //   emoji: "WM",
+  //   category: "Combo Packs",
+  //   name: "30-Day Slim Transformation Kit",
+  //   subtitle: "A structured wellness combo for a month-long routine",
+  //   rating: "4.89",
+  //   priceNow: 1399,
+  //   priceWas: 1475,
+  //   badge: "Best Seller",
+  // },
   {
-    id: "30-day-slim-transformation-kit",
-    emoji: "WM",
-    category: "Combo Packs",
-    name: "30-Day Slim Transformation Kit",
-    subtitle: "A structured wellness combo for a month-long routine",
+    id: "slim-fit-nutrition-malt",
+    emoji: "SF",
+    category: "Malts and Mixes",
+    name: "Slim - Fit Nutrition Malt",
+    subtitle: "Hearty grain-and-seed malt for daily wellness routines",
     rating: "4.89",
-    priceNow: 1399,
-    priceWas: 1475,
+    priceNow: 149,
+    priceWas: 179,
     badge: "Best Seller",
   },
   {
@@ -59,7 +71,7 @@ export function BestsellersSection() {
         <div className="mb-8 flex flex-col justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#1B4332] via-[#2D6A4F] to-[#40916C] px-5 py-6 text-white sm:px-6 sm:py-8 md:flex-row md:items-center">
           <div>
             <h2 className="font-serif text-2xl font-semibold sm:text-3xl">
-              Worth Taking a Look <span className="italic">Now</span>
+              Our Best Sellers are here ❤️‍🔥
             </h2>
             <p className="mt-2 max-w-md text-xs text-white/75 sm:text-sm">
               Our most loved products - tried, tested and trusted by happy Bhagi&apos;s Kitchen customers.
@@ -74,7 +86,7 @@ export function BestsellersSection() {
           {bestsellers.map((product) => (
             <article
               key={product.id}
-              className="group relative overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white text-xs shadow-[0_4px_20px_rgba(27,67,50,0.04)] transition hover:-translate-y-1 hover:border-[#74C69D] hover:shadow-[0_16px_40px_rgba(27,67,50,0.16)]"
+              className="group relative overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white text-xs shadow-[0_8px_30px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_50px_rgba(27,67,50,0.18)]"
             >
               <div className="absolute left-3 top-3 space-y-1 text-[9px] font-extrabold uppercase">
                 <span className="inline-flex rounded-full bg-[#E07B00] px-2 py-0.5 text-white">

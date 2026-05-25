@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 const categories = [
-  { emoji: "MM", label: "Malts & Mixes", href: "/products?q=malt" },
   { emoji: "GS", label: "Guilt Free Sweets", href: "/products?q=sweets" },
   { emoji: "DF", label: "Dry Fruit Snacks", href: "/products?q=dry fruit" },
   { emoji: "CH", label: "Chocolates", href: "/products?q=chocolate" },
@@ -9,7 +8,8 @@ const categories = [
   { emoji: "NV", label: "Non Veg Pickles", href: "/products?q=non veg pickle" },
   { emoji: "SP", label: "Spices & Powders", href: "/products?q=spices" },
   { emoji: "HO", label: "Hair Oils", href: "/products?q=hair" },
-  { emoji: "CP", label: "Combo Packs", href: "/products?q=combo" },
+  { emoji: "MM", label: "Malts & Mixes", href: "/products?q=malt" },
+  // { emoji: "CP", label: "Combo Packs", href: "/products?q=combo" }, // Archived: not currently offered
 ];
 
 export function CategoryCircles() {

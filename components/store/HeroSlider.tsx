@@ -10,21 +10,11 @@ const slides = [
     badge: "Current Offers",
     title: "Flat 10% Off Your Order",
     description:
-      "Use coupon code WELCOME10 at checkout to get a 10% discount on cart values above Rs. 1299. Explore our homestyle goodness now!",
+      "Use code WELCOME10 at checkout to get a 10% discount on cart values above Rs. 1299. Explore now!",
     cta: "Shop Now",
     href: "/products",
     emoji: "🎊",
     gradient: "from-[#1B4332] via-[#2D6A4F] to-[#52B788]",
-  },
-  {
-    badge: "Nourishment",
-    title: "Malts and Mixes",
-    description:
-      "Nutritious, delicious malts crafted from traditional recipes and natural ingredients for complete family health.",
-    cta: "Shop Malts",
-    href: "/products?q=malt",
-    emoji: "🥛",
-    gradient: "from-[#4A1942] via-[#7B2D8B] to-[#A855A0]",
   },
   {
     badge: "Healthy Indulgence",
@@ -95,6 +85,16 @@ const slides = [
     href: "/products?q=hair",
     emoji: "🥥",
     gradient: "from-[#3B006F] via-[#5F00A3] to-[#8B1AD1]",
+  },
+  {
+    badge: "Nourishment",
+    title: "Malts and Mixes",
+    description:
+      "Nutritious, delicious malts made with traditional recipes & natural ingredients for complete family health.",
+    cta: "Shop Malts",
+    href: "/products?q=malt",
+    emoji: "🥛",
+    gradient: "from-[#4A1942] via-[#7B2D8B] to-[#A855A0]",
   },
 ];
 
