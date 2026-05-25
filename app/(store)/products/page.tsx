@@ -15,6 +15,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButton";
+import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
 
 const allProducts = getAllProductContent();
@@ -182,7 +183,7 @@ export default function ProductsPage() {
             return (
               <article
                 key={product.name}
-                className="relative flex h-full flex-col rounded-[26px] border border-[#D4E8DA] bg-white p-5 shadow-[0_12px_30px_rgba(27,67,50,0.06)]"
+                className="group relative flex h-full flex-col rounded-[26px] border border-[#D4E8DA] bg-white p-5 shadow-[0_10px_40px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_60px_rgba(27,67,50,0.20)]"
               >
                 {product.isTrending && (
                   <div className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-red-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md animate-pulse">
@@ -258,13 +259,16 @@ export default function ProductsPage() {
 
         {/* Empty state */}
         {filteredProducts.length === 0 ? (
-          <div className="mt-8 rounded-[24px] border border-dashed border-[#D4E8DA] bg-white px-6 py-10 text-center">
-            <p className="text-lg font-semibold text-[#1A2614]">No products matched that search.</p>
-            <p className="mt-2 text-sm text-[#7A9580]">
-              Try a broader keyword or head back to the full catalog.
+          <div className="mt-8 rounded-[32px] border border-dashed border-[#D4E8DA] bg-white px-6 py-12 text-center shadow-sm">
+            <div className="mb-6">
+              <NotFoundIllustration />
+            </div>
+            <h2 className="text-xl font-bold text-[#1B4332]">Bhagi could not find the item you have searched for</h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#7A9580]">
+              It seems like it&apos;s not ready yet. Would you like to search our catalogue quick?
             </p>
-            <Button asChild className="mt-4 rounded-full bg-[#1B4332] px-5 text-white hover:bg-[#2D6A4F]">
-              <Link href="/products">View all products</Link>
+            <Button asChild className="mt-8 rounded-full bg-[#E07B00] px-8 py-6 text-sm font-bold text-white hover:bg-[#c96f00]">
+              <Link href="/products">Explore Full Catalogue</Link>
             </Button>
           </div>
         ) : null}

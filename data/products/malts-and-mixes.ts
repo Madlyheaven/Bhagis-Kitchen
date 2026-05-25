@@ -344,82 +344,83 @@ export const maltsAndMixes: ProductContentEntry[] = [
     storageInformation:
       "Store in an airtight container in a cool, dry place away from moisture. Keep tightly closed after each use to preserve aroma.",
   },
-  {
-    name: "30-Day Slim Transformation Kit",
-    category: "Combo Packs",
-    priceOptions: [{ quantity: "Pack", price: 1399 }],
-    description:
-      "The 30-Day Slim Transformation Kit is a convenient combo pack containing a pack of 2 each of ABC (Amla, Beetroot & Carrot) Powder, Slimming Nutritional Malt, and Slim-Tox Tea. Designed as an all-in-one wellness combo, it brings together powder, malt, and herbal tea formats for people who prefer a structured daily routine in one pack.",
-    healthBenefits: [
-      "Combines three different product formats in one convenient kit.",
-      "Includes vitality powder, slimming malt, and herbal tea for routine-based use.",
-      "Useful for customers who prefer a ready-made combo instead of individual purchases.",
-      "Easy to organize as part of a month-long daily schedule.",
-      "A practical bundle for gifting or personal use in a guided wellness routine.",
-    ],
-    howToUse: [
-      "Use the ABC powder, malt, and tea as part of your daily routine based on your preferred schedule.",
-      "Prepare each item according to its individual usage method.",
-      "Best suited for regular, planned use over a 30-day period.",
-    ],
-    ingredients: [
-      "Pack of 2 each ABC (Amla, Beetroot & Carrot) Powder",
-      "Slimming Nutritional Malt",
-      "Slim-Tox Tea",
-    ],
-    storageInformation:
-      "Store each pack in a cool, dry place away from moisture and direct sunlight. Keep all inner packs tightly sealed after opening.",
-  },
-  {
-    name: "15-Day Slim Transformation Kit",
-    category: "Combo Packs",
-    priceOptions: [{ quantity: "Pack", price: 799 }],
-    description:
-      "The 15-Day Slim Transformation Kit combines ABC (Amla, Beetroot & Carrot) Powder, Slimming Nutritional Malt, and Slim-Tox Tea in a compact combo designed for a shorter routine. It is ideal for those who want to try the wellness combination in a smaller format before committing to a larger pack.",
-    healthBenefits: [
-      "Brings together powder, malt, and tea in one easy combo.",
-      "A shorter-format option for those exploring the routine for the first time.",
-      "Helps avoid the need to purchase each item separately.",
-      "Convenient for trial use, gifting, or short-term structured routines.",
-      "A practical introduction to the slimming combo range.",
-    ],
-    howToUse: [
-      "Use each product in the kit according to its individual preparation method.",
-      "Spread use across a planned 15-day routine based on your preference.",
-      "Maintain regular use for a more consistent experience.",
-    ],
-    ingredients: [
-      "ABC (Amla, Beetroot & Carrot) Powder",
-      "Slimming Nutritional Malt",
-      "Slim-Tox Tea",
-    ],
-    storageInformation:
-      "Store all packs in a cool, dry place and protect them from moisture. Reseal each item properly after use.",
-  },
-  {
-    name: "Healthy Weight Gain Combo Pack",
-    category: "Combo Packs",
-    priceOptions: [{ quantity: "Pack", price: 1399 }],
-    description:
-      "Healthy Weight Gain Combo Pack brings together Healthy Weight Gain Porridge Mix, Dryfruit Laddu, and Dry Fruit Powder in one convenient bundle. This combo is designed for those who prefer a richer, more nourishing set of products that can be used across meals and snack times.",
-    healthBenefits: [
-      "Combines porridge, laddu, and powder in one nourishment-focused combo.",
-      "Offers variety across drink, meal, and snack formats.",
-      "Useful for people who want a fuller, richer combo pack in one purchase.",
-      "Can be split across breakfast, snack, and evening routines.",
-      "A practical combo for home use or gifting.",
-    ],
-    howToUse: [
-      "Prepare the porridge mix as directed for breakfast or evening use.",
-      "Enjoy the dry fruit laddu as a snack between meals.",
-      "Use the dry fruit powder in milk, porridge, or smoothies as preferred.",
-    ],
-    ingredients: [
-      "Healthy Weight Gain Porridge Mix",
-      "Dryfruit Laddu",
-      "Dry Fruit Powder",
-    ],
-    storageInformation:
-      "Store each product in the combo in a cool, dry place away from moisture. Keep all packs tightly sealed after opening.",
-  },
+  // ── Archived: Combo Packs — not currently offered ──
+  // {
+  //   name: "30-Day Slim Transformation Kit",
+  //   category: "Combo Packs",
+  //   priceOptions: [{ quantity: "Pack", price: 1399 }],
+  //   description:
+  //     "The 30-Day Slim Transformation Kit is a convenient combo pack containing a pack of 2 each of ABC (Amla, Beetroot & Carrot) Powder, Slimming Nutritional Malt, and Slim-Tox Tea. Designed as an all-in-one wellness combo, it brings together powder, malt, and herbal tea formats for people who prefer a structured daily routine in one pack.",
+  //   healthBenefits: [
+  //     "Combines three different product formats in one convenient kit.",
+  //     "Includes vitality powder, slimming malt, and herbal tea for routine-based use.",
+  //     "Useful for customers who prefer a ready-made combo instead of individual purchases.",
+  //     "Easy to organize as part of a month-long daily schedule.",
+  //     "A practical bundle for gifting or personal use in a guided wellness routine.",
+  //   ],
+  //   howToUse: [
+  //     "Use the ABC powder, malt, and tea as part of your daily routine based on your preferred schedule.",
+  //     "Prepare each item according to its individual usage method.",
+  //     "Best suited for regular, planned use over a 30-day period.",
+  //   ],
+  //   ingredients: [
+  //     "Pack of 2 each ABC (Amla, Beetroot & Carrot) Powder",
+  //     "Slimming Nutritional Malt",
+  //     "Slim-Tox Tea",
+  //   ],
+  //   storageInformation:
+  //     "Store each pack in a cool, dry place away from moisture and direct sunlight. Keep all inner packs tightly sealed after opening.",
+  // },
+  // {
+  //   name: "15-Day Slim Transformation Kit",
+  //   category: "Combo Packs",
+  //   priceOptions: [{ quantity: "Pack", price: 799 }],
+  //   description:
+  //     "The 15-Day Slim Transformation Kit combines ABC (Amla, Beetroot & Carrot) Powder, Slimming Nutritional Malt, and Slim-Tox Tea in a compact combo designed for a shorter routine. It is ideal for those who want to try the wellness combination in a smaller format before committing to a larger pack.",
+  //   healthBenefits: [
+  //     "Brings together powder, malt, and tea in one easy combo.",
+  //     "A shorter-format option for those exploring the routine for the first time.",
+  //     "Helps avoid the need to purchase each item separately.",
+  //     "Convenient for trial use, gifting, or short-term structured routines.",
+  //     "A practical introduction to the slimming combo range.",
+  //   ],
+  //   howToUse: [
+  //     "Use each product in the kit according to its individual preparation method.",
+  //     "Spread use across a planned 15-day routine based on your preference.",
+  //     "Maintain regular use for a more consistent experience.",
+  //   ],
+  //   ingredients: [
+  //     "ABC (Amla, Beetroot & Carrot) Powder",
+  //     "Slimming Nutritional Malt",
+  //     "Slim-Tox Tea",
+  //   ],
+  //   storageInformation:
+  //     "Store all packs in a cool, dry place and protect them from moisture. Reseal each item properly after use.",
+  // },
+  // {
+  //   name: "Healthy Weight Gain Combo Pack",
+  //   category: "Combo Packs",
+  //   priceOptions: [{ quantity: "Pack", price: 1399 }],
+  //   description:
+  //     "Healthy Weight Gain Combo Pack brings together Healthy Weight Gain Porridge Mix, Dryfruit Laddu, and Dry Fruit Powder in one convenient bundle. This combo is designed for those who prefer a richer, more nourishing set of products that can be used across meals and snack times.",
+  //   healthBenefits: [
+  //     "Combines porridge, laddu, and powder in one nourishment-focused combo.",
+  //     "Offers variety across drink, meal, and snack formats.",
+  //     "Useful for people who want a fuller, richer combo pack in one purchase.",
+  //     "Can be split across breakfast, snack, and evening routines.",
+  //     "A practical combo for home use or gifting.",
+  //   ],
+  //   howToUse: [
+  //     "Prepare the porridge mix as directed for breakfast or evening use.",
+  //     "Enjoy the dry fruit laddu as a snack between meals.",
+  //     "Use the dry fruit powder in milk, porridge, or smoothies as preferred.",
+  //   ],
+  //   ingredients: [
+  //     "Healthy Weight Gain Porridge Mix",
+  //     "Dryfruit Laddu",
+  //     "Dry Fruit Powder",
+  //   ],
+  //   storageInformation:
+  //     "Store each product in the combo in a cool, dry place away from moisture. Keep all packs tightly sealed after opening.",
+  // },
 ];

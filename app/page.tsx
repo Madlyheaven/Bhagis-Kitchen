@@ -2,7 +2,8 @@ import { HeroSlider } from "../components/store/HeroSlider";
 import { PerksBar } from "../components/store/PerksBar";
 import { CategoryCircles } from "../components/store/CategoryCircles";
 import { BestsellersSection } from "../components/store/BestsellersSection";
-import { WeightManagementSection } from "../components/store/WeightManagementSection";
+import { SocialProofSection } from "../components/store/SocialProofSection";
+import { Testimonials } from "../components/store/Testimonials";
 import { FaqSection } from "../components/store/FaqSection";
 import { PillarsSection } from "../components/store/PillarsSection";
 
@@ -13,7 +14,8 @@ export default function HomePage() {
       <PerksBar />
       <CategoryCircles />
       <BestsellersSection />
-      <WeightManagementSection />
+      <SocialProofSection />
+      <Testimonials />
       <FaqSection />
       <PillarsSection />
     </div>
