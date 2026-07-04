@@ -8,14 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
-type CartItem = {
-  id: string;
-  name: string;
-  price: number;
-  quantity: number;
-  category?: string;
-};
+import { CART_STORAGE_KEY, getStoredCart, type CartItem } from "@/lib/cart";
 
 type CartContextValue = {
   items: CartItem[];
@@ -29,27 +22,15 @@ type CartContextValue = {
   closeCart: () => void;
 };
 
-const STORAGE_KEY = "bhagis-kitchen-cart";
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => getStoredCart());
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-
-      if (stored) {
-        setItems(JSON.parse(stored) as CartItem[]);
-      }
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
   const value = useMemo<CartContextValue>(

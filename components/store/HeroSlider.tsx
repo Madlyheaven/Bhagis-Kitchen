@@ -47,16 +47,6 @@ const slides = [
     gradient: "from-[#4E342E] via-[#6D4C41] to-[#8D6E63]",
   },
   {
-    badge: "Traditional Flavor",
-    title: "Veg Pickles",
-    description:
-      "Tangy, spicy, perfectly aged vegetarian pickles bringing homemade taste to your table.",
-    cta: "Shop Veg Pickles",
-    href: "/products?q=pickle",
-    emoji: "🥭",
-    gradient: "from-[#194A2D] via-[#2D8B52] to-[#55A87B]",
-  },
-  {
     badge: "Spicy & Savory",
     title: "Non Veg Pickles",
     description:
@@ -67,16 +57,6 @@ const slides = [
     gradient: "from-[#6F0000] via-[#A30000] to-[#D11A1A]",
   },
   {
-    badge: "Pure Potent",
-    title: "Spices and Powders",
-    description:
-      "Spice blends packed with nutrition - the ancient way to season your food and boost your health.",
-    cta: "Shop Powders",
-    href: "/products?q=powder",
-    emoji: "🌿",
-    gradient: "from-[#8B7A2D] via-[#B7A852] to-[#E8D17B]",
-  },
-  {
     badge: "Natural Care",
     title: "Hair Oils",
     description:
@@ -85,16 +65,6 @@ const slides = [
     href: "/products?q=hair",
     emoji: "🥥",
     gradient: "from-[#3B006F] via-[#5F00A3] to-[#8B1AD1]",
-  },
-  {
-    badge: "Nourishment",
-    title: "Malts and Mixes",
-    description:
-      "Nutritious, delicious malts made with traditional recipes & natural ingredients for complete family health.",
-    cta: "Shop Malts",
-    href: "/products?q=malt",
-    emoji: "🥛",
-    gradient: "from-[#4A1942] via-[#7B2D8B] to-[#A855A0]",
   },
 ];
 

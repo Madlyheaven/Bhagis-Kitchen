@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: "Do your products help with specific health concerns?",
-    a: "Yes, you can shop by concern like weight management, bones strength, immunity, skin and hair care, and more — all designed with a wellness-first approach.",
+    a: "Yes, you can shop by concern like bones strength, immunity, skin and hair care, and more — all designed with a wellness-first approach.",
   },
   {
     q: "Are the products vegetarian?",
@@ -62,9 +62,8 @@ export function FaqSection() {
                 return (
                   <div
                     key={item.q}
-                    className={`overflow-hidden rounded-xl border text-sm transition ${
-                      open ? "border-[#2D6A4F]" : "border-[#D4E8DA]"
-                    }`}
+                    className={`overflow-hidden rounded-xl border text-sm transition ${open ? "border-[#2D6A4F]" : "border-[#D4E8DA]"
+                      }`}
                   >
                     <button
                       type="button"
@@ -73,9 +72,8 @@ export function FaqSection() {
                     >
                       <span>{item.q}</span>
                       <span
-                        className={`ml-3 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                          open ? "bg-[#1B4332] text-white" : "bg-[#D8F3DC] text-[#1B4332]"
-                        }`}
+                        className={`ml-3 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${open ? "bg-[#1B4332] text-white" : "bg-[#D8F3DC] text-[#1B4332]"
+                          }`}
                       >
                         {open ? "−" : "+"}
                       </span>

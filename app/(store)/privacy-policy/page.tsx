@@ -338,18 +338,18 @@ export default function PrivacyPolicyPage() {
                 <p className="mt-2">
                   Address:
                   <br />
-                  Vaikuntapuram Colony Road 2,
+                  Near MVSR College,
                   <br />
-                  Dawoodkhan Guda,
+                  Nadergul,
                   <br />
-                  Nadargul, Telangana - 501510, India
+                  Hyderabad, Telangana - 501501
                 </p>
                 <p className="mt-2">
                   Hours:
                   <br />
-                  Mon-Sat: 9:00 AM - 7:00 PM
+                  Mon-Sat: 10:00 AM - 10:00 PM
                   <br />
-                  Sun: 10:00 AM - 6:00 PM
+                  Sun: 10:00 AM - 7:00 PM
                 </p>
               </div>
             </section>

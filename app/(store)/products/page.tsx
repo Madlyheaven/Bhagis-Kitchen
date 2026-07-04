@@ -27,14 +27,10 @@ const validQueryPattern = /^[A-Za-z0-9\s]+$/;
 const normalizeSearchValue = (value: string) =>
   value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-const matchesQuery = (searchableText: string, query: string, category: string) => {
+const matchesQuery = (searchableText: string, query: string) => {
   const normalizedText = normalizeSearchValue(searchableText);
   const normalizedQuery = normalizeSearchValue(query);
-  const normalizedCategory = normalizeSearchValue(category);
   
-  if (normalizedQuery === "veg pickles" && normalizedCategory === "non veg pickles") {
-    return false;
-  }
   if ((normalizedQuery === "hair care" || normalizedQuery === "hair oils" || normalizedQuery === "hair") && normalizedText.includes("radiance skin glow oil")) {
     return false;
   }
@@ -90,7 +86,7 @@ export default function ProductsPage() {
           ...product.healthBenefits,
           ...(product.tags ?? []),
         ].join(" ");
-        return matchesQuery(searchableText, query, product.category);
+        return matchesQuery(searchableText, query);
       });
     }
 
@@ -149,7 +145,7 @@ export default function ProductsPage() {
             Explore Bhagi&apos;s Kitchen
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-white/80">
-            Browse all the products currently added to your catalog. Use the home page shortcuts or search terms like malt, pickle, hair, sweet, or slim to narrow things down.
+            Browse all the products currently added to your catalog. Use the home page shortcuts or search terms like pickle, hair, sweet, chocolate, or slim to narrow things down.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-semibold">
             <span className="rounded-full bg-white/15 px-4 py-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { addItemToCart } from "@/lib/cart";
+import { useCart } from "@/components/store/CartProvider";
 
 type ProductAddToCartButtonProps = {
   id: string;
@@ -18,10 +18,12 @@ export function ProductAddToCartButton({
   category,
   className,
 }: ProductAddToCartButtonProps) {
+  const { addItem } = useCart();
+
   return (
     <Button
       onClick={() =>
-        addItemToCart({
+        addItem({
           id,
           name,
           price,

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { addItemToCart } from "@/lib/cart";
+import { useCart } from "@/components/store/CartProvider";
 import { slugifyProductName } from "@/lib/product-content";
 
 type PriceOption = {
@@ -22,6 +22,7 @@ export function ProductPurchasePanel({
   priceOptions,
 }: ProductPurchasePanelProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const { addItem } = useCart();
 
   const selectedOption = useMemo(
     () => priceOptions[selectedIndex] ?? priceOptions[0],
@@ -84,7 +85,7 @@ export function ProductPurchasePanel({
 
         <Button
           onClick={() =>
-            addItemToCart({
+            addItem({
               id: cartId,
               name: cartName,
               price: selectedOption.price,
