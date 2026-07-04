@@ -4,11 +4,8 @@ const categories = [
   { emoji: "GS", label: "Guilt Free Sweets", href: "/products?q=sweets" },
   { emoji: "DF", label: "Dry Fruit Snacks", href: "/products?q=dry fruit" },
   { emoji: "CH", label: "Chocolates", href: "/products?q=chocolate" },
-  { emoji: "VP", label: "Veg Pickles", href: "/products?q=veg pickle" },
   { emoji: "NV", label: "Non Veg Pickles", href: "/products?q=non veg pickle" },
-  { emoji: "SP", label: "Spices & Powders", href: "/products?q=spices" },
   { emoji: "HO", label: "Hair Oils", href: "/products?q=hair" },
-  { emoji: "MM", label: "Malts & Mixes", href: "/products?q=malt" },
   // { emoji: "CP", label: "Combo Packs", href: "/products?q=combo" }, // Archived: not currently offered
 ];
 

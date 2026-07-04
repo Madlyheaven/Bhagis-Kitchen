@@ -1,15 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import {
-  type CartItem,
-  getCartSubtotal,
-  getStoredCart,
-  updateStoredCartQuantity,
-  CART_UPDATED_EVENT,
-} from "@/lib/cart";
+import { useCart } from "@/components/store/CartProvider";
 import { buildWhatsAppCheckoutUrl } from "@/lib/whatsapp";
 import { ShoppingBag } from "lucide-react";
 
@@ -52,9 +46,36 @@ const INDIAN_STATES = [
   "West Bengal",
 ];
 
+const CHECKOUT_FORM_STORAGE_KEY = "bhagis_checkout_form";
+
+const defaultCheckoutForm = {
+  name: "",
+  mobile: "",
+  addressLine1: "",
+  addressLine2: "",
+  pincode: "",
+  state: "",
+};
+
+type CheckoutForm = typeof defaultCheckoutForm;
+
+function getStoredCheckoutForm(): CheckoutForm {
+  if (typeof window === "undefined") {
+    return defaultCheckoutForm;
+  }
+
+  try {
+    const storedForm = window.localStorage.getItem(CHECKOUT_FORM_STORAGE_KEY);
+    return storedForm
+      ? { ...defaultCheckoutForm, ...JSON.parse(storedForm) }
+      : defaultCheckoutForm;
+  } catch {
+    return defaultCheckoutForm;
+  }
+}
+
 export default function CheckoutPage() {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [isMounted, setIsMounted] = useState(false);
+  const { items, subtotal, updateQuantity } = useCart();
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [isCouponModalOpen, setIsCouponModalOpen] = useState(false);
@@ -68,32 +89,7 @@ export default function CheckoutPage() {
     state: "",
   });
 
-  const [formData, setFormData] = useState({
-    name: "",
-    mobile: "",
-    addressLine1: "",
-    addressLine2: "",
-    pincode: "",
-    state: "",
-  });
-
-  useEffect(() => {
-    const syncCart = () => setItems(getStoredCart());
-    syncCart();
-
-    const storedForm = window.localStorage.getItem("bhagis_checkout_form");
-    if (storedForm) {
-      try {
-        setFormData(JSON.parse(storedForm));
-      } catch (e) { }
-    }
-    setIsMounted(true);
-
-    window.addEventListener(CART_UPDATED_EVENT, syncCart);
-    return () => window.removeEventListener(CART_UPDATED_EVENT, syncCart);
-  }, []);
-
-  const subtotal = useMemo(() => getCartSubtotal(items), [items]);
+  const [formData, setFormData] = useState(getStoredCheckoutForm);
 
   const discount = useMemo(() => {
     if (appliedCoupon === "WELCOME10" && subtotal >= 1299) {
@@ -168,7 +164,7 @@ export default function CheckoutPage() {
 
     setFormData((prev) => {
       const updated = { ...prev, [name]: newValue };
-      window.localStorage.setItem("bhagis_checkout_form", JSON.stringify(updated));
+      window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
 
@@ -184,7 +180,7 @@ export default function CheckoutPage() {
     if (trimmedValue !== value) {
       setFormData((prev) => {
         const updated = { ...prev, [name]: trimmedValue };
-        window.localStorage.setItem("bhagis_checkout_form", JSON.stringify(updated));
+        window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
         return updated;
       });
     }
@@ -222,8 +218,6 @@ export default function CheckoutPage() {
     // Open WhatsApp
     window.location.href = url;
   };
-
-  if (!isMounted) return null;
 
   return (
     <main className="bg-[#FFFDF7] py-10 sm:py-16">
@@ -412,7 +406,7 @@ export default function CheckoutPage() {
                         <div className="inline-flex items-center rounded-full border border-[#D4E8DA] bg-white">
                           <button
                             type="button"
-                            onClick={() => updateStoredCartQuantity(item.id, item.quantity - 1)}
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
                             className="px-3 py-1 text-sm font-bold text-[#1B4332]"
                           >
                             -
@@ -422,7 +416,7 @@ export default function CheckoutPage() {
                           </span>
                           <button
                             type="button"
-                            onClick={() => updateStoredCartQuantity(item.id, item.quantity + 1)}
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
                             className="px-3 py-1 text-sm font-bold text-[#1B4332]"
                           >
                             +

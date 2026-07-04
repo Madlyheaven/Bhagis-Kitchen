@@ -1,0 +1,446 @@
+export type DishCategory =
+  | "Starters & Fry Items"
+  | "Pulavs"
+  | "Curries & Gravies"
+  | "Combos";
+
+export type DietType = "veg" | "non-veg";
+
+// For items with size variants (Mini / Regular / Family)
+export interface PulayVariant {
+  label: string;
+  serves: string;
+  price: number;
+}
+
+// For combo items (Regular / Family only)
+export interface ComboVariant {
+  label: string;
+  serves: string;
+  price: number;
+}
+
+export interface Dish {
+  id: string;
+  name: string;
+  category: DishCategory;
+  /** Base / single-serve price (used for cart totals) */
+  price: number;
+  description: string;
+  dietType: DietType;
+  emoji: string;
+  gradient: string;
+  isPopular?: boolean;
+  isMustTry?: boolean;
+  isChefSpecial?: boolean;
+  isPremium?: boolean;
+  /** Optional size variants – when present, the ADD button opens a size picker */
+  variants?: PulayVariant[] | ComboVariant[];
+  /** Special note e.g. "1 Piece / 2 Piece" */
+  sizeNote?: string;
+}
+
+export const foodMenu: Dish[] = [
+  // ─── Starters & Fry Items ────────────────────────────────────────────────
+  {
+    id: "ghee-roast-chicken-fry",
+    name: "Ghee Roast Chicken Fry",
+    category: "Starters & Fry Items",
+    price: 299,
+    description:
+      "Tender chicken pieces slow-roasted in rich ghee with aromatic spices and curry leaves. A chef's signature creation.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#FF6B35] to-[#E23744]",
+    isChefSpecial: true,
+  },
+  {
+    id: "karivepaku-chicken-fry",
+    name: "Karivepaku Chicken Fry",
+    category: "Starters & Fry Items",
+    price: 269,
+    description:
+      "Crispy fried chicken tossed with fresh curry leaves, green chillies, and Andhra spices. A must-try classic.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#2D7A3A] to-[#1B4D25]",
+    isMustTry: true,
+  },
+  {
+    id: "kaju-chicken-fry",
+    name: "Kaju Chicken Fry",
+    category: "Starters & Fry Items",
+    price: 329,
+    description:
+      "Premium chicken fried with whole cashews (kaju), butter, and signature spices. Rich, crunchy, and indulgent.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#D4A017] to-[#7A5800]",
+    isPremium: true,
+  },
+  {
+    id: "prawns-fry",
+    name: "Prawns Fry",
+    category: "Starters & Fry Items",
+    price: 349,
+    description:
+      "Juicy prawns marinated in Andhra-style red chilli paste and pan-fried to golden perfection. Simply irresistible.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E05A00] to-[#7A2D00]",
+  },
+  {
+    id: "ghee-roast-prawns-fry",
+    name: "Ghee Roast Prawns Fry",
+    category: "Starters & Fry Items",
+    price: 379,
+    description:
+      "Plump prawns slow-roasted in ghee with aromatic whole spices and fresh herbs. A chef's special coastal delicacy.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E23744] to-[#8B0000]",
+    isChefSpecial: true,
+  },
+  {
+    id: "kaju-prawns-fry",
+    name: "Kaju Prawns Fry",
+    category: "Starters & Fry Items",
+    price: 419,
+    description:
+      "Premium prawns fried with crunchy cashews in a rich buttery spice blend. The ultimate coastal indulgence.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#D4A017] to-[#8B1A1A]",
+    isPremium: true,
+  },
+  {
+    id: "mutton-fry",
+    name: "Mutton Fry",
+    category: "Starters & Fry Items",
+    price: 349,
+    description:
+      "Succulent mutton pieces tossed in Andhra-style dry spices with curry leaves and fresh coriander.",
+    dietType: "non-veg",
+    emoji: "🥩",
+    gradient: "from-[#8B1A1A] to-[#5C0A0A]",
+  },
+  {
+    id: "fluffy-omelette",
+    name: "Fluffy Omelette",
+    category: "Starters & Fry Items",
+    price: 99,
+    description:
+      "Light and airy egg omelette with onions, green chillies, and fresh coriander. A simple and satisfying starter.",
+    dietType: "non-veg",
+    emoji: "🍳",
+    gradient: "from-[#D4A017] to-[#7A5800]",
+  },
+  {
+    id: "egg-bhurji",
+    name: "Egg Bhurji",
+    category: "Starters & Fry Items",
+    price: 129,
+    description:
+      "Street-style scrambled eggs with onions, green chillies, tomatoes, and fresh coriander. Quick and comforting.",
+    dietType: "non-veg",
+    emoji: "🥚",
+    gradient: "from-[#C8A200] to-[#6B5600]",
+  },
+
+  // ─── Pulavs ────────────────────────────────────────────────────────────────
+  {
+    id: "special-chicken-pulav",
+    name: "Special Chicken Pulav – Boneless",
+    category: "Pulavs",
+    price: 249,
+    description:
+      "Fragrant basmati rice cooked with tender boneless chicken, whole spices, and caramelised onions.",
+    dietType: "non-veg",
+    emoji: "🍚",
+    gradient: "from-[#E07B00] to-[#8B4500]",
+    isPopular: true,
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 249 },
+      { label: "Regular", serves: "Serves - 2", price: 399 },
+      { label: "Family", serves: "Serves - 4-5", price: 799 },
+    ],
+  },
+  {
+    id: "chicken-fry-piece-pulav",
+    name: "Chicken Fry Piece Pulav",
+    category: "Pulavs",
+    price: 249,
+    description:
+      "Classic Andhra-style pulav with crispy fried chicken pieces nestled in aromatic basmati rice.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#FF6B35] to-[#C41E2E]",
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 249 },
+      { label: "Regular", serves: "Serves - 2", price: 389 },
+      { label: "Family", serves: "Serves - 4-5", price: 799 },
+    ],
+  },
+  {
+    id: "kaju-prawns-pulav",
+    name: "Kaju Prawns Pulav",
+    category: "Pulavs",
+    price: 359,
+    description:
+      "Premium pulav with plump prawns and crunchy cashews slow-cooked in a rich spice blend with basmati rice.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#D4A017] to-[#8B1A1A]",
+    isPremium: true,
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 359 },
+      { label: "Regular", serves: "Serves - 2", price: 599 },
+      { label: "Family", serves: "Serves - 4-5", price: 1299 },
+    ],
+  },
+  {
+    id: "prawns-pulav",
+    name: "Prawns Pulav",
+    category: "Pulavs",
+    price: 299,
+    description:
+      "Plump prawns tossed with basmati rice in a coastal-style spice base with curry leaves.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E05A00] to-[#7A2D00]",
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 299 },
+      { label: "Regular", serves: "Serves - 2", price: 499 },
+      { label: "Family", serves: "Serves - 4-5", price: 1149 },
+    ],
+  },
+  {
+    id: "special-prawn-pulav",
+    name: "Special Prawn Pulav",
+    category: "Pulavs",
+    price: 329,
+    description:
+      "Our signature prawn pulav made with a secret spice blend. The one everyone can't stop talking about!",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E23744] to-[#7A0000]",
+    isMustTry: true,
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 329 },
+      { label: "Regular", serves: "Serves - 2", price: 549 },
+      { label: "Family", serves: "Serves - 4-5", price: 1199 },
+    ],
+  },
+  {
+    id: "kaju-chicken-pulav",
+    name: "Kaju Chicken Pulav",
+    category: "Pulavs",
+    price: 299,
+    description:
+      "Premium chicken pulav with whole cashews, saffron, and aromatic basmati rice. Rich and indulgent.",
+    dietType: "non-veg",
+    emoji: "🍚",
+    gradient: "from-[#D4A017] to-[#E07B00]",
+    isPremium: true,
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 299 },
+      { label: "Regular", serves: "Serves - 2", price: 429 },
+      { label: "Family", serves: "Serves - 4-5", price: 799 },
+    ],
+  },
+  {
+    id: "mutton-pulav",
+    name: "Mutton Pulav",
+    category: "Pulavs",
+    price: 359,
+    description:
+      "Tender mutton pieces cooked low and slow with basmati rice, whole spices, and crispy fried onions.",
+    dietType: "non-veg",
+    emoji: "🍖",
+    gradient: "from-[#8B1A1A] to-[#4A0E0E]",
+    isPopular: true,
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 359 },
+      { label: "Regular", serves: "Serves - 2", price: 599 },
+      { label: "Family", serves: "Serves - 4-5", price: 1199 },
+    ],
+  },
+  {
+    id: "mutton-fry-piece-pulav",
+    name: "Mutton Fry Piece Pulav",
+    category: "Pulavs",
+    price: 369,
+    description:
+      "Crispy fried mutton pieces served atop fragrant basmati rice. Bold flavours in every bite.",
+    dietType: "non-veg",
+    emoji: "🥩",
+    gradient: "from-[#7A0000] to-[#3D0000]",
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 369 },
+      { label: "Regular", serves: "Serves - 2", price: 629 },
+      { label: "Family", serves: "Serves - 4-5", price: 1199 },
+    ],
+  },
+  {
+    id: "bagara-rice",
+    name: "Bagara Rice",
+    category: "Pulavs",
+    price: 139,
+    description:
+      "Fragrant Hyderabadi-style bagara rice tempered with whole spices, fried onions, and fresh herbs.",
+    dietType: "veg",
+    emoji: "🌾",
+    gradient: "from-[#C8A200] to-[#6B5600]",
+    variants: [
+      { label: "Mini", serves: "Serves - 1", price: 139 },
+      { label: "Regular", serves: "Serves - 2", price: 229 },
+      { label: "Family", serves: "Serves - 4-5", price: 399 },
+    ],
+  },
+  {
+    id: "chicken-joint-pulav",
+    name: "Chicken Joint Pulav",
+    category: "Pulavs",
+    price: 299,
+    description:
+      "Classic pulav with full chicken joints slow-cooked in aromatic basmati rice and Andhra spices.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#E07B00] to-[#8B4500]",
+    sizeNote: "1 Piece / 2 Piece",
+    variants: [
+      { label: "1 Piece", serves: "Serves - 1 Piece", price: 299 },
+      { label: "2 Piece", serves: "Serves - 2 Pieces", price: 589 },
+    ],
+  },
+
+  // ─── Curries & Gravies ──────────────────────────────────────────────────────
+  {
+    id: "chicken-curry",
+    name: "Chicken Curry",
+    category: "Curries & Gravies",
+    price: 259,
+    description:
+      "Home-style Andhra chicken curry with a rich, spicy gravy made from freshly ground masala and sun-ripened tomatoes.",
+    dietType: "non-veg",
+    emoji: "🍛",
+    gradient: "from-[#E23744] to-[#8B0000]",
+    isPopular: true,
+  },
+  {
+    id: "green-chicken",
+    name: "Green Chicken",
+    category: "Curries & Gravies",
+    price: 279,
+    description:
+      "Succulent chicken cooked in a vibrant green herb gravy with mint, coriander, and green chillies.",
+    dietType: "non-veg",
+    emoji: "🍛",
+    gradient: "from-[#2D7A3A] to-[#1B4D25]",
+    isChefSpecial: true,
+  },
+  {
+    id: "gongura-chicken-curry",
+    name: "Gongura Chicken Curry",
+    category: "Curries & Gravies",
+    price: 269,
+    description:
+      "Tangy gongura (sorrel) leaves cooked with tender chicken in a robust Andhra-style masala.",
+    dietType: "non-veg",
+    emoji: "🍛",
+    gradient: "from-[#5D8A3C] to-[#2D5020]",
+  },
+  {
+    id: "guntur-chicken-curry",
+    name: "Guntur Chicken Curry",
+    category: "Curries & Gravies",
+    price: 269,
+    description:
+      "Fiery Guntur-style chicken curry with the famous Guntur red chilli. For heat lovers only!",
+    dietType: "non-veg",
+    emoji: "🌶️",
+    gradient: "from-[#E23744] to-[#C41E2E]",
+    isMustTry: true,
+  },
+  {
+    id: "egg-curry",
+    name: "Egg Curry",
+    category: "Curries & Gravies",
+    price: 169,
+    description:
+      "Boiled eggs simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
+    dietType: "non-veg",
+    emoji: "🥚",
+    gradient: "from-[#C04000] to-[#5A1500]",
+  },
+  {
+    id: "curd-rice",
+    name: "Curd Rice",
+    category: "Curries & Gravies",
+    price: 129,
+    description:
+      "Creamy curd mixed with soft rice, tempered with mustard seeds, curry leaves, and fresh pomegranate.",
+    dietType: "veg",
+    emoji: "🍚",
+    gradient: "from-[#D4E8DA] to-[#7A9580]",
+  },
+  {
+    id: "mutton-curry",
+    name: "Mutton Curry",
+    category: "Curries & Gravies",
+    price: 359,
+    description:
+      "Fall-off-the-bone mutton slow-cooked in a deep, spiced Andhra-style gravy. Perfect with rice or pulav.",
+    dietType: "non-veg",
+    emoji: "🥩",
+    gradient: "from-[#7A0000] to-[#3D0000]",
+    isChefSpecial: true,
+  },
+
+  // ─── Combos ────────────────────────────────────────────────────────────────
+  {
+    id: "bagara-rice-chicken-curry-combo",
+    name: "Bagara Rice + Chicken Curry",
+    category: "Combos",
+    price: 329,
+    description:
+      "The perfect combo — fragrant Bagara Rice paired with our rich Chicken Curry. Serves 2.",
+    dietType: "non-veg",
+    emoji: "🍛",
+    gradient: "from-[#E07B00] to-[#8B4500]",
+    isPopular: true,
+    variants: [
+      { label: "Regular", serves: "Serves - 2", price: 329 },
+      { label: "Family", serves: "Serves - 4-5", price: 679 },
+    ],
+  },
+  {
+    id: "bagara-rice-mutton-curry-combo",
+    name: "Bagara Rice + Mutton Curry",
+    category: "Combos",
+    price: 429,
+    description:
+      "Indulge in the ultimate combo — fragrant Bagara Rice with our slow-cooked Mutton Curry. Serves 2.",
+    dietType: "non-veg",
+    emoji: "🥩",
+    gradient: "from-[#8B1A1A] to-[#4A0E0E]",
+    variants: [
+      { label: "Regular", serves: "Serves - 2", price: 429 },
+      { label: "Family", serves: "Serves - 4-5", price: 799 },
+    ],
+  },
+];
+
+export const foodCategories: DishCategory[] = [
+  "Starters & Fry Items",
+  "Pulavs",
+  "Curries & Gravies",
+  "Combos",
+];
+
+export const categoryEmoji: Record<DishCategory, string> = {
+  "Starters & Fry Items": "🍗",
+  Pulavs: "🍚",
+  "Curries & Gravies": "🍛",
+  Combos: "🎁",
+};

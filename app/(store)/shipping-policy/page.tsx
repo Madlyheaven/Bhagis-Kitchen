@@ -74,11 +74,6 @@ export default function ShippingPolicyPage() {
                 method.
               </p>
               <p className="mt-3">
-                Free shipping is currently offered on orders above Rs. 899,
-                which may change later to Rs. 1499, subject to serviceability
-                and ongoing offers.
-              </p>
-              <p className="mt-3">
                 If an order is partially cancelled, partially returned, or
                 modified, shipping charges may be recalculated and deducted
                 from any applicable refund.

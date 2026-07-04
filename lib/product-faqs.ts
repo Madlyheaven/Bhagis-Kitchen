@@ -32,7 +32,7 @@ export function getProductFaqs(product: ProductContentEntry): ProductFaq[] {
     ];
   }
 
-  if (product.category.includes("Pickles") || product.category.includes("Powders")) {
+  if (product.category.includes("Pickles")) {
     return [
       {
         question: `What does ${product.name} pair well with?`,
@@ -48,27 +48,6 @@ export function getProductFaqs(product: ProductContentEntry): ProductFaq[] {
       },
       {
         question: `How should I store ${product.name} to keep it fresh?`,
-        answer: product.storageInformation,
-      },
-    ];
-  }
-
-  if (product.category === "Malts and Mixes" || product.category === "Combo Packs") {
-    return [
-      {
-        question: `Can I include ${product.name} in my daily routine?`,
-        answer: `${product.name} can be part of a balanced daily routine when used in the serving style suggested above and enjoyed according to your preference.`,
-      },
-      {
-        question: `What is the best way to prepare ${product.name}?`,
-        answer: howToUseSummary,
-      },
-      {
-        question: `What goes into ${product.name}?`,
-        answer: `${product.name} includes ${introIngredients}${product.ingredients.length > 4 ? ", and other carefully selected ingredients" : ""}.`,
-      },
-      {
-        question: `How should I store ${product.name} after opening?`,
         answer: product.storageInformation,
       },
     ];

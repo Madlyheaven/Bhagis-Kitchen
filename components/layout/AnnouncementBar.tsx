@@ -1,14 +1,28 @@
-const messages = [
-  "🚚 Free shipping on Rs.899/-",
-  "🎁 Pick a freebie on Rs.1499/-",
+"use client";
+
+import { useAppMode } from "@/lib/app-mode";
+
+const storeMessages = [
+  "🎁 Pick a freebie on Rs.2499/-",
   "🌿 100% Natural & Homestyle",
   "🌍 PAN India Delivery",
   "🤗 Guilt Free Snacking",
 ];
 
+const foodMessages = [
+  "🔥 Fresh made daily — order by 12 PM for lunch",
+  "🛵 Same-day delivery within service area",
+  "🍜 Pulavs · Curries · Starters · Combos",
+  "📲 Order via WhatsApp · No minimum order",
+];
+
 export function AnnouncementBar() {
+  const { isRedZone } = useAppMode();
+  const messages = isRedZone ? foodMessages : storeMessages;
+  const bg = isRedZone ? "bg-[#1A0000] border-b border-[#3A0008]" : "bg-[#1B4332]";
+
   return (
-    <div className="relative flex h-9 items-center overflow-hidden bg-[#1B4332] text-white">
+    <div className={`relative flex h-9 items-center overflow-hidden text-white ${bg}`}>
       <div className="animate-marquee flex gap-8 whitespace-nowrap text-[11px] font-semibold tracking-wide sm:text-xs">
         {messages.concat(messages).map((msg, idx) => (
           <span
@@ -16,7 +30,7 @@ export function AnnouncementBar() {
             className="inline-flex items-center gap-2 px-6"
           >
             {msg}
-            <span className="text-[#74C69D]">•</span>
+            <span className={isRedZone ? "text-[#FF9999]" : "text-[#74C69D]"}>•</span>
           </span>
         ))}
       </div>
