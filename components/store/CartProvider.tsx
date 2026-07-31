@@ -6,6 +6,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useCallback,
   type ReactNode,
 } from "react";
 import { CART_STORAGE_KEY, getStoredCart, type CartItem } from "@/lib/cart";
@@ -15,6 +16,10 @@ type CartContextValue = {
   cartCount: number;
   subtotal: number;
   isCartOpen: boolean;
+  /** True after the first client-side render — avoids hydration flicker on cart count */
+  isHydrated: boolean;
+  /** Increments each time an item is added — used to trigger the cart icon shake */
+  cartShakeTick: number;
   addItem: (item: Omit<CartItem, "quantity">) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
@@ -25,13 +30,24 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => getStoredCart());
+  // ── Always start with an empty cart so SSR and the initial client render match.
+  // We load from localStorage in the useEffect below (runs after hydration only).
+  const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [cartShakeTick, setCartShakeTick] = useState(0);
 
+  // ── Hydrate from localStorage after mount (client only) ──────────────────
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    setItems(getStoredCart());
+    setIsHydrated(true);
+  }, []);
+
+  // ── Persist to localStorage whenever items change (after hydration) ───────
+  useEffect(() => {
+    if (!isHydrated) return;
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+  }, [items, isHydrated]);
 
   const value = useMemo<CartContextValue>(
     () => ({
@@ -42,6 +58,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         0,
       ),
       isCartOpen,
+      isHydrated,
+      cartShakeTick,
       addItem: (item) => {
         setItems((current) => {
           const existing = current.find((entry) => entry.id === item.id);
@@ -56,7 +74,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
           return [...current, { ...item, quantity: 1 }];
         });
-        setIsCartOpen(true);
+        // Shake the cart icon instead of opening the drawer
+        setCartShakeTick((t) => t + 1);
       },
       removeItem: (id) => {
         setItems((current) => current.filter((item) => item.id !== id));
@@ -79,7 +98,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openCart: () => setIsCartOpen(true),
       closeCart: () => setIsCartOpen(false),
     }),
-    [isCartOpen, items],
+    [isCartOpen, isHydrated, items, cartShakeTick],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

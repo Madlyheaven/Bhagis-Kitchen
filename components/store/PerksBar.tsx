@@ -1,5 +1,5 @@
 const perks = [
-  "🎁 Pick a Freebie on Rs.2499/-",
+  "🎁 Pick a Freebie on Rs.1999/-",
   "🌿 100% Natural Ingredients",
   "🙅‍♀️ No Added Preservatives Or Artificial Colors",
   "🤗 Guilt Free Snacking",

@@ -3,17 +3,17 @@
 import { useAppMode } from "@/lib/app-mode";
 
 const storeMessages = [
-  "🎁 Pick a freebie on Rs.2499/-",
+  "🎁 Pick a freebie on Rs.1999/-",
   "🌿 100% Natural & Homestyle",
   "🌍 PAN India Delivery",
   "🤗 Guilt Free Snacking",
 ];
 
 const foodMessages = [
-  "🔥 Fresh made daily — order by 12 PM for lunch",
+  "🔥 Fresh made daily — order by 11 AM for lunch & 5 PM for dinner",
   "🛵 Same-day delivery within service area",
   "🍜 Pulavs · Curries · Starters · Combos",
-  "📲 Order via WhatsApp · No minimum order",
+  "📲 Order via WhatsApp - 8978298392 · No minimum order",
 ];
 
 export function AnnouncementBar() {

@@ -12,16 +12,14 @@ import {
 } from "@/lib/product-content";
 
 type ProductPageProps = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 type DbProduct = {
   name: string;
   slug: string;
   description: string | null;
-  category: string;
-  images: string[];
-  price: string;
+  price: number;
 };
 
 export async function generateStaticParams() {
@@ -31,7 +29,7 @@ export async function generateStaticParams() {
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { slug } = params;
+  const { slug } = await params;
   const productContentBySlug = getProductContentBySlug(slug);
   const dbProduct = await getDbProduct(slug);
   const productContent =
@@ -44,12 +42,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const name = productContent?.name ?? dbProduct?.name ?? "Product";
   const category =
-    productContent?.category ?? dbProduct?.category ?? "Bhagi's Kitchen";
+    productContent?.category ?? "Bhagi's Kitchen";
   const description =
     productContent?.description ??
     dbProduct?.description ??
     "Explore this Bhagi's Kitchen product for complete details.";
-  const images = dbProduct?.images ?? [];
+  const images: string[] = [];
   const priceOptions =
     productContent?.priceOptions ??
     (dbProduct ? [{ quantity: "Pack", price: Number(dbProduct.price) }] : []);
@@ -158,18 +156,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
   );
 }
 
-async function getDbProduct(slug: string): Promise<DbProduct | null> {
-  if (!process.env.DATABASE_URL) {
-    return null;
-  }
 
+async function getDbProduct(slug: string): Promise<DbProduct | null> {
   try {
-    const [{ eq }, { products }, { db }] = await Promise.all([
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = await getCloudflareContext({ async: true });
+    const d1 = (env as any).DB as any;
+    if (!d1) return null;
+
+    const [{ eq }, { products }, { getDb }] = await Promise.all([
       import("drizzle-orm"),
       import("@/drizzle/schema"),
       import("@/lib/db"),
     ]);
 
+    const db = getDb(d1);
     const [product] = await db
       .select()
       .from(products)
@@ -181,3 +182,4 @@ async function getDbProduct(slug: string): Promise<DbProduct | null> {
     return null;
   }
 }
+

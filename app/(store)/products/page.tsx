@@ -15,6 +15,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButton";
+import { getChocolateSalePrice, CHOCOLATE_SALE_BADGE } from "@/lib/chocolate-sale";
 import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
 
@@ -187,7 +188,7 @@ export default function ProductsPage() {
                   </div>
                 )}
                 <Link href={getProductHref(product.name)} className="flex flex-1 flex-col">
-                  <div className="mb-4 flex h-44 items-center justify-center rounded-[22px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] via-[#FFFDF7] to-[#D8F3DC] text-4xl font-black tracking-[0.12em] text-[#1B4332]">
+                  <div className="mb-4 flex aspect-square items-center justify-center rounded-[22px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] via-[#FFFDF7] to-[#D8F3DC] text-4xl font-black tracking-[0.12em] text-[#1B4332]">
                     {monogram || "BK"}
                   </div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#40916C]">
@@ -209,14 +210,25 @@ export default function ProductsPage() {
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {product.priceOptions.map((option) => (
-                      <span
-                        key={option.quantity}
-                        className="rounded-full bg-[#F0FAF3] px-3 py-1.5 text-xs font-semibold text-[#1B4332]"
-                      >
-                        {option.quantity}: Rs. {option.price}
-                      </span>
-                    ))}
+                    {product.priceOptions.map((option) => {
+                      const saleInfo = getChocolateSalePrice(option.price, product.name);
+                      return (
+                        <span
+                          key={option.quantity}
+                          className="rounded-full bg-[#F0FAF3] px-3 py-1.5 text-xs font-semibold text-[#1B4332]"
+                        >
+                          {option.quantity}: 
+                          {saleInfo.isOnSale ? (
+                            <>
+                              <span className="line-through text-red-500 mr-1 opacity-70">Rs. {saleInfo.originalPrice}</span>
+                              Rs. {saleInfo.price}
+                            </>
+                          ) : (
+                            <>Rs. {option.price}</>
+                          )}
+                        </span>
+                      );
+                    })}
                   </div>
 
                   <div className="mt-4 flex min-h-[2.75rem] flex-wrap content-center items-center gap-2">
@@ -237,15 +249,31 @@ export default function ProductsPage() {
                       Starting at
                     </p>
                     <p className="text-2xl font-extrabold text-[#1A2614]">
-                      Rs. {startingPrice}
+                      {(() => {
+                        const saleInfo = getChocolateSalePrice(startingPrice, product.name);
+                        if (saleInfo.isOnSale) {
+                          return (
+                            <>
+                              <span className="text-sm line-through text-red-500 mr-2 opacity-70">Rs. {saleInfo.originalPrice}</span>
+                              Rs. {saleInfo.price}
+                            </>
+                          );
+                        }
+                        return <>Rs. {startingPrice}</>;
+                      })()}
                     </p>
+                    {getChocolateSalePrice(startingPrice, product.name).isOnSale && (
+                      <div className="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                        {CHOCOLATE_SALE_BADGE}
+                      </div>
+                    )}
                   </div>
                   <ProductAddToCartButton
                     id={`${product.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${product.priceOptions.find(o => o.price === startingPrice)?.quantity.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "default"}`}
                     name={`${product.name} - ${product.priceOptions.find(o => o.price === startingPrice)?.quantity || "Default"}`}
-                    price={startingPrice}
+                    price={getChocolateSalePrice(startingPrice, product.name).price}
                     category={product.category}
-                    className="rounded-full bg-[#1B4332] px-5 text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
+                    className="rounded-full bg-[#1B4332] px-5 py-2 min-w-[120px] text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
                   />
                 </div>
               </article>

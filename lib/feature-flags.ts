@@ -1,0 +1,15 @@
+/**
+ * ─── BHAGI'S KITCHEN — FEATURE FLAGS ────────────────────────────────────────
+ *
+ * Flip a flag to `true` when you are ready to launch that category.
+ * Each flag is independent so categories can go live at different times.
+ *
+ * IMPORTANT: After changing a flag, restart the dev server
+ * (`npm run dev`) so Next.js picks up the new value.
+ */
+
+/** Non-Veg Pickles launch flag — keep false until stock is ready */
+export const SHOW_NON_VEG_PICKLES = true;
+
+/** Hair Oils launch flag — keep false until inventory is confirmed */
+export const SHOW_HAIR_OILS = false;

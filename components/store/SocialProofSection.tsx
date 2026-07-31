@@ -4,53 +4,62 @@
 import { motion } from "framer-motion";
 import { Instagram, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useEffect } from "react";
 
 // ── Placeholder data until Instagram Graph API is connected ──
 // Each item will eventually have: { id, mediaUrl, thumbnailUrl, permalink, caption }
 // Expected structure: { id, label, videoUrl }
+const R2_DOMAIN = "https://media.bhagiskitchen.in/reels";
+
 const placeholderReels = [
-  { id: "1", label: "Gongura Pickle", videoUrl: "" },
-  { id: "2", label: "Nellore Pappudi", videoUrl: "" },
-  { id: "3", label: "De Tan Soap", videoUrl: "" },
-  { id: "4", label: "Nannari Sharbath", videoUrl: "" },
-  { id: "5", label: "Skin Glow Oil", videoUrl: "" },
-  { id: "6", label: "Kunafa Chocolate", videoUrl: "" },
-  { id: "7", label: "Dry Fruit Laddu", videoUrl: "" },
-  { id: "8", label: "Hair Oil Special", videoUrl: "" },
-  { id: "9", label: "Summer Essentials", videoUrl: "" },
+  { id: "1", label: "Gongura Pickle", videoUrl: `${R2_DOMAIN}/gongura-pickle.mp4` },
+  { id: "2", label: "Nellore Pappudi", videoUrl: `${R2_DOMAIN}/nellore-pappudi.mp4` },
+  { id: "3", label: "De Tan Soap", videoUrl: `${R2_DOMAIN}/detan-soap.mp4` },
+  { id: "4", label: "Nannari Sharbath", videoUrl: `${R2_DOMAIN}/nannari-sharbath.mp4` },
+  { id: "5", label: "Skin Glow Oil", videoUrl: `${R2_DOMAIN}/skin-glow-oil.mp4` },
+  { id: "6", label: "Kunafa Chocolate", videoUrl: `${R2_DOMAIN}/kunafa-chocolate.mp4` },
+  { id: "7", label: "Dry Fruit Laddu", videoUrl: `${R2_DOMAIN}/dry-fruit-laddu.mp4` },
+  { id: "8", label: "Hair Oil Special", videoUrl: `${R2_DOMAIN}/hair-oil-special.mp4` },
+  { id: "9", label: "Summer Essentials", videoUrl: `${R2_DOMAIN}/summer-essentials.mp4` },
 ];
 
 export function SocialProofSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const checkScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
-  }, []);
+  // We render 3 copies to create a seamless infinite scroll loop
+  const extendedReels = [...placeholderReels, ...placeholderReels, ...placeholderReels];
 
   useEffect(() => {
+    // Start at the middle set so the user can scroll both left and right infinitely
+    if (scrollRef.current) {
+      const el = scrollRef.current;
+      el.scrollLeft = el.scrollWidth / 3;
+    }
+  }, []);
+
+  const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    checkScroll();
-    el.addEventListener("scroll", checkScroll, { passive: true });
-    window.addEventListener("resize", checkScroll);
-    return () => {
-      el.removeEventListener("scroll", checkScroll);
-      window.removeEventListener("resize", checkScroll);
-    };
-  }, [checkScroll]);
+
+    const thirdWidth = el.scrollWidth / 3;
+
+    // Teleport logic for seamless infinite manual scroll
+    if (el.scrollLeft > thirdWidth * 2 - 20) {
+      el.style.scrollBehavior = "auto";
+      el.scrollLeft -= thirdWidth;
+      el.style.scrollBehavior = "smooth";
+    } else if (el.scrollLeft < 20) {
+      el.style.scrollBehavior = "auto";
+      el.scrollLeft += thirdWidth;
+      el.style.scrollBehavior = "smooth";
+    }
+  };
 
   const scroll = (direction: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    // Scroll by the width of ~2 cards
     const cardWidth = el.querySelector("div")?.offsetWidth ?? 200;
-    const distance = cardWidth * 2 + 24; // 2 cards + gap
+    const distance = cardWidth * 2 + 24; 
     el.scrollBy({ left: direction === "left" ? -distance : distance, behavior: "smooth" });
   };
 
@@ -82,9 +91,7 @@ export function SocialProofSection() {
           <button
             type="button"
             onClick={() => scroll("left")}
-            className={`absolute -left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4E8DA] bg-white text-[#1B4332] shadow-lg transition-all hover:bg-[#F0FAF3] sm:-left-5 ${
-              canScrollLeft ? "opacity-100" : "pointer-events-none opacity-0"
-            }`}
+            className="absolute -left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4E8DA] bg-white text-[#1B4332] shadow-lg transition-all hover:bg-[#F0FAF3] sm:-left-5"
             aria-label="Scroll left"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -94,9 +101,7 @@ export function SocialProofSection() {
           <button
             type="button"
             onClick={() => scroll("right")}
-            className={`absolute -right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4E8DA] bg-white text-[#1B4332] shadow-lg transition-all hover:bg-[#F0FAF3] sm:-right-5 ${
-              canScrollRight ? "opacity-100" : "pointer-events-none opacity-0"
-            }`}
+            className="absolute -right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4E8DA] bg-white text-[#1B4332] shadow-lg transition-all hover:bg-[#F0FAF3] sm:-right-5"
             aria-label="Scroll right"
           >
             <ChevronRight className="h-5 w-5" />
@@ -105,14 +110,15 @@ export function SocialProofSection() {
           {/* Scroll container */}
           <div
             ref={scrollRef}
+            onScroll={handleScroll}
             className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-4 sm:gap-4"
           >
-            {placeholderReels.map((reel, idx) => (
+            {extendedReels.map((reel, idx) => (
               <motion.div
-                key={reel.id}
+                key={`${idx}-${reel.id}`}
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ delay: idx * 0.04, duration: 0.35 }}
+                transition={{ delay: (idx % 9) * 0.04, duration: 0.35 }}
                 viewport={{ once: true }}
                 className="group relative aspect-[9/16] w-[calc(50%-6px)] flex-shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl shadow-md transition-shadow hover:shadow-xl sm:w-[calc(50%-8px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-13px)]"
               >
@@ -160,8 +166,8 @@ export function SocialProofSection() {
           </div>
 
           {/* Fade edges */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-white to-transparent sm:w-16" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-white to-transparent sm:w-16" />
         </div>
 
         {/* ── CTA ── */}

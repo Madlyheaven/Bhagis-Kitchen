@@ -18,23 +18,27 @@ import { ZoneToggle } from "@/components/ui/zone-toggle";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food-cart";
 
+import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
+
+const ALL_CATEGORY_ITEMS = [
+  { label: "Ghee Sweets", flag: true },
+  { label: "Dry Fruit Snacks", flag: true },
+  { label: "Chocolates", flag: true },
+  { label: "Non Veg Pickles", flag: SHOW_NON_VEG_PICKLES },
+  { label: "Hair Oils", flag: SHOW_HAIR_OILS },
+];
+
 const storeNavLinks = [
-  { label: "Home", href: "/" },
+  { label: "Chocolates", href: "/products?q=chocolates" },
+  ...(SHOW_NON_VEG_PICKLES ? [{ label: "Non Veg Pickles", href: "/products?q=non veg pickle" }] : []),
+  { label: "Kids Special", href: "/products?q=kids" },
   { label: "All Products", href: "/products" },
   {
     label: "Shop by Category",
     href: "/products",
-    items: [
-      "Guilt Free Sweets",
-      "Dry Fruit Snacks",
-      "Chocolates",
-      "Non Veg Pickles",
-      "Hair Oils",
-    ],
+    items: ALL_CATEGORY_ITEMS.filter((i) => i.flag).map((i) => i.label),
   },
-  { label: "Kids Special", href: "/products?q=kids" },
-  { label: "Skin Care", href: "/products?q=skin" },
-  { label: "Hair Care", href: "/products?q=hair" },
+  // { label: "Skin Care", href: "/products?q=skin" },
 ];
 
 const foodNavLinks = [
@@ -54,11 +58,26 @@ export function Navbar() {
     cartCount,
     subtotal,
     isCartOpen,
+    isHydrated,
+    cartShakeTick,
     openCart,
     closeCart,
     removeItem,
     updateQuantity,
   } = useCart();
+
+  // ── Cart-icon shake: fires every time an item is added ───────────────────
+  const [isCartShaking, setIsCartShaking] = useState(false);
+  const shakeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (cartShakeTick === 0) return; // skip initial mount
+    setIsCartShaking(true);
+    if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
+    shakeTimeoutRef.current = setTimeout(() => setIsCartShaking(false), 600);
+    return () => {
+      if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
+    };
+  }, [cartShakeTick]);
   const { totalCount: foodCartCount } = useFoodCart();
 
   const [query, setQuery] = useState("");
@@ -94,7 +113,7 @@ export function Navbar() {
     event.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
-    
+
     if (isRedZone && pathname === "/") {
       window.dispatchEvent(new CustomEvent("foodzone-search", { detail: trimmed }));
       window.scrollTo({ top: 400, behavior: "smooth" });
@@ -106,83 +125,83 @@ export function Navbar() {
   // ── Theme tokens ──────────────────────────────────────────────────────────
   // Green (store) theme
   const g = {
-    headerBg:     "bg-white",
+    headerBg: "bg-white",
     headerShadow: "shadow-[0_2px_20px_rgba(0,0,0,0.07)]",
-    logoBg:       "from-[#1B4332] to-[#40916C]",
-    logoText:     "text-[#1B4332]",
-    logoSub:      "text-[#7A9580]",
-    menuBtn:      "border-[#D4E8DA] bg-[#FFFDF7] text-[#1B4332]",
-    navText:      "text-[#1A2614]",
-    navHover:     "hover:bg-[#D8F3DC] hover:text-[#1B4332]",
-    navActive:    "bg-[#D8F3DC] text-[#1B4332]",
-    chevron:      "text-[#7A9580]",
-    dropdownBg:   "border-[#D4E8DA] bg-white text-[#3D5240]",
-    dropdownHover:"hover:bg-[#F0FAF3] hover:text-[#1B4332]",
+    logoBg: "from-[#1B4332] to-[#40916C]",
+    logoText: "text-[#1B4332]",
+    logoSub: "text-[#7A9580]",
+    menuBtn: "border-[#D4E8DA] bg-[#FFFDF7] text-[#1B4332]",
+    navText: "text-[#1A2614]",
+    navHover: "hover:bg-[#D8F3DC] hover:text-[#1B4332]",
+    navActive: "bg-[#D8F3DC] text-[#1B4332]",
+    chevron: "text-[#7A9580]",
+    dropdownBg: "border-[#D4E8DA] bg-white text-[#3D5240]",
+    dropdownHover: "hover:bg-[#F0FAF3] hover:text-[#1B4332]",
     searchBorder: "border-[#D4E8DA] bg-[#F9F5ED] text-[#7A9580]",
-    searchInput:  "text-[#1A2614] placeholder:text-[#7A9580]",
-    searchGo:     "text-[#2D6A4F]",
-    downloadBtn:  "border-[#D4E8DA] text-[#1B4332]",
-    cartBtn:      "bg-[#1B4332]",
-    cartBadge:    "bg-[#E07B00]",
+    searchInput: "text-[#1A2614] placeholder:text-[#7A9580]",
+    searchGo: "text-[#2D6A4F]",
+    downloadBtn: "border-[#D4E8DA] text-[#1B4332]",
+    cartBtn: "bg-[#1B4332]",
+    cartBadge: "bg-[#E07B00]",
     // mobile drawer
-    drawerBg:     "bg-white",
+    drawerBg: "bg-white",
     drawerBorder: "border-[#EEF4EF]",
     drawerItemBg: "border-[#E6EFE8] bg-[#FFFDF7]",
-    drawerItemText:"text-[#1A2614]",
-    drawerItemHover:"hover:border-[#74C69D] hover:text-[#1B4332]",
+    drawerItemText: "text-[#1A2614]",
+    drawerItemHover: "hover:border-[#74C69D] hover:text-[#1B4332]",
     drawerSubText: "text-[#35533B]",
-    drawerSubHover:"hover:bg-[#F0FAF3] hover:text-[#1B4332]",
-    drawerToggleText:"text-[#7A9580]",
-    drawerCloseBtn:"border-[#D4E8DA] text-[#1B4332]",
-    searchBarBg:  "border-[#D4E8DA] bg-[#F9F5ED]",
-    searchBarInput:"text-[#1A2614] placeholder:text-[#7A9580]",
-    searchBarBtn:  "bg-[#1B4332]",
+    drawerSubHover: "hover:bg-[#F0FAF3] hover:text-[#1B4332]",
+    drawerToggleText: "text-[#7A9580]",
+    drawerCloseBtn: "border-[#D4E8DA] text-[#1B4332]",
+    searchBarBg: "border-[#D4E8DA] bg-[#F9F5ED]",
+    searchBarInput: "text-[#1A2614] placeholder:text-[#7A9580]",
+    searchBarBtn: "bg-[#1B4332]",
     mobileSearchIcon: "border-[#D4E8DA] bg-[#F9F5ED] text-[#1B4332]",
     mobileDownloadIcon: "border-[#D4E8DA] bg-white text-[#1B4332]",
-    overlay:      "bg-black/35",
+    overlay: "bg-black/35",
   };
 
   // Red (food) theme
   const r = {
-    headerBg:     "bg-[#1A0000]",
+    headerBg: "bg-[#1A0000]",
     headerShadow: "shadow-[0_2px_24px_rgba(226,55,68,0.25)]",
-    logoBg:       "from-[#C41E2E] to-[#FF6B35]",
-    logoText:     "text-white",
-    logoSub:      "text-[#FF9999]",
-    menuBtn:      "border-[#4A0010] bg-[#2A0008] text-white",
-    navText:      "text-white/90",
-    navHover:     "hover:bg-white/10 hover:text-white",
-    navActive:    "bg-white/10 text-white",
-    chevron:      "text-[#FF9999]",
-    dropdownBg:   "border-[#4A0010] bg-[#1A0000] text-white/80",
-    dropdownHover:"hover:bg-white/10 hover:text-white",
+    logoBg: "from-[#C41E2E] to-[#FF6B35]",
+    logoText: "text-white",
+    logoSub: "text-[#FF9999]",
+    menuBtn: "border-[#4A0010] bg-[#2A0008] text-white",
+    navText: "text-white/90",
+    navHover: "hover:bg-white/10 hover:text-white",
+    navActive: "bg-white/10 text-white",
+    chevron: "text-[#FF9999]",
+    dropdownBg: "border-[#4A0010] bg-[#1A0000] text-white/80",
+    dropdownHover: "hover:bg-white/10 hover:text-white",
     searchBorder: "border-[#4A0010] bg-[#2A0008] text-[#FF9999]",
-    searchInput:  "text-white placeholder:text-[#FF9999]/60",
-    searchGo:     "text-[#FF6B35]",
-    downloadBtn:  "border-[#4A0010] text-white/80",
-    cartBtn:      "bg-[#C41E2E]",
-    cartBadge:    "bg-[#FF6B35]",
+    searchInput: "text-white placeholder:text-[#FF9999]/60",
+    searchGo: "text-[#FF6B35]",
+    downloadBtn: "border-[#4A0010] text-white/80",
+    cartBtn: "bg-[#C41E2E]",
+    cartBadge: "bg-[#FF6B35]",
     // mobile drawer
-    drawerBg:     "bg-[#120000]",
+    drawerBg: "bg-[#120000]",
     drawerBorder: "border-[#3A0008]",
     drawerItemBg: "border-[#3A0008] bg-[#1A0000]",
-    drawerItemText:"text-white/90",
-    drawerItemHover:"hover:border-[#E23744] hover:text-white",
+    drawerItemText: "text-white/90",
+    drawerItemHover: "hover:border-[#E23744] hover:text-white",
     drawerSubText: "text-[#FF9999]",
-    drawerSubHover:"hover:bg-white/10 hover:text-white",
-    drawerToggleText:"text-[#FF9999]",
-    drawerCloseBtn:"border-[#4A0010] text-white",
-    searchBarBg:  "border-[#4A0010] bg-[#2A0008]",
-    searchBarInput:"text-white placeholder:text-[#FF9999]/60",
-    searchBarBtn:  "bg-[#C41E2E]",
+    drawerSubHover: "hover:bg-white/10 hover:text-white",
+    drawerToggleText: "text-[#FF9999]",
+    drawerCloseBtn: "border-[#4A0010] text-white",
+    searchBarBg: "border-[#4A0010] bg-[#2A0008]",
+    searchBarInput: "text-white placeholder:text-[#FF9999]/60",
+    searchBarBtn: "bg-[#C41E2E]",
     mobileSearchIcon: "border-[#4A0010] bg-[#2A0008] text-white",
     mobileDownloadIcon: "border-[#4A0010] bg-[#1A0000] text-white",
-    overlay:      "bg-black/60",
+    overlay: "bg-black/60",
   };
 
   const t = isRedZone ? r : g;
-  const menuPdfHref = isRedZone 
-    ? "/downloads/Pulavs-and-Curries.pdf" 
+  const menuPdfHref = isRedZone
+    ? "/downloads/Pulavs-and-Curries.pdf"
     : "/downloads/Ghee-Sweets-Chocolates.pdf";
 
   return (
@@ -212,7 +231,7 @@ export function Navbar() {
                   Bhagi&apos;s Kitchen
                 </span>
                 <span className={`block truncate text-[9px] uppercase tracking-[0.16em] transition-colors duration-300 ${t.logoSub}`}>
-                  {isRedZone ? "Fresh Food · Order Now" : "Homestyle Food & Care"}
+                  {isRedZone ? "Ready to Eat · Order Now" : "Shelf Collection · Shop Now"}
                 </span>
               </div>
             </Link>
@@ -287,25 +306,25 @@ export function Navbar() {
 
               {/* Search */}
               <form
-                  onSubmit={handleSearchSubmit}
-                  className={`flex items-center rounded-full border px-3 py-1.5 text-xs transition-colors ${t.searchBorder}`}
+                onSubmit={handleSearchSubmit}
+                className={`flex items-center rounded-full border px-3 py-1.5 text-xs transition-colors ${t.searchBorder}`}
+              >
+                <Search className="mr-1.5 h-3.5 w-3.5" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search products..."
+                  className={`w-24 border-none bg-transparent text-[11px] outline-none ${t.searchInput}`}
+                />
+                <button
+                  type="submit"
+                  disabled={!query.trim()}
+                  className={`ml-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${t.searchGo}`}
                 >
-                  <Search className="mr-1.5 h-3.5 w-3.5" />
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search products..."
-                    className={`w-36 border-none bg-transparent text-[11px] outline-none ${t.searchInput}`}
-                  />
-                  <button
-                    type="submit"
-                    disabled={!query.trim()}
-                    className={`ml-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${t.searchGo}`}
-                  >
-                    Go
-                  </button>
-                </form>
+                  Go
+                </button>
+              </form>
 
               <a
                 href={menuPdfHref}
@@ -324,7 +343,7 @@ export function Navbar() {
                   className="relative inline-flex items-center gap-1 rounded-full bg-[#C41E2E] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#a31524]"
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
-                  <span>Food Cart</span>
+                  <span>Cart</span>
                   {foodCartCount > 0 && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF6B35] px-1 text-[9px] font-extrabold text-white">
                       {foodCartCount}
@@ -338,11 +357,16 @@ export function Navbar() {
                     onClick={() => openCart()}
                     className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold text-white transition-colors ${t.cartBtn}`}
                   >
-                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <ShoppingBag
+                      className={`h-3.5 w-3.5 transition-transform ${isCartShaking ? "animate-cart-shake" : ""
+                        }`}
+                    />
                     <span>Cart</span>
-                    <span className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}>
-                      {cartCount}
-                    </span>
+                    {isHydrated && cartCount > 0 && (
+                      <span className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}>
+                        {cartCount}
+                      </span>
+                    )}
                   </button>
                 )
               )}
@@ -350,17 +374,17 @@ export function Navbar() {
 
             {/* Mobile right actions */}
             <div className="ml-auto flex items-center gap-2 xl:hidden">
-                <Link
-                  href="#"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setSearchOpen((open) => !open);
-                  }}
-                  className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${t.mobileSearchIcon}`}
-                  aria-label="Search products"
-                >
-                  <Search className="h-4 w-4" />
-                </Link>
+              <Link
+                href="#"
+                onClick={(event) => {
+                  event.preventDefault();
+                  setSearchOpen((open) => !open);
+                }}
+                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${t.mobileSearchIcon}`}
+                aria-label="Search products"
+              >
+                <Search className="h-4 w-4" />
+              </Link>
 
               <a
                 href={menuPdfHref}
@@ -390,11 +414,16 @@ export function Navbar() {
                     onClick={() => openCart()}
                     className={`relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold text-white transition-colors ${t.cartBtn}`}
                   >
-                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <ShoppingBag
+                      className={`h-3.5 w-3.5 transition-transform ${isCartShaking ? "animate-cart-shake" : ""
+                        }`}
+                    />
                     <span>Cart</span>
-                    <span className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}>
-                      {cartCount}
-                    </span>
+                    {isHydrated && cartCount > 0 && (
+                      <span className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}>
+                        {cartCount}
+                      </span>
+                    )}
                   </button>
                 )
               )}
@@ -451,7 +480,7 @@ export function Navbar() {
                 Bhagi&apos;s Kitchen
               </span>
               <span className={`text-[9px] uppercase tracking-[0.16em] ${t.logoSub}`}>
-                {isRedZone ? "Fresh Food · Order Now" : "Homestyle Food & Care"}
+                {isRedZone ? "Ready to Eat · Order Now" : "Shelf Collection · Shop Now"}
               </span>
             </div>
           </div>
