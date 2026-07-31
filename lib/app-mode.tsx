@@ -21,7 +21,10 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("bhagi-app-mode") as AppMode | null;
+      // Use sessionStorage so every new tab/window always opens on
+      // Shelf Collection (green). The toggle only persists within the
+      // current browser session.
+      const saved = sessionStorage.getItem("bhagi-app-mode") as AppMode | null;
       if (saved === "red" || saved === "green") {
         setModeState(saved);
       }
@@ -33,7 +36,7 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
   const setMode = (newMode: AppMode) => {
     setModeState(newMode);
     try {
-      localStorage.setItem("bhagi-app-mode", newMode);
+      sessionStorage.setItem("bhagi-app-mode", newMode);
     } catch {
       // ignore storage errors
     }

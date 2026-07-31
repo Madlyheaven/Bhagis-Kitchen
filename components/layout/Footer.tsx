@@ -6,7 +6,7 @@ import { useAppMode } from "@/lib/app-mode";
 const whatsappNumber =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX";
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I need help with my order")}`;
-const foodWhatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to place a fresh food order 🍛")}`;
+const foodWhatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to place a Ready to Eat order 🍛")}`;
 
 export function Footer() {
   const { isRedZone } = useAppMode();
@@ -18,7 +18,7 @@ export function Footer() {
   return <StoreFooter />;
 }
 
-// ─── Fresh Food Footer ────────────────────────────────────────────────────────
+// ─── Ready to Eat Footer ────────────────────────────────────────────────────────
 function FoodFooter() {
   return (
     <footer className="bg-[#0D0000] text-[13px] text-white/80">
@@ -119,7 +119,7 @@ function FoodFooter() {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-white/50 md:flex-row md:justify-between">
-          <p>All Rights Reserved © 2026, Bhagi&apos;s Kitchen · Fresh Food</p>
+          <p>All Rights Reserved © 2026, Bhagi&apos;s Kitchen · Ready to Eat</p>
           <div className="flex items-center gap-2">
             <span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-semibold">
               🔴 SAME DAY
@@ -201,8 +201,8 @@ function StoreFooter() {
           </h4>
           <FooterLink href="/products">All Products</FooterLink>
           <FooterLink href="/products?q=kids">Kids Special</FooterLink>
-          <FooterLink href="/products?q=hair">Hair Care</FooterLink>
-          <FooterLink href="/products?q=skin">Skin Care</FooterLink>
+          {/* <FooterLink href="/products?q=hair">Hair Care</FooterLink> */}
+          {/* <FooterLink href="/products?q=skin">Skin Care</FooterLink> */}
         </div>
 
         <div>

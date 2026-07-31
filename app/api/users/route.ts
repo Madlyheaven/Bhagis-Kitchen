@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { users } from "@/drizzle/schema";
 
 const createUserSchema = z.object({
@@ -11,6 +11,12 @@ const createUserSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+
+  const d1 = (req as any).cf?.env?.DB as any | undefined;
+  if (!d1) {
+    return NextResponse.json({ error: "Database not available." }, { status: 503 });
+  }
+
   const body = await req.json();
   const parsed = createUserSchema.safeParse(body);
 
@@ -22,14 +28,15 @@ export async function POST(req: NextRequest) {
   }
 
   const { email, name, phone } = parsed.data;
+  const db = getDb(d1);
 
-  // TODO: hash password, apply Arcjet, rate limiting, CSRF
+  // TODO: hash password, apply rate limiting, CSRF (Phase 2)
   await db.insert(users).values({
     email,
-    name,
+    firstName: name.split(" ")[0],
+    lastName: name.split(" ").slice(1).join(" ") || "",
     phone,
   });
 
   return NextResponse.json({ ok: true });
 }
-

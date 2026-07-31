@@ -1,45 +1,14 @@
-import { Lucia, TimeSpan } from "lucia";
-import { DrizzlePostgreSQLAdapter } from "@lucia-auth/adapter-drizzle";
-import type { Session, User } from "lucia";
-import { db } from "./db";
-import { users, sessions } from "../drizzle/schema";
+// ─── lib/auth.ts ─────────────────────────────────────────────────────────────
+// Auth is deferred to Phase 2.
+// This stub is here so any future imports of this file don't crash the build.
+// When ready, replace with @lucia-auth/adapter-drizzle SQLite adapter.
 
-const adapter = new DrizzlePostgreSQLAdapter(db, sessions as any, users as any);
+export type Auth = unknown;
+export type AuthSession = unknown;
+export type AuthUser = unknown;
 
-export const lucia = new Lucia(adapter, {
-  sessionExpiresIn: new TimeSpan(30, "d"),
-  getSessionAttributes: (attributes) => {
-    return {
-      expiresAt: attributes.expiresAt,
-    };
-  },
-  getUserAttributes: (attributes) => {
-    return {
-      email: attributes.email,
-      name: attributes.name,
-      role: attributes.role,
-      phone: attributes.phone,
-    };
-  },
-});
-
-export type Auth = typeof lucia;
-export type AuthSession = Session;
-export type AuthUser = User;
-
-declare module "lucia" {
-  interface Register {
-    Lucia: typeof lucia;
-    UserId: number;
-    DatabaseSessionAttributes: {
-      expiresAt: Date;
-    };
-    DatabaseUserAttributes: {
-      email: string;
-      name: string | null;
-      role: string;
-      phone: string | null;
-    };
-  }
-}
-
+export const lucia = null as unknown as {
+  createSession: (...args: any[]) => Promise<any>;
+  validateSession: (...args: any[]) => Promise<any>;
+  invalidateSession: (...args: any[]) => Promise<void>;
+};

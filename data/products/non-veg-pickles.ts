@@ -5,9 +5,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Chicken Bone Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 239 },
-      { quantity: "500g", price: 459 },
-      { quantity: "1kg", price: 899 },
+      { quantity: "250g", price: 269 },
+      { quantity: "500g", price: 499 },
+      { quantity: "1kg", price: 969 },
     ],
     description:
       "Chicken Bone Pickle is a bold Andhra-style non-veg pickle made with bone-in chicken pieces, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It delivers a rich, spicy, and deeply savory taste that pairs beautifully with hot rice, rotis, and simple meals.",
@@ -47,9 +47,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 299 },
-      { quantity: "500g", price: 589 },
-      { quantity: "1kg", price: 1169 },
+      { quantity: "250g", price: 339 },
+      { quantity: "500g", price: 659 },
+      { quantity: "1kg", price: 1279 },
     ],
     description:
       "Chicken Boneless Pickle is made with boneless chicken cubes blended with ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It has a rich spicy taste and smooth boneless texture, making it easy to enjoy with everyday meals.",
@@ -89,9 +89,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 349 },
-      { quantity: "500g", price: 669 },
-      { quantity: "1kg", price: 1299 },
+      { quantity: "250g", price: 379 },
+      { quantity: "500g", price: 719 },
+      { quantity: "1kg", price: 1399 },
     ],
     description:
       "Gongura Chicken Pickle (Boneless) blends boneless chicken pieces with gongura leaves, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, garlic cloves, mustard seeds, curry leaves, and groundnut oil. The result is a tangy, spicy, and richly savory pickle with the unmistakable punch of gongura.",
@@ -127,53 +127,12 @@ export const nonVegPickles: ProductContentEntry[] = [
       "Store refrigerated in a tightly sealed container after opening. Always use a dry spoon and keep away from moisture for better shelf life.",
   },
   {
-    name: "Mutton Bone Pickle",
-    category: "Non Veg Pickles",
-    priceOptions: [
-      { quantity: "250g", price: 449 },
-      { quantity: "500g", price: 899 },
-      { quantity: "1kg", price: 1799 },
-    ],
-    description:
-      "Mutton Bone Pickle is a rich and robust pickle made with mutton pieces with bone, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It is deeply savory, spicy, and full of homestyle pickle character.",
-    healthBenefits: [
-      "Bone-in mutton gives the pickle a hearty and traditional feel.",
-      "Strong spice ingredients create a bold Andhra-style flavor profile.",
-      "Lemon juice helps balance the richness with brightness.",
-      "Garlic, mustard, and curry leaves add depth to the masala.",
-      "A rich side accompaniment for festive or comforting meals.",
-    ],
-    howToUse: [
-      "Serve a small amount with hot rice or chapati.",
-      "Can be enjoyed with curd rice or plain dal rice as a side.",
-      "Best mixed well before serving for even masala coverage.",
-    ],
-    ingredients: [
-      "Mutton Pieces with Bone",
-      "Ginger Garlic Paste",
-      "Red Chili Powder",
-      "Mustard Powder",
-      "Menthi Powder",
-      "Turmeric Powder",
-      "Coriander Powder",
-      "Cumin Powder",
-      "Salt",
-      "Lemon Juice",
-      "Curry Leaves",
-      "Garlic Cloves",
-      "Mustard Seeds",
-      "Groundnut Oil",
-    ],
-    storageInformation:
-      "Store in an airtight container and refrigerate after opening. Use only a dry spoon and ensure the pickle remains properly covered for freshness.",
-  },
-  {
     name: "Mutton Boneless Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
       { quantity: "250g", price: 499 },
-      { quantity: "500g", price: 949 },
-      { quantity: "1kg", price: 1899 },
+      { quantity: "500g", price: 989 },
+      { quantity: "1kg", price: 1969 },
     ],
     description:
       "Mutton Boneless Pickle is prepared with boneless mutton cubes, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It offers a rich, meaty, and spicy pickle experience with the ease of boneless pieces.",
@@ -214,7 +173,7 @@ export const nonVegPickles: ProductContentEntry[] = [
     priceOptions: [
       { quantity: "250g", price: 559 },
       { quantity: "500g", price: 1059 },
-      { quantity: "1kg", price: 1999 },
+      { quantity: "1kg", price: 2099 },
     ],
     description:
       "Gongura Mutton Pickle (Boneless) combines boneless mutton pieces with gongura leaves, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, garlic cloves, mustard seeds, curry leaves, and groundnut oil. It is tangy, bold, and richly spiced, with the unmistakable sour warmth of gongura.",
@@ -253,9 +212,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Prawns Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 399 },
-      { quantity: "500g", price: 759 },
-      { quantity: "1kg", price: 1499 },
+      { quantity: "250g", price: 429 },
+      { quantity: "500g", price: 829 },
+      { quantity: "1kg", price: 1629 },
     ],
     description:
       "Prawns Pickle is a spicy coastal-style pickle made with prawns, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It has a bold seafood flavor wrapped in a rich Andhra-style masala.",
@@ -295,9 +254,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 419 },
-      { quantity: "500g", price: 799 },
-      { quantity: "1kg", price: 1549 },
+      { quantity: "250g", price: 459 },
+      { quantity: "500g", price: 899 },
+      { quantity: "1kg", price: 1779 },
     ],
     description:
       "Gongura Prawns Pickle blends prawns with gongura leaves, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, garlic cloves, mustard seeds, curry leaves, and groundnut oil. It is tangy, spicy, and coastal in character, making it a vibrant pickle for rice lovers.",

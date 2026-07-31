@@ -1,49 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
-import { buildWhatsAppCheckoutUrl } from "@/lib/whatsapp";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, X, Tag, Truck, Info } from "lucide-react";
+import {
+  calculateShipping,
+  applyShippingCoupon,
+  ALL_COUPONS,
+  FREE_SHIPPING_THRESHOLD,
+  getShippingTier,
+} from "@/lib/shipping-fees";
+
+// ── Razorpay global type ──────────────────────────────────────────────────────
+declare global {
+  interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Razorpay: any;
+  }
+}
 
 const INDIAN_STATES = [
-  "Andaman and Nicobar Islands",
-  "Andhra Pradesh",
-  "Arunachal Pradesh",
-  "Assam",
-  "Bihar",
-  "Chandigarh",
-  "Chhattisgarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi",
-  "Goa",
-  "Gujarat",
-  "Haryana",
-  "Himachal Pradesh",
-  "Jammu and Kashmir",
-  "Jharkhand",
-  "Karnataka",
-  "Kerala",
-  "Ladakh",
-  "Lakshadweep",
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Manipur",
-  "Meghalaya",
-  "Mizoram",
-  "Nagaland",
-  "Odisha",
-  "Puducherry",
-  "Punjab",
-  "Rajasthan",
-  "Sikkim",
-  "Tamil Nadu",
-  "Telangana",
-  "Tripura",
-  "Uttar Pradesh",
-  "Uttarakhand",
-  "West Bengal",
+  "Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam",
+  "Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir",
+  "Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh",
+  "Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry",
+  "Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura",
+  "Uttar Pradesh","Uttarakhand","West Bengal",
 ];
 
 const CHECKOUT_FORM_STORAGE_KEY = "bhagis_checkout_form";
@@ -53,140 +39,149 @@ const defaultCheckoutForm = {
   mobile: "",
   addressLine1: "",
   addressLine2: "",
+  city: "",
   pincode: "",
   state: "",
 };
-
 type CheckoutForm = typeof defaultCheckoutForm;
 
 function getStoredCheckoutForm(): CheckoutForm {
-  if (typeof window === "undefined") {
-    return defaultCheckoutForm;
-  }
-
+  if (typeof window === "undefined") return defaultCheckoutForm;
   try {
-    const storedForm = window.localStorage.getItem(CHECKOUT_FORM_STORAGE_KEY);
-    return storedForm
-      ? { ...defaultCheckoutForm, ...JSON.parse(storedForm) }
-      : defaultCheckoutForm;
+    const stored = window.localStorage.getItem(CHECKOUT_FORM_STORAGE_KEY);
+    return stored ? { ...defaultCheckoutForm, ...JSON.parse(stored) } : defaultCheckoutForm;
   } catch {
     return defaultCheckoutForm;
   }
 }
 
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window !== "undefined" && window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function CheckoutPage() {
+  const router = useRouter();
   const { items, subtotal, updateQuantity } = useCart();
+
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [isCouponModalOpen, setIsCouponModalOpen] = useState(false);
   const [couponMessage, setCouponMessage] = useState({ type: "", text: "" });
+  const [isCouponModalOpen, setIsCouponModalOpen] = useState(false);
+  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
+  const [successOverlayMessage, setSuccessOverlayMessage] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({
-    name: "",
-    mobile: "",
-    addressLine1: "",
-    pincode: "",
-    state: "",
+    name: "", mobile: "", addressLine1: "", pincode: "", state: "",
   });
+  // Always start empty to match SSR; hydrate from localStorage after mount
+  const [formData, setFormData] = useState<CheckoutForm>(defaultCheckoutForm);
 
-  const [formData, setFormData] = useState(getStoredCheckoutForm);
+  useEffect(() => {
+    setFormData(getStoredCheckoutForm());
+  }, []);
 
-  const discount = useMemo(() => {
-    if (appliedCoupon === "WELCOME10" && subtotal >= 1299) {
-      return subtotal * 0.1;
-    }
-    return 0;
-  }, [appliedCoupon, subtotal]);
+  // ── Shipping calculation ──────────────────────────────────────────────────
+  const shippingInfo = useMemo(
+    () => calculateShipping(subtotal, appliedCoupon),
+    [subtotal, appliedCoupon]
+  );
 
-  const shippingInfo = useMemo(() => {
-    if (subtotal === 0) return { fee: 0, original: null };
-    if (subtotal <= 499) return { fee: 49, original: null };
-    if (subtotal <= 898) return { fee: 79, original: null };
-    return { fee: 0, original: 79 };
-  }, [subtotal]);
+  const grandTotal = useMemo(
+    () => Math.ceil(subtotal + shippingInfo.fee),
+    [subtotal, shippingInfo.fee]
+  );
 
-  const finalTotal = Math.ceil(subtotal - discount + shippingInfo.fee);
-  const finalDiscount = Math.ceil(discount);
-
-  const handleApplyCoupon = () => {
+  // ── Coupon handlers ───────────────────────────────────────────────────────
+  const handleApplyCoupon = useCallback((codeToApply?: string | React.MouseEvent) => {
     setCouponMessage({ type: "", text: "" });
-    const code = couponCode.trim().toUpperCase();
+    const rawCode = typeof codeToApply === "string" ? codeToApply : couponCode;
+    const code = rawCode.trim().toUpperCase();
     if (!code) return;
 
-    if (code === "WELCOME10") {
-      if (subtotal >= 1299) {
-        setAppliedCoupon("WELCOME10");
-        setCouponMessage({ type: "success", text: "Coupon applied! 10% discount added." });
-      } else {
-        setCouponMessage({ type: "error", text: "Cart value must be Rs. 1299 or more to use this coupon." });
+    const result = applyShippingCoupon(code, subtotal);
+    if (result.success) {
+      setAppliedCoupon(code);
+      if (typeof codeToApply === "string") {
+        setCouponCode(code);
       }
+      setCouponMessage({ type: "success", text: result.message });
+      setSuccessOverlayMessage(result.message);
+      setShowSuccessOverlay(true);
+      setTimeout(() => setShowSuccessOverlay(false), 4000); // Overlay stays open for 4 seconds
     } else {
-      setCouponMessage({ type: "error", text: "Invalid coupon code." });
+      setCouponMessage({ type: "error", text: result.message });
     }
-  };
+  }, [couponCode, subtotal]);
 
-  const handleRemoveCoupon = () => {
+  const handleRemoveCoupon = useCallback(() => {
     setAppliedCoupon(null);
     setCouponCode("");
     setCouponMessage({ type: "", text: "" });
-  };
+  }, []);
 
-  const validateField = (name: string, value: string) => {
+  // ── Form handlers ─────────────────────────────────────────────────────────
+  const validateField = useCallback((name: string, value: string) => {
     let error = "";
     if (name === "name" && !value) error = "Name is required.";
     else if (name === "mobile") {
       if (!value) error = "Mobile number is required.";
       else if (value.length !== 10) error = "Must be exactly 10 digits.";
-    }
-    else if (name === "addressLine1" && !value) error = "Address is required.";
+    } else if (name === "addressLine1" && !value) error = "Address is required.";
     else if (name === "pincode") {
       if (!value) error = "Pincode is required.";
       else if (value.length !== 6) error = "Must be exactly 6 digits.";
-    }
-    else if (name === "state" && !value) error = "State is required.";
-
+    } else if (name === "state" && !value) error = "State is required.";
     setFormErrors((prev) => ({ ...prev, [name]: error }));
-  };
+  }, []);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    let newValue = value;
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      const { name, value } = e.target;
+      let newValue = value;
+      if (name === "name") newValue = value.replace(/[^A-Za-z\s.]/g, "").slice(0, 50);
+      else if (name === "mobile") newValue = value.replace(/\D/g, "").slice(0, 10);
+      else if (name === "addressLine1" || name === "addressLine2")
+        newValue = value.replace(/[^A-Za-z0-9\s.,\-/#]/g, "").slice(0, 70);
+      else if (name === "pincode") newValue = value.replace(/\D/g, "").slice(0, 6);
+      else if (name === "city") newValue = value.replace(/[^A-Za-z\s]/g, "").slice(0, 40);
 
-    if (name === "name") {
-      newValue = value.replace(/[^A-Za-z\s.]/g, "").slice(0, 50);
-    } else if (name === "mobile") {
-      newValue = value.replace(/\D/g, "").slice(0, 10);
-    } else if (name === "addressLine1" || name === "addressLine2") {
-      newValue = value.replace(/[^A-Za-z0-9\s.,\-/#]/g, "").slice(0, 70);
-    } else if (name === "pincode") {
-      newValue = value.replace(/\D/g, "").slice(0, 6);
-    }
-
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: newValue };
-      window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
-
-    if (formErrors[name]) {
-      setFormErrors((prev) => ({ ...prev, [name]: "" }));
-    }
-  };
-
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    const trimmedValue = value.trim();
-
-    if (trimmedValue !== value) {
       setFormData((prev) => {
-        const updated = { ...prev, [name]: trimmedValue };
+        const updated = { ...prev, [name]: newValue };
         window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
         return updated;
       });
-    }
+      if (formErrors[name]) setFormErrors((prev) => ({ ...prev, [name]: "" }));
+    },
+    [formErrors]
+  );
 
-    validateField(name, trimmedValue);
-  };
+  const handleBlur = useCallback(
+    (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+      const { name, value } = e.target;
+      const trimmed = value.trim();
+      if (trimmed !== value) {
+        setFormData((prev) => {
+          const updated = { ...prev, [name]: trimmed };
+          window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
+          return updated;
+        });
+      }
+      validateField(name, trimmed);
+    },
+    [validateField]
+  );
 
   const isFormValid =
     formData.name.trim() !== "" &&
@@ -194,45 +189,160 @@ export default function CheckoutPage() {
     formData.addressLine1.trim() !== "" &&
     formData.pincode.trim().length === 6 &&
     formData.state !== "" &&
-    Object.values(formErrors).every((err) => err === "");
+    Object.values(formErrors).every((e) => e === "");
 
-  const handleCheckout = () => {
-    if (!isFormValid) return;
+  // ── Razorpay payment flow ─────────────────────────────────────────────────
+  const handlePayNow = useCallback(async () => {
+    if (!isFormValid || items.length === 0 || isProcessing) return;
+    setPaymentError(null);
+    setIsProcessing(true);
 
-    let cartText = "";
-    items.forEach((item, index) => {
-      // In product catalog, we have modified the item name to include variant.
-      // So no need to append the variant manually, just use item.name.
-      cartText += `${index + 1}. ${item.name} (${item.category || "General"})\n   Qty: ${item.quantity} x Rs. ${item.price} = Rs. ${item.quantity * item.price}\n`;
-    });
-    const shippingText = shippingInfo.fee === 0 ? "Free" : `Rs. ${shippingInfo.fee}`;
+    try {
+      // 1. Load Razorpay SDK
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        setPaymentError("Could not load payment gateway. Please check your connection.");
+        setIsProcessing(false);
+        return;
+      }
 
-    if (finalDiscount > 0) {
-      cartText += `\n*Subtotal:* Rs. ${subtotal}\n*Discount (${appliedCoupon}):* -Rs. ${finalDiscount}\n*Shipping:* ${shippingText}\n*Total Amount:* Rs. ${finalTotal}`;
-    } else {
-      cartText += `\n*Subtotal:* Rs. ${subtotal}\n*Shipping:* ${shippingText}\n*Total Amount:* Rs. ${finalTotal}`;
+      // 2. Create order on server
+      const createRes = await fetch("/api/orders/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: {
+            name: formData.name,
+            phone: formData.mobile,
+            addressLine1: formData.addressLine1,
+            addressLine2: formData.addressLine2,
+            city: formData.city,
+            pincode: formData.pincode,
+            state: formData.state,
+          },
+          items: items.map((i) => ({
+            id: i.id,
+            name: i.name,
+            price: i.price,
+            quantity: i.quantity,
+            category: i.category,
+          })),
+          couponCode: appliedCoupon ?? null,
+        }),
+      });
+
+      const createData = await createRes.json();
+      if (!createRes.ok) {
+        setPaymentError(createData.error ?? "Failed to create order.");
+        setIsProcessing(false);
+        return;
+      }
+
+      const { orderId, razorpayOrderId, amount, currency, keyId } = createData;
+
+      // 3. Open Razorpay modal
+      const rzp = new window.Razorpay({
+        key: keyId,
+        amount,
+        currency,
+        name: "Bhagi's Kitchen",
+        description: "Homestyle Goodness",
+        order_id: razorpayOrderId,
+        prefill: {
+          name: formData.name,
+          contact: `+91${formData.mobile}`,
+        },
+        theme: { color: "#1B4332" },
+        modal: {
+          ondismiss: () => {
+            setIsProcessing(false);
+          },
+        },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          // 4. Verify payment on server
+          const verifyRes = await fetch("/api/orders/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+              orderId,
+            }),
+          });
+
+          const verifyData = await verifyRes.json();
+          if (!verifyRes.ok) {
+            setPaymentError(verifyData.error ?? "Payment verification failed.");
+            setIsProcessing(false);
+            return;
+          }
+
+          // 5. Clear cart and redirect to confirmation
+          window.localStorage.removeItem("bhagis-kitchen-cart");
+          window.dispatchEvent(new Event("bhagis-cart-updated"));
+          router.push(`/order-confirmation/${orderId}`);
+        },
+      });
+
+      rzp.open();
+    } catch (err) {
+      console.error("[Checkout] Unexpected error:", err);
+      setPaymentError("Something went wrong. Please try again.");
+      setIsProcessing(false);
     }
+  }, [
+    isFormValid, items, isProcessing, formData, appliedCoupon, router,
+  ]);
 
-    const url = buildWhatsAppCheckoutUrl(formData, cartText);
-
-    // Open WhatsApp
-    window.location.href = url;
-  };
+  // ── Input field helper ────────────────────────────────────────────────────
+  const inputClass = (field: string) =>
+    `w-full rounded-xl border ${
+      formErrors[field]
+        ? "border-red-400 bg-red-50/50"
+        : "border-[#D4E8DA] bg-[#F9F5ED]"
+    } px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`;
 
   return (
     <main className="bg-[#FFFDF7] py-10 sm:py-16">
       <div className="site-container">
+        {/* Header */}
         <div className="mb-10 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#40916C]">
-            Checkout Process
+            Secure Checkout
           </p>
-          <h1 className="mt-2 font-serif text-3xl font-bold text-[#1A2614] sm:text-4xl text-[#1B4332]">
+          <h1 className="mt-2 font-serif text-3xl font-bold text-[#1B4332] sm:text-4xl">
             Complete Your Order
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-[#7A9580]">
-            Fill out your delivery details to generate an order invoice. Your order will be placed instantly via WhatsApp!
+            Fill out your delivery details and pay securely via Razorpay.
           </p>
         </div>
+
+        {/* Free shipping progress bar */}
+        {subtotal > 0 && subtotal < FREE_SHIPPING_THRESHOLD && (
+          <div className="mx-auto mb-8 max-w-5xl rounded-2xl border border-[#D4E8DA] bg-gradient-to-r from-[#F0FAF3] to-[#FFFDF7] px-5 py-3">
+            <div className="flex items-center justify-between text-sm mb-2">
+              <span className="flex items-center gap-1.5 font-semibold text-[#1B4332]">
+                <Truck className="h-4 w-4 text-[#40916C]" />
+                Add ₹{FREE_SHIPPING_THRESHOLD - subtotal} more for FREE shipping!
+              </span>
+              <span className="text-xs font-bold text-[#40916C]">
+                ₹{subtotal} / ₹{FREE_SHIPPING_THRESHOLD}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-[#D4E8DA]">
+              <div
+                className="h-2 rounded-full bg-gradient-to-r from-[#40916C] to-[#1B4332] transition-all duration-500"
+                style={{ width: `${Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100)}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {items.length === 0 ? (
           <div className="mx-auto max-w-md rounded-[28px] border border-dashed border-[#D4E8DA] bg-white px-6 py-12 text-center shadow-sm">
@@ -249,30 +359,25 @@ export default function CheckoutPage() {
           </div>
         ) : (
           <div className="mx-auto grid max-w-5xl gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Form Section */}
+
+            {/* ── Delivery Form ─────────────────────────────────────────── */}
             <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white p-4 sm:p-8 shadow-[0_12px_30px_rgba(27,67,50,0.04)] lg:col-span-7">
               <h2 className="mb-6 border-b border-[#EEF4EF] pb-4 font-serif text-2xl font-semibold text-[#1B4332]">
                 1. Delivery Details
               </h2>
               <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+                {/* Name */}
                 <div>
                   <label htmlFor="name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                     Full Name <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    required
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
-                    placeholder="Enter your full name"
-                    className={`w-full rounded-xl border ${formErrors.name ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`}
-                  />
+                  <input type="text" id="name" name="name" required
+                    value={formData.name} onChange={handleInputChange} onBlur={handleBlur}
+                    placeholder="Enter your full name" className={inputClass("name")} />
                   {formErrors.name && <p className="mt-1 text-xs text-red-500">{formErrors.name}</p>}
                 </div>
 
+                {/* Mobile */}
                 <div>
                   <label htmlFor="mobile" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                     Mobile Number <span className="text-red-500">*</span>
@@ -281,165 +386,135 @@ export default function CheckoutPage() {
                     <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#D4E8DA] bg-[#F0FAF3] px-4 py-3 pb-2.5 text-sm font-semibold text-[#5A7059]">
                       +91
                     </span>
-                    <input
-                      type="tel"
-                      id="mobile"
-                      name="mobile"
-                      required
-                      value={formData.mobile}
-                      onChange={handleInputChange}
-                      onBlur={handleBlur}
+                    <input type="tel" id="mobile" name="mobile" required
+                      value={formData.mobile} onChange={handleInputChange} onBlur={handleBlur}
                       placeholder="10 digit number"
-                      className={`flex-1 min-w-0 rounded-r-xl border ${formErrors.mobile ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`}
-                    />
+                      className={`flex-1 min-w-0 rounded-r-xl border ${formErrors.mobile ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`} />
                   </div>
                   {formErrors.mobile && <p className="mt-1 text-xs text-red-500">{formErrors.mobile}</p>}
                 </div>
 
+                {/* Address Line 1 */}
                 <div>
                   <label htmlFor="addressLine1" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                     Address Line 1 <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
-                    id="addressLine1"
-                    name="addressLine1"
-                    required
-                    value={formData.addressLine1}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
-                    placeholder="Flat/House No, Building, Street"
-                    className={`w-full rounded-xl border ${formErrors.addressLine1 ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`}
-                  />
+                  <input type="text" id="addressLine1" name="addressLine1" required
+                    value={formData.addressLine1} onChange={handleInputChange} onBlur={handleBlur}
+                    placeholder="Flat/House No, Building, Street" className={inputClass("addressLine1")} />
                   {formErrors.addressLine1 && <p className="mt-1 text-xs text-red-500">{formErrors.addressLine1}</p>}
                 </div>
 
+                {/* Address Line 2 */}
                 <div>
                   <label htmlFor="addressLine2" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                     Address Line 2
                   </label>
-                  <input
-                    type="text"
-                    id="addressLine2"
-                    name="addressLine2"
-                    value={formData.addressLine2}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
+                  <input type="text" id="addressLine2" name="addressLine2"
+                    value={formData.addressLine2} onChange={handleInputChange} onBlur={handleBlur}
                     placeholder="Locality, Area, Landmark (Optional)"
-                    className="w-full rounded-xl border border-[#D4E8DA] bg-[#F9F5ED] px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]"
-                  />
+                    className="w-full rounded-xl border border-[#D4E8DA] bg-[#F9F5ED] px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]" />
                 </div>
 
+                {/* City + Pincode */}
                 <div className="grid grid-cols-2 gap-3 sm:gap-6">
+                  <div>
+                    <label htmlFor="city" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
+                      City
+                    </label>
+                    <input type="text" id="city" name="city"
+                      value={formData.city} onChange={handleInputChange} onBlur={handleBlur}
+                      placeholder="e.g. Hyderabad"
+                      className="w-full rounded-xl border border-[#D4E8DA] bg-[#F9F5ED] px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]" />
+                  </div>
                   <div>
                     <label htmlFor="pincode" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                       Pincode <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="text"
-                      id="pincode"
-                      name="pincode"
-                      required
-                      value={formData.pincode}
-                      onChange={handleInputChange}
-                      onBlur={handleBlur}
-                      placeholder="e.g. 500001"
-                      className={`w-full rounded-xl border ${formErrors.pincode ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`}
-                    />
+                    <input type="text" id="pincode" name="pincode" required
+                      value={formData.pincode} onChange={handleInputChange} onBlur={handleBlur}
+                      placeholder="e.g. 500001" className={inputClass("pincode")} />
                     {formErrors.pincode && <p className="mt-1 text-xs text-red-500">{formErrors.pincode}</p>}
                   </div>
+                </div>
 
+                {/* State + Country */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-6">
+                  <div>
+                    <label htmlFor="state" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
+                      State <span className="text-red-500">*</span>
+                    </label>
+                    <select id="state" name="state" required
+                      value={formData.state} onChange={handleInputChange} onBlur={handleBlur}
+                      className={inputClass("state")}>
+                      <option value="" disabled>Select state</option>
+                      {INDIAN_STATES.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                    {formErrors.state && <p className="mt-1 text-xs text-red-500">{formErrors.state}</p>}
+                  </div>
                   <div>
                     <label htmlFor="country" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                       Country
                     </label>
-                    <input
-                      type="text"
-                      id="country"
-                      name="country"
-                      disabled
-                      value="India"
-                      className="w-full cursor-not-allowed rounded-xl border border-[#D4E8DA] bg-[#F0FAF3] px-4 py-3 pb-2.5 text-sm font-semibold text-[#5A7059] opacity-70"
-                    />
+                    <input type="text" id="country" name="country" disabled value="India"
+                      className="w-full cursor-not-allowed rounded-xl border border-[#D4E8DA] bg-[#F0FAF3] px-4 py-3 pb-2.5 text-sm font-semibold text-[#5A7059] opacity-70" />
                   </div>
-                </div>
-
-                <div>
-                  <label htmlFor="state" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
-                    State <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    id="state"
-                    name="state"
-                    required
-                    value={formData.state}
-                    onChange={handleInputChange}
-                    onBlur={handleBlur}
-                    className={`w-full rounded-xl border ${formErrors.state ? "border-red-400 bg-red-50/50" : "border-[#D4E8DA] bg-[#F9F5ED]"} px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`}
-                  >
-                    <option value="" disabled>Select your state</option>
-                    {INDIAN_STATES.map((state) => (
-                      <option key={state} value={state}>
-                        {state}
-                      </option>
-                    ))}
-                  </select>
-                  {formErrors.state && <p className="mt-1 text-xs text-red-500">{formErrors.state}</p>}
                 </div>
               </form>
             </div>
 
-            {/* Application Cart Review Summary */}
+            {/* ── Order Summary ─────────────────────────────────────────── */}
             <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] to-[#FFFDF7] p-4 sm:p-8 shadow-[0_12px_30px_rgba(27,67,50,0.06)] lg:col-span-5 lg:sticky lg:top-24">
               <h2 className="mb-6 font-serif text-2xl font-semibold text-[#1B4332]">
                 2. Order Summary
               </h2>
-              <div className="max-h-[300px] space-y-4 overflow-y-auto pr-2 custom-scrollbar">
+
+              {/* Items list */}
+              <div className="max-h-[280px] space-y-4 overflow-y-auto pr-1 custom-scrollbar">
                 {items.map((item) => (
                   <div key={item.id} className="flex justify-between gap-4 border-b border-[#D4E8DA] pb-3 last:border-0 last:pb-0">
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-[#1A2614]">{item.name}</p>
-                      <p className="mt-1 text-[11px] uppercase tracking-wider text-[#7A9580]">
-                        {item.category ?? "Product"}
-                      </p>
-                      <div className="mt-2 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-full border border-[#D4E8DA] bg-white">
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="px-3 py-1 text-sm font-bold text-[#1B4332]"
-                          >
-                            -
-                          </button>
-                          <span className="min-w-8 text-center text-sm font-semibold text-[#1A2614]">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="px-3 py-1 text-sm font-bold text-[#1B4332]"
-                          >
-                            +
-                          </button>
-                        </div>
+                      <p className="mt-0.5 text-[11px] uppercase tracking-wider text-[#7A9580]">{item.category ?? "Product"}</p>
+                      <div className="mt-2 inline-flex items-center rounded-full border border-[#D4E8DA] bg-white">
+                        <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          className="px-3 py-1 text-sm font-bold text-[#1B4332]">−</button>
+                        <span className="min-w-8 text-center text-sm font-semibold text-[#1A2614]">{item.quantity}</span>
+                        <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          className="px-3 py-1 text-sm font-bold text-[#1B4332]">+</button>
                       </div>
                     </div>
                     <p className="mt-2 text-sm font-bold text-[#1B4332] whitespace-nowrap">
-                      Rs. {item.price * item.quantity}
+                      ₹{item.price * item.quantity}
                     </p>
                   </div>
                 ))}
               </div>
 
+              {/* Add more items */}
               <div className="mt-4">
-                <Button asChild variant="outline" className="w-full rounded-2xl border-2 border-[#D4E8DA] bg-white py-5 text-[11px] sm:text-sm font-bold uppercase tracking-tight sm:tracking-wider text-[#40916C] transition-colors hover:bg-[#F0FAF3] hover:text-[#1B4332]">
+                <Button asChild variant="outline"
+                  className="w-full rounded-2xl border-2 border-[#D4E8DA] bg-white py-5 text-[11px] sm:text-sm font-bold uppercase tracking-tight sm:tracking-wider text-[#40916C] transition-colors hover:bg-[#F0FAF3] hover:text-[#1B4332]">
                   <Link href="/products" className="flex items-center justify-center gap-2">
-                    <ShoppingBag className="h-4 w-4" /> Want to Add more items ?
+                    <ShoppingBag className="h-4 w-4" /> Want to Add more items?
                   </Link>
                 </Button>
               </div>
 
-              <div className="mt-6 rounded-2xl border border-[#D4E8DA] bg-white p-4 shadow-sm">
+              {/* Shipping coupon hint */}
+              {shippingInfo.applicableCoupon && shippingInfo.baseFee > 0 && !appliedCoupon && (
+                <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF9E6] border border-[#F4D03F]/40 px-3 py-2.5">
+                  <Tag className="mt-0.5 h-4 w-4 shrink-0 text-[#B7950B]" />
+                  <p className="text-xs font-semibold text-[#7D6608]">
+                    Use <span className="font-black">{shippingInfo.applicableCoupon}</span> to save on shipping!
+                  </p>
+                </div>
+              )}
+
+              {/* Coupon input */}
+              <div className="mt-5 rounded-2xl border border-[#D4E8DA] bg-white p-4 shadow-sm">
                 <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">
                   Have a Coupon Code?
                 </label>
@@ -450,14 +525,14 @@ export default function CheckoutPage() {
                         type="text"
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
                         placeholder="Enter code here"
                         className="flex-1 rounded-xl border border-[#D4E8DA] bg-[#F9F5ED] px-4 py-2 text-sm uppercase text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]"
                       />
                       <Button
                         disabled={!couponCode.trim()}
                         onClick={handleApplyCoupon}
-                        className="rounded-xl bg-[#1B4332] px-5 font-semibold text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed"
-                      >
+                        className="rounded-xl bg-[#1B4332] px-5 font-semibold text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed">
                         Apply
                       </Button>
                     </div>
@@ -470,62 +545,99 @@ export default function CheckoutPage() {
                 ) : (
                   <div className="flex items-center justify-between rounded-xl border border-[#83C5BE] bg-[#EAF4F4] px-4 py-3">
                     <div className="flex items-center gap-2">
+                      <Tag className="h-4 w-4 text-[#1B4332]" />
                       <span className="font-bold text-[#1B4332]">{appliedCoupon}</span>
                       <span className="text-xs font-semibold text-[#40916C]">Applied!</span>
                     </div>
-                    <button onClick={handleRemoveCoupon} className="text-xs font-bold text-red-500 hover:underline">
-                      Remove
+                    <button onClick={handleRemoveCoupon} className="flex items-center gap-1 text-xs font-bold text-red-500 hover:underline">
+                      <X className="h-3.5 w-3.5" /> Remove
                     </button>
                   </div>
                 )}
                 <button
                   type="button"
                   onClick={() => setIsCouponModalOpen(true)}
-                  className="mt-3 text-xs font-semibold text-[#40916C] underline underline-offset-2 hover:text-[#1B4332]"
-                >
-                  View current valid coupon codes
+                  className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#40916C] underline underline-offset-2 hover:text-[#1B4332]">
+                  <Info className="h-3.5 w-3.5" /> View all valid coupon codes
                 </button>
               </div>
 
+              {/* Price breakdown */}
               <div className="mt-6 border-t-2 border-dashed border-[#D4E8DA] pt-5 space-y-3">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#5A7059]">Subtotal</span>
-                  <span className="font-bold text-[#1B4332]">Rs. {subtotal}</span>
+                  <span className="font-bold text-[#1B4332]">₹{subtotal}</span>
                 </div>
-
-                {finalDiscount > 0 && (
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-[#40916C]">Discount ({appliedCoupon})</span>
-                    <span className="font-bold text-[#40916C]">- Rs. {finalDiscount}</span>
-                  </div>
-                )}
 
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#5A7059]">Shipping</span>
                   <div className="flex items-center gap-2">
-                    {shippingInfo.original !== null && (
-                      <span className="text-sm font-semibold text-red-400 line-through">Rs. {shippingInfo.original}</span>
+                    {appliedCoupon && shippingInfo.baseFee > shippingInfo.fee && (
+                      <span className="text-sm font-semibold text-red-400 line-through">₹{shippingInfo.baseFee}</span>
                     )}
-                    <span className="font-bold text-[#1A2614]">{shippingInfo.fee === 0 ? "Free" : `Rs. ${shippingInfo.fee}`}</span>
+                    {!appliedCoupon && shippingInfo.baseFee > 0 && (
+                      <span className="text-xs text-[#7A9580]">₹{shippingInfo.baseFee}</span>
+                    )}
+                    <span className="font-bold text-[#1A2614]">
+                      {shippingInfo.fee === 0 ? (
+                        <span className="text-[#40916C] font-black">FREE</span>
+                      ) : (
+                        `₹${shippingInfo.fee}`
+                      )}
+                    </span>
                   </div>
                 </div>
 
+                {appliedCoupon && shippingInfo.baseFee > shippingInfo.fee && (
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#40916C]">Coupon ({appliedCoupon})</span>
+                    <span className="font-bold text-[#40916C]">
+                      − ₹{shippingInfo.baseFee - shippingInfo.fee}
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between pt-2 border-t border-[#EEF4EF]">
                   <span className="text-sm font-bold uppercase tracking-wider text-[#40916C]">Grand Total</span>
-                  <span className="text-2xl font-bold text-[#1B4332]">Rs. {finalTotal}</span>
+                  <span className="text-2xl font-bold text-[#1B4332]">₹{grandTotal}</span>
                 </div>
               </div>
 
+              {/* Cancellation Policy Notice */}
+              <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">
+                  Cancellation Policy
+                </h3>
+                <p className="text-[11px] text-amber-700 leading-relaxed">
+                  As our products are perishable food items prepared fresh, <strong>orders cannot be cancelled or modified once placed.</strong> Please double-check your items and delivery address before proceeding to payment.
+                </p>
+              </div>
+
+              {/* Pay Now button */}
               <div className="mt-8 space-y-3">
+                {paymentError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+                    ⚠️ {paymentError}
+                  </div>
+                )}
                 <Button
-                  onClick={handleCheckout}
-                  disabled={!isFormValid}
-                  className="w-full flex items-center justify-center rounded-full bg-[#1B4332] py-6 text-[12px] sm:text-[13px] font-bold uppercase tracking-normal sm:tracking-[0.14em] text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed"
-                >
-                  Confirm & Place via WhatsApp
+                  onClick={handlePayNow}
+                  disabled={!isFormValid || isProcessing}
+                  id="pay-now-btn"
+                  className="w-full flex items-center justify-center gap-2 rounded-full bg-[#1B4332] py-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed transition-all">
+                  {isProcessing ? (
+                    <>
+                      <span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                      Processing…
+                    </>
+                  ) : (
+                    <>
+                      🔒 Pay ₹{grandTotal} Securely
+                    </>
+                  )}
                 </Button>
                 <p className="text-center text-[10px] uppercase tracking-wider text-[#7A9580]">
-                  You will be redirected to WhatsApp to send this invoice.
+                  Secured by Razorpay • UPI, Cards, NetBanking, Wallets
                 </p>
               </div>
             </div>
@@ -533,59 +645,91 @@ export default function CheckoutPage() {
         )}
       </div>
 
-      {/* Custom styles for scrollbar if needed */}
+      {/* Scrollbar style */}
       <style dangerouslySetInnerHTML={{
         __html: `
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: #A5C9B3;
-          border-radius: 4px;
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #A5C9B3; border-radius: 4px; }
         `
       }} />
+
+      {/* Coupon Success Overlay */}
+      {showSuccessOverlay && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity duration-300">
+          
+          <div className="relative z-10 w-full max-w-sm animate-in zoom-in-95 duration-300 rounded-[32px] bg-white p-10 text-center shadow-2xl">
+            <h3 className="mb-2 font-serif text-2xl font-bold text-[#1B4332]">Woohoo!</h3>
+            <p className="text-sm font-semibold text-[#40916C]">
+              {successOverlayMessage}
+            </p>
+          </div>
+
+          <div className="absolute inset-0 z-[70] pointer-events-none flex items-center justify-center opacity-90">
+            <img src="/Confetti.svg" alt="Confetti" className="h-full w-full object-cover mix-blend-screen" />
+          </div>
+        </div>
+      )}
 
       {/* Coupon Modal */}
       {isCouponModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-[24px] bg-white p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-[#D4E8DA] pb-3">
+          <div className="w-full max-w-md rounded-[24px] bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="mb-5 flex items-center justify-between border-b border-[#D4E8DA] pb-4">
               <h3 className="font-serif text-xl font-bold text-[#1A2614]">Available Coupons</h3>
-              <button
-                onClick={() => setIsCouponModalOpen(false)}
-                className="text-2xl text-[#7A9580] hover:text-[#1A2614]"
-              >
-                &times;
+              <button onClick={() => setIsCouponModalOpen(false)}
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F0FAF3] text-[#7A9580] hover:text-[#1A2614]">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-[#D4E8DA] bg-[#F0FAF3] p-4 text-center">
-                <div className="mb-1 inline-block rounded-full bg-white px-4 py-1.5 text-sm font-black uppercase tracking-widest text-[#1B4332] shadow-sm">
-                  WELCOME10
-                </div>
-                <p className="mt-2 text-sm font-semibold text-[#40916C]">10% off on total Cart value</p>
-                <p className="mt-1 text-[11px] text-[#5A7059]">* Minimum order value: Rs. 1299 (excluding delivery)</p>
-                <p className="mt-3 text-[10px] uppercase tracking-wider text-[#1B4332]">
-                  Valid till 30th Apr, 2026
-                </p>
-                <div className="mt-4">
-                  <Button
-                    onClick={() => {
-                      setCouponCode("WELCOME10");
-                      setIsCouponModalOpen(false);
-                    }}
-                    className="w-full rounded-xl bg-[#1B4332] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#2D6A4F]"
-                  >
-                    Apply Code
-                  </Button>
-                </div>
-              </div>
+            <div className="space-y-3">
+              {ALL_COUPONS.map((coupon) => {
+                const isApplicable =
+                  coupon.code === "FREESHIPPING"
+                    ? subtotal >= coupon.minOrder
+                    : getShippingTier(subtotal).applicableCoupon === coupon.code;
+
+                return (
+                  <div
+                    key={coupon.code}
+                    className={`rounded-2xl border p-4 ${
+                      coupon.highlight
+                        ? "border-[#40916C] bg-gradient-to-br from-[#D8F3DC] to-[#F0FAF3]"
+                        : "border-[#D4E8DA] bg-[#F9F5ED]"
+                    } ${!isApplicable ? "opacity-50" : ""}`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="mb-1 inline-block rounded-full bg-white px-4 py-1.5 text-sm font-black uppercase tracking-widest text-[#1B4332] shadow-sm">
+                          {coupon.code}
+                        </div>
+                        <p className="mt-2 text-sm font-semibold text-[#40916C]">{coupon.title}</p>
+                        <p className="mt-0.5 text-[11px] text-[#5A7059]">{coupon.description}</p>
+                        {!isApplicable && (
+                          <p className="mt-1 text-[10px] font-bold text-red-400">
+                            Requires min. order of ₹{coupon.minOrder}
+                          </p>
+                        )}
+                      </div>
+                      {isApplicable && (
+                        <Button
+                          onClick={() => {
+                            setIsCouponModalOpen(false);
+                            handleApplyCoupon(coupon.code);
+                          }}
+                          className="shrink-0 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-bold text-white hover:bg-[#2D6A4F]">
+                          Apply
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+
+            <p className="mt-5 text-center text-[10px] uppercase tracking-wider text-[#7A9580]">
+              All coupons apply to shipping only
+            </p>
           </div>
         </div>
       )}

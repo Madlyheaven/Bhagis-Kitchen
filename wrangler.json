@@ -1,0 +1,35 @@
+{
+  "name": "bhagis-kitchen",
+  "main": ".worker-next/index.mjs",
+  "compatibility_date": "2024-09-23",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "account_id": "88a38cd75667e67490cf4caf95fb7ab7",
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_CACHE_WORKERS_KV",
+      "id": "38054adcafab4e1eb1cfd1ada3314b15"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bhagis-kitchen-db",
+      "database_id": "42b9bf24-b07c-41e1-a177-7ed1c3db7790"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "bhagis-kitchen-media"
+    }
+  ],
+  "build": {
+    "command": "npm run build"
+  }
+}

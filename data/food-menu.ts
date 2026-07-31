@@ -147,7 +147,7 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#C8A200] to-[#6B5600]",
   },
 
-  // ─── Pulavs ────────────────────────────────────────────────────────────────
+  // ─── Pulavs ──────────────
   {
     id: "special-chicken-pulav",
     name: "Special Chicken Pulav – Boneless",

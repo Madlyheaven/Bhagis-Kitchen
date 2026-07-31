@@ -21,13 +21,68 @@ const bestsellers = [
   {
     id: "dry-fruit-laddu",
     emoji: "DF",
-    category: "Guilt Free Sweets",
+    category: "Ghee Sweets",
     name: "Dry Fruit Laddu",
     subtitle: "Rich dry fruit goodness in a nourishing festive sweet",
     rating: "4.94",
     priceNow: 299,
     priceWas: 329,
     badge: "Best Seller",
+  },
+  {
+    id: "chicken-boneless-pickle",
+    emoji: "🍗",
+    category: "Non Veg Pickles",
+    name: "Chicken Boneless Pickle",
+    subtitle: "Rich spicy boneless chicken pickle with Andhra flavors",
+    rating: "4.96",
+    priceNow: 339,
+    priceWas: 379,
+    badge: "Best Seller",
+  },
+  {
+    id: "dubai-kunafa-chocolate",
+    emoji: "🍫",
+    category: "Chocolates",
+    name: "Dubai Kunafa Chocolate",
+    subtitle: "Crispy kunafa pastry layered with pistachio and chocolates",
+    rating: "4.98",
+    priceNow: 299,
+    priceWas: 329,
+    badge: "Trending",
+  },
+  {
+    id: "sunnundalu",
+    emoji: "🍯",
+    category: "Ghee Sweets",
+    name: "Sunnundalu",
+    subtitle: "Traditional homemade sweet made with black gram and Buffalo Ghee",
+    rating: "4.95",
+    priceNow: 249,
+    priceWas: 279,
+    badge: "Best Seller",
+  },
+  {
+    id: "mixed-dry-fruit-choclates",
+    emoji: "🥜",
+    category: "Chocolates",
+    name: "Mixed Dry Fruit Choclates",
+    subtitle: "Roasted nuts layered with milk and dark chocolate",
+    rating: "4.92",
+    priceNow: 139,
+    priceWas: 159,
+    badge: "Loved",
+  },
+  {
+    id: "gongura-chicken-pickle--boneless-",
+    emoji: "🌿",
+    category: "Non Veg Pickles",
+    name: "Gongura Chicken Pickle (Boneless)",
+    subtitle: "Tangy, spicy, and richly savory pickle with gongura leaves",
+    rating: "4.97",
+    priceNow: 379,
+    priceWas: 429,
+    badge: "Spicy",
   },
 ];
 
@@ -49,11 +104,11 @@ export function BestsellersSection() {
           </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 hide-scrollbar">
           {bestsellers.map((product) => (
             <article
               key={product.id}
-              className="group relative overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white text-xs shadow-[0_8px_30px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_50px_rgba(27,67,50,0.18)]"
+              className="group relative flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white text-xs shadow-[0_8px_30px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_50px_rgba(27,67,50,0.18)] w-[calc(100%-2rem)] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]"
             >
               <div className="absolute left-3 top-3 space-y-1 text-[9px] font-extrabold uppercase">
                 <span className="inline-flex rounded-full bg-[#E07B00] px-2 py-0.5 text-white">
@@ -61,7 +116,7 @@ export function BestsellersSection() {
                 </span>
               </div>
               <Link href={getProductHref(product.name)} className="block">
-                <div className="flex h-40 items-center justify-center bg-gradient-to-b from-[#F0FAF3] to-[#D8F3DC] text-5xl font-black text-[#1B4332]">
+                <div className="flex aspect-square items-center justify-center bg-gradient-to-b from-[#F0FAF3] to-[#D8F3DC] text-5xl font-black text-[#1B4332]">
                   {product.emoji}
                 </div>
                 <div className="space-y-2 px-4 py-3">

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { products } from "@/drizzle/schema";
 
 const productsQuerySchema = z.object({
@@ -9,6 +9,12 @@ const productsQuerySchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+
+  const d1 = (req as any).cf?.env?.DB as any | undefined;
+  if (!d1) {
+    return NextResponse.json({ error: "Database not available." }, { status: 503 });
+  }
+
   const url = new URL(req.url);
   const parsed = productsQuerySchema.safeParse({
     q: url.searchParams.get("q") ?? undefined,
@@ -22,9 +28,9 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // TODO: add Arcjet and search logic
+  // TODO: add search/filter logic (Phase 2)
+  const db = getDb(d1);
   const data = await db.select().from(products).limit(50);
 
   return NextResponse.json({ products: data });
 }
-

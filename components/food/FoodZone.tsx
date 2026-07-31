@@ -3,12 +3,16 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import { SlotPicker, type SlotSelection } from "@/components/food/SlotPicker";
+import { DeliveryPicker, type DeliverySelection } from "@/components/food/DeliveryPicker";
+import { bookSlot } from "@/lib/food-slots";
+
 
 function getProteinTag(name: string) {
   const lowerName = name.toLowerCase();
   if (lowerName.includes("chicken")) return "🐔 Chicken";
-  if (lowerName.includes("mutton") || lowerName.includes("lamb")) return "🐐 Mutton";
+  if (lowerName.includes("mutton") || lowerName.includes("lamb"))
+    return "🐐 Mutton";
   if (lowerName.includes("prawn")) return "🦐 Prawns";
   if (lowerName.includes("fish")) return "🐟 Fish";
   if (lowerName.includes("egg")) return "🥚 Egg";
@@ -39,7 +43,7 @@ import { useFoodCart } from "@/lib/food-cart";
 const heroSlides = [
   {
     badge: "🔥 Today's Special",
-    title: "Free Delivery on Orders Above ₹500",
+    title: "Free Dry Fruit Laddu on Orders Above ₹500",
     description:
       "Order your favourite Pulavs, Curries & Starters — hot and fresh, straight to your door.",
     cta: "Order Now",
@@ -139,11 +143,31 @@ function DietDot({ type }: { type: "veg" | "non-veg" }) {
 // ─── Individual dish card (Zomato-style) ─────────────────────────────────────
 function DishCard({ dish }: { dish: Dish }) {
   const router = useRouter();
-  const { items } = useFoodCart();
+  const { items, addItem, removeOne } = useFoodCart();
 
   // Get total quantity of this dish (across all variants/customizations)
-  const qty = items.filter(i => i.dish.id === dish.id).reduce((sum, i) => sum + i.quantity, 0);
+  const qty = items
+    .filter((i) => i.dish.id === dish.id)
+    .reduce((sum, i) => sum + i.quantity, 0);
   const proteinTag = getProteinTag(dish.name);
+  const hasVariants = dish.variants && dish.variants.length > 0;
+
+  const handleAddClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (hasVariants) {
+      // Navigate to product page so user can pick a variant
+      router.push(`/food/${dish.id}`);
+    } else {
+      // Simple dish — add directly to cart
+      addItem({ id: dish.id, dish, itemPrice: dish.price });
+    }
+  };
+
+  const handleRemoveClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const firstMatch = items.find((i) => i.dish.id === dish.id);
+    if (firstMatch) removeOne(firstMatch.id);
+  };
 
   return (
     <motion.article
@@ -192,17 +216,38 @@ function DishCard({ dish }: { dish: Dish }) {
 
         <div className="mt-auto pt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-[#282C3F]">₹ {dish.price}</span>
-            <div
-              className={`flex h-8 w-16 items-center justify-center rounded-lg border-2 shadow-sm transition-all active:scale-95 ${qty > 0
-                  ? "border-[#E23744] bg-[#E23744] text-white"
-                  : "border-[#E23744] bg-white text-[#E23744] hover:bg-[#E23744] hover:text-white"
-                }`}
-            >
-              <span className="text-[10px] font-bold">
-                {qty > 0 ? `${qty} ADDED` : "ADD"}
-              </span>
-            </div>
+            <span className="text-sm font-bold text-[#282C3F]">
+              ₹ {dish.price}
+            </span>
+            {qty > 0 ? (
+              <div className="flex h-8 w-[72px] items-center justify-between overflow-hidden rounded-lg border-2 border-[#E23744] bg-[#E23744] shadow-sm">
+                <button
+                  type="button"
+                  onClick={handleRemoveClick}
+                  className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#c41e2e] text-[12px] font-bold active:bg-[#a31926]"
+                >
+                  −
+                </button>
+                <span className="text-[11px] font-bold text-white flex-1 text-center">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleAddClick}
+                  className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#c41e2e] text-[12px] font-bold active:bg-[#a31926]"
+                >
+                  +
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAddClick}
+                className="flex h-8 w-[72px] items-center justify-center rounded-lg border-2 border-[#E23744] bg-white text-[#E23744] shadow-sm transition-all hover:bg-[#E23744] hover:text-white active:scale-95"
+              >
+                <span className="text-[10px] font-bold">ADD</span>
+              </button>
+            )}
           </div>
           {qty > 0 && (
             <p className="text-[10px] text-[#E23744] font-semibold text-right">
@@ -216,7 +261,7 @@ function DishCard({ dish }: { dish: Dish }) {
 }
 
 // ─── Cart bottom sheet ────────────────────────────────────────────────────────
-function CartSheet({
+export function CartSheet({
   isOpen,
   onClose,
 }: {
@@ -225,6 +270,14 @@ function CartSheet({
 }) {
   const { items, totalCount, totalPrice, removeOne, incrementQuantity } =
     useFoodCart();
+
+  const [selectedSlot, setSelectedSlot] = useState<SlotSelection | null>(null);
+  const [deliverySelection, setDeliverySelection] = useState<DeliverySelection>({
+    mode: "pickup",
+    fee: 0,
+    distanceKm: null,
+    coordinates: null
+  });
 
   const whatsappNumber =
     typeof window !== "undefined"
@@ -238,110 +291,146 @@ function CartSheet({
         let name = dish.name;
         if (variantLabel) name += ` (${variantLabel})`;
         let detail = "";
-        if (addOns && addOns.length > 0) detail += `\n  + ${addOns.map(a => a.name).join(", ")}`;
+        if (addOns && addOns.length > 0)
+          detail += `\n  + ${addOns.map((a) => a.name).join(", ")}`;
         if (customization) detail += `\n  Note: ${customization}`;
         return `• ${name} × ${quantity} = ₹${itemPrice * quantity}${detail}`;
-      }
+      },
     );
+    const slotLine = selectedSlot
+      ? `*Delivery Slot:* ${selectedSlot.meal === "lunch" ? "🌞 Lunch" : "🌙 Dinner"} — ${selectedSlot.dateLabel}`
+      : "*Delivery Slot:* Not selected — please confirm via chat";
+
+    let deliveryText = "*Delivery Mode:* Self Pickup";
+    if (deliverySelection.mode === "delivery") {
+      deliveryText = `*Delivery Mode:* Home Delivery (${deliverySelection.distanceKm} km)\n*Delivery Fee:* ₹${deliverySelection.fee}`;
+      if (deliverySelection.coordinates) {
+        deliveryText += `\n*Map Location:* https://maps.google.com/?q=${deliverySelection.coordinates.lat},${deliverySelection.coordinates.lon}`;
+      }
+    }
+    const finalTotal = totalPrice + deliverySelection.fee;
+
     const msg = [
-      "Hi! I'd like to place a Fresh Food order 🍛",
+      "Hi! I'd like to place a Ready to Eat order 🍛",
+      "",
+      slotLine,
+      "",
+      deliveryText,
       "",
       "*My Order:*",
       ...lines,
       "",
-      `*Total: ₹${totalPrice}*`,
+      `*Total to Pay: ₹${finalTotal}*`,
       "",
       "Please confirm availability and delivery time. Thank you!",
     ].join("\n");
     return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
   };
 
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Overlay */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
-          />
+  const handleOrderViaWhatsApp = () => {
+    if (selectedSlot) {
+      bookSlot(selectedSlot.dateStr, selectedSlot.meal);
+    }
+    window.open(buildWhatsAppMessage(), "_blank", "noreferrer");
+  };
 
-          {/* Drawer — right side on md+, bottom sheet on mobile */}
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 380, damping: 38 }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-white shadow-2xl md:max-w-md"
+  return (
+    <>
+
+      <div
+        onClick={onClose}
+        className={`fixed inset-0 z-40 bg-black/40 transition-opacity duration-300 ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+      />
+
+      <aside
+        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out will-change-transform md:max-w-md ${isOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+      >
+
+        <div className="flex items-center justify-between border-b border-[#F0F0F0] bg-gradient-to-r from-[#E23744] to-[#FF6B35] px-5 py-4 text-white">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🛒</span>
+              <h2 className="text-base font-bold">Today&apos;s Order</h2>
+            </div>
+            <p className="mt-0.5 text-xs text-white/80">
+              {totalCount} item{totalCount !== 1 ? "s" : ""} · ₹{totalPrice}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
           >
-            {/* ── Header ── */}
-            <div className="flex items-center justify-between border-b border-[#F0F0F0] bg-gradient-to-r from-[#E23744] to-[#FF6B35] px-5 py-4 text-white">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+
+        <div className="flex items-center gap-2 bg-[#FFF7ED] px-5 py-2.5 text-xs text-[#7A3500]">
+          <span className="text-base">⚡</span>
+          <span>
+            <strong>Same-day delivery</strong> — Order by{" "}
+            <strong>11 AM for lunch</strong> ·{" "}
+            <strong>6 PM for dinner</strong>
+          </span>
+        </div>
+
+        <div className="flex-1 overflow-y-auto">
+          {items.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+              <div className="text-6xl">🍽️</div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">🛒</span>
-                  <h2 className="text-base font-bold">Today&apos;s Order</h2>
-                </div>
-                <p className="mt-0.5 text-xs text-white/80">
-                  {totalCount} item{totalCount !== 1 ? "s" : ""} · ₹{totalPrice}
+                <p className="text-base font-bold text-[#282C3F]">
+                  Your plate is empty 😢
+                </p>
+                <p className="mt-1 text-sm text-[#93959F]">
+                  Add dishes from the menu to get started
                 </p>
               </div>
               <button
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30"
+                className="mt-2 rounded-full bg-[#E23744] px-6 py-2.5 text-sm font-bold text-white shadow transition hover:bg-[#c41e2e] active:scale-95"
               >
-                <X className="h-4 w-4" />
+                Browse Menu
               </button>
             </div>
-
-            {/* ── Same-day delivery notice ── */}
-            <div className="flex items-center gap-2 bg-[#FFF7ED] px-5 py-2.5 text-xs text-[#7A3500]">
-              <span className="text-base">⚡</span>
-              <span>
-                <strong>Same-day delivery</strong> — Order by{" "}
-                <strong>10 AM for lunch</strong> · <strong>5 PM for dinner</strong>
-              </span>
-            </div>
-
-            {/* ── Items ── */}
-            <div className="flex-1 overflow-y-auto">
-              {items.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
-                  <div className="text-6xl">🍽️</div>
-                  <div>
-                    <p className="text-base font-bold text-[#282C3F]">Your order is empty</p>
-                    <p className="mt-1 text-sm text-[#93959F]">Add dishes from the menu to get started</p>
-                  </div>
-                  <button
-                    onClick={onClose}
-                    className="mt-2 rounded-full bg-[#E23744] px-6 py-2.5 text-sm font-bold text-white shadow transition hover:bg-[#c41e2e] active:scale-95"
-                  >
-                    Browse Menu
-                  </button>
-                </div>
-              ) : (
-                <div className="divide-y divide-[#F5F5F5] px-5">
-                  {items.map(({ id, dish, variantLabel, addOns, customization, quantity, itemPrice }) => (
+          ) : (
+            <div>
+              <div className="divide-y divide-[#F5F5F5] px-5">
+                {items.map(
+                  ({
+                    id,
+                    dish,
+                    variantLabel,
+                    addOns,
+                    customization,
+                    quantity,
+                    itemPrice,
+                  }) => (
                     <div key={id} className="flex gap-3 py-4">
-                      {/* Emoji tile */}
                       <div
                         className={`h-12 w-12 shrink-0 rounded-2xl bg-gradient-to-br ${dish.gradient} flex items-center justify-center text-2xl`}
                       >
                         {dish.emoji}
                       </div>
 
-                      {/* Name + price */}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-[#282C3F]">
                           {dish.name}
-                          {variantLabel && <span className="ml-1 text-xs text-[#E23744]">({variantLabel})</span>}
+                          {variantLabel && (
+                            <span className="ml-1 text-xs text-[#E23744]">
+                              ({variantLabel})
+                            </span>
+                          )}
                         </p>
 
-                        {(addOns && addOns.length > 0) && (
+                        {addOns && addOns.length > 0 && (
                           <p className="mt-0.5 text-[10px] leading-tight text-[#686B78]">
-                            <span className="font-semibold text-[#282C3F]">Add-ons:</span> {addOns.map(a => a.name).join(", ")}
+                            <span className="font-semibold text-[#282C3F]">
+                              Add-ons:
+                            </span>{" "}
+                            {addOns.map((a) => a.name).join(", ")}
                           </p>
                         )}
                         {customization && (
@@ -349,10 +438,11 @@ function CartSheet({
                             "{customization}"
                           </p>
                         )}
-                        <p className="mt-1 text-xs text-[#93959F]">₹{itemPrice} each</p>
+                        <p className="mt-1 text-xs text-[#93959F]">
+                          ₹{itemPrice} each
+                        </p>
                       </div>
 
-                      {/* Stepper & Total */}
                       <div className="flex flex-col items-end justify-between">
                         <p className="text-sm font-bold text-[#282C3F]">
                           ₹{itemPrice * quantity}
@@ -376,14 +466,12 @@ function CartSheet({
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                  ),
+                )}
+              </div>
 
-            {/* ── Bill + CTA ── */}
-            {items.length > 0 && (
-              <div className="border-t border-[#F0F0F0] bg-white px-5 pb-6 pt-4">
+              {/* ── Bill + CTA (inside the scroll area) ── */}
+              <div className="border-t border-[#F0F0F0] bg-white px-5 pb-8 pt-4">
                 {/* Bill summary */}
                 <div className="mb-4 rounded-2xl bg-[#F8F8F8] p-4">
                   <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#686B78]">
@@ -395,42 +483,63 @@ function CartSheet({
                       <span className="font-semibold">₹{totalPrice}</span>
                     </div>
                     <div className="flex justify-between text-[#93959F]">
-                      <span>Delivery</span>
-                      <span className="font-semibold text-green-600">FREE</span>
-                    </div>
-                    <div className="flex justify-between text-[#93959F]">
-                      <span>Taxes & Charges</span>
-                      <span className="font-semibold">Included</span>
+                      <span>
+                        Delivery{" "}
+                        {deliverySelection.mode === "delivery" && deliverySelection.distanceKm && (
+                          <span className="text-xs">({deliverySelection.distanceKm} km)</span>
+                        )}
+                      </span>
+                      {deliverySelection.mode === "pickup" ? (
+                        <span className="font-semibold text-green-600">FREE</span>
+                      ) : (
+                        <span className="font-semibold">₹{deliverySelection.fee}</span>
+                      )}
                     </div>
                     <div className="mt-2 flex justify-between border-t border-dashed border-[#E0E0E0] pt-2 font-bold text-[#282C3F]">
                       <span>To Pay</span>
-                      <span>₹{totalPrice}</span>
+                      <span>₹{totalPrice + deliverySelection.fee}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Important ordering note */}
+                <div className="space-y-4 mb-4">
+                  {/* ── Slot Picker ── */}
+                  <SlotPicker
+                    whatsappNumber={whatsappNumber}
+                    onSelectionChange={setSelectedSlot}
+                  />
+
+                  {/* ── Delivery Picker ── */}
+                  <DeliveryPicker onSelectionChange={setDeliverySelection} />
+                </div>
+
                 <div className="mb-4 rounded-xl border border-[#FFE0B2] bg-[#FFF8F0] px-4 py-3 text-xs text-[#7A3500]">
                   <p className="font-semibold">📋 How to place your order</p>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#A05000]">
-                    Tap &quot;Order via WhatsApp&quot; below. Your full order summary will be pre-filled.
-                    Our team will confirm availability & delivery time within minutes.
+                    Select a delivery slot above, then tap &quot;Order via WhatsApp&quot;.
+                    Your full order summary with slot will be pre-filled. Our team
+                    confirms within minutes.
                   </p>
                 </div>
 
                 {/* Primary CTA — WhatsApp */}
-                <a
-                  href={buildWhatsAppMessage()}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-4 text-sm font-bold text-white shadow-lg shadow-[#25D366]/30 transition hover:bg-[#1eb558] active:scale-[0.98]"
+                <button
+                  type="button"
+                  onClick={handleOrderViaWhatsApp}
+                  disabled={!selectedSlot}
+                  className={`flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-sm font-bold text-white shadow-lg transition active:scale-[0.98] ${selectedSlot
+                    ? "bg-[#25D366] shadow-[#25D366]/30 hover:bg-[#1eb558]"
+                    : "cursor-not-allowed bg-[#B0B0B0] shadow-none"
+                    }`}
                 >
                   <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
                     <path d="M12 0C5.373 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.83L.057 23.886a.5.5 0 0 0 .606.61l6.198-1.42A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.807 9.807 0 0 1-5.026-1.38l-.36-.214-3.732.855.883-3.62-.235-.373A9.818 9.818 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z" />
                   </svg>
-                  Order via WhatsApp · ₹{totalPrice}
-                </a>
+                  {selectedSlot
+                    ? `Order via WhatsApp · ₹${totalPrice + deliverySelection.fee}`
+                    : "Select a slot to continue"}
+                </button>
 
                 <button
                   onClick={onClose}
@@ -439,14 +548,13 @@ function CartSheet({
                   + Add More Items
                 </button>
               </div>
-            )}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+            </div>
+          )}
+        </div>
+      </aside>
+    </>
   );
 }
-
 
 // ─── Floating cart bar ────────────────────────────────────────────────────────
 function FloatingCartBar({ onOpen }: { onOpen: () => void }) {
@@ -475,7 +583,9 @@ function FloatingCartBar({ onOpen }: { onOpen: () => void }) {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white">₹ {totalPrice}</span>
+              <span className="text-sm font-bold text-white">
+                ₹ {totalPrice}
+              </span>
               <ChevronUp className="h-4 w-4 text-white" />
             </div>
           </button>
@@ -485,7 +595,7 @@ function FloatingCartBar({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-// ─── Hero Banner (e-commerce style with auto-slide + category pills) ─────────
+// ─── Hero Banner (e-commerce style with auto-slide + category pills) ───
 function FoodHeroBanner({
   onCategoryClick,
 }: {
@@ -496,8 +606,7 @@ function FoodHeroBanner({
 
   const showPrev = () =>
     setIndex((p) => (p - 1 + heroSlides.length) % heroSlides.length);
-  const showNext = () =>
-    setIndex((p) => (p + 1) % heroSlides.length);
+  const showNext = () => setIndex((p) => (p + 1) % heroSlides.length);
 
   useEffect(() => {
     const id = setInterval(showNext, 4000);
@@ -513,7 +622,8 @@ function FoodHeroBanner({
         onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
         onTouchEnd={(e) => {
           if (touchStartX === null) return;
-          const dx = touchStartX - (e.changedTouches[0]?.clientX ?? touchStartX);
+          const dx =
+            touchStartX - (e.changedTouches[0]?.clientX ?? touchStartX);
           if (Math.abs(dx) > 40) {
             if (dx > 0) showNext();
             else showPrev();
@@ -522,8 +632,9 @@ function FoodHeroBanner({
         }}
       >
         <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
-
-          <div className={`absolute inset-0 bg-gradient-to-br ${slide.gradient}`}>
+          <div
+            className={`absolute inset-0 bg-gradient-to-br ${slide.gradient}`}
+          >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(255,100,100,0.15),transparent_60%)]" />
             <div className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-5xl opacity-20 sm:right-12 sm:text-6xl md:right-16 md:text-7xl lg:right-24 lg:text-8xl xl:right-28 xl:text-9xl select-none">
               {slide.emoji}
@@ -673,9 +784,9 @@ export function FoodZone() {
       const catId = (e as CustomEvent).detail;
       const mapping: Record<string, DishCategory> = {
         "starters-fry-items": "Starters & Fry Items",
-        "pulavs": "Pulavs",
+        pulavs: "Pulavs",
         "curries-gravies": "Curries & Gravies",
-        "combos": "Combos"
+        combos: "Combos",
       };
       if (mapping[catId]) scrollToCategory(mapping[catId]);
     };
@@ -763,7 +874,7 @@ export function FoodZone() {
                     ))}
                   </div>
                 </section>
-              )
+              ),
             )}
 
             {/* Footer note */}
@@ -771,7 +882,8 @@ export function FoodZone() {
               <div className="flex items-center justify-center gap-2 text-sm text-[#686B78]">
                 <Leaf className="h-4 w-4 text-green-500" />
                 <span>
-                  All curries served with rice or roti. Call us to customize your order!
+                  All curries served with rice or roti. Call us to customize
+                  your order!
                 </span>
               </div>
             </div>

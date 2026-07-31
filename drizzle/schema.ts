@@ -1,142 +1,465 @@
 import {
-  pgTable,
-  serial,
-  text,
+  sqliteTable,
   integer,
-  timestamp,
-  boolean,
-  numeric,
-} from "drizzle-orm/pg-core";
+  text,
+  real,
+  index,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Helper: current unix timestamp as default
+// ─────────────────────────────────────────────────────────────────────────────
+const nowSql = sql`(unixepoch())`;
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 1. users
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  name: text("name"),
-  email: text("email").notNull().unique(),
-  phone: text("phone"),
-  passwordHash: text("password_hash"),
-  role: text("role").default("customer").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-});
+// ─────────────────────────────────────────────────────────────────────────────
+export const users = sqliteTable(
+  "users",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    firstName: text("first_name"),
+    lastName: text("last_name"),
+    email: text("email").notNull().unique(),
+    phone: text("phone"),
+    passwordHash: text("password_hash"),
+    role: text("role").notNull().default("customer"), // "customer" | "admin"
+    emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
+    isBlocked: integer("is_blocked", { mode: "boolean" }).notNull().default(false),
+    lastLoginAt: integer("last_login_at"), // unix epoch
+    createdAt: integer("created_at").notNull().default(nowSql),
+    updatedAt: integer("updated_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("users_email_idx").on(t.email),
+    index("users_phone_idx").on(t.phone),
+  ]
+);
 
+// ─────────────────────────────────────────────────────────────────────────────
 // 2. sessions (Lucia)
-export const sessions = pgTable("sessions", {
+// ─────────────────────────────────────────────────────────────────────────────
+export const sessions = sqliteTable("sessions", {
   id: text("id").primaryKey(),
   userId: integer("user_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  expiresAt: integer("expires_at").notNull(), // unix epoch
 });
 
-// 3. products
-export const products = pgTable("products", {
-  id: serial("id").primaryKey(),
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. categories
+// ─────────────────────────────────────────────────────────────────────────────
+export const categories = sqliteTable("categories", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
+  imageKey: text("image_key"), // R2 object key
   description: text("description"),
-  price: numeric("price", { precision: 10, scale: 2 }).notNull(),
-  comparePrice: numeric("compare_price", { precision: 10, scale: 2 }),
-  stock: integer("stock").notNull().default(0),
-  category: text("category").notNull(),
-  images: text("images").array().notNull().default([]),
-  isActive: boolean("is_active").notNull().default(true),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at").notNull().default(nowSql),
 });
 
-// 4. categories
-export const categories = pgTable("categories", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  slug: text("slug").notNull().unique(),
-  image: text("image"),
-  isActive: boolean("is_active").notNull().default(true),
-});
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. products
+// ─────────────────────────────────────────────────────────────────────────────
+export const products = sqliteTable(
+  "products",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull().unique(),
+    description: text("description"),
+    price: real("price").notNull(),
+    comparePrice: real("compare_price"), // original MRP for strikethrough
+    stock: integer("stock").notNull().default(0),
+    categoryId: integer("category_id").references(() => categories.id, {
+      onDelete: "set null",
+    }),
+    // Stored as JSON string: ["spicy","festive","gift-ready"]
+    tags: text("tags").notNull().default("[]"),
+    weightGrams: integer("weight_grams"), // for shipping rate calculation
+    isFeatured: integer("is_featured", { mode: "boolean" }).notNull().default(false),
+    isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+    // Average rating cached here; recomputed on review insert/update
+    avgRating: real("avg_rating").notNull().default(0),
+    reviewCount: integer("review_count").notNull().default(0),
+    createdAt: integer("created_at").notNull().default(nowSql),
+    updatedAt: integer("updated_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("products_slug_idx").on(t.slug),
+    index("products_category_idx").on(t.categoryId),
+    index("products_featured_idx").on(t.isFeatured),
+  ]
+);
 
-// 5. orders
-export const orders = pgTable("orders", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id")
-    .references(() => users.id, { onDelete: "set null" }),
-  status: text("status").notNull().default("pending"),
-  total: numeric("total", { precision: 10, scale: 2 }).notNull(),
-  paymentId: text("payment_id"),
-  paymentStatus: text("payment_status").default("pending"),
-  shippingAddress: text("shipping_address").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-});
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. product_images  (replaces the images[] array column on products)
+// ─────────────────────────────────────────────────────────────────────────────
+export const productImages = sqliteTable(
+  "product_images",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    r2Key: text("r2_key").notNull(),  // e.g. "products/42/hero.webp"
+    altText: text("alt_text"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isPrimary: integer("is_primary", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [index("product_images_product_idx").on(t.productId)]
+);
 
-// 6. order_items
-export const orderItems = pgTable("order_items", {
-  id: serial("id").primaryKey(),
-  orderId: integer("order_id")
-    .notNull()
-    .references(() => orders.id, { onDelete: "cascade" }),
-  productId: integer("product_id")
-    .notNull()
-    .references(() => products.id, { onDelete: "restrict" }),
-  quantity: integer("quantity").notNull(),
-  price: numeric("price", { precision: 10, scale: 2 }).notNull(),
-});
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. addresses  (saved addresses per user)
+// ─────────────────────────────────────────────────────────────────────────────
+export const addresses = sqliteTable(
+  "addresses",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    label: text("label").notNull().default("Home"), // "Home" | "Work" | "Other"
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name"),
+    phone: text("phone").notNull(),
+    line1: text("line1").notNull(),
+    line2: text("line2"),
+    landmark: text("landmark"),
+    city: text("city").notNull(),
+    state: text("state").notNull(),
+    pincode: text("pincode").notNull(),
+    country: text("country").notNull().default("India"),
+    isDefault: integer("is_default", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at").notNull().default(nowSql),
+    updatedAt: integer("updated_at").notNull().default(nowSql),
+  },
+  (t) => [index("addresses_user_idx").on(t.userId)]
+);
 
-// 7. addresses
-export const addresses = pgTable("addresses", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  name: text("name").notNull(),
-  phone: text("phone").notNull(),
-  line1: text("line1").notNull(),
-  line2: text("line2"),
-  city: text("city").notNull(),
-  state: text("state").notNull(),
-  pincode: text("pincode").notNull(),
-  isDefault: boolean("is_default").notNull().default(false),
-});
-
-// 8. coupons
-export const coupons = pgTable("coupons", {
-  id: serial("id").primaryKey(),
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. coupons
+// ─────────────────────────────────────────────────────────────────────────────
+export const coupons = sqliteTable("coupons", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   code: text("code").notNull().unique(),
-  discountType: text("discount_type").notNull(), // "percentage" | "flat"
-  discountValue: numeric("discount_value", { precision: 10, scale: 2 }).notNull(),
-  minOrder: numeric("min_order", { precision: 10, scale: 2 }),
+  description: text("description"),
+  discountType: text("discount_type").notNull(), // "percentage" | "flat" | "free_shipping"
+  discountValue: real("discount_value").notNull(),
+  minOrder: real("min_order"),
+  maxDiscount: real("max_discount"), // cap for percentage coupons
   maxUses: integer("max_uses"),
   usedCount: integer("used_count").notNull().default(0),
-  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  expiresAt: integer("expires_at"), // unix epoch
+  createdAt: integer("created_at").notNull().default(nowSql),
 });
 
-// 9. cart
-export const cart = pgTable("cart", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  productId: integer("product_id")
-    .notNull()
-    .references(() => products.id, { onDelete: "cascade" }),
-  quantity: integer("quantity").notNull().default(1),
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. orders
+// ─────────────────────────────────────────────────────────────────────────────
+export const orders = sqliteTable(
+  "orders",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+
+    // ── Status ──────────────────────────────────────────────────────────────
+    // "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded"
+    status: text("status").notNull().default("pending"),
+
+    // ── Customer snapshot (denormalised — never changes even if user edits profile) ──
+    customerFirstName: text("customer_first_name").notNull().default(""),
+    customerLastName: text("customer_last_name").notNull().default(""),
+    customerPhone: text("customer_phone").notNull().default(""),
+    customerEmail: text("customer_email"),
+
+    // ── Shipping address snapshot ────────────────────────────────────────────
+    shippingLine1: text("shipping_line1").notNull().default(""),
+    shippingLine2: text("shipping_line2"),
+    shippingLandmark: text("shipping_landmark"),
+    shippingCity: text("shipping_city").notNull().default(""),
+    shippingState: text("shipping_state").notNull().default(""),
+    shippingPincode: text("shipping_pincode").notNull().default(""),
+    shippingCountry: text("shipping_country").notNull().default("India"),
+
+    // ── Financials ───────────────────────────────────────────────────────────
+    subtotal: real("subtotal").notNull().default(0),
+    shippingFee: real("shipping_fee").notNull().default(0),
+    couponCode: text("coupon_code"),
+    couponDiscount: real("coupon_discount").notNull().default(0),
+    total: real("total").notNull(),
+
+    // ── Payment ─────────────────────────────────────────────────────────────
+    razorpayOrderId: text("razorpay_order_id"),
+    razorpayPaymentId: text("razorpay_payment_id"),
+    razorpaySignature: text("razorpay_signature"),
+    // "pending" | "paid" | "failed" | "refunded"
+    paymentStatus: text("payment_status").notNull().default("pending"),
+    paymentMethod: text("payment_method"), // "razorpay" | "cod"
+
+    // ── Delivery / logistics ─────────────────────────────────────────────────
+    delhiveryWaybill: text("delhivery_waybill"),
+    delhiveryTrackingUrl: text("delhivery_tracking_url"),
+    estimatedDeliveryAt: integer("estimated_delivery_at"), // unix epoch
+    deliveredAt: integer("delivered_at"), // unix epoch
+
+    // ── Misc ─────────────────────────────────────────────────────────────────
+    notes: text("notes"), // internal admin notes
+    cancelReason: text("cancel_reason"),
+
+    createdAt: integer("created_at").notNull().default(nowSql),
+    updatedAt: integer("updated_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("orders_user_idx").on(t.userId),
+    index("orders_status_idx").on(t.status),
+    index("orders_payment_status_idx").on(t.paymentStatus),
+    index("orders_razorpay_order_idx").on(t.razorpayOrderId),
+    index("orders_created_at_idx").on(t.createdAt),
+  ]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 9. order_items
+// ─────────────────────────────────────────────────────────────────────────────
+export const orderItems = sqliteTable(
+  "order_items",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productId: integer("product_id").references(() => products.id, {
+      onDelete: "set null",
+    }),
+    // Denormalised — frozen at time of order
+    productName: text("product_name").notNull().default(""),
+    productSlug: text("product_slug"),
+    imageKey: text("image_key"), // R2 key of product image at time of order
+    quantity: integer("quantity").notNull(),
+    unitPrice: real("unit_price").notNull(), // price per unit at time of order
+    totalPrice: real("total_price").notNull(), // unitPrice × quantity
+  },
+  (t) => [index("order_items_order_idx").on(t.orderId)]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 10. order_status_history  (full audit trail)
+// ─────────────────────────────────────────────────────────────────────────────
+export const orderStatusHistory = sqliteTable(
+  "order_status_history",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    changedBy: text("changed_by"), // "system" | "admin:{userId}" | "user:{userId}"
+    note: text("note"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [index("order_status_history_order_idx").on(t.orderId)]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 11. reviews
+// ─────────────────────────────────────────────────────────────────────────────
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    orderId: integer("order_id").references(() => orders.id, {
+      onDelete: "set null",
+    }),
+    rating: integer("rating").notNull(), // 1–5
+    title: text("title"),
+    comment: text("comment"),
+    // JSON array of R2 keys: ["reviews/1/img1.webp","reviews/1/img2.webp"]
+    imageKeys: text("image_keys").notNull().default("[]"),
+    isApproved: integer("is_approved", { mode: "boolean" }).notNull().default(false),
+    isVerifiedPurchase: integer("is_verified_purchase", { mode: "boolean" }).notNull().default(false),
+    helpfulCount: integer("helpful_count").notNull().default(0),
+    createdAt: integer("created_at").notNull().default(nowSql),
+    updatedAt: integer("updated_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("reviews_product_idx").on(t.productId),
+    index("reviews_user_idx").on(t.userId),
+    index("reviews_approved_idx").on(t.isApproved),
+    uniqueIndex("reviews_user_product_unique").on(t.userId, t.productId),
+  ]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 12. cart
+// ─────────────────────────────────────────────────────────────────────────────
+export const cart = sqliteTable(
+  "cart",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull().default(1),
+    addedAt: integer("added_at").notNull().default(nowSql),
+  },
+  (t) => [
+    uniqueIndex("cart_user_product_unique").on(t.userId, t.productId),
+  ]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 13. wishlists
+// ─────────────────────────────────────────────────────────────────────────────
+export const wishlists = sqliteTable(
+  "wishlists",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    addedAt: integer("added_at").notNull().default(nowSql),
+  },
+  (t) => [
+    uniqueIndex("wishlists_user_product_unique").on(t.userId, t.productId),
+  ]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 14. reels  (your mp4 videos stored in R2)
+// ─────────────────────────────────────────────────────────────────────────────
+export const reels = sqliteTable("reels", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  description: text("description"),
+  // R2 object keys
+  videoKey: text("video_key").notNull(),   // "reels/1/video.mp4"
+  thumbnailKey: text("thumbnail_key"),      // "reels/1/thumb.webp"
+  // Optional link to a product this reel is promoting
+  linkedProductId: integer("linked_product_id").references(() => products.id, {
+    onDelete: "set null",
+  }),
+  durationSeconds: integer("duration_seconds"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  viewCount: integer("view_count").notNull().default(0),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at").notNull().default(nowSql),
+  updatedAt: integer("updated_at").notNull().default(nowSql),
 });
 
-// 10. reviews
-export const reviews = pgTable("reviews", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  productId: integer("product_id")
-    .notNull()
-    .references(() => products.id, { onDelete: "cascade" }),
-  rating: integer("rating").notNull(),
-  comment: text("comment"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
+// ─────────────────────────────────────────────────────────────────────────────
+// 15. notifications  (per-user notification log)
+// ─────────────────────────────────────────────────────────────────────────────
+export const notifications = sqliteTable(
+  "notifications",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(), // "order_update" | "promo" | "review_approved" | "account"
+    title: text("title").notNull(),
+    body: text("body"),
+    // JSON payload for deep-linking: {"orderId": 42}
+    metadata: text("metadata").notNull().default("{}"),
+    channel: text("channel").notNull().default("email"), // "email" | "whatsapp" | "push"
+    isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
+    sentAt: integer("sent_at").notNull().default(nowSql),
+    readAt: integer("read_at"),
+  },
+  (t) => [
+    index("notifications_user_idx").on(t.userId),
+    index("notifications_read_idx").on(t.isRead),
+  ]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 16. contact_submissions
+// ─────────────────────────────────────────────────────────────────────────────
+export const contactSubmissions = sqliteTable("contact_submissions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  subject: text("subject"),
+  message: text("message").notNull(),
+  isResolved: integer("is_resolved", { mode: "boolean" }).notNull().default(false),
+  resolvedBy: integer("resolved_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  resolvedAt: integer("resolved_at"),
+  createdAt: integer("created_at").notNull().default(nowSql),
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 17. admin_logs  (audit trail for admin actions)
+// ─────────────────────────────────────────────────────────────────────────────
+export const adminLogs = sqliteTable(
+  "admin_logs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    adminId: integer("admin_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    action: text("action").notNull(), // e.g. "UPDATE_PRODUCT_PRICE", "APPROVE_REVIEW"
+    entityType: text("entity_type"), // "product" | "order" | "user" | "review"
+    entityId: integer("entity_id"),
+    // JSON snapshot of before/after values
+    before: text("before"),
+    after: text("after"),
+    ipAddress: text("ip_address"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("admin_logs_admin_idx").on(t.adminId),
+    index("admin_logs_entity_idx").on(t.entityType, t.entityId),
+  ]
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 18. coupon_usages  (track which user used which coupon on which order)
+// ─────────────────────────────────────────────────────────────────────────────
+export const couponUsages = sqliteTable(
+  "coupon_usages",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    couponId: integer("coupon_id")
+      .notNull()
+      .references(() => coupons.id, { onDelete: "cascade" }),
+    userId: integer("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    discountApplied: real("discount_applied").notNull(),
+    usedAt: integer("used_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("coupon_usages_coupon_idx").on(t.couponId),
+    index("coupon_usages_user_idx").on(t.userId),
+  ]
+);
