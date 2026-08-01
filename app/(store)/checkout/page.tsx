@@ -35,7 +35,8 @@ const INDIAN_STATES = [
 const CHECKOUT_FORM_STORAGE_KEY = "bhagis_checkout_form";
 
 const defaultCheckoutForm = {
-  name: "",
+  firstName: "",
+  lastName: "",
   mobile: "",
   addressLine1: "",
   addressLine2: "",
@@ -83,7 +84,7 @@ export default function CheckoutPage() {
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({
-    name: "", mobile: "", addressLine1: "", pincode: "", state: "",
+    firstName: "", lastName: "", mobile: "", addressLine1: "", pincode: "", state: "",
   });
   // Always start empty to match SSR; hydrate from localStorage after mount
   const [formData, setFormData] = useState<CheckoutForm>(defaultCheckoutForm);
@@ -134,7 +135,8 @@ export default function CheckoutPage() {
   // ── Form handlers ─────────────────────────────────────────────────────────
   const validateField = useCallback((name: string, value: string) => {
     let error = "";
-    if (name === "name" && !value) error = "Name is required.";
+    if (name === "firstName" && !value) error = "First name is required.";
+    else if (name === "lastName" && !value) error = "Last name is required.";
     else if (name === "mobile") {
       if (!value) error = "Mobile number is required.";
       else if (value.length !== 10) error = "Must be exactly 10 digits.";
@@ -150,7 +152,7 @@ export default function CheckoutPage() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       const { name, value } = e.target;
       let newValue = value;
-      if (name === "name") newValue = value.replace(/[^A-Za-z\s.]/g, "").slice(0, 50);
+      if (name === "firstName" || name === "lastName") newValue = value.replace(/[^A-Za-z\s.]/g, "").slice(0, 30);
       else if (name === "mobile") newValue = value.replace(/\D/g, "").slice(0, 10);
       else if (name === "addressLine1" || name === "addressLine2")
         newValue = value.replace(/[^A-Za-z0-9\s.,\-/#]/g, "").slice(0, 70);
@@ -184,7 +186,8 @@ export default function CheckoutPage() {
   );
 
   const isFormValid =
-    formData.name.trim() !== "" &&
+    formData.firstName.trim() !== "" &&
+    formData.lastName.trim() !== "" &&
     formData.mobile.trim().length === 10 &&
     formData.addressLine1.trim() !== "" &&
     formData.pincode.trim().length === 6 &&
@@ -212,7 +215,8 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: {
-            name: formData.name,
+            firstName: formData.firstName,
+            lastName: formData.lastName,
             phone: formData.mobile,
             addressLine1: formData.addressLine1,
             addressLine2: formData.addressLine2,
@@ -249,7 +253,7 @@ export default function CheckoutPage() {
         description: "Homestyle Goodness",
         order_id: razorpayOrderId,
         prefill: {
-          name: formData.name,
+          name: `${formData.firstName} ${formData.lastName}`.trim(),
           contact: `+91${formData.mobile}`,
         },
         theme: { color: "#1B4332" },
@@ -366,15 +370,26 @@ export default function CheckoutPage() {
                 1. Delivery Details
               </h2>
               <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-                {/* Name */}
-                <div>
-                  <label htmlFor="name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
-                    Full Name <span className="text-red-500">*</span>
-                  </label>
-                  <input type="text" id="name" name="name" required
-                    value={formData.name} onChange={handleInputChange} onBlur={handleBlur}
-                    placeholder="Enter your full name" className={inputClass("name")} />
-                  {formErrors.name && <p className="mt-1 text-xs text-red-500">{formErrors.name}</p>}
+                {/* First Name + Last Name */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-6">
+                  <div>
+                    <label htmlFor="firstName" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
+                      First Name <span className="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="firstName" name="firstName" required
+                      value={formData.firstName} onChange={handleInputChange} onBlur={handleBlur}
+                      placeholder="e.g. Bhagi" className={inputClass("firstName")} />
+                    {formErrors.firstName && <p className="mt-1 text-xs text-red-500">{formErrors.firstName}</p>}
+                  </div>
+                  <div>
+                    <label htmlFor="lastName" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
+                      Last Name <span className="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="lastName" name="lastName" required
+                      value={formData.lastName} onChange={handleInputChange} onBlur={handleBlur}
+                      placeholder="e.g. Kitchen" className={inputClass("lastName")} />
+                    {formErrors.lastName && <p className="mt-1 text-xs text-red-500">{formErrors.lastName}</p>}
+                  </div>
                 </div>
 
                 {/* Mobile */}

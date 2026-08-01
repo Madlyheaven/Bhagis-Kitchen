@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# wrangler / cloudflare local dev state (D1, KV, R2 simulations)
+.wrangler/
+
+# opennext / cloudflare build output
+.open-next/
+.worker-next/
