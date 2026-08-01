@@ -28,8 +28,5 @@
       "binding": "MEDIA",
       "bucket_name": "bhagis-kitchen-media"
     }
-  ],
-  "build": {
-    "command": "npm run build"
-  }
+  ]
 }
