@@ -1,16 +1,15 @@
 import Link from "next/link";
+import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
-const categories = [
-  { emoji: "MM", label: "Malts & Mixes", href: "/products?q=malt" },
-  { emoji: "GS", label: "Guilt Free Sweets", href: "/products?q=sweets" },
-  { emoji: "DF", label: "Dry Fruit Snacks", href: "/products?q=dry fruit" },
-  { emoji: "CH", label: "Chocolates", href: "/products?q=chocolate" },
-  { emoji: "VP", label: "Veg Pickles", href: "/products?q=veg pickle" },
-  { emoji: "NV", label: "Non Veg Pickles", href: "/products?q=non veg pickle" },
-  { emoji: "SP", label: "Spices & Powders", href: "/products?q=spices" },
-  { emoji: "HO", label: "Hair Oils", href: "/products?q=hair" },
-  { emoji: "CP", label: "Combo Packs", href: "/products?q=combo" },
+const allCategories = [
+  { emoji: "GS", label: "Ghee Sweets", href: "/products?q=sweets", flag: true },
+  { emoji: "DF", label: "Dry Fruit Snacks", href: "/products?q=dry fruit", flag: true },
+  { emoji: "CH", label: "Chocolates", href: "/products?q=chocolate", flag: true },
+  { emoji: "NV", label: "Non Veg Pickles", href: "/products?q=non veg pickle", flag: SHOW_NON_VEG_PICKLES },
+  { emoji: "HO", label: "Hair Oils", href: "/products?q=hair", flag: SHOW_HAIR_OILS },
 ];
+
+const categories = allCategories.filter((c) => c.flag);
 
 export function CategoryCircles() {
   return (

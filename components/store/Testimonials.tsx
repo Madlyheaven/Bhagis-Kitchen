@@ -1,0 +1,270 @@
+
+"use client";
+
+import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { Send, Heart } from "lucide-react";
+
+const initialTestimonials = [
+  {
+    text: "I am lucky to find Bhagi's Kitchen at its beginning, Ordered Gongura Pickle, and it was amazing.",
+    name: "Abhisheak Yathirajula",
+    location: "Nadergul-Hyderabad",
+  },
+  {
+    text: "As a parting gift to my friends and colleagues, I gifted Bhagi's Kitchen DRY FRUIT LADDUS and they loved it.",
+    name: "Gowtham Veerapalli",
+    location: "Adibatla-Hyderabad",
+  },
+  {
+    text: "Be it any event in our office, we always order from here and never have we ever dissappointed once. Always top-notch food packed with love.",
+    name: "TCS LBG Team",
+    location: "Adibatla-Hyderabad",
+  },
+  {
+    text: "Ma babu kosam ani KUNAFA Chocolate order chesanu. He loved it so much. Will order again for sure.",
+    name: "Roja",
+    location: "Vizag",
+  },
+  {
+    text: "Bhagi is our colleague and she is very nice person. Her food is also very nice. We ordered Chicken Pickle & Kunafa bites. They are really tasty.",
+    name: "Deva Mandalla",
+    location: "Kakinada",
+  },
+  {
+    text: "I love Bhagi's Kunafa chocolate. She gifted me once from then I am addicted to it. I have ordered it like 10 times now.",
+    name: "Vanitha Kumari",
+    location: "Madhapur-Hyderabad",
+  },
+  {
+    text: "DRY FRUIT LADDU is a must try here. Naa favourite item from here. Most affordable prices, bayata market lo konali ante chala expensive untayi.",
+    name: "Balaji Bheemavarapu",
+    location: "Adibatla-Hyderabad",
+  },
+  {
+    text: "I was skeptical about herbal mixes, but the Slim N D-Tox is surprisingly delicious and very soothing after a long day. Na weight ni balance cheyyadaniki chala help avthundi.",
+    name: "Haritha",
+    location: "Gachibowli-Hyderabad",
+  },
+  {
+    text: "My daughter loved all the chocolates. Surprisingly, Bhagi's Kitchen customization choosi shock ayyamu because ma papa ekkuva spice ni handle cheyyaledhu ani chepthe chinna pillalu kooda handle chese style of pickle chesi icharu. Really love her dedication.",
+    name: "Aditya Kuna",
+    location: "Gachibowli-Hyderabad",
+  },
+  {
+    text: "We saw her reels. Chicken Gongura pickle order chesamu, my wife finished it in 2 days. Tooooo goooood. Choclates adhiripoyay Bhaagi...",
+    name: "Ganeswara Reddy",
+    location: "Chennai",
+  },
+  {
+    text: "Asalu Cauliflower pickle untadi ani kooda theliyadhu naaku. But when I tried it, I was shocked. It was so good. Maa order tho paatu complimentaries kooda vachaai...we love her hospitality.",
+    name: "Anusha Veeramreddy",
+    location: "Vanasthalipuram-Hyderabad",
+  },
+  {
+    text: "Fake give aways emo anukuni participate chesanu. But she visited our house and handed over our product. Chala manchi ammai. Chicken pickle chala bagundi.",
+    name: "Sravani",
+    location: "Hyderabad",
+  },
+  {
+    text: "Hair oils vaadi vaadi nammakam poindi. But this Onion Hair oil is magical. Hair fall is reduced to 80% !",
+    name: "Manjunath Gowda",
+    location: "Banglore",
+  },
+  {
+    text: "Bayata dorike Prawns Pickle la full oil and gravy kakunda, Bhagi's kitchen lo prawn pickle lo prawns chala unnai and they are big size. Must try.",
+    name: "Rajasekhar Reddy",
+    location: "Nellore",
+  },
+  {
+    text: "Memu order chesina 3-4 days lo ne parcel recieve ayipothundi and fresh items untayi. Really liked the fast delivery.",
+    name: "Venkata Ramana",
+    location: "Nellore",
+  },
+  {
+    text: "I love Bhagi's Kitchen Sunnundaluuuuuuuuuuu!. Full ghee...fresh smell. Chaala bagunnai. I have ordered 3 Kgs till now.",
+    name: "Satya",
+    location: "Guntur",
+  },
+  {
+    text: "Very professional and high quality. They delivered 10kgs of Dry Fruit laddu for my engagement party in my office in just 1 day notice. Everyone loved it.",
+    name: "Keertahana",
+    location: "Hyderabad",
+  },
+  {
+    text: "Price-quantity ratio is very good. I ordered dry fruit snacks for my kids and they loved it. Will order again.",
+    name: "Priya",
+    location: "Banglore",
+  },
+];
+
+export function Testimonials() {
+  const [allTestimonials, setAllTestimonials] = useState(initialTestimonials);
+  const [newStory, setNewStory] = useState({ text: "", name: "", location: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newStory.text || !newStory.name || !newStory.location) return;
+
+    setIsSubmitting(true);
+
+    // Simulate API call
+    setTimeout(() => {
+      setAllTestimonials([newStory, ...allTestimonials]);
+      setNewStory({ text: "", name: "", location: "" });
+      setIsSubmitting(false);
+      setSubmitted(true);
+
+      // Reset success message after 5 seconds
+      setTimeout(() => setSubmitted(false), 5000);
+    }, 800);
+  };
+
+  // Re-calculate columns based on current state
+  const firstColumn = allTestimonials.slice(0, Math.ceil(allTestimonials.length / 3));
+  const secondColumn = allTestimonials.slice(
+    Math.ceil(allTestimonials.length / 3),
+    Math.ceil((2 * allTestimonials.length) / 3)
+  );
+  const thirdColumn = allTestimonials.slice(Math.ceil((2 * allTestimonials.length) / 3));
+
+  return (
+    <section className="relative overflow-hidden bg-[#FFFDF7] pt-10 pb-0">
+      <div className="site-container relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true }}
+          className="mx-auto flex max-w-[640px] flex-col items-center justify-center text-center"
+        >
+          <div className="flex justify-center">
+            <div className="rounded-full border border-[#D4E8DA] bg-[#F0FAF3] px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#1B4332]">
+              Customer Stories
+            </div>
+          </div>
+
+          <h2 className="mt-6 font-serif text-3xl font-bold tracking-tight text-[#1B4332] sm:text-4xl lg:text-5xl">
+            Loved by our <span className="italic text-[#40916C]">Community</span>
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed text-[#7A9580]">
+            Join hundreds of happy families who have made Bhagi&apos;s wholesome, hand-crafted food a heartful part of their daily life.
+          </p>
+        </motion.div>
+
+        {/* Testimonials columns */}
+        <div className="mt-20 flex max-h-[640px] justify-center gap-6 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]">
+          <TestimonialsColumn testimonials={firstColumn} duration={25} />
+          <TestimonialsColumn
+            testimonials={secondColumn}
+            className="hidden md:block"
+            duration={32}
+          />
+          <TestimonialsColumn
+            testimonials={thirdColumn}
+            className="hidden lg:block"
+            duration={28}
+          />
+        </div>
+        {/* Share your story form */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          viewport={{ once: true }}
+          className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-[2.5rem] border border-[#D4E8DA] bg-white p-6 shadow-[0_20px_60px_rgba(27,67,50,0.08)] sm:p-10"
+        >
+          <div className="mb-8 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FAF3] text-[#1B4332]">
+              <Heart className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-[#1A2614]">Share your Bhagi&apos;s story</h3>
+              <p className="text-sm text-[#7A9580]">Your feedback keeps us cooking with love!</p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-4">
+            <div className="md:col-span-2">
+              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Experience</label>
+              <textarea
+                required
+                value={newStory.text}
+                onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
+                placeholder="What did you love about Bhagi's Kitchen?"
+                className="h-32 w-full rounded-2xl border border-[#EEF4EF] bg-[#FFFDF7] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+              />
+            </div>
+
+            <div className="space-y-6 md:col-span-1">
+              <div>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Name</label>
+                <input
+                  required
+                  type="text"
+                  value={newStory.name}
+                  onChange={(e) => setNewStory({ ...newStory, name: e.target.value })}
+                  placeholder="Your Name"
+                  className="w-full rounded-full border border-[#EEF4EF] bg-[#FFFDF7] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                />
+              </div>
+              <div>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Area / Location</label>
+                <input
+                  required
+                  type="text"
+                  value={newStory.location}
+                  onChange={(e) => setNewStory({ ...newStory, location: e.target.value })}
+                  placeholder="e.g. Hyderabad"
+                  className="w-full rounded-full border border-[#EEF4EF] bg-[#FFFDF7] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-end md:col-span-1">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#1B4332] py-4 text-sm font-bold text-white transition-all hover:bg-[#2D6A4F] disabled:opacity-50"
+              >
+                <span className={isSubmitting || submitted ? "opacity-0" : "opacity-100"}>Submit Story</span>
+                <Send className={`h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 ${isSubmitting || submitted ? "hidden" : "block"}`} />
+
+                {isSubmitting && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  </div>
+                )}
+
+                {submitted && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#40916C] animate-in fade-in zoom-in duration-300">
+                    <Heart className="h-5 w-5 animate-pulse" />
+                  </div>
+                )}
+              </button>
+
+              <AnimatePresence>
+                {submitted && (
+                  <motion.p
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#40916C]"
+                  >
+                    Story Received!
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
+          </form>
+        </motion.div>
+      </div>
+
+      {/* Decorative background circle */}
+      <div className="absolute -bottom-24 left-1/2 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-gradient-to-t from-[#D8F3DC]/30 to-transparent blur-3xl" />
+    </section>
+  );
+}

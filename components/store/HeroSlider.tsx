@@ -5,26 +5,19 @@ import { TouchEvent, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const slides = [
+import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
+
+const ALL_SLIDES = [
   {
     badge: "Current Offers",
     title: "Flat 10% Off Your Order",
     description:
-      "Use coupon code WELCOME10 at checkout to get a 10% discount on cart values above Rs. 1299. Explore our homestyle goodness now!",
+      "Use code WELCOME10 at checkout to get a 10% discount on cart values above Rs. 1399. Explore now!",
     cta: "Shop Now",
     href: "/products",
     emoji: "🎊",
     gradient: "from-[#1B4332] via-[#2D6A4F] to-[#52B788]",
-  },
-  {
-    badge: "Nourishment",
-    title: "Malts and Mixes",
-    description:
-      "Nutritious, delicious malts crafted from traditional recipes and natural ingredients for complete family health.",
-    cta: "Shop Malts",
-    href: "/products?q=malt",
-    emoji: "🥛",
-    gradient: "from-[#4A1942] via-[#7B2D8B] to-[#A855A0]",
+    flag: true, // always visible
   },
   {
     badge: "Healthy Indulgence",
@@ -35,6 +28,7 @@ const slides = [
     href: "/products?q=sweet",
     emoji: "🍯",
     gradient: "from-[#7A3B00] via-[#BF6000] to-[#E8920C]",
+    flag: true,
   },
   {
     badge: "Snack Time",
@@ -45,6 +39,7 @@ const slides = [
     href: "/products?q=dry",
     emoji: "🥜",
     gradient: "from-[#003B6F] via-[#005FA3] to-[#1A8BD1]",
+    flag: true,
   },
   {
     badge: "Kids Special",
@@ -55,16 +50,7 @@ const slides = [
     href: "/products?q=chocolate",
     emoji: "🍫",
     gradient: "from-[#4E342E] via-[#6D4C41] to-[#8D6E63]",
-  },
-  {
-    badge: "Traditional Flavor",
-    title: "Veg Pickles",
-    description:
-      "Tangy, spicy, perfectly aged vegetarian pickles bringing homemade taste to your table.",
-    cta: "Shop Veg Pickles",
-    href: "/products?q=pickle",
-    emoji: "🥭",
-    gradient: "from-[#194A2D] via-[#2D8B52] to-[#55A87B]",
+    flag: true,
   },
   {
     badge: "Spicy & Savory",
@@ -75,16 +61,7 @@ const slides = [
     href: "/products?q=pickle",
     emoji: "🌶️",
     gradient: "from-[#6F0000] via-[#A30000] to-[#D11A1A]",
-  },
-  {
-    badge: "Pure Potent",
-    title: "Spices and Powders",
-    description:
-      "Spice blends packed with nutrition - the ancient way to season your food and boost your health.",
-    cta: "Shop Powders",
-    href: "/products?q=powder",
-    emoji: "🌿",
-    gradient: "from-[#8B7A2D] via-[#B7A852] to-[#E8D17B]",
+    flag: SHOW_NON_VEG_PICKLES,
   },
   {
     badge: "Natural Care",
@@ -95,8 +72,12 @@ const slides = [
     href: "/products?q=hair",
     emoji: "🥥",
     gradient: "from-[#3B006F] via-[#5F00A3] to-[#8B1AD1]",
+    flag: SHOW_HAIR_OILS,
   },
 ];
+
+const slides = ALL_SLIDES.filter((s) => s.flag);
+
 
 export function HeroSlider() {
   const [index, setIndex] = useState(0);

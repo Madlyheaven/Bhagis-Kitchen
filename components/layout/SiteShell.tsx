@@ -8,25 +8,42 @@ import { Footer } from "./Footer";
 import { WhatsAppButton } from "./WhatsAppButton";
 import { BackToTopButton } from "./BackToTopButton";
 import { CartProvider } from "@/components/store/CartProvider";
+import { AppModeProvider, useAppMode } from "@/lib/app-mode";
+import { FoodCartProvider } from "@/lib/food-cart";
 
 type Props = {
   children: ReactNode;
 };
 
-export function SiteShell({ children }: Props) {
+function ShellInner({ children }: Props) {
   const pathname = usePathname();
+  const { isRedZone } = useAppMode();
   const isAdmin = pathname.startsWith("/(admin") || pathname.startsWith("/admin");
 
   return (
-    <CartProvider>
-      <div className="flex min-h-screen flex-col bg-[#FFFDF7] text-[#1A2614]">
-        <AnnouncementBar />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        {!isAdmin && <WhatsAppButton />}
-        <BackToTopButton />
-      </div>
-    </CartProvider>
+    <div
+      className={`flex min-h-screen flex-col text-[#1A2614] transition-colors duration-300 ${
+        isRedZone ? "bg-[#F8F8F8]" : "bg-[#FFFDF7]"
+      }`}
+    >
+      <AnnouncementBar />
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      <Footer />
+      {!isAdmin && <WhatsAppButton />}
+      <BackToTopButton />
+    </div>
+  );
+}
+
+export function SiteShell({ children }: Props) {
+  return (
+    <AppModeProvider>
+      <FoodCartProvider>
+        <CartProvider>
+          <ShellInner>{children}</ShellInner>
+        </CartProvider>
+      </FoodCartProvider>
+    </AppModeProvider>
   );
 }

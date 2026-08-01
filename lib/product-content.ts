@@ -5,20 +5,15 @@ import {
 import { chocolates } from "@/data/products/chocolates";
 import { dryFruitSnacks } from "@/data/products/dry-fruit-snacks";
 import { hairOils } from "@/data/products/hair-oils";
-import { maltsAndMixes } from "@/data/products/malts-and-mixes";
 import { nonVegPickles } from "@/data/products/non-veg-pickles";
-import { spicesAndPowders } from "@/data/products/spices-and-powders";
-import { vegPickles } from "@/data/products/veg-pickles";
+import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const productContentEntries = [
   ...guiltFreeSweets,
   ...dryFruitSnacks,
-  ...spicesAndPowders,
-  ...maltsAndMixes,
   ...chocolates,
-  ...vegPickles,
-  ...nonVegPickles,
-  ...hairOils,
+  ...(SHOW_NON_VEG_PICKLES ? nonVegPickles : []),
+  ...(SHOW_HAIR_OILS ? hairOils : []),
 ];
 
 export const slugifyProductName = (value: string) =>
