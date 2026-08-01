@@ -25,7 +25,8 @@ const cartItemSchema = z.object({
 
 const createOrderSchema = z.object({
   customer: z.object({
-    name: z.string().min(1),
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
     email: z.string().email().optional(),
     phone: z.string().length(10),
     addressLine1: z.string().min(1),
@@ -94,8 +95,8 @@ export async function POST(req: NextRequest) {
         userId: userId ?? null,
         status: "pending",
         // Customer snapshot
-        customerFirstName: customer.name.split(" ")[0],
-        customerLastName: customer.name.split(" ").slice(1).join(" ") || "",
+        customerFirstName: customer.firstName,
+        customerLastName: customer.lastName,
         customerPhone: customer.phone,
         customerEmail: customer.email ?? null,
         // Shipping address snapshot (structured — not one blob string)
