@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+
 import { z } from "zod";
-import { getDb } from "@/lib/db";
-import { users } from "@/drizzle/schema";
+import { getDb } from "../../lib/db";
+import { users } from "../../drizzle/schema";
 
 const createUserSchema = z.object({
   email: z.string().email(),
@@ -10,18 +10,20 @@ const createUserSchema = z.object({
   password: z.string().min(8),
 });
 
-export async function POST(req: NextRequest) {
+export const onRequestPost = async (context: any) => {
+  const req = context.request;
+  
 
-  const d1 = (req as any).cf?.env?.DB as any | undefined;
+  const d1 = context.env.DB;
   if (!d1) {
-    return NextResponse.json({ error: "Database not available." }, { status: 503 });
+    return Response.json({ error: "Database not available." }, { status: 503 });
   }
 
   const body = await req.json();
   const parsed = createUserSchema.safeParse(body);
 
   if (!parsed.success) {
-    return NextResponse.json(
+    return Response.json(
       { error: "Invalid payload", issues: parsed.error.flatten() },
       { status: 400 },
     );
@@ -38,5 +40,5 @@ export async function POST(req: NextRequest) {
     phone,
   });
 
-  return NextResponse.json({ ok: true });
+  return Response.json({ ok: true });
 }

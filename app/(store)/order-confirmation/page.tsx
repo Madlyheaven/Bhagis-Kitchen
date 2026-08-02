@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -62,8 +63,9 @@ function formatIST(isoString: string): string {
   });
 }
 
-export default function OrderConfirmationPage() {
-  const { orderId } = useParams<{ orderId: string }>();
+function OrderConfirmationContent() {
+  const searchParams = useSearchParams();
+  const orderId = searchParams.get("id");
   const [order, setOrder] = useState<Order | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -369,5 +371,13 @@ export default function OrderConfirmationPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function OrderConfirmationPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[#FFFDF7] flex items-center justify-center"><div className="h-12 w-12 rounded-full border-4 border-[#D4E8DA] border-t-[#1B4332] animate-spin" /></main>}>
+      <OrderConfirmationContent />
+    </Suspense>
   );
 }

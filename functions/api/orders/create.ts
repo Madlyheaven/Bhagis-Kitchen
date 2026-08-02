@@ -6,12 +6,12 @@
 // 5. Inserts first row in order_status_history (audit trail)
 // 6. Returns Razorpay order details for the frontend payment modal
 
-import { NextRequest, NextResponse } from "next/server";
+
 import { z } from "zod";
-import { getDb } from "@/lib/db";
-import { orders, orderItems, orderStatusHistory } from "@/drizzle/schema";
-import { createRazorpayOrder } from "@/lib/razorpay";
-import { calculateShipping } from "@/lib/shipping-fees";
+import { getDb } from "../../../lib/db";
+import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
+import { createRazorpayOrder } from "../../../lib/razorpay";
+import { calculateShipping } from "../../../lib/shipping-fees";
 
 const cartItemSchema = z.object({
   id: z.string(),
@@ -41,15 +41,17 @@ const createOrderSchema = z.object({
   userId: z.number().int().optional().nullable(),
 });
 
-export async function POST(req: NextRequest) {
+export const onRequestPost = async (context: any) => {
+  const req = context.request;
+  
   try {
     // ── Get D1 binding from Cloudflare Workers env ────────────────────────────
 
-    const d1 = (req as any).cf?.env?.DB as any | undefined;
+    const d1 = context.env.DB;
 
     if (!d1) {
       // Fallback message for local dev (D1 not available without wrangler)
-      return NextResponse.json(
+      return Response.json(
         {
           error:
             "Database not available in local dev. Use `npm run preview` to test with D1.",
@@ -62,7 +64,7 @@ export async function POST(req: NextRequest) {
     const parsed = createOrderSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Invalid payload", issues: parsed.error.flatten() },
         { status: 400 }
       );
@@ -145,17 +147,17 @@ export async function POST(req: NextRequest) {
       createdAt: nowEpoch,
     });
 
-    return NextResponse.json({
+    return Response.json({
       ok: true,
       orderId: newOrder.id,
       razorpayOrderId: rzpOrder.id,
       amount: rzpOrder.amount, // in paise
       currency: rzpOrder.currency,
-      keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      keyId: context.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
     });
   } catch (err) {
     console.error("[/api/orders/create] Error:", err);
-    return NextResponse.json(
+    return Response.json(
       { error: "Failed to create order. Please try again." },
       { status: 500 }
     );

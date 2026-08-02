@@ -11,10 +11,11 @@
 // Returns: { ok: true, key: "products/1/hero.webp", url: "https://pub-xxx.r2.dev/..." }
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { NextRequest, NextResponse } from "next/server";
-import { uploadToR2, validateUpload, buildR2Key } from "@/lib/r2";
+import { uploadToR2, validateUpload, buildR2Key } from "../../lib/r2";
 
-export async function POST(req: NextRequest) {
+export const onRequestPost = async (context: any) => {
+  const req = context.request;
+  
   try {
     // ── Parse multipart form ──────────────────────────────────────────────────
     const formData = await req.formData();
@@ -24,21 +25,21 @@ export async function POST(req: NextRequest) {
     const kind = (formData.get("kind") as string | null) ?? "image";
 
     if (!file || !scope || !id) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Missing required fields: file, scope, id" },
         { status: 400 }
       );
     }
 
     if (!["products", "categories", "reels", "reviews"].includes(scope)) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Invalid scope. Must be: products, categories, reels, or reviews" },
         { status: 400 }
       );
     }
 
     if (!["image", "video"].includes(kind)) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Invalid kind. Must be: image or video" },
         { status: 400 }
       );
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
       kind as "image" | "video"
     );
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return Response.json({ error: validation.error }, { status: 400 });
     }
 
     // ── Build R2 key ──────────────────────────────────────────────────────────
@@ -65,10 +66,10 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const url = await uploadToR2(r2Key, Buffer.from(bytes), file.type);
 
-    return NextResponse.json({ ok: true, key: r2Key, url });
+    return Response.json({ ok: true, key: r2Key, url });
   } catch (err) {
     console.error("[/api/upload] Error:", err);
-    return NextResponse.json(
+    return Response.json(
       { error: "Upload failed. Please try again." },
       { status: 500 }
     );

@@ -5,9 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "preview": "wrangler pages dev out",
+    "deploy": "npm run build && wrangler pages deploy out --project-name bhagis-kitchen",
     "start": "next start",
     "lint": "eslint",
     "db:push": "drizzle-kit push"

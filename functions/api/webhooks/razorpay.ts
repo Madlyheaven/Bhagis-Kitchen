@@ -11,12 +11,12 @@
 //
 // Idempotent: checks paymentStatus before mutating — safe on webhook replay.
 
-import { NextRequest, NextResponse } from "next/server";
+
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { orders, orderItems, orderStatusHistory } from "@/drizzle/schema";
-import { createDelhiveryShipment } from "@/lib/delhivery";
+import { getDb } from "../../../lib/db";
+import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
+import { createDelhiveryShipment } from "../../../lib/delhivery";
 
 /** Verify Razorpay webhook signature (different from payment signature). */
 function verifyWebhookSignature(
@@ -31,21 +31,23 @@ function verifyWebhookSignature(
   return expected === signature;
 }
 
-export async function POST(req: NextRequest) {
+export const onRequestPost = async (context: any) => {
+  const req = context.request;
+  
   // ── 0. Read raw body BEFORE any parsing ───────────────────────────────────
   const rawBody = await req.text();
   const signature = req.headers.get("x-razorpay-signature") ?? "";
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const webhookSecret = context.env.RAZORPAY_WEBHOOK_SECRET;
 
   if (!webhookSecret) {
     console.error("[Webhook/Razorpay] RAZORPAY_WEBHOOK_SECRET is not set.");
-    return NextResponse.json({ error: "Webhook not configured." }, { status: 500 });
+    return Response.json({ error: "Webhook not configured." }, { status: 500 });
   }
 
   // ── 1. Verify webhook signature ───────────────────────────────────────────
   if (!verifyWebhookSignature(rawBody, signature, webhookSecret)) {
     console.warn("[Webhook/Razorpay] Invalid signature — possible spoofing.");
-    return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
+    return Response.json({ error: "Invalid signature." }, { status: 400 });
   }
 
   // ── 2. Parse event ────────────────────────────────────────────────────────
@@ -53,14 +55,14 @@ export async function POST(req: NextRequest) {
   try {
     event = JSON.parse(rawBody);
   } catch {
-    return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
+    return Response.json({ error: "Invalid JSON." }, { status: 400 });
   }
 
   // ── 3. Get D1 binding ─────────────────────────────────────────────────────
 
-  const d1 = (req as any).cf?.env?.DB as any | undefined;
+  const d1 = context.env.DB;
   if (!d1) {
-    return NextResponse.json({ error: "Database not available." }, { status: 503 });
+    return Response.json({ error: "Database not available." }, { status: 503 });
   }
   const db = getDb(d1);
 
@@ -144,11 +146,11 @@ export async function POST(req: NextRequest) {
               quantity: i.quantity,
               price: i.unitPrice,
             })),
-            pickupLocation: process.env.DELHIVERY_PICKUP_LOCATION ?? "",
-            sellerName: process.env.DELHIVERY_SELLER_NAME ?? "Bhagi's Kitchen",
-            sellerAddress: process.env.DELHIVERY_SELLER_ADDRESS ?? "",
-            sellerPincode: process.env.DELHIVERY_SELLER_PINCODE ?? "",
-            sellerPhone: process.env.DELHIVERY_SELLER_PHONE ?? "",
+            pickupLocation: context.env.DELHIVERY_PICKUP_LOCATION ?? "",
+            sellerName: context.env.DELHIVERY_SELLER_NAME ?? "Bhagi's Kitchen",
+            sellerAddress: context.env.DELHIVERY_SELLER_ADDRESS ?? "",
+            sellerPincode: context.env.DELHIVERY_SELLER_PINCODE ?? "",
+            sellerPhone: context.env.DELHIVERY_SELLER_PHONE ?? "",
           });
 
           if (shipmentResult.success && shipmentResult.waybill) {
@@ -221,5 +223,5 @@ export async function POST(req: NextRequest) {
   }
 
   // Always return 200 to Razorpay to acknowledge receipt
-  return NextResponse.json({ ok: true });
+  return Response.json({ ok: true });
 }

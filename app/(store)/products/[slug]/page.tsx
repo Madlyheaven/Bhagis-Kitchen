@@ -35,27 +35,17 @@ export async function generateStaticParams() {
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const productContentBySlug = getProductContentBySlug(slug);
-  const dbProduct = await getDbProduct(slug);
-  const productContent =
-    productContentBySlug ??
-    (dbProduct ? getProductContent(dbProduct) : undefined);
+  const productContent = getProductContentBySlug(slug);
 
-  if (!productContent && !dbProduct) {
+  if (!productContent) {
     notFound();
   }
 
-  const name = productContent?.name ?? dbProduct?.name ?? "Product";
-  const category =
-    productContent?.category ?? "Bhagi's Kitchen";
-  const description =
-    productContent?.description ??
-    dbProduct?.description ??
-    "Explore this Bhagi's Kitchen product for complete details.";
+  const name = productContent.name;
+  const category = productContent.category ?? "Bhagi's Kitchen";
+  const description = productContent.description;
   const images: string[] = [];
-  const priceOptions =
-    productContent?.priceOptions ??
-    (dbProduct ? [{ quantity: "Pack", price: Number(dbProduct.price) }] : []);
+  const priceOptions = productContent.priceOptions;
   const faqs = productContent ? getProductFaqs(productContent) : [];
 
   return (
@@ -109,44 +99,42 @@ export default async function ProductPage({ params }: ProductPageProps) {
               />
             </div>
 
-            {productContent ? (
-              <ProductAccordions
-                description={
-                  <p className="text-base leading-8 text-[#4F664E]">
-                    {productContent.description}
-                  </p>
-                }
-                howToUse={
-                  <ol className="space-y-3">
-                    {productContent.howToUse.map((step, index) => (
-                      <li key={step} className="flex gap-3">
-                        <span className="min-w-6 font-semibold text-[#1B4332]">
-                          {index + 1}.
-                        </span>
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                }
-                ingredients={
-                  <div className="flex flex-wrap gap-2">
-                    {productContent.ingredients.map((ingredient) => (
-                      <span
-                        key={ingredient}
-                        className="rounded-full border border-[#D4E8DA] bg-[#FFFDF7] px-3 py-1.5 text-sm font-medium text-[#35533B]"
-                      >
-                        {ingredient}
+            <ProductAccordions
+              description={
+                <p className="text-base leading-8 text-[#4F664E]">
+                  {productContent.description}
+                </p>
+              }
+              howToUse={
+                <ol className="space-y-3">
+                  {productContent.howToUse.map((step, index) => (
+                    <li key={step} className="flex gap-3">
+                      <span className="min-w-6 font-semibold text-[#1B4332]">
+                        {index + 1}.
                       </span>
-                    ))}
-                  </div>
-                }
-                storageInfo={
-                  <p className="text-base leading-8 text-[#4F664E]">
-                    {productContent.storageInformation}
-                  </p>
-                }
-              />
-            ) : null}
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              }
+              ingredients={
+                <div className="flex flex-wrap gap-2">
+                  {productContent.ingredients.map((ingredient) => (
+                    <span
+                      key={ingredient}
+                      className="rounded-full border border-[#D4E8DA] bg-[#FFFDF7] px-3 py-1.5 text-sm font-medium text-[#35533B]"
+                    >
+                      {ingredient}
+                    </span>
+                  ))}
+                </div>
+              }
+              storageInfo={
+                <p className="text-base leading-8 text-[#4F664E]">
+                  {productContent.storageInformation}
+                </p>
+              }
+            />
           </section>
 
           {/* Reviews Panel */}
@@ -160,31 +148,3 @@ export default async function ProductPage({ params }: ProductPageProps) {
     </main>
   );
 }
-
-
-async function getDbProduct(slug: string): Promise<DbProduct | null> {
-  try {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const { env } = await getCloudflareContext({ async: true });
-    const d1 = (env as any).DB as any;
-    if (!d1) return null;
-
-    const [{ eq }, { products }, { getDb }] = await Promise.all([
-      import("drizzle-orm"),
-      import("@/drizzle/schema"),
-      import("@/lib/db"),
-    ]);
-
-    const db = getDb(d1);
-    const [product] = await db
-      .select()
-      .from(products)
-      .where(eq(products.slug, slug))
-      .limit(1);
-
-    return product ?? null;
-  } catch {
-    return null;
-  }
-}
-

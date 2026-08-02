@@ -10,13 +10,13 @@
 // 5. Attempt Delhivery shipment (non-blocking — order confirmed even if it fails)
 // 6. Return { ok, orderId } for redirect to /order-confirmation/[id]
 
-import { NextRequest, NextResponse } from "next/server";
+
 import { z } from "zod";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { orders, orderItems, orderStatusHistory } from "@/drizzle/schema";
-import { verifyRazorpaySignature } from "@/lib/razorpay";
-import { createDelhiveryShipment } from "@/lib/delhivery";
+import { getDb } from "../../../lib/db";
+import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
+import { verifyRazorpaySignature } from "../../../lib/razorpay";
+import { createDelhiveryShipment } from "../../../lib/delhivery";
 
 const verifySchema = z.object({
   razorpayOrderId: z.string(),
@@ -26,13 +26,15 @@ const verifySchema = z.object({
   orderId: z.number().int().positive(),
 });
 
-export async function POST(req: NextRequest) {
+export const onRequestPost = async (context: any) => {
+  const req = context.request;
+  
   try {
     // ── Get D1 binding ────────────────────────────────────────────────────────
 
-    const d1 = (req as any).cf?.env?.DB as any | undefined;
+    const d1 = context.env.DB;
     if (!d1) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Database not available." },
         { status: 503 }
       );
@@ -42,7 +44,7 @@ export async function POST(req: NextRequest) {
     const parsed = verifySchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Invalid payload", issues: parsed.error.flatten() },
         { status: 400 }
       );
@@ -63,7 +65,7 @@ export async function POST(req: NextRequest) {
         "[/api/orders/verify] Signature mismatch for order",
         orderId
       );
-      return NextResponse.json(
+      return Response.json(
         { error: "Payment verification failed. Possible tampering detected." },
         { status: 400 }
       );
@@ -79,12 +81,12 @@ export async function POST(req: NextRequest) {
       .limit(1);
 
     if (!order) {
-      return NextResponse.json({ error: "Order not found." }, { status: 404 });
+      return Response.json({ error: "Order not found." }, { status: 404 });
     }
 
     // ── 3. Idempotency — already processed (e.g. webhook beat us here) ────────
     if (order.paymentStatus === "paid") {
-      return NextResponse.json({ ok: true, orderId: order.id });
+      return Response.json({ ok: true, orderId: order.id });
     }
 
     const nowEpoch = Math.floor(Date.now() / 1000);
@@ -144,12 +146,12 @@ export async function POST(req: NextRequest) {
             quantity: i.quantity,
             price: i.unitPrice,
           })),
-          pickupLocation: process.env.DELHIVERY_PICKUP_LOCATION ?? "",
+          pickupLocation: context.env.DELHIVERY_PICKUP_LOCATION ?? "",
           sellerName:
-            process.env.DELHIVERY_SELLER_NAME ?? "Bhagi's Kitchen",
-          sellerAddress: process.env.DELHIVERY_SELLER_ADDRESS ?? "",
-          sellerPincode: process.env.DELHIVERY_SELLER_PINCODE ?? "",
-          sellerPhone: process.env.DELHIVERY_SELLER_PHONE ?? "",
+            context.env.DELHIVERY_SELLER_NAME ?? "Bhagi's Kitchen",
+          sellerAddress: context.env.DELHIVERY_SELLER_ADDRESS ?? "",
+          sellerPincode: context.env.DELHIVERY_SELLER_PINCODE ?? "",
+          sellerPhone: context.env.DELHIVERY_SELLER_PHONE ?? "",
         });
 
         if (shipmentResult.success && shipmentResult.waybill) {
@@ -185,10 +187,10 @@ export async function POST(req: NextRequest) {
       }
     })();
 
-    return NextResponse.json({ ok: true, orderId });
+    return Response.json({ ok: true, orderId });
   } catch (err) {
     console.error("[/api/orders/verify] Error:", err);
-    return NextResponse.json(
+    return Response.json(
       { error: "Failed to verify payment. Please contact support." },
       { status: 500 }
     );

@@ -1,15 +1,8 @@
 {
   "name": "bhagis-kitchen",
-  "main": ".open-next/worker.js",
+  "pages_build_output_dir": "out",
   "compatibility_date": "2024-09-23",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "account_id": "88a38cd75667e67490cf4caf95fb7ab7",
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
+  "compatibility_flags": ["nodejs_compat"],
   "kv_namespaces": [
     {
       "binding": "NEXT_CACHE_WORKERS_KV",

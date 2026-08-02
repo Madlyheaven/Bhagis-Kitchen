@@ -3,12 +3,12 @@
 // ─── PATCH /api/reviews/[id]         → admin: approve / reject a review ────────
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { NextRequest, NextResponse } from "next/server";
+
 import { eq, and, desc } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { reviews, products } from "@/drizzle/schema";
+import { getDb } from "../../lib/db";
+import { reviews, products } from "../../drizzle/schema";
 import { z } from "zod";
-import { getPublicUrl } from "@/lib/r2";
+import { getPublicUrl } from "../../lib/r2";
 
 const submitReviewSchema = z.object({
   userId: z.number().int().positive(),
@@ -22,22 +22,24 @@ const submitReviewSchema = z.object({
 });
 
 // ─── GET /api/reviews?productId=X ────────────────────────────────────────────
-export async function GET(req: NextRequest) {
+export const onRequestGet = async (context: any) => {
+  const req = context.request;
+  
   try {
     const { searchParams } = new URL(req.url);
     const productId = parseInt(searchParams.get("productId") ?? "");
 
     if (isNaN(productId)) {
-      return NextResponse.json(
+      return Response.json(
         { error: "productId query param is required" },
         { status: 400 }
       );
     }
 
 
-    const d1 = (req as any).cf?.env?.DB as any | undefined;
+    const d1 = context.env.DB;
     if (!d1) {
-      return NextResponse.json({ error: "Database not available" }, { status: 503 });
+      return Response.json({ error: "Database not available" }, { status: 503 });
     }
 
     const db = getDb(d1);
@@ -70,7 +72,7 @@ export async function GET(req: NextRequest) {
         ? withUrls.reduce((sum, r) => sum + r.rating, 0) / total
         : 0;
 
-    return NextResponse.json({
+    return Response.json({
       ok: true,
       reviews: withUrls,
       summary: {
@@ -84,24 +86,26 @@ export async function GET(req: NextRequest) {
     });
   } catch (err) {
     console.error("[GET /api/reviews] Error:", err);
-    return NextResponse.json({ error: "Failed to fetch reviews." }, { status: 500 });
+    return Response.json({ error: "Failed to fetch reviews." }, { status: 500 });
   }
 }
 
 // ─── POST /api/reviews ────────────────────────────────────────────────────────
-export async function POST(req: NextRequest) {
+export const onRequestPost = async (context: any) => {
+  const req = context.request;
+  
   try {
 
-    const d1 = (req as any).cf?.env?.DB as any | undefined;
+    const d1 = context.env.DB;
     if (!d1) {
-      return NextResponse.json({ error: "Database not available" }, { status: 503 });
+      return Response.json({ error: "Database not available" }, { status: 503 });
     }
 
     const body = await req.json();
     const parsed = submitReviewSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Invalid payload", issues: parsed.error.flatten() },
         { status: 400 }
       );
@@ -120,7 +124,7 @@ export async function POST(req: NextRequest) {
       .limit(1);
 
     if (existing.length > 0) {
-      return NextResponse.json(
+      return Response.json(
         { error: "You have already reviewed this product." },
         { status: 409 }
       );
@@ -141,35 +145,37 @@ export async function POST(req: NextRequest) {
       })
       .returning();
 
-    return NextResponse.json({
+    return Response.json({
       ok: true,
       review: newReview,
       message: "Review submitted! It will appear after moderation.",
     });
   } catch (err) {
     console.error("[POST /api/reviews] Error:", err);
-    return NextResponse.json({ error: "Failed to submit review." }, { status: 500 });
+    return Response.json({ error: "Failed to submit review." }, { status: 500 });
   }
 }
 
 // ─── PATCH /api/reviews?id=X&action=approve|reject  (admin) ──────────────────
-export async function PATCH(req: NextRequest) {
+export const onRequestPatch = async (context: any) => {
+  const req = context.request;
+  
   try {
     const { searchParams } = new URL(req.url);
     const reviewId = parseInt(searchParams.get("id") ?? "");
     const action = searchParams.get("action"); // "approve" | "reject"
 
     if (isNaN(reviewId) || !["approve", "reject"].includes(action ?? "")) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Required: id (number) and action (approve|reject)" },
         { status: 400 }
       );
     }
 
 
-    const d1 = (req as any).cf?.env?.DB as any | undefined;
+    const d1 = context.env.DB;
     if (!d1) {
-      return NextResponse.json({ error: "Database not available" }, { status: 503 });
+      return Response.json({ error: "Database not available" }, { status: 503 });
     }
 
     const db = getDb(d1);
@@ -182,7 +188,7 @@ export async function PATCH(req: NextRequest) {
       .returning({ id: reviews.id, productId: reviews.productId, rating: reviews.rating });
 
     if (!updated) {
-      return NextResponse.json({ error: "Review not found." }, { status: 404 });
+      return Response.json({ error: "Review not found." }, { status: 404 });
     }
 
     // If approving, update the product's cached avgRating + reviewCount
@@ -213,9 +219,9 @@ export async function PATCH(req: NextRequest) {
         .where(eq(products.id, updated.productId));
     }
 
-    return NextResponse.json({ ok: true, action, reviewId });
+    return Response.json({ ok: true, action, reviewId });
   } catch (err) {
     console.error("[PATCH /api/reviews] Error:", err);
-    return NextResponse.json({ error: "Failed to update review." }, { status: 500 });
+    return Response.json({ error: "Failed to update review." }, { status: 500 });
   }
 }

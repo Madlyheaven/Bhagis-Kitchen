@@ -2,25 +2,23 @@
 // Fetches a single confirmed order with its items for the confirmation page.
 // Only exposes paid orders to prevent order-fishing.
 
-import { NextRequest, NextResponse } from "next/server";
+
 import { eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { orders, orderItems } from "@/drizzle/schema";
+import { getDb } from "../../../lib/db";
+import { orders, orderItems } from "../../../drizzle/schema";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const onRequestGet = async (context: any) => {
+  const req = context.request;
+  const params = context.params;
 
-  const d1 = (req as any).cf?.env?.DB as any | undefined;
+  const d1 = context.env.DB;
   if (!d1) {
-    return NextResponse.json({ error: "Database not available." }, { status: 503 });
+    return Response.json({ error: "Database not available." }, { status: 503 });
   }
 
-  const resolvedParams = await params;
-  const orderId = parseInt(resolvedParams.id, 10);
+  const orderId = parseInt(params.id, 10);
   if (isNaN(orderId)) {
-    return NextResponse.json({ error: "Invalid order ID." }, { status: 400 });
+    return Response.json({ error: "Invalid order ID." }, { status: 400 });
   }
 
   const db = getDb(d1);
@@ -32,12 +30,12 @@ export async function GET(
     .limit(1);
 
   if (!order) {
-    return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    return Response.json({ error: "Order not found." }, { status: 404 });
   }
 
   // Only expose paid orders to avoid order-fishing
   if (order.paymentStatus !== "paid") {
-    return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    return Response.json({ error: "Order not found." }, { status: 404 });
   }
 
   const items = await db
@@ -45,5 +43,5 @@ export async function GET(
     .from(orderItems)
     .where(eq(orderItems.orderId, orderId));
 
-  return NextResponse.json({ order, items });
+  return Response.json({ order, items });
 }

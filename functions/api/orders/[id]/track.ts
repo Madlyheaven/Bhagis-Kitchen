@@ -5,32 +5,25 @@
 //
 // Phase 2 extension point: rate-limit this route via KV counter or CF rules.
 
-import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { orders } from "@/drizzle/schema";
-import { trackDelhiveryShipment } from "@/lib/delhivery";
+import { getDb } from "../../../../lib/db";
+import { orders } from "../../../../drizzle/schema";
+import { trackDelhiveryShipment } from "../../../../lib/delhivery";
 
 const CACHE_TTL_SECONDS = 300; // 5 minutes
 const KV_KEY_PREFIX = "delhivery_track:";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-
-  const env = (req as any).cf?.env as
-    | { DB: any; NEXT_CACHE_WORKERS_KV?: any }
-    | undefined;
+export const onRequestGet = async (context: any) => {
+  const req = context.request;
+  const env = context.env;
 
   if (!env?.DB) {
-    return NextResponse.json({ error: "Database not available." }, { status: 503 });
+    return Response.json({ error: "Database not available." }, { status: 503 });
   }
 
-  const resolvedParams = await params;
-  const orderId = parseInt(resolvedParams.id, 10);
+  const orderId = parseInt(context.params.id, 10);
   if (isNaN(orderId)) {
-    return NextResponse.json({ error: "Invalid order ID." }, { status: 400 });
+    return Response.json({ error: "Invalid order ID." }, { status: 400 });
   }
 
   const db = getDb(env.DB);
@@ -49,12 +42,12 @@ export async function GET(
     .limit(1);
 
   if (!order || order.paymentStatus !== "paid") {
-    return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    return Response.json({ error: "Order not found." }, { status: 404 });
   }
 
   // ── If no waybill yet, return the current DB status as a stage ────────────
   if (!order.delhiveryWaybill) {
-    return NextResponse.json({
+    return Response.json({
       ok: true,
       stage: "placed",
       label: "Order Placed",
@@ -73,7 +66,7 @@ export async function GET(
     try {
       const cached = await env.NEXT_CACHE_WORKERS_KV.get(kvKey, "json");
       if (cached) {
-        return NextResponse.json({ ok: true, ...(cached as object), cached: true });
+        return Response.json({ ok: true, ...(cached as object), cached: true });
       }
     } catch {
       // KV read failure is non-fatal — fall through to live API
@@ -94,5 +87,5 @@ export async function GET(
     }
   }
 
-  return NextResponse.json({ ok: true, ...status, cached: false });
+  return Response.json({ ok: true, ...status, cached: false });
 }

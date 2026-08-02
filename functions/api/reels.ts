@@ -9,11 +9,11 @@
 //   3. POST /api/reels with { title, videoKey, thumbnailKey, ... } → creates DB record
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { NextRequest, NextResponse } from "next/server";
+
 import { eq, asc, desc } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { reels } from "@/drizzle/schema";
-import { getPublicUrl } from "@/lib/r2";
+import { getDb } from "../../lib/db";
+import { reels } from "../../drizzle/schema";
+import { getPublicUrl } from "../../lib/r2";
 import { z } from "zod";
 
 const createReelSchema = z.object({
@@ -27,14 +27,16 @@ const createReelSchema = z.object({
 });
 
 // ─── GET /api/reels ───────────────────────────────────────────────────────────
-export async function GET(req: NextRequest) {
+export const onRequestGet = async (context: any) => {
+  const req = context.request;
+  
   try {
 
     const env = (req as any).cf?.env ?? process.env;
     const d1 = (env as any).DB as any | undefined;
 
     if (!d1) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Database not available" },
         { status: 503 }
       );
@@ -55,10 +57,10 @@ export async function GET(req: NextRequest) {
       thumbnailUrl: reel.thumbnailKey ? getPublicUrl(reel.thumbnailKey) : null,
     }));
 
-    return NextResponse.json({ ok: true, reels: withUrls });
+    return Response.json({ ok: true, reels: withUrls });
   } catch (err) {
     console.error("[GET /api/reels] Error:", err);
-    return NextResponse.json(
+    return Response.json(
       { error: "Failed to fetch reels." },
       { status: 500 }
     );
@@ -66,14 +68,16 @@ export async function GET(req: NextRequest) {
 }
 
 // ─── POST /api/reels ──────────────────────────────────────────────────────────
-export async function POST(req: NextRequest) {
+export const onRequestPost = async (context: any) => {
+  const req = context.request;
+  
   try {
 
     const env = (req as any).cf?.env ?? process.env;
     const d1 = (env as any).DB as any | undefined;
 
     if (!d1) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Database not available" },
         { status: 503 }
       );
@@ -83,7 +87,7 @@ export async function POST(req: NextRequest) {
     const parsed = createReelSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Invalid payload", issues: parsed.error.flatten() },
         { status: 400 }
       );
@@ -105,7 +109,7 @@ export async function POST(req: NextRequest) {
       })
       .returning();
 
-    return NextResponse.json({
+    return Response.json({
       ok: true,
       reel: {
         ...newReel,
@@ -117,7 +121,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("[POST /api/reels] Error:", err);
-    return NextResponse.json(
+    return Response.json(
       { error: "Failed to create reel." },
       { status: 500 }
     );
