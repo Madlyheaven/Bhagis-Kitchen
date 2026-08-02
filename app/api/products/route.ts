@@ -32,5 +32,8 @@ export async function GET(req: NextRequest) {
   const db = getDb(d1);
   const data = await db.select().from(products).limit(50);
 
-  return NextResponse.json({ products: data });
+  return NextResponse.json(
+    { products: data },
+    { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=60" } },
+  );
 }
