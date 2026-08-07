@@ -45,7 +45,6 @@ export const onRequestGet = async (context: any) => {
     return Response.json({ error: "Order not found." }, { status: 404 });
   }
 
-  // ── If no waybill yet, return the current DB status as a stage ────────────
   if (!order.delhiveryWaybill) {
     return Response.json({
       ok: true,

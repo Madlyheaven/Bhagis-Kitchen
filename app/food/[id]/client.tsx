@@ -4,14 +4,9 @@ import { useState, useEffect } from "react";
 import { notFound, useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { foodMenu } from "@/data/food-menu";
-import { useFoodCart, type FoodAddOn } from "@/lib/food-cart";
+import { useFoodCart } from "@/lib/food-cart";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
 import { CartSheet } from "@/components/food/FoodZone";
-
-const ADD_ONS: FoodAddOn[] = [
-  { name: "Extra Raita", price: 20 },
-  { name: "Extra Gongura", price: 20 },
-];
 
 const FRESH_FOOD_FAQS = [
   {
@@ -32,8 +27,6 @@ const FRESH_FOOD_FAQS = [
   }
 ];
 
-import { use } from "react";
-
 export function FreshFoodProductClient({ id }: { id: string }) {
   const router = useRouter();
   const dish = foodMenu.find((d) => d.id === id);
@@ -51,7 +44,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   }, []);
 
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
-  const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [customization, setCustomization] = useState("");
 
   if (!dish) {
@@ -61,17 +53,11 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   const hasVariants = dish.variants && dish.variants.length > 0;
   const currentVariant = hasVariants ? dish.variants![selectedVariantIdx] : null;
   const basePrice = currentVariant ? currentVariant.price : dish.price;
-  const addOnsTotal = selectedAddOns.reduce((sum, name) => sum + (ADD_ONS.find(a => a.name === name)?.price || 0), 0);
-  const unitPrice = basePrice + addOnsTotal;
-
-  const toggleAddOn = (name: string) => {
-    setSelectedAddOns(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
-  };
+  const unitPrice = basePrice;
 
   const handleAddToCart = () => {
-    const addOnObjects = selectedAddOns.map(name => ADD_ONS.find(a => a.name === name)!).filter(Boolean);
-    const customId = [dish.id, currentVariant?.label, ...selectedAddOns, customization].filter(Boolean).join("--");
-    addItem({ id: customId, dish, variantLabel: currentVariant?.label, addOns: addOnObjects, customization, itemPrice: unitPrice });
+    const customId = [dish.id, currentVariant?.label, customization].filter(Boolean).join("--");
+    addItem({ id: customId, dish, variantLabel: currentVariant?.label, customization, itemPrice: unitPrice });
     setIsCartOpen(true);
   };
 
@@ -154,46 +140,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   </div>
                 </div>
               )}
-
-              {/* Add-ons */}
-              <div className="mt-8">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A9580] mb-4">
-                  Add-ons
-                </h2>
-                <div className="flex flex-wrap gap-3">
-                  {ADD_ONS.map(addon => {
-                    const isSelected = selectedAddOns.includes(addon.name);
-                    return (
-                      <button
-                        key={addon.name}
-                        type="button"
-                        onClick={() => toggleAddOn(addon.name)}
-                        className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${isSelected
-                          ? "border-[#1B4332] bg-[#1B4332] text-white shadow-[0_12px_30px_rgba(27,67,50,0.18)]"
-                          : "border-[#D4E8DA] bg-[#F9F5ED] text-[#1A2614]"
-                          }`}
-                      >
-                        <div className={`flex h-5 w-5 items-center justify-center rounded-sm border ${isSelected ? "border-white bg-[#1B4332]" : "border-[#7A9580] bg-white"}`}>
-                          {isSelected && (
-                            <svg className="h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                            </svg>
-                          )}
-                        </div>
-                        <div>
-                          <p
-                            className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${isSelected ? "text-white/80" : "text-[#7A9580]"
-                              }`}
-                          >
-                            {addon.name}
-                          </p>
-                          <p className="mt-1 text-base font-extrabold">+ Rs. {addon.price}</p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
 
               {/* Customization */}
               <div className="mt-8">

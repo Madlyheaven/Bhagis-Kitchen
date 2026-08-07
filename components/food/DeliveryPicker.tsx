@@ -33,15 +33,24 @@ export interface DeliverySelection {
 
 interface DeliveryPickerProps {
   onSelectionChange: (selection: DeliverySelection) => void;
+  isOpen?: boolean;
 }
 
-export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
+export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProps) {
   const [mode, setMode] = useState<DeliveryMode>("pickup");
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [mapKey, setMapKey] = useState(0);
 
   const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [deliveryResult, setDeliveryResult] = useState<DeliveryResult | null>(null);
+
+  // Increment mapKey every time the sheet opens so Leaflet gets a fresh DOM element
+  useEffect(() => {
+    if (isOpen) {
+      setMapKey((k) => k + 1);
+    }
+  }, [isOpen]);
 
   // Notify parent of state changes
   useEffect(() => {
@@ -168,6 +177,7 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
               {/* Map Preview */}
               <div className="h-32 w-full rounded-lg overflow-hidden border border-[#E0E0E0] z-0">
                 <MapContainer
+                  key={mapKey}
                   center={[userCoords.lat, userCoords.lon]}
                   zoom={13}
                   scrollWheelZoom={false}

@@ -37,7 +37,11 @@ import {
   type DishCategory,
   type Dish,
 } from "@/data/food-menu";
-import { useFoodCart } from "@/lib/food-cart";
+import {
+  FOOD_ADD_ONS,
+  getAddOnCartItem,
+  useFoodCart,
+} from "@/lib/food-cart";
 
 // ─── Hero banner slides (offers + shop-by-category) ─────────────────────────
 const heroSlides = [
@@ -268,8 +272,15 @@ export function CartSheet({
   isOpen: boolean;
   onClose: () => void;
 }) {
-  const { items, totalCount, totalPrice, removeOne, incrementQuantity } =
-    useFoodCart();
+  const {
+    items,
+    totalCount,
+    totalPrice,
+    addItem,
+    removeOne,
+    removeItem,
+    incrementQuantity,
+  } = useFoodCart();
 
   const [selectedSlot, setSelectedSlot] = useState<SlotSelection | null>(null);
   const [deliverySelection, setDeliverySelection] = useState<DeliverySelection>({
@@ -278,6 +289,27 @@ export function CartSheet({
     distanceKm: null,
     coordinates: null
   });
+
+  const foodItems = items.filter((item) => !item.id.startsWith("addon--"));
+  const addOnItems = items.filter((item) => item.id.startsWith("addon--"));
+  const getAddOnQuantity = (addOnId: string) =>
+    addOnItems.find((item) => item.id === `addon--${addOnId}`)?.quantity ?? 0;
+  const foodSubtotal = foodItems.reduce(
+    (sum, item) => sum + item.itemPrice * item.quantity,
+    0,
+  );
+  const addOnsSubtotal = addOnItems.reduce(
+    (sum, item) => sum + item.itemPrice * item.quantity,
+    0,
+  );
+  const finalTotal = totalPrice + deliverySelection.fee;
+  const deliveryLabel =
+    deliverySelection.mode === "pickup"
+      ? "Self pickup"
+      : `Home delivery${deliverySelection.distanceKm ? ` · ${deliverySelection.distanceKm} km` : ""}`;
+  const slotLabel = selectedSlot
+    ? `${selectedSlot.meal === "lunch" ? "Lunch" : "Dinner"} · ${selectedSlot.dateLabel}`
+    : "Choose slot";
 
   const whatsappNumber =
     typeof window !== "undefined"
@@ -344,11 +376,46 @@ export function CartSheet({
       />
 
       <aside
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out will-change-transform md:max-w-md ${isOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-[#FFFDF8] shadow-2xl transition-transform duration-300 ease-in-out will-change-transform md:max-w-md ${isOpen ? "translate-x-0" : "translate-x-full"
           }`}
       >
 
-        <div className="flex items-center justify-between border-b border-[#F0F0F0] bg-gradient-to-r from-[#E23744] to-[#FF6B35] px-5 py-4 text-white">
+        <div className="border-b border-[#E8DED1] bg-white px-5 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-[#1A2614]">
+                Today&apos;s Order
+              </h2>
+              <p className="mt-0.5 text-xs font-medium text-[#7A5B46]">
+                {foodItems.length} dish type{foodItems.length !== 1 ? "s" : ""} · {totalCount} item{totalCount !== 1 ? "s" : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#7A9580] transition hover:bg-[#F9F5ED] hover:text-[#1A2614]"
+              aria-label="Close cart"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+            <div className="rounded-xl border border-[#E8DED1] bg-[#FFF8F0] px-3 py-2">
+              <p className="font-semibold uppercase tracking-[0.14em] text-[#A65F18]">
+                Slot
+              </p>
+              <p className="mt-1 truncate font-bold text-[#282C3F]">{slotLabel}</p>
+            </div>
+            <div className="rounded-xl border border-[#E8DED1] bg-[#FFF8F0] px-3 py-2">
+              <p className="font-semibold uppercase tracking-[0.14em] text-[#A65F18]">
+                Mode
+              </p>
+              <p className="mt-1 truncate font-bold text-[#282C3F]">{deliveryLabel}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="hidden">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl">🛒</span>
@@ -367,7 +434,7 @@ export function CartSheet({
         </div>
 
 
-        <div className="flex items-center gap-2 bg-[#FFF7ED] px-5 py-2.5 text-xs text-[#7A3500]">
+        <div className="flex items-center gap-2 border-b border-[#F2E7DA] bg-[#FFF7ED] px-5 py-2.5 text-xs text-[#7A3500]">
           <span className="text-base">⚡</span>
           <span>
             <strong>Same-day delivery</strong> — Order by{" "}
@@ -397,8 +464,8 @@ export function CartSheet({
             </div>
           ) : (
             <div>
-              <div className="divide-y divide-[#F5F5F5] px-5">
-                {items.map(
+              <div className="space-y-3 px-5 py-4">
+                {foodItems.map(
                   ({
                     id,
                     dish,
@@ -408,7 +475,10 @@ export function CartSheet({
                     quantity,
                     itemPrice,
                   }) => (
-                    <div key={id} className="flex gap-3 py-4">
+                    <div
+                      key={id}
+                      className="flex gap-3 rounded-2xl border border-[#E8DED1] bg-[#F9F5ED] p-4"
+                    >
                       <div
                         className={`h-12 w-12 shrink-0 rounded-2xl bg-gradient-to-br ${dish.gradient} flex items-center justify-center text-2xl`}
                       >
@@ -416,6 +486,9 @@ export function CartSheet({
                       </div>
 
                       <div className="flex-1 min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7A9580]">
+                          {dish.category}
+                        </p>
                         <p className="text-sm font-semibold text-[#282C3F]">
                           {dish.name}
                           {variantLabel && (
@@ -435,7 +508,7 @@ export function CartSheet({
                         )}
                         {customization && (
                           <p className="mt-0.5 text-[10px] leading-tight text-[#686B78] italic">
-                            "{customization}"
+                            &quot;{customization}&quot;
                           </p>
                         )}
                         <p className="mt-1 text-xs text-[#93959F]">
@@ -444,22 +517,29 @@ export function CartSheet({
                       </div>
 
                       <div className="flex flex-col items-end justify-between">
+                        <button
+                          type="button"
+                          onClick={() => removeItem(id)}
+                          className="mb-1 text-xs font-semibold text-[#7A9580] transition hover:text-[#1A2614]"
+                        >
+                          Remove
+                        </button>
                         <p className="text-sm font-bold text-[#282C3F]">
                           ₹{itemPrice * quantity}
                         </p>
-                        <div className="flex items-center gap-1 mt-2">
+                        <div className="mt-2 inline-flex items-center rounded-full border border-[#D4E8DA] bg-white">
                           <button
                             onClick={() => removeOne(id)}
-                            className="flex h-6 w-6 items-center justify-center rounded-full border border-[#E23744] text-[#E23744] text-xs font-bold transition hover:bg-[#E23744] hover:text-white"
+                            className="px-3 py-1 text-sm font-bold text-[#E23744]"
                           >
                             −
                           </button>
-                          <span className="w-5 text-center text-xs font-bold text-[#282C3F]">
+                          <span className="min-w-8 text-center text-sm font-semibold text-[#1A2614]">
                             {quantity}
                           </span>
                           <button
                             onClick={() => incrementQuantity(id)}
-                            className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E23744] text-white text-xs font-bold transition hover:bg-[#c41e2e]"
+                            className="px-3 py-1 text-sm font-bold text-[#E23744]"
                           >
                             +
                           </button>
@@ -470,7 +550,91 @@ export function CartSheet({
                 )}
               </div>
 
+              <div className="px-5 pb-4">
+                <div className="rounded-2xl border border-[#E8DED1] bg-white p-4">
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <div>
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#686B78]">
+                    Add-ons
+                  </h3>
+                  <p className="mt-1 text-[11px] text-[#93959F]">
+                    Raita and sides for this order.
+                  </p>
+                  </div>
+                  <p className="text-sm font-bold text-[#1A2614]">
+                    Rs. {addOnsSubtotal}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  {FOOD_ADD_ONS.map((addOn) => {
+                    const quantity = getAddOnQuantity(addOn.id);
+                    const cartId = `addon--${addOn.id}`;
+
+                    return (
+                      <div
+                        key={addOn.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-[#F0F0F0] bg-[#FFFDF8] px-3 py-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#282C3F]">
+                            {addOn.name}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#93959F]">
+                            Rs. {addOn.price} each
+                          </p>
+                        </div>
+
+                        {quantity > 0 ? (
+                          <div className="flex shrink-0 items-center gap-2">
+                            <p className="hidden text-sm font-bold text-[#282C3F] sm:block">
+                              Rs. {addOn.price * quantity}
+                            </p>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => removeOne(cartId)}
+                                className="flex h-6 w-6 items-center justify-center rounded-full border border-[#E23744] text-xs font-bold text-[#E23744] transition hover:bg-[#E23744] hover:text-white"
+                              >
+                                -
+                              </button>
+                              <span className="w-5 text-center text-xs font-bold text-[#282C3F]">
+                                {quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => incrementQuantity(cartId)}
+                                className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E23744] text-xs font-bold text-white transition hover:bg-[#c41e2e]"
+                              >
+                                +
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeItem(cartId)}
+                              className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFF0F1] text-[#E23744] transition hover:bg-[#E23744] hover:text-white"
+                              aria-label={`Remove ${addOn.name} from cart`}
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => addItem(getAddOnCartItem(addOn))}
+                            className="shrink-0 rounded-full border border-[#E23744] px-4 py-1.5 text-xs font-bold text-[#E23744] transition hover:bg-[#E23744] hover:text-white"
+                          >
+                            Add
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* ── Bill + CTA (inside the scroll area) ── */}
+              </div>
+
               <div className="border-t border-[#F0F0F0] bg-white px-5 pb-8 pt-4">
                 {/* Bill summary */}
                 <div className="mb-4 rounded-2xl bg-[#F8F8F8] p-4">
@@ -510,7 +674,7 @@ export function CartSheet({
                   />
 
                   {/* ── Delivery Picker ── */}
-                  <DeliveryPicker onSelectionChange={setDeliverySelection} />
+                  <DeliveryPicker onSelectionChange={setDeliverySelection} isOpen={isOpen} />
                 </div>
 
                 <div className="mb-4 rounded-xl border border-[#FFE0B2] bg-[#FFF8F0] px-4 py-3 text-xs text-[#7A3500]">
