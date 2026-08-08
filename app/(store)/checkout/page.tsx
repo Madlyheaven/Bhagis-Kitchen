@@ -294,7 +294,17 @@ export default function CheckoutPage() {
         },
       });
 
+      // Capture real Razorpay failure reason instead of falling back to browser alert
+      rzp.on("payment.failed", (failureResponse: { error: { code: string; description: string; reason: string } }) => {
+        const { code, description, reason } = failureResponse.error;
+        console.error("[Razorpay] payment.failed:", failureResponse.error);
+        setPaymentError(`Payment failed: ${description || reason || code}`);
+        setIsProcessing(false);
+      });
+
+      console.debug("[Razorpay] Opening modal with keyId:", keyId, "orderId:", razorpayOrderId);
       rzp.open();
+
     } catch (err) {
       console.error("[Checkout] Unexpected error:", err);
       setPaymentError("Something went wrong. Please try again.");
