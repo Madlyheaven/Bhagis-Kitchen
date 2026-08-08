@@ -27,5 +27,11 @@
       "binding": "MEDIA",
       "bucket_name": "bhagis-kitchen-media"
     }
-  ]
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  }
 }
