@@ -1,19 +1,31 @@
 {
-  "name": "bhagis-kitchen-pages",
+  "name": "bhagiskitchen",
   "compatibility_date": "2024-09-23",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "main": "./worker/index.ts",
   "assets": {
     "directory": "out",
     "binding": "ASSETS"
   },
   "kv_namespaces": [
-    { "binding": "NEXT_CACHE_WORKERS_KV", "id": "38054adcafab4e1eb1cfd1ada3314b15" }
+    {
+      "binding": "NEXT_CACHE_WORKERS_KV",
+      "id": "38054adcafab4e1eb1cfd1ada3314b15"
+    }
   ],
   "d1_databases": [
-    { "binding": "DB", "database_name": "bhagis-kitchen-db", "database_id": "42b9bf24-b07c-41e1-a177-7ed1c3db7790" }
+    {
+      "binding": "DB",
+      "database_name": "bhagis-kitchen-db",
+      "database_id": "42b9bf24-b07c-41e1-a177-7ed1c3db7790"
+    }
   ],
   "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "bhagis-kitchen-media" }
+    {
+      "binding": "MEDIA",
+      "bucket_name": "bhagis-kitchen-media"
+    }
   ]
 }
