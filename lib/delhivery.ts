@@ -7,11 +7,9 @@ const DELHIVERY_API_BASE = "https://track.delhivery.com";
 const DELHIVERY_TEST_BASE = "https://staging-express.delhivery.com";
 
 function getDelhiveryBase() {
-  // Use explicit DELHIVERY_TEST_MODE=true to force staging URL.
-  // Cannot rely on NODE_ENV — Cloudflare Workers always report "production".
-  return process.env.DELHIVERY_TEST_MODE === "true"
-    ? DELHIVERY_TEST_BASE
-    : DELHIVERY_API_BASE;
+  return process.env.NODE_ENV === "production"
+    ? DELHIVERY_API_BASE
+    : DELHIVERY_TEST_BASE;
 }
 
 function getDelhiveryToken(): string {
