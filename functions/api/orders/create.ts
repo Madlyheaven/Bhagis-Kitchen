@@ -78,14 +78,16 @@ export const onRequestPost = async (context: any) => {
       0
     );
 
-    const shipping = calculateShipping(subtotal, couponCode ?? null);
-    const shippingFee = shipping.fee;
+    // TODO: Re-enable shipping fee after payment testing is complete
+    // const shipping = calculateShipping(subtotal, couponCode ?? null);
+    // const shippingFee = shipping.fee;
+    const shippingFee = 0; // Temporarily disabled for payment flow testing
     const couponDiscount = 0;
     const grandTotal = subtotal + shippingFee - couponDiscount;
 
     // ── Create Razorpay Order ─────────────────────────────────────────────────
     const receipt = `bk_${Date.now()}`;
-    const rzpOrder = await createRazorpayOrder(grandTotal, receipt);
+    const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env);
 
     const db = getDb(d1);
     const nowEpoch = Math.floor(Date.now() / 1000);

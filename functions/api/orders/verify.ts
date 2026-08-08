@@ -57,7 +57,8 @@ export const onRequestPost = async (context: any) => {
     const isValid = verifyRazorpaySignature(
       razorpayOrderId,
       razorpayPaymentId,
-      razorpaySignature
+      razorpaySignature,
+      context.env
     );
 
     if (!isValid) {

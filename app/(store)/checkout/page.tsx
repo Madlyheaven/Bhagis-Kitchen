@@ -99,9 +99,10 @@ export default function CheckoutPage() {
     [subtotal, appliedCoupon]
   );
 
+  // TODO: Re-enable shipping fee after payment testing is complete
   const grandTotal = useMemo(
-    () => Math.ceil(subtotal + shippingInfo.fee),
-    [subtotal, shippingInfo.fee]
+    () => Math.ceil(subtotal), // Shipping temporarily disabled for payment flow testing
+    [subtotal]
   );
 
   // ── Coupon handlers ───────────────────────────────────────────────────────
@@ -584,6 +585,7 @@ export default function CheckoutPage() {
                   <span className="font-bold text-[#1B4332]">₹{subtotal}</span>
                 </div>
 
+                {/* TODO: Re-enable shipping row after payment testing is complete
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#5A7059]">Shipping</span>
                   <div className="flex items-center gap-2">
@@ -602,6 +604,7 @@ export default function CheckoutPage() {
                     </span>
                   </div>
                 </div>
+                */}
 
                 {appliedCoupon && shippingInfo.baseFee > shippingInfo.fee && (
                   <div className="flex items-center justify-between text-xs">
