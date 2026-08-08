@@ -32,7 +32,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
     name: "Poha Mixture",
     category: "Dry Fruit Snacks",
     priceOptions: [
-      { quantity: "200g", price: 179 },
+      { quantity: "200g", price: 1 },
       { quantity: "400g", price: 349 },
       { quantity: "800g", price: 649 },
     ],
