@@ -9,7 +9,6 @@ import * as reviews from "../functions/api/reviews";
 import * as upload from "../functions/api/upload";
 import * as users from "../functions/api/users";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
-import * as shiprocketWebhook from "../functions/api/webhooks/shiprocket";
 
 function pickHandler(mod: any, method: string) {
   const key = "onRequest" + method[0].toUpperCase() + method.slice(1).toLowerCase();
@@ -19,7 +18,7 @@ function pickHandler(mod: any, method: string) {
 async function call(mod: any, request: Request, env: any, params: Record<string, string>) {
   const handler = pickHandler(mod, request.method);
   if (!handler) return new Response("Method not allowed", { status: 405 });
-  return handler({ request, env, params, data: {}, waitUntil: () => {}, next: () => new Response("Not found", { status: 404 }) });
+  return handler({ request, env, params, data: {}, waitUntil: () => { }, next: () => new Response("Not found", { status: 404 }) });
 }
 
 export default {
@@ -39,8 +38,6 @@ export default {
     if (path === "/api/upload") return call(upload, request, env, {});
     if (path === "/api/users") return call(users, request, env, {});
     if (path === "/api/webhooks/razorpay") return call(razorpayWebhook, request, env, {});
-    if (path === "/api/webhooks/shiprocket") return call(shiprocketWebhook, request, env, {});
-
     return env.ASSETS.fetch(request);
   }
 };
