@@ -12,8 +12,8 @@ function getDelhiveryBase() {
     : DELHIVERY_TEST_BASE;
 }
 
-function getDelhiveryToken(): string {
-  const token = process.env.DELHIVERY_API_TOKEN;
+function getDelhiveryToken(env?: any): string {
+  const token = env?.DELHIVERY_API_TOKEN || process.env.DELHIVERY_API_TOKEN;
   if (!token) {
     throw new Error(
       "DELHIVERY_API_TOKEN is not set. Please add it to your .env file. " +
@@ -103,9 +103,10 @@ const STAGE_LABELS: Record<TrackingStage, { label: string; detail: string }> = {
  * Call this ONLY after payment is verified.
  */
 export async function createDelhiveryShipment(
-  payload: DelhiveryShipmentPayload
+  payload: DelhiveryShipmentPayload,
+  env?: any
 ): Promise<DelhiveryShipmentResult> {
-  const token = getDelhiveryToken();
+  const token = getDelhiveryToken(env);
   const base = getDelhiveryBase();
 
   const shipmentData = {
@@ -211,9 +212,10 @@ export async function createDelhiveryShipment(
  * Returns a normalised TrackingStatus for display in the UI.
  */
 export async function trackDelhiveryShipment(
-  waybill: string
+  waybill: string,
+  env?: any
 ): Promise<TrackingStatus> {
-  const token = getDelhiveryToken();
+  const token = getDelhiveryToken(env);
   const base = getDelhiveryBase();
 
   try {

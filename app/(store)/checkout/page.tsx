@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
-import { ShoppingBag, X, Tag, Truck, Info } from "lucide-react";
+import { ShoppingBag, X, Tag, Truck, Info, Check } from "lucide-react";
 import {
   calculateShipping,
   applyShippingCoupon,
@@ -23,13 +23,13 @@ declare global {
 }
 
 const INDIAN_STATES = [
-  "Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam",
-  "Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir",
-  "Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh",
-  "Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry",
-  "Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura",
-  "Uttar Pradesh","Uttarakhand","West Bengal",
+  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam",
+  "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir",
+  "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh",
+  "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry",
+  "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+  "Uttar Pradesh", "Uttarakhand", "West Bengal",
 ];
 
 const CHECKOUT_FORM_STORAGE_KEY = "bhagis_checkout_form";
@@ -316,10 +316,9 @@ export default function CheckoutPage() {
 
   // ── Input field helper ────────────────────────────────────────────────────
   const inputClass = (field: string) =>
-    `w-full rounded-xl border ${
-      formErrors[field]
-        ? "border-red-400 bg-red-50/50"
-        : "border-[#D4E8DA] bg-[#F9F5ED]"
+    `w-full rounded-xl border ${formErrors[field]
+      ? "border-red-400 bg-red-50/50"
+      : "border-[#D4E8DA] bg-[#F9F5ED]"
     } px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]`;
 
   return (
@@ -569,16 +568,24 @@ export default function CheckoutPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between rounded-xl border border-[#83C5BE] bg-[#EAF4F4] px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <Tag className="h-4 w-4 text-[#1B4332]" />
-                      <span className="font-bold text-[#1B4332]">{appliedCoupon}</span>
-                      <span className="text-xs font-semibold text-[#40916C]">Applied!</span>
-                    </div>
-                    <button onClick={handleRemoveCoupon} className="flex items-center gap-1 text-xs font-bold text-red-500 hover:underline">
-                      <X className="h-3.5 w-3.5" /> Remove
-                    </button>
-                  </div>
+                  <label
+                    className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#83C5BE] bg-[#EAF4F4] px-4 py-3 select-none transition hover:bg-[#D5EDED]"
+                    title="Uncheck to remove coupon"
+                  >
+                    {/* Hidden real checkbox */}
+                    <input type="checkbox" checked readOnly onChange={handleRemoveCoupon} className="sr-only" />
+                    {/* Custom checkbox tick */}
+                    <span
+                      onClick={handleRemoveCoupon}
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-[#1B4332] transition hover:bg-[#D9534F]"
+                    >
+                      <Check className="h-3 w-3 text-white" strokeWidth={3} />
+                    </span>
+                    <Tag className="h-4 w-4 text-[#1B4332]" />
+                    <span className="font-bold text-[#1B4332]">{appliedCoupon}</span>
+                    <span className="text-xs font-semibold text-[#40916C]">Applied!</span>
+                    <span className="ml-auto text-[10px] text-[#7A9580] italic">Uncheck to remove</span>
+                  </label>
                 )}
                 <button
                   type="button"
@@ -685,7 +692,7 @@ export default function CheckoutPage() {
       {/* Coupon Success Overlay */}
       {showSuccessOverlay && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity duration-300">
-          
+
           <div className="relative z-10 w-full max-w-sm animate-in zoom-in-95 duration-300 rounded-[32px] bg-white p-10 text-center shadow-2xl">
             <h3 className="mb-2 font-serif text-2xl font-bold text-[#1B4332]">Woohoo!</h3>
             <p className="text-sm font-semibold text-[#40916C]">
@@ -721,18 +728,16 @@ export default function CheckoutPage() {
                 return (
                   <div
                     key={coupon.code}
-                    className={`rounded-2xl border p-4 ${
-                      coupon.highlight
+                    className={`rounded-2xl border p-4 ${coupon.highlight
                         ? "border-[#40916C] bg-gradient-to-br from-[#D8F3DC] to-[#F0FAF3]"
                         : "border-[#D4E8DA] bg-[#F9F5ED]"
-                    } ${!isApplicable ? "opacity-50" : ""}`}>
+                      } ${!isApplicable ? "opacity-50" : ""}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
                         <div className="mb-1 inline-block rounded-full bg-white px-4 py-1.5 text-sm font-black uppercase tracking-widest text-[#1B4332] shadow-sm">
                           {coupon.code}
                         </div>
                         <p className="mt-2 text-sm font-semibold text-[#40916C]">{coupon.title}</p>
-                        <p className="mt-0.5 text-[11px] text-[#5A7059]">{coupon.description}</p>
                         {!isApplicable && (
                           <p className="mt-1 text-[10px] font-bold text-red-400">
                             Requires min. order of ₹{coupon.minOrder}
@@ -740,14 +745,21 @@ export default function CheckoutPage() {
                         )}
                       </div>
                       {isApplicable && (
-                        <Button
-                          onClick={() => {
-                            setIsCouponModalOpen(false);
-                            handleApplyCoupon(coupon.code);
-                          }}
-                          className="shrink-0 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-bold text-white hover:bg-[#2D6A4F]">
-                          Apply
-                        </Button>
+                        appliedCoupon === coupon.code ? (
+                          <div className="shrink-0 flex items-center gap-1.5 rounded-xl border border-[#83C5BE] bg-[#D8F3DC] px-3 py-2">
+                            <Check className="h-3.5 w-3.5 text-[#1B4332]" strokeWidth={3} />
+                            <span className="text-xs font-bold text-[#1B4332]">Applied</span>
+                          </div>
+                        ) : (
+                          <Button
+                            onClick={() => {
+                              setIsCouponModalOpen(false);
+                              handleApplyCoupon(coupon.code);
+                            }}
+                            className="shrink-0 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-bold text-white hover:bg-[#2D6A4F]">
+                            Apply
+                          </Button>
+                        )
                       )}
                     </div>
                   </div>

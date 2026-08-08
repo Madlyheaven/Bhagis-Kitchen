@@ -23,7 +23,8 @@ interface OrderItem {
   id: number;
   productName: string;
   quantity: number;
-  price: string;
+  unitPrice: number;
+  totalPrice: number;
 }
 
 interface Order {
@@ -237,7 +238,7 @@ function OrderConfirmationContent() {
                     <p className="mt-0.5 text-[11px] text-[#7A9580]">Qty: {item.quantity}</p>
                   </div>
                   <p className="text-sm font-bold text-[#1B4332]">
-                    ₹{Number(item.price) * item.quantity}
+                    ₹{item.totalPrice}
                   </p>
                 </div>
               ))}

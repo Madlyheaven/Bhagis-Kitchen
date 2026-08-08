@@ -161,28 +161,24 @@ export const ALL_COUPONS = [
   {
     code: "FREESHIPPING",
     title: "Free Shipping",
-    description: "Get free shipping on orders ₹1499 and above.",
     minOrder: 1499,
     highlight: true,
   },
   {
     code: "50%OFFONSHIPPING",
     title: "50% Off Shipping",
-    description: "Reduce shipping to ₹49 (save ₹50) on orders below ₹500.",
     minOrder: 1,
     highlight: false,
   },
   {
     code: "40%OFFONSHIPPING",
     title: "40% Off Shipping",
-    description: "Reduce shipping to ₹89 (save ₹60) on orders ₹500–₹1000.",
     minOrder: 500,
     highlight: false,
   },
   {
     code: "33%OFFONSHIPPING",
     title: "33% Off Shipping",
-    description: "Reduce shipping to ₹129 (save ₹70) on orders ₹1001–₹1498.",
     minOrder: 1001,
     highlight: false,
   },

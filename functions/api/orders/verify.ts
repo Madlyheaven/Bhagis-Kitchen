@@ -153,7 +153,7 @@ export const onRequestPost = async (context: any) => {
           sellerAddress: context.env.DELHIVERY_SELLER_ADDRESS ?? "",
           sellerPincode: context.env.DELHIVERY_SELLER_PINCODE ?? "",
           sellerPhone: context.env.DELHIVERY_SELLER_PHONE ?? "",
-        });
+        }, context.env);
 
         if (shipmentResult.success && shipmentResult.waybill) {
           await db
