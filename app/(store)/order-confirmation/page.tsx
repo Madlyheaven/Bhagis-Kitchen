@@ -25,6 +25,8 @@ interface OrderItem {
   quantity: number;
   unitPrice: number;
   totalPrice: number;
+  imageKey?: string;
+  weightGrams?: number;
 }
 
 interface Order {
@@ -48,11 +50,13 @@ interface Order {
   shippingPincode: string;
   delhiveryWaybill: string | null;
   delhiveryTrackingUrl: string | null;
-  createdAt: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
-function formatIST(isoString: string): string {
-  return new Date(isoString).toLocaleString("en-IN", {
+function formatIST(timestamp: number): string {
+  if (!timestamp) return "";
+  return new Date(timestamp * 1000).toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     day: "2-digit",
     month: "long",
@@ -64,11 +68,21 @@ function formatIST(isoString: string): string {
   });
 }
 
+function getFormattedOrderId(id: number, timestamp: number) {
+  if (!timestamp) return `#${id}`;
+  const date = new Date(timestamp * 1000);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const paddedId = String(id).padStart(5, "0");
+  return `BHG${year}${month}${paddedId}`;
+}
+
 function OrderConfirmationContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("id");
   const [order, setOrder] = useState<Order | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
+  const [r2Url, setR2Url] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,9 +93,10 @@ function OrderConfirmationContent() {
         if (!r.ok) throw new Error("Order not found");
         return r.json();
       })
-      .then(({ order, items }) => {
+      .then(({ order, items, r2Url }) => {
         setOrder(order);
         setItems(items);
+        if (r2Url) setR2Url(r2Url);
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
@@ -124,7 +139,7 @@ function OrderConfirmationContent() {
 
   return (
     <main className="min-h-screen bg-[#FFFDF7] py-10 sm:py-16">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
 
         {/* ── Success Hero ─────────────────────────────────────────────────── */}
         <div className="mb-10 flex flex-col items-center text-center">
@@ -154,12 +169,12 @@ function OrderConfirmationContent() {
             {
               icon: <Tag className="h-4 w-4" />,
               label: "Order ID",
-              value: `#${order.id}`,
+              value: getFormattedOrderId(order.id, order.createdAt),
             },
             {
               icon: <Clock className="h-4 w-4" />,
               label: "Placed On",
-              value: formatIST(order.createdAt),
+              value: formatIST(order.updatedAt || order.createdAt),
             },
             {
               icon: <CreditCard className="h-4 w-4" />,
@@ -185,169 +200,188 @@ function OrderConfirmationContent() {
           ))}
         </div>
 
-        {/* ── Main Card ────────────────────────────────────────────────────── */}
-        <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white shadow-[0_12px_40px_rgba(27,67,50,0.06)]">
-
-          {/* Customer & Delivery */}
-          <div className="border-b border-[#EEF4EF] p-6 sm:p-8">
-            <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
-              <User className="h-5 w-5 text-[#40916C]" /> Customer Details
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
-                  Full Name
-                </p>
-                <p className="mt-1 text-sm font-semibold text-[#1A2614]">{order.customerFirstName} {order.customerLastName}</p>
-              </div>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
-                  Phone
-                </p>
-                <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-[#1A2614]">
-                  <Phone className="h-3.5 w-3.5 text-[#40916C]" />
-                  +91 {order.customerPhone}
-                </p>
+        {/* ── Main Content Grid ────────────────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          {/* ── Left Column: Items & Payment ── */}
+          <div className="lg:col-span-7 space-y-6">
+            
+            {/* Items */}
+            <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white shadow-[0_12px_40px_rgba(27,67,50,0.06)] p-6 sm:p-8">
+              <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
+                <ShoppingBag className="h-5 w-5 text-[#40916C]" /> Items Ordered
+              </h2>
+              <div className="space-y-3">
+                {items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-4 rounded-xl border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3"
+                  >
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-[#D4E8DA] bg-white">
+                      {item.imageKey && r2Url ? (
+                        <img
+                          src={`${r2Url}/${item.imageKey}`}
+                          alt={item.productName}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-gray-50">
+                          <Package className="h-6 w-6 text-gray-300" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-[#1A2614]">{item.productName}</p>
+                      <p className="mt-0.5 text-[11px] text-[#7A9580]">
+                        {item.weightGrams ? `${item.weightGrams}g • ` : ""}Qty: {item.quantity}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-bold text-[#1B4332]">₹{item.totalPrice}</p>
+                      {item.quantity > 1 && (
+                        <p className="text-[10px] text-[#7A9580]">₹{item.unitPrice} each</p>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="mt-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
-                Delivery Address
-              </p>
-              <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold text-[#1A2614]">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#40916C]" />
-                {[order.shippingLine1, order.shippingLine2, order.shippingCity, order.shippingState, order.shippingPincode].filter(Boolean).join(", ")}
-              </p>
+            {/* Pricing Breakdown */}
+            <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white shadow-[0_12px_40px_rgba(27,67,50,0.06)] p-6 sm:p-8">
+              <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
+                <CreditCard className="h-5 w-5 text-[#40916C]" /> Payment Details
+              </h2>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-[#5A7059] font-medium">Subtotal</span>
+                  <span className="font-semibold text-[#1A2614]">₹{subtotal}</span>
+                </div>
+                {couponDiscount > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-[#40916C] font-medium">
+                      Coupon Discount {order.couponCode ? `(${order.couponCode})` : ""}
+                    </span>
+                    <span className="font-semibold text-[#40916C]">− ₹{couponDiscount}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-[#5A7059] font-medium">Shipping</span>
+                  <span className="font-semibold text-[#1A2614]">
+                    {shippingFee === 0 ? (
+                      <span className="text-[#40916C]">Free</span>
+                    ) : (
+                      `₹${shippingFee}`
+                    )}
+                  </span>
+                </div>
+                {order.couponCode && shippingFee < 199 && shippingFee > 0 && (
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-[#40916C] font-medium">Shipping Coupon ({order.couponCode})</span>
+                    <span className="text-[#40916C] font-medium">Applied ✓</span>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-dashed border-[#D4E8DA] pt-3 text-base">
+                  <span className="font-bold text-[#1B4332]">Grand Total</span>
+                  <span className="font-black text-[#1B4332] text-lg">₹{total}</span>
+                </div>
+              </div>
+
+              {/* Payment IDs */}
+              {order.razorpayPaymentId && (
+                <div className="mt-5 rounded-xl bg-[#F0FAF3] border border-[#D4E8DA] p-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                    <span className="text-[10px] shrink-0 font-bold uppercase tracking-wider text-[#7A9580]">
+                      Payment ID
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[#1A2614] break-all sm:text-right">
+                      {order.razorpayPaymentId}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
+
           </div>
 
-          {/* Items */}
-          <div className="border-b border-[#EEF4EF] p-6 sm:p-8">
-            <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
-              <ShoppingBag className="h-5 w-5 text-[#40916C]" /> Items Ordered
-            </h2>
-            <div className="space-y-3">
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between rounded-xl border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-[#1A2614]">{item.productName}</p>
-                    <p className="mt-0.5 text-[11px] text-[#7A9580]">Qty: {item.quantity}</p>
-                  </div>
-                  <p className="text-sm font-bold text-[#1B4332]">
-                    ₹{item.totalPrice}
+          {/* ── Right Column: Customer & Delivery ── */}
+          <div className="lg:col-span-5 space-y-6">
+            
+            {/* Customer Details */}
+            <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white shadow-[0_12px_40px_rgba(27,67,50,0.06)] p-6 sm:p-8">
+              <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
+                <User className="h-5 w-5 text-[#40916C]" /> Customer Details
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
+                    Full Name
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[#1A2614]">{order.customerFirstName} {order.customerLastName}</p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
+                    Phone
+                  </p>
+                  <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-[#1A2614]">
+                    <Phone className="h-3.5 w-3.5 text-[#40916C]" />
+                    +91 {order.customerPhone}
                   </p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Pricing Breakdown */}
-          <div className="border-b border-[#EEF4EF] p-6 sm:p-8">
-            <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
-              <CreditCard className="h-5 w-5 text-[#40916C]" /> Payment Details
-            </h2>
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[#5A7059] font-medium">Subtotal</span>
-                <span className="font-semibold text-[#1A2614]">₹{subtotal}</span>
               </div>
-              {couponDiscount > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-[#40916C] font-medium">
-                    Coupon Discount {order.couponCode ? `(${order.couponCode})` : ""}
-                  </span>
-                  <span className="font-semibold text-[#40916C]">− ₹{couponDiscount}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-[#5A7059] font-medium">Shipping</span>
-                <span className="font-semibold text-[#1A2614]">
-                  {shippingFee === 0 ? (
-                    <span className="text-[#40916C]">Free</span>
-                  ) : (
-                    `₹${shippingFee}`
+
+              <div className="mt-4">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
+                  Delivery Address
+                </p>
+                <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold text-[#1A2614]">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#40916C]" />
+                  {[order.shippingLine1, order.shippingLine2, order.shippingCity, order.shippingState, order.shippingPincode].filter(Boolean).join(", ")}
+                </p>
+              </div>
+            </div>
+
+            {/* Delhivery Tracking */}
+            <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white shadow-[0_12px_40px_rgba(27,67,50,0.06)] p-6 sm:p-8">
+              <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
+                <Truck className="h-5 w-5 text-[#40916C]" /> Shipment Tracking
+              </h2>
+              {order.delhiveryWaybill ? (
+                <div className="rounded-xl border border-[#D4E8DA] bg-[#F0FAF3] p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
+                      Delhivery Waybill
+                    </span>
+                    <span className="font-mono text-sm font-bold text-[#1B4332]">
+                      {order.delhiveryWaybill}
+                    </span>
+                  </div>
+                  {order.delhiveryTrackingUrl && (
+                    <a
+                      href={order.delhiveryTrackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full justify-center items-center gap-1.5 rounded-xl bg-[#1B4332] px-4 py-3 text-xs font-bold text-white hover:bg-[#2D6A4F] transition-colors"
+                    >
+                      Track Your Shipment <ChevronRight className="h-3.5 w-3.5" />
+                    </a>
                   )}
-                </span>
-              </div>
-              {order.couponCode && shippingFee < 199 && shippingFee > 0 && (
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-[#40916C] font-medium">Shipping Coupon ({order.couponCode})</span>
-                  <span className="text-[#40916C] font-medium">Applied ✓</span>
                 </div>
-              )}
-              <div className="flex justify-between border-t border-dashed border-[#D4E8DA] pt-3 text-base">
-                <span className="font-bold text-[#1B4332]">Grand Total</span>
-                <span className="font-black text-[#1B4332] text-lg">₹{total}</span>
-              </div>
-            </div>
-
-            {/* Payment IDs */}
-            <div className="mt-5 rounded-xl bg-[#F0FAF3] border border-[#D4E8DA] p-4 space-y-2">
-              {order.razorpayPaymentId && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
-                    Payment ID
-                  </span>
-                  <span className="font-mono text-xs font-semibold text-[#1A2614] break-all">
-                    {order.razorpayPaymentId}
-                  </span>
-                </div>
-              )}
-              {order.razorpayOrderId && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
-                    Razorpay Order
-                  </span>
-                  <span className="font-mono text-xs font-semibold text-[#1A2614] break-all">
-                    {order.razorpayOrderId}
-                  </span>
+              ) : (
+                <div className="rounded-xl border border-dashed border-[#D4E8DA] bg-[#F9F5ED] px-4 py-6 text-center">
+                  <Truck className="mx-auto h-8 w-8 text-[#A5C9B3] mb-2" />
+                  <p className="text-sm font-semibold text-[#5A7059]">
+                    Shipment is being arranged
+                  </p>
+                  <p className="mt-1 text-xs text-[#7A9580]">
+                    Tracking details will be available shortly. We'll keep you posted!
+                  </p>
                 </div>
               )}
             </div>
+
           </div>
 
-          {/* Delhivery Tracking */}
-          <div className="p-6 sm:p-8">
-            <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
-              <Truck className="h-5 w-5 text-[#40916C]" /> Shipment Tracking
-            </h2>
-            {order.delhiveryWaybill ? (
-              <div className="rounded-xl border border-[#D4E8DA] bg-[#F0FAF3] p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A9580]">
-                    Delhivery Waybill
-                  </span>
-                  <span className="font-mono text-sm font-bold text-[#1B4332]">
-                    {order.delhiveryWaybill}
-                  </span>
-                </div>
-                {order.delhiveryTrackingUrl && (
-                  <a
-                    href={order.delhiveryTrackingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-bold text-white hover:bg-[#2D6A4F] transition-colors"
-                  >
-                    Track Your Shipment <ChevronRight className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </div>
-            ) : (
-              <div className="rounded-xl border border-dashed border-[#D4E8DA] bg-[#F9F5ED] px-4 py-6 text-center">
-                <Truck className="mx-auto h-8 w-8 text-[#A5C9B3] mb-2" />
-                <p className="text-sm font-semibold text-[#5A7059]">
-                  Shipment is being arranged
-                </p>
-                <p className="mt-1 text-xs text-[#7A9580]">
-                  Tracking details will be available shortly. We'll keep you posted!
-                </p>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* ── CTA Buttons ──────────────────────────────────────────────────── */}

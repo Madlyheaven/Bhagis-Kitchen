@@ -256,6 +256,14 @@ export default function CheckoutPage() {
         prefill: {
           name: `${formData.firstName} ${formData.lastName}`.trim(),
           contact: `+91${formData.mobile}`,
+          email: formData.email || undefined,
+        },
+        notes: {
+          order_id: String(orderId),
+          customer_name: `${formData.firstName} ${formData.lastName}`.trim(),
+          customer_phone: formData.mobile,
+          shipping_city: formData.city,
+          source: "bhagis-kitchen-web",
         },
         theme: { color: "#1B4332" },
         modal: {

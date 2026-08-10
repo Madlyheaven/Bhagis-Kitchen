@@ -25,17 +25,20 @@ function getRazorpayClient(env: Record<string, string | undefined>) {
  * @param amountRs — The order total in **rupees** (not paise). Will be multiplied by 100.
  * @param receipt — A unique receipt identifier (our internal order reference).
  * @param env — context.env from the Cloudflare Worker (contains secrets).
+ * @param notes — Key-value pairs that appear in the Razorpay dashboard Notes section.
  */
 export async function createRazorpayOrder(
   amountRs: number,
   receipt: string,
-  env: Record<string, string | undefined>
+  env: Record<string, string | undefined>,
+  notes?: Record<string, string>
 ) {
   const client = getRazorpayClient(env);
   const order = await client.orders.create({
     amount: Math.round(amountRs * 100), // Razorpay expects paise
     currency: "INR",
     receipt,
+    notes: notes ?? {},
   });
   return order;
 }

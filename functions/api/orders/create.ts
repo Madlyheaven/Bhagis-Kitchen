@@ -86,8 +86,29 @@ export const onRequestPost = async (context: any) => {
     const grandTotal = subtotal + shippingFee - couponDiscount;
 
     // ── Create Razorpay Order ─────────────────────────────────────────────────
-    const receipt = `bk_${Date.now()}`;
-    const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env);
+    // receipt: shown as the order reference in Razorpay dashboard (max 40 chars)
+    const receiptTs = Date.now();
+    const receipt = `BK-${receiptTs}`.slice(0, 40);
+
+    // notes: key-value pairs that appear in the Razorpay dashboard Notes section
+    const notes: Record<string, string> = {
+      customer_name: `${customer.firstName} ${customer.lastName}`.trim(),
+      customer_phone: customer.phone,
+      shipping_city: customer.city,
+      shipping_state: customer.state,
+      shipping_pincode: customer.pincode,
+      item_count: String(items.length),
+      item_names: items.map((i) => `${i.name} ×${i.quantity}`).join(", ").slice(0, 255),
+      subtotal_rs: String(subtotal),
+      shipping_fee_rs: String(shippingFee),
+      coupon_code: couponCode ?? "none",
+      coupon_discount_rs: String(couponDiscount),
+      grand_total_rs: String(grandTotal),
+      source: "bhagis-kitchen-web",
+    };
+    if (customer.email) notes.customer_email = customer.email;
+
+    const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env, notes);
 
     const db = getDb(d1);
     const nowEpoch = Math.floor(Date.now() / 1000);

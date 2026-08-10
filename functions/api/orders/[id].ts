@@ -5,7 +5,7 @@
 
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
-import { orders, orderItems } from "../../../drizzle/schema";
+import { orders, orderItems, products } from "../../../drizzle/schema";
 
 export const onRequestGet = async (context: any) => {
   const req = context.request;
@@ -39,9 +39,18 @@ export const onRequestGet = async (context: any) => {
   }
 
   const items = await db
-    .select()
+    .select({
+      id: orderItems.id,
+      productName: orderItems.productName,
+      quantity: orderItems.quantity,
+      unitPrice: orderItems.unitPrice,
+      totalPrice: orderItems.totalPrice,
+      imageKey: orderItems.imageKey,
+      weightGrams: products.weightGrams,
+    })
     .from(orderItems)
+    .leftJoin(products, eq(orderItems.productId, products.id))
     .where(eq(orderItems.orderId, orderId));
 
-  return Response.json({ order, items });
+  return Response.json({ order, items, r2Url: context.env.R2_PUBLIC_URL });
 }
