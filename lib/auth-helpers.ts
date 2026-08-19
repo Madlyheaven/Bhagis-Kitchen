@@ -20,12 +20,13 @@ export function generateToken(): string {
 export async function sendMagicLinkEmail(
   email: string,
   token: string,
-  baseUrl: string
+  baseUrl: string,
+  env?: Record<string, string | undefined>
 ): Promise<{ ok: boolean; error?: string }> {
-  const resendKey = process.env.RESEND_API_KEY;
+  // Works in both Next.js (process.env) and CF Workers (env object)
+  const resendKey = env?.RESEND_API_KEY ?? process.env.RESEND_API_KEY;
   if (!resendKey) {
     console.warn("[auth] RESEND_API_KEY not set — skipping email, token:", token);
-    // In local dev without a key, log the link so you can test
     console.info(`[auth] Magic link: ${baseUrl}/api/auth/verify?token=${token}`);
     return { ok: true };
   }

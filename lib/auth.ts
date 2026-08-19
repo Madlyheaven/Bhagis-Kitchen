@@ -2,6 +2,10 @@
 // Lucia v3 auth — wired to Cloudflare D1 via Drizzle SQLite adapter.
 // Because D1 is a per-request binding we expose a factory function
 // `getLucia(d1)` instead of a module-level singleton.
+//
+// IMPORTANT: No imports from "next/headers" here.
+// This file is used by both Next.js pages AND Cloudflare Pages Functions.
+// Session validation reads from the raw Request object's Cookie header.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { Lucia } from "lucia";
@@ -10,8 +14,6 @@ import { getDb } from "@/lib/db";
 import { sessions, users } from "@/drizzle/schema";
 
 // ── Lucia type augmentation ───────────────────────────────────────────────────
-// Tells Lucia which custom fields our User object carries so getUserAttributes
-// has proper typing.
 declare module "lucia" {
   interface Register {
     Lucia: ReturnType<typeof getLucia>;
@@ -34,7 +36,7 @@ export function getLucia(d1: any) {
     sessionCookie: {
       name: "bk_session",
       attributes: {
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
         sameSite: "lax",
       },
     },
@@ -53,17 +55,30 @@ export function getLucia(d1: any) {
 
 export type Auth = ReturnType<typeof getLucia>;
 
-// ── Session validation helper (use in API routes) ─────────────────────────────
-import { cookies } from "next/headers";
+// ── Cookie parser (works in CF Workers and Next.js alike) ────────────────────
+function parseCookieHeader(cookieHeader: string | null): Record<string, string> {
+  if (!cookieHeader) return {};
+  return Object.fromEntries(
+    cookieHeader.split(";").map((pair) => {
+      const [k, ...rest] = pair.trim().split("=");
+      return [k.trim(), decodeURIComponent(rest.join("=").trim())];
+    })
+  );
+}
 
-export async function validateSessionFromRequest(d1: any): Promise<{
+// ── Session validation helper (works in CF Pages Functions) ──────────────────
+// Pass the raw Request object — reads session cookie from headers.
+export async function validateSessionFromRequest(
+  d1: any,
+  request: Request
+): Promise<{
   user: { id: string; email: string; firstName: string | null; role: "customer" | "admin" } | null;
   sessionId: string | null;
 }> {
   try {
     const lucia = getLucia(d1);
-    const cookieStore = await cookies();
-    const sessionId = cookieStore.get(lucia.sessionCookieName)?.value ?? null;
+    const cookies = parseCookieHeader(request.headers.get("cookie"));
+    const sessionId = cookies[lucia.sessionCookieName] ?? null;
     if (!sessionId) return { user: null, sessionId: null };
 
     const { session, user } = await lucia.validateSession(sessionId);
@@ -82,4 +97,3 @@ export async function validateSessionFromRequest(d1: any): Promise<{
     return { user: null, sessionId: null };
   }
 }
-

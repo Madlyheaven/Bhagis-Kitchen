@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "cloudflare": {
+      "url": "https://mcp.cloudflare.com/mcp",
+      "comment": "Cloudflare API — manage Workers, Pages, D1, KV, R2, etc. OAuth triggers on first use."
+    },
+    "cloudflare-docs": {
+      "url": "https://docs.mcp.cloudflare.com/mcp",
+      "comment": "Cloudflare documentation — no auth required, always available."
+    },
+    "cloudflare-bindings": {
+      "url": "https://bindings.mcp.cloudflare.com/mcp",
+      "comment": "Cloudflare Bindings — D1, KV, R2, Queues, etc. OAuth required."
+    },
+    "cloudflare-builds": {
+      "url": "https://builds.mcp.cloudflare.com/mcp",
+      "comment": "Cloudflare Builds — Pages and Workers deploy pipeline. OAuth required."
+    },
+    "cloudflare-observability": {
+      "url": "https://observability.mcp.cloudflare.com/mcp",
+      "comment": "Cloudflare Observability — logs, analytics, errors. OAuth required."
+    }
+  }
+}
