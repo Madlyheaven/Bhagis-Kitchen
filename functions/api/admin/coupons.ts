@@ -48,8 +48,6 @@ export const onRequestPost = async (context: any) => {
     usedCount: 0,
     isActive: true,
     expiresAt: body.expiresAt ? Number(body.expiresAt) : null,
-    createdAt: now,
-    updatedAt: now,
   });
 
   return Response.json({ ok: true });
