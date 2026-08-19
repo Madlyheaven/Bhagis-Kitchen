@@ -10,12 +10,8 @@ export default function NotFound() {
           <NotFoundIllustration />
 
           <h1 className="mt-8 font-serif text-4xl font-bold tracking-tight text-[#1B4332] sm:text-5xl">
-            Uh - Oh! Page Not Found
+            Uh - Oh! Bhagi could not find the item you are looking for..
           </h1>
-
-          <p className="mt-4 text-lg text-[#7A9580]">
-            Oops, Bhagi has moved into uncharted land, please help her to move back to kitchen.
-          </p>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link
@@ -35,14 +31,6 @@ export default function NotFound() {
           <p className="mt-12 text-xs text-[#7A9580] uppercase tracking-widest font-semibold">
             Error Code: 404
           </p>
-
-          <footer className="mt-8 pt-8 border-t border-[#EEF4EF]">
-            <p className="text-sm text-[#7A9580]">
-              <a href="https://storyset.com/people" target="_blank" rel="noopener noreferrer" className="hover:text-[#1B4332] transition-colors">
-                People illustrations by Storyset
-              </a>
-            </p>
-          </footer>
         </div>
       </div>
     </main>

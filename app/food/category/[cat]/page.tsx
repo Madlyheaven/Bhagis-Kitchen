@@ -1,0 +1,45 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { FoodCategoryPage } from "@/components/food/FoodCategoryPage";
+import { foodCategories, type DishCategory } from "@/data/food-menu";
+
+// Slug → DishCategory mapping
+export const dynamicParams = false;
+
+const slugToCategory: Record<string, DishCategory> = {
+  "starters-fry-items": "Starters & Fry Items",
+  "pulavs": "Pulavs",
+  "curries-gravies": "Curries & Gravies",
+  "combos": "Combos",
+};
+
+export function generateStaticParams() {
+  return Object.keys(slugToCategory).map((cat) => ({ cat }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ cat: string }>;
+}): Promise<Metadata> {
+  const { cat } = await params;
+  const category = slugToCategory[cat];
+  if (!category) return {};
+  return {
+    title: `${category} | Bhagi's Kitchen - Ready to Eat`,
+    description: `Order fresh ${category} from Bhagi's Kitchen. Made daily, delivered hot. Order before 11 AM for lunch, 6 PM for dinner.`,
+  };
+}
+
+export default async function FoodCategoryRoute({
+  params,
+}: {
+  params: Promise<{ cat: string }>;
+}) {
+  const { cat } = await params;
+  const category = slugToCategory[cat];
+
+  if (!category) return notFound();
+
+  return <FoodCategoryPage category={category} />;
+}

@@ -73,7 +73,8 @@ export const onRequestGet = async (context: any) => {
   }
 
   // ── Fetch live status from Delhivery ──────────────────────────────────────
-  const status = await trackDelhiveryShipment(order.delhiveryWaybill);
+  const status = await trackDelhiveryShipment(order.delhiveryWaybill, env);
+
 
   // ── Write to KV cache ─────────────────────────────────────────────────────
   if (env.NEXT_CACHE_WORKERS_KV) {

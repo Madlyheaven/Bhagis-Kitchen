@@ -9,7 +9,8 @@
     "deploy": "npm run build && wrangler pages deploy out --project-name bhagis-kitchen",
     "start": "next start",
     "lint": "eslint",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "db:migrate": "wrangler d1 execute bhagis-kitchen-db --remote --file=drizzle/migrations/0001_magic_link_tokens.sql"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.670.0",

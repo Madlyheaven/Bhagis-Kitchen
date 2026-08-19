@@ -18,7 +18,7 @@ export type ProductContentEntry = {
 export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Sunnundalu",
-    category: "Ghee Sweets",
+    category: "Sugar Free",
     priceOptions: [
       { quantity: "250g", price: 249 },
       { quantity: "500g", price: 489 },
@@ -56,7 +56,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   },
   {
     name: "Ragi Dry Fruit Laddu",
-    category: "Ghee Sweets",
+    category: "Sugar Free",
     priceOptions: [
       { quantity: "250g", price: 249 },
       { quantity: "500g", price: 489 },
@@ -91,7 +91,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Dry Fruit Laddu",
     isTrending: true,
-    category: "Ghee Sweets",
+    category: "Sugar Free",
     priceOptions: [
       { quantity: "250g", price: 319 },
       { quantity: "500g", price: 629 },
@@ -130,7 +130,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Gondh Laddu",
     isTrending: true,
-    category: "Ghee Sweets",
+    category: "Sugar Free",
     priceOptions: [
       { quantity: "250g", price: 279 },
       { quantity: "500g", price: 539 },
@@ -170,7 +170,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Omega 3 Booster Laddu",
     isTrending: true,
-    category: "Ghee Sweets",
+    category: "Sugar Free",
     priceOptions: [
       { quantity: "250g", price: 259 },
       { quantity: "500g", price: 499 },

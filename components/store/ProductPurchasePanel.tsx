@@ -149,7 +149,10 @@ export function ProductPurchasePanel({
                     name: cartName,
                     price: finalPrice,
                     category,
+                    quantityLabel: selectedOption.quantity, // e.g. "250g", "10 Piece", "1 Bar"
+                    slug: slugifyProductName(name),
                   })
+
                 }
                 className="rounded-full bg-[#1B4332] px-6 py-3 text-sm font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
               >

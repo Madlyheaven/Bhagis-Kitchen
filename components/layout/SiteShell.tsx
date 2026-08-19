@@ -9,7 +9,7 @@ import { WhatsAppButton } from "./WhatsAppButton";
 import { BackToTopButton } from "./BackToTopButton";
 import { CartProvider } from "@/components/store/CartProvider";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode";
-import { FoodCartProvider } from "@/lib/food-cart";
+import { FoodCartProvider } from "@/lib/food/cart";
 
 type Props = {
   children: ReactNode;

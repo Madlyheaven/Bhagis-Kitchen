@@ -11,7 +11,7 @@ import {
   todayStr,
   type DateOption,
   type MealType,
-} from "@/lib/food-slots";
+} from "@/lib/food/slots";
 
 export interface SlotSelection {
   dateStr: string;

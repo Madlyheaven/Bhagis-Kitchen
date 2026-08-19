@@ -11,17 +11,19 @@ import {
   Search,
   ShoppingBag,
   UtensilsCrossed,
+  User,
   X,
 } from "lucide-react";
 import { CartDrawer } from "../store/CartDrawer";
 import { ZoneToggle } from "@/components/ui/zone-toggle";
 import { useAppMode } from "@/lib/app-mode";
-import { useFoodCart } from "@/lib/food-cart";
+import { useFoodCart } from "@/lib/food/cart";
+import { useAuth } from "@/lib/auth-context";
 
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const ALL_CATEGORY_ITEMS = [
-  { label: "Ghee Sweets", flag: true },
+  { label: "Sugar Free", flag: true },
   { label: "Dry Fruit Snacks", flag: true },
   { label: "Chocolates", flag: true },
   { label: "Non Veg Pickles", flag: SHOW_NON_VEG_PICKLES },
@@ -42,10 +44,10 @@ const storeNavLinks = [
 ];
 
 const foodNavLinks = [
-  { label: "Starters & Fry Items", href: "#starters-fry-items" },
-  { label: "Pulavs", href: "#pulavs" },
-  { label: "Curries & Gravies", href: "#curries-gravies" },
-  { label: "Combos", href: "#combos" },
+  { label: "Starters & Fry Items", href: "/food/category/starters-fry-items" },
+  { label: "Pulavs", href: "/food/category/pulavs" },
+  { label: "Curries & Gravies", href: "/food/category/curries-gravies" },
+  { label: "Combos", href: "/food/category/combos" },
 ];
 
 
@@ -53,6 +55,7 @@ export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { isRedZone } = useAppMode();
+  const { user, loading: authLoading } = useAuth();
   const {
     items,
     cartCount,
@@ -240,20 +243,16 @@ export function Navbar() {
             <nav className="hidden flex-1 items-center xl:flex">
               <ul className={`flex flex-1 items-center gap-1 text-xs font-semibold ${t.navText}`}>
                 {isRedZone ? (
-                  // Food zone: anchor links that scroll to category sections
+                  // Food zone: category page links (work from any page)
                   foodNavLinks.map((item) => (
                     <li key={item.label}>
-                      <a
+                      <Link
                         href={item.href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          // Dispatch a custom event that FoodZone listens to
-                          window.dispatchEvent(new CustomEvent("foodzone-scroll", { detail: item.href.replace("#", "") }));
-                        }}
-                        className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover}`}
+                        className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover} ${pathname === item.href ? t.navActive : ""
+                          }`}
                       >
                         {item.label}
-                      </a>
+                      </Link>
                     </li>
                   ))
                 ) : (
@@ -304,6 +303,17 @@ export function Navbar() {
             <div className="ml-auto hidden items-center gap-2 xl:flex">
               <ZoneToggle />
 
+              {/* Login / Account button */}
+              {!authLoading && (
+                <Link
+                  href={user ? "/account" : "/login"}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors ${t.downloadBtn}`}
+                >
+                  <User className="h-3.5 w-3.5" />
+                  {user ? (user.firstName ?? user.email.split("@")[0]) : "Login"}
+                </Link>
+              )}
+
               {/* Search */}
               <form
                 onSubmit={handleSearchSubmit}
@@ -332,7 +342,7 @@ export function Navbar() {
                 className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-[11px] font-bold transition-colors ${t.downloadBtn}`}
               >
                 <Download className="h-3.5 w-3.5" />
-                {isRedZone ? "Download Menu" : "Download Menu"}
+                Download Menu
               </a>
 
               {/* Cart button — food zone shows food cart count */}
@@ -505,22 +515,16 @@ export function Navbar() {
 
           <div className="space-y-2">
             {isRedZone ? (
-              // Food zone: simple category links
+              // Food zone: category page links (work from any page)
               foodNavLinks.map((item) => (
-                <a
+                <Link
                   key={item.label}
                   href={item.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    closeMenu();
-                    setTimeout(() => {
-                      window.dispatchEvent(new CustomEvent("foodzone-scroll", { detail: item.href.replace("#", "") }));
-                    }, 300);
-                  }}
+                  onClick={closeMenu}
                   className={`block rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
                 >
                   {item.label}
-                </a>
+                </Link>
               ))
             ) : (
               storeNavLinks.map((item) =>
@@ -564,6 +568,15 @@ export function Navbar() {
           </div>
 
           <div className={`mt-6 space-y-3 border-t pt-5 ${t.drawerBorder}`}>
+            {/* Mobile Login / Account */}
+            <Link
+              href={user ? "/account" : "/login"}
+              onClick={closeMenu}
+              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
+            >
+              <User className={`h-4 w-4 ${t.logoText}`} />
+              {user ? `My Account (${user.firstName ?? user.email.split("@")[0]})` : "Login / Sign Up"}
+            </Link>
             <a
               href={menuPdfHref}
               download

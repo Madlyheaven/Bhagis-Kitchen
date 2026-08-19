@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useAppMode } from "@/lib/app-mode";
+import { categoryToSlug } from "@/data/food-menu";
 
 const whatsappNumber =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX";
@@ -201,8 +202,8 @@ function StoreFooter() {
           </h4>
           <FooterLink href="/products">All Products</FooterLink>
           <FooterLink href="/products?q=kids">Kids Special</FooterLink>
-          {/* <FooterLink href="/products?q=hair">Hair Care</FooterLink> */}
-          {/* <FooterLink href="/products?q=skin">Skin Care</FooterLink> */}
+          <FooterLink href="/products?q=sweet">Sugar Free</FooterLink>
+          <FooterLink href="/products?q=pickle">Non Veg Pickles</FooterLink>
         </div>
 
         <div>
@@ -338,19 +339,15 @@ function FoodLink({
       </a>
     );
   }
+  const targetHref = cat ? `/food/category/${categoryToSlug(cat)}` : href;
+
   return (
-    <a
-      href={href}
-      onClick={(e) => {
-        if (cat) {
-          e.preventDefault();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      }}
+    <Link
+      href={targetHref}
       className="mb-1.5 block text-xs text-white/60 transition hover:text-[#FF9999]"
     >
       {children}
-    </a>
+    </Link>
   );
 }
 

@@ -17,6 +17,8 @@ import { getDb } from "../../../lib/db";
 import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
 import { verifyRazorpaySignature } from "../../../lib/razorpay";
 import { createDelhiveryShipment } from "../../../lib/delhivery";
+import { calculateTotalWeightKg } from "../../../lib/product-weights";
+
 
 const verifySchema = z.object({
   razorpayOrderId: z.string(),
@@ -132,6 +134,14 @@ export const onRequestPost = async (context: any) => {
         ].filter(Boolean);
         const addressLine = addressParts.join(", ");
 
+        const totalWeightKg = calculateTotalWeightKg(
+          items.map((i) => ({
+            name: i.productName,
+            quantity: i.quantity,
+            quantityLabel: i.productName, // fallback — slug not stored on items
+          }))
+        );
+
         const shipmentResult = await createDelhiveryShipment({
           orderId: String(orderId),
           customerName:
@@ -142,6 +152,7 @@ export const onRequestPost = async (context: any) => {
           state: order.shippingState,
           city: order.shippingCity,
           orderValue: order.total,
+          totalWeightKg,
           items: items.map((i) => ({
             name: i.productName,
             quantity: i.quantity,

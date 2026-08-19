@@ -21,7 +21,7 @@ const bestsellers = [
   {
     id: "dry-fruit-laddu",
     emoji: "DF",
-    category: "Ghee Sweets",
+    category: "Sugar Free",
     name: "Dry Fruit Laddu",
     subtitle: "Rich dry fruit goodness in a nourishing festive sweet",
     rating: "4.94",
@@ -54,7 +54,7 @@ const bestsellers = [
   {
     id: "sunnundalu",
     emoji: "🍯",
-    category: "Ghee Sweets",
+    category: "Sugar Free",
     name: "Sunnundalu",
     subtitle: "Traditional homemade sweet made with black gram and Buffalo Ghee",
     rating: "4.95",

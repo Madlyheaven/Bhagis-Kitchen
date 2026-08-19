@@ -1,26 +1,28 @@
 // ─── POST /api/orders/create ──────────────────────────────────────────────────
 // 1. Validates the incoming cart + customer data
-// 2. Calculates the correct shipping fee (server-side, tamper-proof)
-// 3. Creates a Razorpay order
-// 4. Saves a pending order record to Cloudflare D1
-// 5. Inserts first row in order_status_history (audit trail)
-// 6. Returns Razorpay order details for the frontend payment modal
-
+// 2. Calculates shipping via Delhivery (server-side, tamper-proof)
+// 3. Applies FREESHIPPING coupon if subtotal ≥ ₹1499
+// 4. Creates a Razorpay order
+// 5. Saves a pending order record to Cloudflare D1
+// 6. Inserts first row in order_status_history (audit trail)
+// 7. Returns Razorpay order details for the frontend payment modal
 
 import { z } from "zod";
 import { getDb } from "../../../lib/db";
 import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
-import { calculateShipping } from "../../../lib/shipping-fees";
+import { getDelhiveryRate, FREE_SHIPPING_THRESHOLD } from "../../../lib/delhivery";
+import { calculateTotalWeightKg } from "../../../lib/product-weights";
 
 const cartItemSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   price: z.number().positive(),
   quantity: z.number().int().positive(),
+  quantityLabel: z.string().optional(), // e.g. "250g", "10 Piece"
   category: z.string().optional(),
   slug: z.string().optional(),
-  imageKey: z.string().optional(), // R2 key of product image
+  imageKey: z.string().optional(),
 });
 
 const createOrderSchema = z.object({
@@ -43,26 +45,18 @@ const createOrderSchema = z.object({
 
 export const onRequestPost = async (context: any) => {
   const req = context.request;
-  
+
   try {
-    // ── Get D1 binding from Cloudflare Workers env ────────────────────────────
-
     const d1 = context.env.DB;
-
     if (!d1) {
-      // Fallback message for local dev (D1 not available without wrangler)
       return Response.json(
-        {
-          error:
-            "Database not available in local dev. Use `npm run preview` to test with D1.",
-        },
+        { error: "Database not available in local dev. Use `npm run preview` to test with D1." },
         { status: 503 }
       );
     }
 
     const body = await req.json();
     const parsed = createOrderSchema.safeParse(body);
-
     if (!parsed.success) {
       return Response.json(
         { error: "Invalid payload", issues: parsed.error.flatten() },
@@ -72,25 +66,37 @@ export const onRequestPost = async (context: any) => {
 
     const { customer, items, couponCode, userId } = parsed.data;
 
-    // ── Server-side price calculation (cannot trust client) ───────────────────
-    const subtotal = items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    );
+    // ── Server-side subtotal ─────────────────────────────────────────────────
+    const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    // TODO: Re-enable shipping fee after payment testing is complete
-    // const shipping = calculateShipping(subtotal, couponCode ?? null);
-    // const shippingFee = shipping.fee;
-    const shippingFee = 0; // Temporarily disabled for payment flow testing
-    const couponDiscount = 0;
-    const grandTotal = subtotal + shippingFee - couponDiscount;
+    // ── Shipping fee (Delhivery, server-side, tamper-proof) ─────────────────
+    let shippingFee = 0;
+    const isFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD || couponCode === "FREESHIPPING";
+
+    if (!isFreeShipping) {
+      const totalWeightKg = calculateTotalWeightKg(
+        items.map((i) => ({
+          name: i.name,
+          quantity: i.quantity,
+          quantityLabel: i.quantityLabel ?? i.name,
+        }))
+      );
+
+      const rateResult = await getDelhiveryRate(
+        { weightKg: totalWeightKg, destinationPin: customer.pincode },
+        context.env
+      );
+
+      // Even if Delhivery fails, we use the fallback fee from the result
+      shippingFee = rateResult.fee;
+    }
+
+    const grandTotal = Math.ceil(subtotal) + shippingFee;
 
     // ── Create Razorpay Order ─────────────────────────────────────────────────
-    // receipt: shown as the order reference in Razorpay dashboard (max 40 chars)
     const receiptTs = Date.now();
     const receipt = `BK-${receiptTs}`.slice(0, 40);
 
-    // notes: key-value pairs that appear in the Razorpay dashboard Notes section
     const notes: Record<string, string> = {
       customer_name: `${customer.firstName} ${customer.lastName}`.trim(),
       customer_phone: customer.phone,
@@ -102,7 +108,6 @@ export const onRequestPost = async (context: any) => {
       subtotal_rs: String(subtotal),
       shipping_fee_rs: String(shippingFee),
       coupon_code: couponCode ?? "none",
-      coupon_discount_rs: String(couponDiscount),
       grand_total_rs: String(grandTotal),
       source: "bhagis-kitchen-web",
     };
@@ -113,18 +118,16 @@ export const onRequestPost = async (context: any) => {
     const db = getDb(d1);
     const nowEpoch = Math.floor(Date.now() / 1000);
 
-    // ── Persist pending order in D1 ───────────────────────────────────────────
+    // ── Persist pending order ─────────────────────────────────────────────────
     const [newOrder] = await db
       .insert(orders)
       .values({
         userId: userId ?? null,
         status: "pending",
-        // Customer snapshot
         customerFirstName: customer.firstName,
         customerLastName: customer.lastName,
         customerPhone: customer.phone,
         customerEmail: customer.email ?? null,
-        // Shipping address snapshot (structured — not one blob string)
         shippingLine1: customer.addressLine1,
         shippingLine2: customer.addressLine2 || null,
         shippingLandmark: customer.landmark || null,
@@ -132,13 +135,11 @@ export const onRequestPost = async (context: any) => {
         shippingState: customer.state,
         shippingPincode: customer.pincode,
         shippingCountry: "India",
-        // Financials
         subtotal,
         shippingFee,
         couponCode: couponCode ?? null,
-        couponDiscount,
+        couponDiscount: 0,
         total: grandTotal,
-        // Payment
         razorpayOrderId: rzpOrder.id,
         paymentStatus: "pending",
         paymentMethod: "razorpay",
@@ -160,13 +161,13 @@ export const onRequestPost = async (context: any) => {
       }))
     );
 
-    // ── Write first status history entry (audit trail) ────────────────────────
+    // ── Audit trail ───────────────────────────────────────────────────────────
     await db.insert(orderStatusHistory).values({
       orderId: newOrder.id,
       fromStatus: null,
       toStatus: "pending",
       changedBy: "system",
-      note: `Order created. Razorpay order: ${rzpOrder.id}`,
+      note: `Order created. Razorpay order: ${rzpOrder.id}. Shipping: ₹${shippingFee}`,
       createdAt: nowEpoch,
     });
 
@@ -174,7 +175,7 @@ export const onRequestPost = async (context: any) => {
       ok: true,
       orderId: newOrder.id,
       razorpayOrderId: rzpOrder.id,
-      amount: rzpOrder.amount, // in paise
+      amount: rzpOrder.amount,
       currency: rzpOrder.currency,
       keyId: context.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
     });
@@ -185,4 +186,4 @@ export const onRequestPost = async (context: any) => {
       { status: 500 }
     );
   }
-}
+};

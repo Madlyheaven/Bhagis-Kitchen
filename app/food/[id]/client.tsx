@@ -4,9 +4,9 @@ import { useState, useEffect } from "react";
 import { notFound, useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { foodMenu } from "@/data/food-menu";
-import { useFoodCart } from "@/lib/food-cart";
+import { useFoodCart } from "@/lib/food/cart";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
-import { CartSheet } from "@/components/food/FoodZone";
+import { CartSheet } from "@/components/food/CartSheet";
 
 const FRESH_FOOD_FAQS = [
   {

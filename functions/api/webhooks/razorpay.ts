@@ -17,6 +17,8 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
 import { createDelhiveryShipment } from "../../../lib/delhivery";
+import { calculateTotalWeightKg } from "../../../lib/product-weights";
+
 
 /** Verify Razorpay webhook signature (different from payment signature). */
 function verifyWebhookSignature(
@@ -132,6 +134,14 @@ export const onRequestPost = async (context: any) => {
             order.shippingState,
           ].filter(Boolean);
 
+          const totalWeightKg = calculateTotalWeightKg(
+            items.map((i) => ({
+              name: i.productName,
+              quantity: i.quantity,
+              quantityLabel: i.productName,
+            }))
+          );
+
           const shipmentResult = await createDelhiveryShipment({
             orderId: String(order.id),
             customerName: `${order.customerFirstName} ${order.customerLastName}`.trim(),
@@ -141,6 +151,7 @@ export const onRequestPost = async (context: any) => {
             state: order.shippingState,
             city: order.shippingCity,
             orderValue: order.total,
+            totalWeightKg,
             items: items.map((i) => ({
               name: i.productName,
               quantity: i.quantity,
@@ -152,6 +163,7 @@ export const onRequestPost = async (context: any) => {
             sellerPincode: context.env.DELHIVERY_SELLER_PINCODE ?? "",
             sellerPhone: context.env.DELHIVERY_SELLER_PHONE ?? "",
           }, context.env);
+
 
           if (shipmentResult.success && shipmentResult.waybill) {
             await db

@@ -70,10 +70,11 @@ body {
 
 @media (min-width: 1280px) {
   .site-container {
-    max-width: 86rem;
+    max-width: min(120rem, 96vw);
     padding-inline: 1.5rem;
   }
 }
+
 
 /* Hide scrollbar for carousels */
 .scrollbar-hide {
@@ -119,4 +120,43 @@ body {
 
 .animate-stepper-pop {
   animation: stepper-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Horizontal infinite scroll for community testimonials */
+@keyframes scroll-horizontal {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes scroll-horizontal-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-scroll-horizontal {
+  animation: scroll-horizontal var(--scroll-duration, 40s) linear infinite;
+}
+
+.animate-scroll-horizontal-reverse {
+  animation: scroll-horizontal-reverse var(--scroll-duration, 40s) linear infinite;
+}
+
+/* Faster scroll on small screens */
+@media (max-width: 639px) {
+  .animate-scroll-horizontal {
+    animation-duration: var(--scroll-duration-mobile, var(--scroll-duration, 40s));
+  }
+  .animate-scroll-horizontal-reverse {
+    animation-duration: var(--scroll-duration-mobile, var(--scroll-duration, 40s));
+  }
+}
+
+.mask-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

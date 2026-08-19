@@ -1,18 +1,18 @@
 "use client";
 
-import { useMemo, useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
-import { ShoppingBag, X, Tag, Truck, Info, Check } from "lucide-react";
+import { ShoppingBag, X, Tag, Truck, Info, Check, Loader2 } from "lucide-react";
 import {
-  calculateShipping,
   applyShippingCoupon,
   ALL_COUPONS,
   FREE_SHIPPING_THRESHOLD,
-  getShippingTier,
-} from "@/lib/shipping-fees";
+  isEligibleForFreeShipping,
+} from "@/lib/services/shipping-fees";
+import { calculateTotalWeightKg } from "@/lib/product-weights";
 
 // ── Razorpay global type ──────────────────────────────────────────────────────
 declare global {
@@ -38,12 +38,14 @@ const defaultCheckoutForm = {
   firstName: "",
   lastName: "",
   mobile: "",
+  email: "",
   addressLine1: "",
   addressLine2: "",
   city: "",
   pincode: "",
   state: "",
 };
+
 type CheckoutForm = typeof defaultCheckoutForm;
 
 function getStoredCheckoutForm(): CheckoutForm {
@@ -93,17 +95,69 @@ export default function CheckoutPage() {
     setFormData(getStoredCheckoutForm());
   }, []);
 
-  // ── Shipping calculation ──────────────────────────────────────────────────
-  const shippingInfo = useMemo(
-    () => calculateShipping(subtotal, appliedCoupon),
-    [subtotal, appliedCoupon]
+  // ── Delhivery live shipping rate ────────────────────────────────────────────
+  const [shippingFee, setShippingFee] = useState<number | null>(null);
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  const shippingDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Total cart weight (used for Delhivery rate query)
+  const totalWeightKg = useMemo(() => calculateTotalWeightKg(
+    items.map((i) => ({ name: i.name, quantity: i.quantity, quantityLabel: i.quantityLabel ?? i.name }))
+  ), [items]);
+
+  // Fetch Delhivery rate whenever pincode is complete (6 digits) or subtotal changes
+  useEffect(() => {
+    const pincode = formData.pincode.trim();
+
+    // Free shipping — no API call needed
+    if (isEligibleForFreeShipping(subtotal) || appliedCoupon === "FREESHIPPING") {
+      setShippingFee(0);
+      setShippingError(null);
+      return;
+    }
+
+    if (pincode.length !== 6) {
+      setShippingFee(null);
+      return;
+    }
+
+    // Debounce 600ms so we don't spam on every keystroke
+    if (shippingDebounce.current) clearTimeout(shippingDebounce.current);
+    shippingDebounce.current = setTimeout(async () => {
+      setShippingLoading(true);
+      setShippingError(null);
+      try {
+        const res = await fetch(
+          `/api/shipping/rate?pincode=${pincode}&weight=${totalWeightKg}&subtotal=${subtotal}`
+        );
+        const data = await res.json();
+        if (data.ok || data.fee !== undefined) {
+          setShippingFee(data.fee);
+        } else {
+          setShippingError(data.error ?? "Could not calculate shipping.");
+          setShippingFee(79); // safe fallback shown to user
+        }
+      } catch {
+        setShippingError("Network error fetching shipping rate.");
+        setShippingFee(79);
+      } finally {
+        setShippingLoading(false);
+      }
+    }, 600);
+
+    return () => { if (shippingDebounce.current) clearTimeout(shippingDebounce.current); };
+  }, [formData.pincode, subtotal, totalWeightKg, appliedCoupon]);
+
+  const shippingDisplay = isEligibleForFreeShipping(subtotal) || appliedCoupon === "FREESHIPPING"
+    ? 0
+    : (shippingFee ?? 0);
+
+  const grandTotal = useMemo(
+    () => Math.ceil(subtotal) + shippingDisplay,
+    [subtotal, shippingDisplay]
   );
 
-  // TODO: Re-enable shipping fee after payment testing is complete
-  const grandTotal = useMemo(
-    () => Math.ceil(subtotal), // Shipping temporarily disabled for payment flow testing
-    [subtotal]
-  );
 
   // ── Coupon handlers ───────────────────────────────────────────────────────
   const handleApplyCoupon = useCallback((codeToApply?: string | React.MouseEvent) => {
@@ -231,7 +285,10 @@ export default function CheckoutPage() {
             price: i.price,
             quantity: i.quantity,
             category: i.category,
+            quantityLabel: i.quantityLabel, // needed for Delhivery weight lookup
+            slug: i.slug,
           })),
+
           couponCode: appliedCoupon ?? null,
         }),
       });
@@ -536,15 +593,24 @@ export default function CheckoutPage() {
                 </Button>
               </div>
 
-              {/* Shipping coupon hint */}
-              {shippingInfo.applicableCoupon && shippingInfo.baseFee > 0 && !appliedCoupon && (
-                <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#FFF9E6] border border-[#F4D03F]/40 px-3 py-2.5">
-                  <Tag className="mt-0.5 h-4 w-4 shrink-0 text-[#B7950B]" />
-                  <p className="text-xs font-semibold text-[#7D6608]">
-                    Use <span className="font-black">{shippingInfo.applicableCoupon}</span> to save on shipping!
-                  </p>
+              {/* Free shipping progress bar — show when < ₹1499 threshold */}
+              {!isEligibleForFreeShipping(subtotal) && subtotal > 0 && (
+                <div className="mt-4 rounded-xl bg-[#FFF9E6] border border-[#F4D03F]/40 px-3 py-2.5">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <p className="text-xs font-semibold text-[#7D6608]">
+                      ₹{Math.ceil(FREE_SHIPPING_THRESHOLD - subtotal)} more for <span className="font-black">FREE shipping</span> 🚚
+                    </p>
+                    <span className="text-[10px] font-bold text-[#B7950B]">{Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F4D03F]/30">
+                    <div
+                      className="h-full rounded-full bg-[#D4AC0D] transition-all duration-500"
+                      style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%` }}
+                    />
+                  </div>
                 </div>
               )}
+
 
               {/* Coupon input */}
               <div className="mt-5 rounded-2xl border border-[#D4E8DA] bg-white p-4 shadow-sm">
@@ -610,33 +676,41 @@ export default function CheckoutPage() {
                   <span className="font-bold text-[#1B4332]">₹{subtotal}</span>
                 </div>
 
-                {/* TODO: Re-enable shipping row after payment testing is complete
+                {/* Live Delhivery shipping row */}
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-[#5A7059]">Shipping</span>
+                  <span className="font-semibold text-[#5A7059] flex items-center gap-1">
+                    <Truck className="h-3.5 w-3.5" /> Shipping
+                  </span>
                   <div className="flex items-center gap-2">
-                    {appliedCoupon && shippingInfo.baseFee > shippingInfo.fee && (
-                      <span className="text-sm font-semibold text-red-400 line-through">₹{shippingInfo.baseFee}</span>
+                    {shippingLoading && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#40916C]" />
                     )}
-                    {!appliedCoupon && shippingInfo.baseFee > 0 && (
-                      <span className="text-xs text-[#7A9580]">₹{shippingInfo.baseFee}</span>
+                    {!shippingLoading && (
+                      <span className="font-bold text-[#1A2614]">
+                        {isEligibleForFreeShipping(subtotal) || appliedCoupon === "FREESHIPPING" ? (
+                          <span className="text-[#40916C] font-black">FREE 🎉</span>
+                        ) : shippingFee === null ? (
+                          <span className="text-[10px] font-semibold text-[#7A9580] italic">Enter pincode ↑</span>
+                        ) : (
+                          `₹${shippingFee}`
+                        )}
+                      </span>
                     )}
-                    <span className="font-bold text-[#1A2614]">
-                      {shippingInfo.fee === 0 ? (
-                        <span className="text-[#40916C] font-black">FREE</span>
-                      ) : (
-                        `₹${shippingInfo.fee}`
-                      )}
-                    </span>
                   </div>
                 </div>
-                */}
 
-                {appliedCoupon && shippingInfo.baseFee > shippingInfo.fee && (
+                {/* Shipping error */}
+                {shippingError && (
+                  <p className="text-[11px] text-amber-600 font-semibold">
+                    ⚠️ {shippingError} — using estimated rate.
+                  </p>
+                )}
+
+                {/* Free shipping coupon applied */}
+                {appliedCoupon === "FREESHIPPING" && (
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#40916C]">Coupon ({appliedCoupon})</span>
-                    <span className="font-bold text-[#40916C]">
-                      − ₹{shippingInfo.baseFee - shippingInfo.fee}
-                    </span>
+                    <span className="font-semibold text-[#40916C]">Coupon (FREESHIPPING)</span>
+                    <span className="font-bold text-[#40916C]">FREE 🎉</span>
                   </div>
                 )}
 
@@ -728,10 +802,8 @@ export default function CheckoutPage() {
 
             <div className="space-y-3">
               {ALL_COUPONS.map((coupon) => {
-                const isApplicable =
-                  coupon.code === "FREESHIPPING"
-                    ? subtotal >= coupon.minOrder
-                    : getShippingTier(subtotal).applicableCoupon === coupon.code;
+                const isApplicable = subtotal >= coupon.minOrder;
+
 
                 return (
                   <div

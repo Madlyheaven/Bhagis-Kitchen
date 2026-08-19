@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig = {
-  output: "export",
+  // Only enforce static export during production builds.
+  // In dev mode, leaving this unset allows unknown dynamic routes to fall
+  // through to the 404 page instead of showing the "missing generateStaticParams"
+  // error overlay.
+  ...(isProd ? { output: "export" } : {}),
   images: {
     unoptimized: true,
   },

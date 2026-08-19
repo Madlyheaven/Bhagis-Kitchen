@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getDrivingDistance, DeliveryResult, BASE_LAT, BASE_LON } from "@/lib/delivery-calc";
+import { getDrivingDistance, DeliveryResult, BASE_LAT, BASE_LON } from "@/lib/food/delivery-calc";
 import { Store, MapPin, Loader2 } from "lucide-react";
 import dynamic from "next/dynamic";
 

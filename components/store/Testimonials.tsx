@@ -195,7 +195,7 @@ export function Testimonials() {
                 value={newStory.text}
                 onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
                 placeholder="What did you love about Bhagi's Kitchen?"
-                className="h-32 w-full rounded-2xl border border-[#EEF4EF] bg-[#FFFDF7] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                className="h-32 w-full rounded-2xl border border-[#EEF4EF] bg-[#FFFDF7] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10 resize-none"
               />
             </div>
 

@@ -30,7 +30,7 @@ export const TestimonialsColumn = (props: {
                   className="p-8 rounded-[2rem] border border-[#D4E8DA] bg-white shadow-[0_8px_30px_rgba(27,67,50,0.08)] max-w-xs w-full transition-all duration-300 hover:shadow-[0_15px_45px_rgba(27,67,50,0.12)]"
                   key={i}
                 >
-                  <p className="text-sm leading-relaxed text-[#5A7059] italic">"{text}"</p>
+                  <p className="text-sm leading-relaxed text-[#5A7059] italic">&quot;{text}&quot;</p>
                   <div className="flex items-center gap-3 mt-6">
                     <div className="flex flex-col">
                       <div className="font-bold text-[#1B4332] tracking-tight leading-tight">{name}</div>

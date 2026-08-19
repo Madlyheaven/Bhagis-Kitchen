@@ -15,6 +15,7 @@ import {
 // This revalidate covers the rare fallback case: a slug that exists in D1 but
 // not in the static content files — re-render it at most once per hour.
 export const revalidate = 3600;
+export const dynamicParams = false;
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;

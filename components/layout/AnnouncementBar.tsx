@@ -22,17 +22,19 @@ export function AnnouncementBar() {
   const bg = isRedZone ? "bg-[#1A0000] border-b border-[#3A0008]" : "bg-[#1B4332]";
 
   return (
-    <div className={`relative flex h-9 items-center overflow-hidden text-white ${bg}`}>
-      <div className="animate-marquee flex gap-8 whitespace-nowrap text-[11px] font-semibold tracking-wide sm:text-xs">
-        {messages.concat(messages).map((msg, idx) => (
-          <span
-            key={`${msg}-${idx}`}
-            className="inline-flex items-center gap-2 px-6"
-          >
-            {msg}
-            <span className={isRedZone ? "text-[#FF9999]" : "text-[#74C69D]"}>•</span>
-          </span>
-        ))}
+    <div className={`w-full text-white ${bg}`}>
+      <div className="site-container relative flex h-9 items-center overflow-hidden">
+        <div className="animate-marquee flex gap-8 whitespace-nowrap text-[11px] font-semibold tracking-wide sm:text-xs">
+          {messages.concat(messages).map((msg, idx) => (
+            <span
+              key={`${msg}-${idx}`}
+              className="inline-flex items-center gap-2 px-6"
+            >
+              {msg}
+              <span className={isRedZone ? "text-[#FF9999]" : "text-[#74C69D]"}>•</span>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

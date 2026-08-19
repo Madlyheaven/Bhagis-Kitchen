@@ -3,7 +3,7 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import Link from "next/link";
-import type { CartItem } from "@/lib/cart";
+import type { CartItem } from "@/lib/store/cart";
 
 type CartDrawerProps = {
   open: boolean;

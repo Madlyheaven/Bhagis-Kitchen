@@ -9,7 +9,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { CART_STORAGE_KEY, getStoredCart, type CartItem } from "@/lib/cart";
+import { CART_STORAGE_KEY, getStoredCart, type CartItem } from "@/lib/store/cart";
 
 type CartContextValue = {
   items: CartItem[];

@@ -463,3 +463,22 @@ export const couponUsages = sqliteTable(
     index("coupon_usages_user_idx").on(t.userId),
   ]
 );
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 19. magic_link_tokens  (passwordless email auth — one-time use)
+// ─────────────────────────────────────────────────────────────────────────────
+export const magicLinkTokens = sqliteTable(
+  "magic_link_tokens",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    email: text("email").notNull(),
+    token: text("token").notNull().unique(), // 32-byte hex
+    expiresAt: integer("expires_at").notNull(), // unix epoch
+    usedAt: integer("used_at"), // set when consumed
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("magic_link_tokens_email_idx").on(t.email),
+    index("magic_link_tokens_token_idx").on(t.token),
+  ]
+);

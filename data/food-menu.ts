@@ -444,3 +444,13 @@ export const categoryEmoji: Record<DishCategory, string> = {
   "Curries & Gravies": "🍛",
   Combos: "🎁",
 };
+
+export function categoryToSlug(cat: string): string {
+  if (cat === "Starters & Fry Items" || cat === "Starters &amp; Fry Items") return "starters-fry-items";
+  if (cat === "Pulavs") return "pulavs";
+  if (cat === "Curries & Gravies" || cat === "Curries &amp; Gravies") return "curries-gravies";
+  if (cat === "Combo Meals" || cat === "Combos") return "combos";
+  
+  // Fallback
+  return cat.toLowerCase().replace(/\s*&\s*/g, '-').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+}

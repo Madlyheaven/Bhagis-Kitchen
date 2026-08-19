@@ -130,46 +130,50 @@ export function HeroSlider() {
       onTouchEnd={handleTouchEnd}
     >
       <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
+        {/* Full-bleed background */}
         <div className={`absolute inset-0 bg-gradient-to-br ${active.gradient}`}>
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(116,198,157,0.18),transparent_60%)]" />
-          <div className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-5xl opacity-20 sm:right-12 sm:text-6xl md:right-16 md:text-7xl lg:right-24 lg:text-8xl xl:right-28 xl:text-9xl">
+        </div>
+
+        {/* Constrained content container */}
+        <div className="site-container relative h-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
+          <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-5xl opacity-20 sm:right-8 sm:text-6xl md:right-12 md:text-7xl lg:right-16 lg:text-8xl xl:right-20 xl:text-9xl">
             {active.emoji}
           </div>
+
+          <div className="absolute left-4 top-1/2 z-10 -translate-y-1/2 max-w-[18rem] space-y-3 sm:left-8 sm:max-w-sm sm:space-y-4 md:left-12 md:max-w-md lg:left-16 lg:max-w-lg lg:space-y-5 xl:left-20 xl:max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D8F3DC] sm:text-sm">
+              {active.badge}
+            </p>
+            <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
+              {active.title}
+            </h2>
+            <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
+              {active.description}
+            </p>
+            <Button asChild size="lg" className="mt-2 rounded-full bg-[#E07B00] px-5 text-xs font-bold text-white hover:bg-[#c96f00] sm:px-6 sm:text-sm">
+              <Link href={active.href}>{active.cta} -&gt;</Link>
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            onClick={showPrevious}
+            className="absolute -left-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 lg:inline-flex xl:left-0"
+            aria-label="Previous slide"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={showNext}
+            className="absolute -right-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 lg:inline-flex xl:right-0"
+            aria-label="Next slide"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
         </div>
-
-        {/* Text content: absolutely positioned from left edge, mirroring emoji from right */}
-        <div className="absolute left-16 top-1/2 z-10 -translate-y-1/2 max-w-[18rem] space-y-3 sm:left-20 sm:max-w-sm sm:space-y-4 md:left-24 md:max-w-md lg:left-28 lg:max-w-lg lg:space-y-5 xl:left-32 xl:max-w-xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D8F3DC] sm:text-sm">
-            {active.badge}
-          </p>
-          <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
-            {active.title}
-          </h2>
-          <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
-            {active.description}
-          </p>
-          <Button asChild size="lg" className="mt-2 rounded-full bg-[#E07B00] px-5 text-xs font-bold text-white hover:bg-[#c96f00] sm:px-6 sm:text-sm">
-            <Link href={active.href}>{active.cta} -&gt;</Link>
-          </Button>
-        </div>
-
-        <button
-          type="button"
-          onClick={showPrevious}
-          className="absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 lg:inline-flex xl:left-5"
-          aria-label="Previous slide"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-
-        <button
-          type="button"
-          onClick={showNext}
-          className="absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 lg:inline-flex xl:right-5"
-          aria-label="Next slide"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 sm:bottom-4">

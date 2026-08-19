@@ -4,7 +4,12 @@ export type CartItem = {
   price: number;
   quantity: number;
   category?: string;
+  /** The quantity/variant label shown to the user, e.g. '250g', '10 Piece', '1 Bar' */
+  quantityLabel?: string;
+  slug?: string;
+  imageKey?: string;
 };
+
 
 export const CART_STORAGE_KEY = "bhagis-kitchen-cart";
 export const CART_UPDATED_EVENT = "bhagis-cart-updated";
@@ -73,4 +78,3 @@ export function getCartCount(items: CartItem[]) {
 export function getCartSubtotal(items: CartItem[]) {
   return items.reduce((total, item) => total + item.price * item.quantity, 0);
 }
-
