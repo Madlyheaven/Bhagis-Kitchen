@@ -726,7 +726,7 @@ export default function CheckoutPage() {
                   Cancellation Policy
                 </h3>
                 <p className="text-[11px] text-amber-700 leading-relaxed">
-                  As our products are perishable food items prepared fresh, <strong>orders cannot be cancelled or modified once placed.</strong> Please double-check your items and delivery address before proceeding to payment.
+                  Please double-check your items and delivery address before proceeding to payment so that delivery is smooth.
                 </p>
               </div>
 
@@ -809,8 +809,8 @@ export default function CheckoutPage() {
                   <div
                     key={coupon.code}
                     className={`rounded-2xl border p-4 ${coupon.highlight
-                        ? "border-[#40916C] bg-gradient-to-br from-[#D8F3DC] to-[#F0FAF3]"
-                        : "border-[#D4E8DA] bg-[#F9F5ED]"
+                      ? "border-[#40916C] bg-gradient-to-br from-[#D8F3DC] to-[#F0FAF3]"
+                      : "border-[#D4E8DA] bg-[#F9F5ED]"
                       } ${!isApplicable ? "opacity-50" : ""}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
