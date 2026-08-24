@@ -40,6 +40,7 @@ export type RateResult =
 const ORIGIN_PIN = "501510"; // Bhagi's Kitchen pickup pincode
 
 function getBoxDimensions(grams: number): { l: number; b: number; h: number } {
+  if (grams < 500) return { l: 14, b: 13, h: 13 };
   if (grams < 1000) return { l: 16, b: 16, h: 16 };
   return { l: 22, b: 28, h: 16 };
 }

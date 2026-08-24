@@ -103,7 +103,7 @@ export default function CheckoutPage() {
 
   // Total cart weight (used for Delhivery rate query)
   const totalWeightKg = useMemo(() => calculateTotalWeightKg(
-    items.map((i) => ({ name: i.name, quantity: i.quantity, quantityLabel: i.quantityLabel ?? i.name }))
+    items.map((i) => ({ name: i.name, quantity: i.quantity, quantityLabel: i.quantityLabel ?? i.name, weightGrams: i.weightGrams }))
   ), [items]);
 
   // Fetch Delhivery rate whenever pincode is complete (6 digits) or subtotal changes
