@@ -136,11 +136,9 @@ export default function CheckoutPage() {
           setShippingFee(data.fee);
         } else {
           setShippingError(data.error ?? "Could not calculate shipping.");
-          setShippingFee(79); // safe fallback shown to user
         }
       } catch {
         setShippingError("Network error fetching shipping rate.");
-        setShippingFee(79);
       } finally {
         setShippingLoading(false);
       }

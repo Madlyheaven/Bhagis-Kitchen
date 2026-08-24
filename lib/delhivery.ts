@@ -72,33 +72,60 @@ export type RateResult =
 const ORIGIN_PIN = "501510"; // Bhagi's Kitchen pickup pincode
 
 /**
- * Fetch shipping rate from Delhivery Check Serviceability + Rate API.
- * Returns the calculated fee after applying our markup/rounding rules.
+ * Box dimensions by total package weight (product + packaging).
+ *  < 500g   → 12×12×12 cm  (volumetric = 345 g)
+ *  500g–1kg → 16×16×16 cm  (volumetric = 819 g)
+ *  ≥ 1kg    → 22×28×16 cm  (volumetric = 1971 g)
+ */
+function getBoxDimensions(grams: number): { l: number; b: number; h: number } {
+  if (grams < 500)  return { l: 12, b: 12, h: 12 };
+  if (grams < 1000) return { l: 16, b: 16, h: 16 };
+  return { l: 22, b: 28, h: 16 };
+}
+
+/**
+ * Fetch shipping rate from Delhivery Rate API (Surface / Pre-paid).
+ * Computes volumetric weight from box dimensions and uses
+ * chargeable weight = max(actual, volumetric, 500g) as cgm.
  *
- * API: GET /c/api/kinko/v0/invoice/charges/.json?
- *        md=S&ss=Delivered&d_pin=<dest>&o_pin=<origin>&cgm=<weight_grams>&pt=Pre-paid&cod=0
+ * API: GET /api/kinko/v1/invoice/charges/.json?
+ *        md=S&ss=Delivered&d_pin=<dest>&o_pin=<origin>&cgm=<grams>&pt=Pre-paid&cl=<client>
  */
 export async function getDelhiveryRate(
   params: RateParams,
   env: Record<string, string | undefined>
 ): Promise<{ ok: boolean; fee: number; rawCharge: number; error?: string; isFree?: boolean }> {
   const token = env.DELHIVERY_API_TOKEN;
+  const clientName = env.DELHIVERY_CLIENT_NAME; // optional — token already identifies account
   if (!token) {
-    console.warn("[delhivery] DELHIVERY_API_TOKEN not set — using fallback fee");
-    return { ok: false, fee: 79, rawCharge: 0, error: "Token not configured" };
+    console.warn("[delhivery] DELHIVERY_API_TOKEN not set");
+    return { ok: false, fee: 0, rawCharge: 0, error: "Token not configured" };
   }
 
-  // Delhivery expects weight in grams (cgm = chargeable grams)
-  const weightGrams = Math.max(500, Math.round(params.weightKg * 1000));
+  // Actual weight in grams
+  const actualGrams = Math.round(params.weightKg * 1000);
 
-  const url = new URL(`${DELHIVERY_BASE_URL}/c/api/kinko/v0/invoice/charges/.json`);
-  url.searchParams.set("md", "S");           // Surface (Express)
-  url.searchParams.set("ss", "Delivered");
+  // Box dimensions based on weight tier
+  const { l, b, h } = getBoxDimensions(actualGrams);
+
+  // Volumetric weight (g) = L * B * H / 5  (since vol_kg = L*B*H/5000)
+  const volumetricGrams = Math.round((l * b * h) / 5);
+
+  // Delhivery bills on chargeable weight = max(actual, volumetric), floor 500g
+  const chargeableGrams = Math.max(500, actualGrams, volumetricGrams);
+
+  console.info(
+    `[delhivery] actual=${actualGrams}g  vol=${volumetricGrams}g (${l}x${b}x${h}cm)  chargeable=${chargeableGrams}g`
+  );
+
+  const url = new URL(`${DELHIVERY_BASE_URL}/api/kinko/v1/invoice/charges/.json`);
+  url.searchParams.set("md",    "S");                        // Surface shipping
+  url.searchParams.set("ss",    "Delivered");                // required filter param
   url.searchParams.set("d_pin", params.destinationPin);
   url.searchParams.set("o_pin", ORIGIN_PIN);
-  url.searchParams.set("cgm", String(weightGrams));
-  url.searchParams.set("pt", "Pre-paid");
-  url.searchParams.set("cod", "0");
+  url.searchParams.set("cgm",   String(chargeableGrams));    // chargeable grams
+  url.searchParams.set("pt",    "Pre-paid");
+  if (clientName) url.searchParams.set("cl", clientName); // registered client name (optional)
 
   try {
     const res = await fetch(url.toString(), {
@@ -111,7 +138,8 @@ export async function getDelhiveryRate(
     if (!res.ok) {
       const text = await res.text();
       console.error("[delhivery] Rate API error:", res.status, text);
-      return { ok: false, fee: 79, rawCharge: 0, error: `API error ${res.status}` };
+      return { ok: false, fee: 0, rawCharge: 0, error: `API error ${res.status}` };
+
     }
 
     const data: any = await res.json();
@@ -137,7 +165,8 @@ export async function getDelhiveryRate(
     return { ok: true, fee, rawCharge, isFree: false };
   } catch (err) {
     console.error("[delhivery] Fetch failed:", err);
-    return { ok: false, fee: 79, rawCharge: 0, error: String(err) };
+    return { ok: false, fee: 0, rawCharge: 0, error: String(err) };
+
   }
 }
 
