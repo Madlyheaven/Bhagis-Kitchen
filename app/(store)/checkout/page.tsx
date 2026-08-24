@@ -283,7 +283,8 @@ export default function CheckoutPage() {
             price: i.price,
             quantity: i.quantity,
             category: i.category,
-            quantityLabel: i.quantityLabel, // needed for Delhivery weight lookup
+            quantityLabel: i.quantityLabel,
+            weightGrams: i.weightGrams,    // variant weight for accurate shipping
             slug: i.slug,
           })),
 

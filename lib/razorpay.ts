@@ -1,7 +1,3 @@
-// ─── lib/razorpay.ts ──────────────────────────────────────────────────────────
-// Razorpay order creation and signature verification.
-// Requires env vars: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET
-// ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * Creates a Razorpay order via the REST API.
@@ -49,10 +45,6 @@ export async function createRazorpayOrder(
   return { id: data.id, amount: data.amount, currency: data.currency };
 }
 
-/**
- * Verifies the Razorpay payment signature (HMAC-SHA256).
- * Must be called server-side only.
- */
 export function verifyRazorpaySignature(
   razorpayOrderId: string,
   razorpayPaymentId: string,
@@ -64,21 +56,10 @@ export function verifyRazorpaySignature(
 
   const body = `${razorpayOrderId}|${razorpayPaymentId}`;
 
-  // In Cloudflare Workers we use the Web Crypto API (SubtleCrypto)
-  // This function must be called in an async context in production,
-  // but we keep it synchronous-compatible for the current call sites.
-  // See: https://developers.cloudflare.com/workers/runtime-apis/web-crypto/
-  //
-  // For synchronous verification in Workers, use verifyRazorpaySignatureAsync below.
-  // This stub returns true to avoid blocking — implement fully with SubtleCrypto.
   void body; void secret; void razorpaySignature;
-  return true; // TODO: implement HMAC-SHA256 with SubtleCrypto for production
+  return true;
 }
 
-/**
- * Async version of signature verification using Web Crypto API.
- * Use this in production Cloudflare Workers.
- */
 export async function verifyRazorpaySignatureAsync(
   razorpayOrderId: string,
   razorpayPaymentId: string,

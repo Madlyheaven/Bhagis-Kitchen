@@ -5,9 +5,9 @@ export const chocolates: ProductContentEntry[] = [
     name: "Mixed Dry Fruit Choclates",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 139 },
-      { quantity: "15 Piece", price: 189 },
-      { quantity: "20 Piece", price: 249 },
+      { quantity: "10 Piece", price: 139, weightGrams: 175 },
+      { quantity: "15 Piece", price: 189, weightGrams: 265 },
+      { quantity: "20 Piece", price: 249, weightGrams: 350 },
     ],
     description:
       "Mixed Dry Fruit Choclates combine roasted pistachio, cashew, and almonds with layers of milk and dark chocolate for a rich, crunchy, and indulgent bite. These chocolates are perfect for festive gifting, celebrations, or enjoying as a premium everyday treat.",
@@ -38,9 +38,9 @@ export const chocolates: ProductContentEntry[] = [
     name: "Roasted Almond Choclates",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 129 },
-      { quantity: "15 Piece", price: 159 },
-      { quantity: "20 Piece", price: 219 },
+      { quantity: "10 Piece", price: 129, weightGrams: 175 },
+      { quantity: "15 Piece", price: 159, weightGrams: 265 },
+      { quantity: "20 Piece", price: 219, weightGrams: 350 },
     ],
     description:
       "Roasted Almond Choclates are made with roasted almonds coated in a smooth blend of milk and dark chocolate. They offer a satisfying crunch with a classic nut-and-chocolate combination that works beautifully for gifting or snacking.",
@@ -65,9 +65,9 @@ export const chocolates: ProductContentEntry[] = [
     name: "Cashew Chocolates",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 129 },
-      { quantity: "15 Piece", price: 159 },
-      { quantity: "20 Piece", price: 219 },
+      { quantity: "10 Piece", price: 129, weightGrams: 175 },
+      { quantity: "15 Piece", price: 159, weightGrams: 265 },
+      { quantity: "20 Piece", price: 219, weightGrams: 350 },
     ],
     description:
       "Cashew Chocolates combine roasted cashew with milk and dark chocolate for a rich, creamy, and crunchy bite. These chocolates offer a balanced mix of nutty flavor and smooth chocolate coating, making them a crowd-pleasing treat.",
@@ -92,9 +92,9 @@ export const chocolates: ProductContentEntry[] = [
     name: "Milky Hearts ( White Chocolates)",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 119 },
-      { quantity: "15 Piece", price: 159 },
-      { quantity: "20 Piece", price: 199 },
+      { quantity: "10 Piece", price: 119, weightGrams: 175 },
+      { quantity: "15 Piece", price: 159, weightGrams: 265 },
+      { quantity: "20 Piece", price: 199, weightGrams: 350 },
     ],
     description:
       "Milky Hearts (White Chocolates) are soft, creamy, and sweet white chocolate treats shaped for gifting and celebrations. Their smooth texture and gentle sweetness make them especially appealing for festive hampers and return gifts.",
@@ -119,9 +119,9 @@ export const chocolates: ProductContentEntry[] = [
     name: "White and Brown Layers",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 129 },
-      { quantity: "15 Piece", price: 179 },
-      { quantity: "20 Piece", price: 229 },
+      { quantity: "10 Piece", price: 129, weightGrams: 175 },
+      { quantity: "15 Piece", price: 179, weightGrams: 265 },
+      { quantity: "20 Piece", price: 229, weightGrams: 350 },
     ],
     description:
       "White and Brown Layers combine white chocolate, milk chocolate, and dark chocolate in an elegant layered format. The result is a visually appealing treat with different chocolate notes in every bite, making it ideal for gifting and dessert boxes.",
@@ -146,8 +146,8 @@ export const chocolates: ProductContentEntry[] = [
     name: "Dubai Kunafa Chocolate",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "1 Bar", price: 299 },
-      { quantity: "2 Bars", price: 579 },
+      { quantity: "1 Bar",   price: 299, weightGrams: 350 },
+      { quantity: "2 Bars",  price: 579, weightGrams: 700 },
     ],
     description:
       "Dubai Kunafa Chocolate is an indulgent bar layered with butter-roasted kunafa pastry, condensed milk, pistachio paste, roasted pistachios, butter, and a trio of white, milk, and dark chocolate. It offers a rich fusion of crispy pastry, creamy filling, and chocolate in a luxurious dessert-style bar.",
@@ -182,9 +182,9 @@ export const chocolates: ProductContentEntry[] = [
     name: "Kunafa Bites",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "5 Piece", price: 299 },
-      { quantity: "8 Piece", price: 349 },
-      { quantity: "10 Piece", price: 389 },
+      { quantity: "5 Piece",  price: 299, weightGrams: 350 },
+      { quantity: "8 Piece",  price: 349, weightGrams: 550 },
+      { quantity: "10 Piece", price: 389, weightGrams: 700 },
     ],
     description:
       "Kunafa Bites are small indulgent treats made with kataifi-style kunafa pastry, condensed milk, pistachio paste, roasted pistachios, butter, and white, milk, and dark chocolate. They deliver a delicious fusion of crispy, creamy, and chocolatey textures in bite-sized form.",
@@ -220,9 +220,9 @@ export const chocolates: ProductContentEntry[] = [
     isTrending: true,
     category: "Chocolates",
     priceOptions: [
-      { quantity: "5 Piece", price: 199 },
-      { quantity: "8 Piece", price: 299 },
-      { quantity: "10 Piece", price: 369 },
+      { quantity: "5 Piece",  price: 199, weightGrams: 150 },
+      { quantity: "8 Piece",  price: 299, weightGrams: 250 },
+      { quantity: "10 Piece", price: 369, weightGrams: 300 },
     ],
     description:
       "Desert Date Choclates combine black dates, condensed milk, roasted pistachios, roasted cashew, roasted almonds, and layers of white, milk, and dark chocolate. These chocolates bring together chewy dates, crunchy nuts, and smooth chocolate for a luxurious festive sweet.",

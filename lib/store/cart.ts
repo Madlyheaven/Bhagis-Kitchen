@@ -6,6 +6,8 @@ export type CartItem = {
   category?: string;
   /** The quantity/variant label shown to the user, e.g. '250g', '10 Piece', '1 Bar' */
   quantityLabel?: string;
+  /** Net product weight in grams for this variant (excl. packaging). Used for shipping calculation. */
+  weightGrams?: number;
   slug?: string;
   imageKey?: string;
 };

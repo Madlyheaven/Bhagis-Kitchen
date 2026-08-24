@@ -58,7 +58,7 @@ export const foodMenu: Dish[] = [
     id: "karivepaku-chicken-fry",
     name: "Karivepaku Chicken Fry",
     category: "Starters & Fry Items",
-    price: 269,
+    price: 299,
     description:
       "Crispy fried chicken tossed with fresh curry leaves, green chillies, and Andhra spices. A must-try classic.",
     dietType: "non-veg",
@@ -117,7 +117,7 @@ export const foodMenu: Dish[] = [
     id: "mutton-fry",
     name: "Mutton Fry",
     category: "Starters & Fry Items",
-    price: 349,
+    price: 449,
     description:
       "Succulent mutton pieces tossed in Andhra-style dry spices with curry leaves and fresh coriander.",
     dietType: "non-veg",
@@ -147,12 +147,12 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#C8A200] to-[#6B5600]",
   },
 
-  // ─── Pulavs ──────────────
+
   {
     id: "special-chicken-pulav",
     name: "Special Chicken Pulav – Boneless",
     category: "Pulavs",
-    price: 249,
+    price: 269,
     description:
       "Fragrant basmati rice cooked with tender boneless chicken, whole spices, and caramelised onions.",
     dietType: "non-veg",
@@ -160,7 +160,7 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E07B00] to-[#8B4500]",
     isPopular: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 249 },
+      { label: "Mini", serves: "Serves - 1", price: 269 },
       { label: "Regular", serves: "Serves - 2", price: 399 },
       { label: "Family", serves: "Serves - 4-5", price: 799 },
     ],
@@ -169,15 +169,15 @@ export const foodMenu: Dish[] = [
     id: "chicken-fry-piece-pulav",
     name: "Chicken Fry Piece Pulav",
     category: "Pulavs",
-    price: 249,
+    price: 289,
     description:
       "Classic Andhra-style pulav with crispy fried chicken pieces nestled in aromatic basmati rice.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#FF6B35] to-[#C41E2E]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 249 },
-      { label: "Regular", serves: "Serves - 2", price: 389 },
+      { label: "Mini", serves: "Serves - 1", price: 289 },
+      { label: "Regular", serves: "Serves - 2", price: 399 },
       { label: "Family", serves: "Serves - 4-5", price: 799 },
     ],
   },
@@ -202,16 +202,16 @@ export const foodMenu: Dish[] = [
     id: "prawns-pulav",
     name: "Prawns Pulav",
     category: "Pulavs",
-    price: 299,
+    price: 319,
     description:
       "Plump prawns tossed with basmati rice in a coastal-style spice base with curry leaves.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E05A00] to-[#7A2D00]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 299 },
-      { label: "Regular", serves: "Serves - 2", price: 499 },
-      { label: "Family", serves: "Serves - 4-5", price: 1149 },
+      { label: "Mini", serves: "Serves - 1", price: 319 },
+      { label: "Regular", serves: "Serves - 2", price: 529 },
+      { label: "Family", serves: "Serves - 4-5", price: 1049 },
     ],
   },
   {
@@ -227,8 +227,8 @@ export const foodMenu: Dish[] = [
     isMustTry: true,
     variants: [
       { label: "Mini", serves: "Serves - 1", price: 329 },
-      { label: "Regular", serves: "Serves - 2", price: 549 },
-      { label: "Family", serves: "Serves - 4-5", price: 1199 },
+      { label: "Regular", serves: "Serves - 2", price: 579 },
+      { label: "Family", serves: "Serves - 4-5", price: 1119 },
     ],
   },
   {
@@ -244,15 +244,15 @@ export const foodMenu: Dish[] = [
     isPremium: true,
     variants: [
       { label: "Mini", serves: "Serves - 1", price: 299 },
-      { label: "Regular", serves: "Serves - 2", price: 429 },
-      { label: "Family", serves: "Serves - 4-5", price: 799 },
+      { label: "Regular", serves: "Serves - 2", price: 549 },
+      { label: "Family", serves: "Serves - 4-5", price: 1049 },
     ],
   },
   {
     id: "mutton-pulav",
     name: "Mutton Pulav",
     category: "Pulavs",
-    price: 359,
+    price: 369,
     description:
       "Tender mutton pieces cooked low and slow with basmati rice, whole spices, and crispy fried onions.",
     dietType: "non-veg",
@@ -260,8 +260,8 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#8B1A1A] to-[#4A0E0E]",
     isPopular: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 359 },
-      { label: "Regular", serves: "Serves - 2", price: 599 },
+      { label: "Mini", serves: "Serves - 1", price: 369 },
+      { label: "Regular", serves: "Serves - 2", price: 629 },
       { label: "Family", serves: "Serves - 4-5", price: 1199 },
     ],
   },
@@ -269,32 +269,32 @@ export const foodMenu: Dish[] = [
     id: "mutton-fry-piece-pulav",
     name: "Mutton Fry Piece Pulav",
     category: "Pulavs",
-    price: 369,
+    price: 399,
     description:
       "Crispy fried mutton pieces served atop fragrant basmati rice. Bold flavours in every bite.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 369 },
-      { label: "Regular", serves: "Serves - 2", price: 629 },
-      { label: "Family", serves: "Serves - 4-5", price: 1199 },
+      { label: "Mini", serves: "Serves - 1", price: 399 },
+      { label: "Regular", serves: "Serves - 2", price: 699 },
+      { label: "Family", serves: "Serves - 4-5", price: 1299 },
     ],
   },
   {
     id: "bagara-rice",
     name: "Bagara Rice",
     category: "Pulavs",
-    price: 139,
+    price: 119,
     description:
       "Fragrant Hyderabadi-style bagara rice tempered with whole spices, fried onions, and fresh herbs.",
     dietType: "veg",
     emoji: "🌾",
     gradient: "from-[#C8A200] to-[#6B5600]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 139 },
-      { label: "Regular", serves: "Serves - 2", price: 229 },
-      { label: "Family", serves: "Serves - 4-5", price: 399 },
+      { label: "Mini", serves: "Serves - 1", price: 119 },
+      { label: "Regular", serves: "Serves - 2", price: 199 },
+      { label: "Family", serves: "Serves - 4-5", price: 389 },
     ],
   },
   {
@@ -343,7 +343,7 @@ export const foodMenu: Dish[] = [
     id: "gongura-chicken-curry",
     name: "Gongura Chicken Curry",
     category: "Curries & Gravies",
-    price: 269,
+    price: 289,
     description:
       "Tangy gongura (sorrel) leaves cooked with tender chicken in a robust Andhra-style masala.",
     dietType: "non-veg",
@@ -368,7 +368,7 @@ export const foodMenu: Dish[] = [
     category: "Curries & Gravies",
     price: 169,
     description:
-      "Boiled eggs simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
+      "Boiled eggs (3 pcs) simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
     dietType: "non-veg",
     emoji: "🥚",
     gradient: "from-[#C04000] to-[#5A1500]",
@@ -388,7 +388,7 @@ export const foodMenu: Dish[] = [
     id: "mutton-curry",
     name: "Mutton Curry",
     category: "Curries & Gravies",
-    price: 359,
+    price: 429,
     description:
       "Fall-off-the-bone mutton slow-cooked in a deep, spiced Andhra-style gravy. Perfect with rice or pulav.",
     dietType: "non-veg",
@@ -402,7 +402,7 @@ export const foodMenu: Dish[] = [
     id: "bagara-rice-chicken-curry-combo",
     name: "Bagara Rice + Chicken Curry",
     category: "Combos",
-    price: 329,
+    price: 349,
     description:
       "The perfect combo — fragrant Bagara Rice paired with our rich Chicken Curry. Serves 2.",
     dietType: "non-veg",
@@ -410,23 +410,23 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E07B00] to-[#8B4500]",
     isPopular: true,
     variants: [
-      { label: "Regular", serves: "Serves - 2", price: 329 },
-      { label: "Family", serves: "Serves - 4-5", price: 679 },
+      { label: "Regular", serves: "Serves - 2", price: 349 },
+      { label: "Family", serves: "Serves - 4-5", price: 689 },
     ],
   },
   {
     id: "bagara-rice-mutton-curry-combo",
     name: "Bagara Rice + Mutton Curry",
     category: "Combos",
-    price: 429,
+    price: 549,
     description:
       "Indulge in the ultimate combo — fragrant Bagara Rice with our slow-cooked Mutton Curry. Serves 2.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#8B1A1A] to-[#4A0E0E]",
     variants: [
-      { label: "Regular", serves: "Serves - 2", price: 429 },
-      { label: "Family", serves: "Serves - 4-5", price: 799 },
+      { label: "Regular", serves: "Serves - 2", price: 549 },
+      { label: "Family", serves: "Serves - 4-5", price: 1099 },
     ],
   },
 ];
@@ -450,7 +450,7 @@ export function categoryToSlug(cat: string): string {
   if (cat === "Pulavs") return "pulavs";
   if (cat === "Curries & Gravies" || cat === "Curries &amp; Gravies") return "curries-gravies";
   if (cat === "Combo Meals" || cat === "Combos") return "combos";
-  
+
   // Fallback
   return cat.toLowerCase().replace(/\s*&\s*/g, '-').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 }

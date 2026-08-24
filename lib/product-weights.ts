@@ -93,16 +93,20 @@ export function getProductWeightG(productName: string, quantityLabel: string): n
  * Calculates total shipment weight in KILOGRAMS for a cart.
  * Includes packaging weight once per order.
  *
- * @param cartItems  Array of { name, quantity, quantityLabel } items
+ * Prefers `weightGrams` from the cart item (set from priceOptions.weightGrams).
+ * Falls back to name/label lookup for legacy items without weightGrams.
+ *
+ * @param cartItems  Array of { name, quantity, quantityLabel, weightGrams? } items
  * @returns Total weight in kg (rounded to 2 decimal places)
  */
 export function calculateTotalWeightKg(
-  cartItems: Array<{ name: string; quantity: number; quantityLabel?: string }>
+  cartItems: Array<{ name: string; quantity: number; quantityLabel?: string; weightGrams?: number }>
 ): number {
   let totalGrams = PACKAGING_WEIGHT_G; // packaging
 
   for (const item of cartItems) {
-    const productWeightG = getProductWeightG(item.name, item.quantityLabel ?? "");
+    // Prefer the variant weight from priceOptions; fall back to hardcoded lookup
+    const productWeightG = item.weightGrams ?? getProductWeightG(item.name, item.quantityLabel ?? "");
     totalGrams += productWeightG * item.quantity;
   }
 

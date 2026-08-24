@@ -9,6 +9,7 @@ import { getChocolateSalePrice, CHOCOLATE_SALE_BADGE } from "@/lib/chocolate-sal
 type PriceOption = {
   quantity: string;
   price: number;
+  weightGrams?: number;
 };
 
 type ProductPurchasePanelProps = {
@@ -115,6 +116,11 @@ export function ProductPurchasePanel({
                   {CHOCOLATE_SALE_BADGE}
                 </div>
               )}
+              {selectedOption.weightGrams && (
+                <p className="mt-1.5 text-[11px] text-[#7A9580]">
+                  📦 Approx. weight: {selectedOption.weightGrams}g
+                </p>
+              )}
             </div>
 
             {inCartQty > 0 ? (
@@ -150,6 +156,7 @@ export function ProductPurchasePanel({
                     price: finalPrice,
                     category,
                     quantityLabel: selectedOption.quantity, // e.g. "250g", "10 Piece", "1 Bar"
+                    weightGrams: selectedOption.weightGrams, // net product weight for shipping
                     slug: slugifyProductName(name),
                   })
 

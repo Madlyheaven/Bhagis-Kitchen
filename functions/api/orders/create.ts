@@ -20,6 +20,7 @@ const cartItemSchema = z.object({
   price: z.number().positive(),
   quantity: z.number().int().positive(),
   quantityLabel: z.string().optional(), // e.g. "250g", "10 Piece"
+  weightGrams: z.number().int().positive().optional(), // net product weight per variant
   category: z.string().optional(),
   slug: z.string().optional(),
   imageKey: z.string().optional(),
@@ -79,6 +80,7 @@ export const onRequestPost = async (context: any) => {
           name: i.name,
           quantity: i.quantity,
           quantityLabel: i.quantityLabel ?? i.name,
+          weightGrams: i.weightGrams,     // prefer variant weight from cart
         }))
       );
 

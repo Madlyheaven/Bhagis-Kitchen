@@ -6,9 +6,9 @@ export const dryFruitSnacks: ProductContentEntry[] = [
     isTrending: true,
     category: "Dry Fruit Snacks",
     priceOptions: [
-      { quantity: "200g", price: 269 },
-      { quantity: "400g", price: 539 },
-      { quantity: "800g", price: 1049 },
+      { quantity: "200g", price: 269, weightGrams: 200 },
+      { quantity: "400g", price: 539, weightGrams: 400 },
+      { quantity: "800g", price: 1049, weightGrams: 800 },
     ],
     description:
       "Masala Kaju is a rich and flavorful cashew snack tossed with curry leaves, chat masala, and spices. It has a buttery crunch from the cashews and a bold savory coating that makes it perfect for festive snacking, entertaining, or everyday indulgence.",
@@ -32,9 +32,9 @@ export const dryFruitSnacks: ProductContentEntry[] = [
     name: "Poha Mixture",
     category: "Dry Fruit Snacks",
     priceOptions: [
-      { quantity: "200g", price: 1 },
-      { quantity: "400g", price: 349 },
-      { quantity: "800g", price: 649 },
+      { quantity: "200g", price: 1, weightGrams: 200 },
+      { quantity: "400g", price: 349, weightGrams: 400 },
+      { quantity: "800g", price: 649, weightGrams: 800 },
     ],
     description:
       "Poha Mixture is a crunchy snack blend made with poha, cashew, ground nuts, masala, and spices. It offers a light crispy texture with nutty bites throughout, making it an easy snack to enjoy at tea time, during travel, or whenever you want a savory munch.",
@@ -59,9 +59,9 @@ export const dryFruitSnacks: ProductContentEntry[] = [
     isTrending: true,
     category: "Dry Fruit Snacks",
     priceOptions: [
-      { quantity: "200g", price: 329 },
-      { quantity: "400g", price: 649 },
-      { quantity: "800g", price: 1199 },
+      { quantity: "200g", price: 329, weightGrams: 200 },
+      { quantity: "400g", price: 649, weightGrams: 400 },
+      { quantity: "800g", price: 1199, weightGrams: 800 },
     ],
     description:
       "Dry Fruit Mix is a premium snack blend made with almonds, cashews, pistachios, pumpkin seeds, sunflower seeds, poppy seeds, cranberries, black currants, blueberries, and Buffalo Ghee. It combines crunch, natural sweetness, and rich roasted flavor, making it a nourishing snack for any time of day.",
@@ -96,9 +96,9 @@ export const dryFruitSnacks: ProductContentEntry[] = [
     name: "Masala Dry Fruit Mix",
     category: "Dry Fruit Snacks",
     priceOptions: [
-      { quantity: "200g", price: 309 },
-      { quantity: "400g", price: 599 },
-      { quantity: "800g", price: 1169 },
+      { quantity: "200g", price: 309, weightGrams: 200 },
+      { quantity: "400g", price: 599, weightGrams: 400 },
+      { quantity: "800g", price: 1169, weightGrams: 800 },
     ],
     description:
       "Masala Dry Fruit Mix is a flavorful blend of almonds, cashews, pistachios, pumpkin seeds, sunflower seeds, black raisins, Buffalo Ghee, and masala. It combines roasted richness with a savory spice finish and a hint of natural sweetness from raisins, making it a balanced premium snack mix.",
@@ -132,9 +132,9 @@ export const dryFruitSnacks: ProductContentEntry[] = [
     isTrending: true,
     category: "Dry Fruit Snacks",
     priceOptions: [
-      { quantity: "200g", price: 349 },
-      { quantity: "400g", price: 679 },
-      { quantity: "800g", price: 1299 },
+      { quantity: "200g", price: 349, weightGrams: 200 },
+      { quantity: "400g", price: 679, weightGrams: 400 },
+      { quantity: "800g", price: 1299, weightGrams: 800 },
     ],
     description:
       "Roasted & Salted Dry Fruit Mix is a premium savory blend of cashews, almonds, pistachios, hazelnuts, pumpkin seeds, sunflower seeds, watermelon seeds, and pink salt. It has a clean roasted taste with gentle saltiness and makes a refined snack for those who enjoy simple yet rich dry fruit combinations.",
@@ -167,9 +167,9 @@ export const dryFruitSnacks: ProductContentEntry[] = [
     name: "Premium Dry Fruit Mix",
     category: "Dry Fruit Snacks",
     priceOptions: [
-      { quantity: "200g", price: 359 },
-      { quantity: "400g", price: 669 },
-      { quantity: "800g", price: 1299 },
+      { quantity: "200g", price: 359, weightGrams: 200 },
+      { quantity: "400g", price: 669, weightGrams: 400 },
+      { quantity: "800g", price: 1299, weightGrams: 800 },
     ],
     description:
       "Premium Dry Fruit Mix is a luxurious blend of almonds, cashews, pistachios, black dates, yellow dates, yellow kishmis, black kishmish, sunflower seeds, pumpkin seeds, watermelon seeds, sesame seeds, fennel seeds, rose petals, gasagasalu, flax seeds, and olive oil. It offers richness, natural sweetness, floral notes, and seed-based depth in one elegant snack mix.",
