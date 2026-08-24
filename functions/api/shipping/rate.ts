@@ -42,7 +42,7 @@ export const onRequestGet = async (context: any) => {
   // Cloudflare KV cache (if bound)
   if (env.NEXT_CACHE_WORKERS_KV) {
     try {
-      const kvCached = await env.NEXT_CACHE_WORKERS_KV.get(`sr2:${cacheKey}`, "json") as any;
+      const kvCached = await env.NEXT_CACHE_WORKERS_KV.get(`sr3:${cacheKey}`, "json") as any;
       if (kvCached) {
         rateCache.set(cacheKey, { ...kvCached, ts: Date.now() });
         return Response.json({ ok: true, ...kvCached, isFree: false, cached: true });
@@ -70,7 +70,7 @@ export const onRequestGet = async (context: any) => {
   rateCache.set(cacheKey, { ...payload, ts: Date.now() });
   if (env.NEXT_CACHE_WORKERS_KV) {
     try {
-      await env.NEXT_CACHE_WORKERS_KV.put(`sr2:${cacheKey}`, JSON.stringify(payload), { expirationTtl: 86400 });
+      await env.NEXT_CACHE_WORKERS_KV.put(`sr3:${cacheKey}`, JSON.stringify(payload), { expirationTtl: 86400 });
     } catch { /* ignore */ }
   }
 

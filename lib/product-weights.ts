@@ -105,8 +105,19 @@ export function calculateTotalWeightKg(
   let totalGrams = PACKAGING_WEIGHT_G; // packaging
 
   for (const item of cartItems) {
-    // Prefer the variant weight from priceOptions; fall back to hardcoded lookup
-    const productWeightG = item.weightGrams ?? getProductWeightG(item.name, item.quantityLabel ?? "");
+    let productWeightG: number;
+    if (item.weightGrams) {
+      // New items: weight comes directly from priceOptions.weightGrams
+      productWeightG = item.weightGrams;
+    } else {
+      // Legacy items: item.name = "Dry Fruit Laddu - 250g", quantityLabel = "250g"
+      // Strip " - <quantityLabel>" suffix to recover bare product name for lookup
+      const ql = item.quantityLabel ?? "";
+      const baseName = ql
+        ? item.name.replace(new RegExp(` - ${ql}$`, "i"), "").trim()
+        : item.name;
+      productWeightG = getProductWeightG(baseName, ql);
+    }
     totalGrams += productWeightG * item.quantity;
   }
 

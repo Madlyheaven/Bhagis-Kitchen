@@ -32,12 +32,12 @@ export type RateResult =
   | {
     ok: false;
     error: string;
-    fee: number; // fallback fee
+    fee: number;
     rawCharge: number;
   };
 
 
-const ORIGIN_PIN = "501510"; // Bhagi's Kitchen pickup pincode
+const ORIGIN_PIN = "501510";
 
 function getBoxDimensions(grams: number): { l: number; b: number; h: number } {
   if (grams < 500) return { l: 14, b: 13, h: 13 };
