@@ -10,22 +10,6 @@ import * as upload from "../functions/api/upload";
 import * as users from "../functions/api/users";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
 
-// ── Auth routes ───────────────────────────────────────────────────────────────
-import * as authMagicLink from "../functions/api/auth/magic-link";
-import * as authCheckEmail from "../functions/api/auth/check-email";
-import * as authVerify from "../functions/api/auth/verify";
-import * as authLogout from "../functions/api/auth/logout";
-import * as authMe from "../functions/api/auth/me";
-import { runCleanup } from "../functions/api/auth/cleanup";
-
-// ── Admin routes ──────────────────────────────────────────────────────────────
-import * as adminStats from "../functions/api/admin/stats";
-import * as adminOrders from "../functions/api/admin/orders";
-import * as adminCustomers from "../functions/api/admin/customers";
-import * as adminCoupons from "../functions/api/admin/coupons";
-
-// ── Account routes ────────────────────────────────────────────────────────────
-import * as accountOrders from "../functions/api/account/orders";
 
 // ── Shipping routes ───────────────────────────────────────────────────────────
 import * as shippingRate from "../functions/api/shipping/rate";
@@ -54,22 +38,6 @@ export default {
     if (orderId) return call(ordersId, request, env, { id: orderId[1] });
     if (path === "/api/orders") return call(ordersIndex, request, env, {});
 
-    // ── Auth ──────────────────────────────────────────────────────────────────
-    if (path === "/api/auth/magic-link")  return call(authMagicLink, request, env, {});
-    if (path === "/api/auth/check-email") return call(authCheckEmail, request, env, {});
-    if (path === "/api/auth/verify")      return call(authVerify, request, env, {});
-    if (path === "/api/auth/logout")      return call(authLogout, request, env, {});
-    if (path === "/api/auth/me")          return call(authMe, request, env, {});
-
-    // ── Admin ─────────────────────────────────────────────────────────────────
-    if (path === "/api/admin/stats")     return call(adminStats, request, env, {});
-    if (path === "/api/admin/orders")    return call(adminOrders, request, env, {});
-    if (path === "/api/admin/customers") return call(adminCustomers, request, env, {});
-    if (path === "/api/admin/coupons")   return call(adminCoupons, request, env, {});
-
-    // ── Account ───────────────────────────────────────────────────────────────
-    if (path === "/api/account/orders")  return call(accountOrders, request, env, {});
-
     // ── Shipping ──────────────────────────────────────────────────────────────
     if (path === "/api/shipping/rate")   return call(shippingRate, request, env, {});
 
@@ -83,15 +51,5 @@ export default {
 
     // ── Static assets (Next.js export) ────────────────────────────────────────
     return env.ASSETS.fetch(request);
-  },
-
-  // ── Cron Trigger: daily at 03:00 UTC ─────────────────────────────────────
-  // Deletes customer accounts inactive for more than 180 days.
-  async scheduled(_event: any, env: any, _ctx: any) {
-    if (!env.DB) {
-      console.error("[scheduled] DB binding missing — skipping cleanup.");
-      return;
-    }
-    await runCleanup(env.DB);
   },
 };

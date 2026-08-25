@@ -11,14 +11,12 @@ import {
   Search,
   ShoppingBag,
   UtensilsCrossed,
-  User,
   X,
 } from "lucide-react";
 import { CartDrawer } from "../store/CartDrawer";
 import { ZoneToggle } from "@/components/ui/zone-toggle";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food/cart";
-import { useAuth } from "@/lib/auth-context";
 
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
@@ -55,7 +53,6 @@ export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { isRedZone } = useAppMode();
-  const { user, loading: authLoading } = useAuth();
   const {
     items,
     cartCount,
@@ -303,16 +300,7 @@ export function Navbar() {
             <div className="ml-auto hidden items-center gap-2 xl:flex">
               <ZoneToggle />
 
-              {/* Login / Account button */}
-              {!authLoading && (
-                <Link
-                  href={user ? "/account" : "/login"}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors ${t.downloadBtn}`}
-                >
-                  <User className="h-3.5 w-3.5" />
-                  {user ? (user.firstName ?? user.email.split("@")[0]) : "Login"}
-                </Link>
-              )}
+
 
               {/* Search */}
               <form
@@ -568,15 +556,7 @@ export function Navbar() {
           </div>
 
           <div className={`mt-6 space-y-3 border-t pt-5 ${t.drawerBorder}`}>
-            {/* Mobile Login / Account */}
-            <Link
-              href={user ? "/account" : "/login"}
-              onClick={closeMenu}
-              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
-            >
-              <User className={`h-4 w-4 ${t.logoText}`} />
-              {user ? `My Account (${user.firstName ?? user.email.split("@")[0]})` : "Login / Sign Up"}
-            </Link>
+
             <a
               href={menuPdfHref}
               download

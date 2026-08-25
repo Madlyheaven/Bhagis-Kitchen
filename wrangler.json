@@ -28,9 +28,6 @@
       "bucket_name": "bhagis-kitchen-media"
     }
   ],
-  "triggers": {
-    "crons": ["0 3 * * *"]
-  },
   "observability": {
     "enabled": false,
     "head_sampling_rate": 1,
