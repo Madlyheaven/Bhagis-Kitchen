@@ -52,7 +52,7 @@ export async function sendMagicLinkEmail(
   const ctaText = isNewUser ? "Verify Email &amp; Get Started →" : "Login to My Account →";
 
   const { error } = await resend.emails.send({
-    from: "Bhagi's Kitchen <no-reply@bhagiskitchen.in>",
+    from: "Bhagi's Kitchen <onboarding@resend.dev>",
     to: email,
     subject,
     html: `
