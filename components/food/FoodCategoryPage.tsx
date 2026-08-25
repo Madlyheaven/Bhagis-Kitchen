@@ -65,7 +65,7 @@ const categoryMeta: Record<
     badge: "🎁 Best Value",
     title: "Combo Meals",
     description:
-      "Bagara Rice + Chicken Curry from ₹329. Bagara Rice + Mutton Curry from ₹429. Save more, eat more!",
+      "Bagara Rice + Chicken Curry from ₹359.Bagara Rice + Mutton Curry from ₹549. Save more, eat more!",
     cta: "Browse All Combos",
     gradient: "from-[#5C0A0A] via-[#8B1A1A] to-[#C41E2E]",
     emoji: "🎁",
