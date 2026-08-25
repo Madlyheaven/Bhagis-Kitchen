@@ -1,90 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButton";
-import { getProductHref } from "@/lib/product-content";
+import { getAllProductContent, getProductHref, slugifyProductName } from "@/lib/product-content";
 
-const bestsellers = [
-  // Archived: Combo Pack — not currently offered
-  // {
-  //   id: "30-day-slim-transformation-kit",
-  //   emoji: "WM",
-  //   category: "Combo Packs",
-  //   name: "30-Day Slim Transformation Kit",
-  //   subtitle: "A structured wellness combo for a month-long routine",
-  //   rating: "4.89",
-  //   priceNow: 1399,
-  //   priceWas: 1475,
-  //   badge: "Best Seller",
-  // },
-  {
-    id: "dry-fruit-laddu",
-    emoji: "DF",
-    category: "Sugar Free",
-    name: "Dry Fruit Laddu",
-    subtitle: "Rich dry fruit goodness in a nourishing festive sweet",
-    rating: "4.94",
-    priceNow: 319,
-    priceWas: 349,
-    badge: "Best Seller",
-  },
-  {
-    id: "chicken-boneless-pickle",
-    emoji: "🍗",
-    category: "Non Veg Pickles",
-    name: "Chicken Boneless Pickle",
-    subtitle: "Rich spicy boneless chicken pickle with Andhra flavors",
-    rating: "4.96",
-    priceNow: 339,
-    priceWas: 379,
-    badge: "Best Seller",
-  },
-  {
-    id: "dubai-kunafa-chocolate",
-    emoji: "🍫",
-    category: "Chocolates",
-    name: "Dubai Kunafa Chocolate",
-    subtitle: "Crispy kunafa pastry layered with pistachio and chocolates",
-    rating: "4.98",
-    priceNow: 299,
-    priceWas: 329,
-    badge: "Trending",
-  },
-  {
-    id: "sunnundalu",
-    emoji: "🍯",
-    category: "Sugar Free",
-    name: "Sunnundalu",
-    subtitle: "Traditional homemade sweet made with black gram and Buffalo Ghee",
-    rating: "4.95",
-    priceNow: 249,
-    priceWas: 279,
-    badge: "Best Seller",
-  },
-  {
-    id: "mixed-dry-fruit-choclates",
-    emoji: "🥜",
-    category: "Chocolates",
-    name: "Mixed Dry Fruit Choclates",
-    subtitle: "Roasted nuts layered with milk and dark chocolate",
-    rating: "4.92",
-    priceNow: 139,
-    priceWas: 159,
-    badge: "Loved",
-  },
-  {
-    id: "gongura-chicken-pickle--boneless-",
-    emoji: "🌿",
-    category: "Non Veg Pickles",
-    name: "Gongura Chicken Pickle (Boneless)",
-    subtitle: "Tangy, spicy, and richly savory pickle with gongura leaves",
-    rating: "4.97",
-    priceNow: 379,
-    priceWas: 429,
-    badge: "Spicy",
-  },
+// ── Bestseller product names — must match names in data/products/*.ts exactly ──
+const BESTSELLER_NAMES = [
+  "Dry Fruit Laddu",
+  "Chicken Boneless Pickle",
+  "Dubai Kunafa Chocolate",
+  "Sunnundalu",
+  "Mixed Dry Fruit Choclates",
+  "Gongura Chicken Pickle (Boneless)",
 ];
+
+const BESTSELLER_META: Record<string, { emoji: string; subtitle: string; rating: string; badge: string }> = {
+  "Dry Fruit Laddu":                   { emoji: "DF", subtitle: "Rich dry fruit goodness in a nourishing festive sweet",          rating: "4.94", badge: "Best Seller" },
+  "Chicken Boneless Pickle":           { emoji: "🍗", subtitle: "Rich spicy boneless chicken pickle with Andhra flavors",         rating: "4.96", badge: "Best Seller" },
+  "Dubai Kunafa Chocolate":            { emoji: "🍫", subtitle: "Crispy kunafa pastry layered with pistachio and chocolates",     rating: "4.98", badge: "Trending"    },
+  "Sunnundalu":                        { emoji: "🍯", subtitle: "Traditional homemade sweet made with black gram and Buffalo Ghee",rating: "4.95", badge: "Best Seller" },
+  "Mixed Dry Fruit Choclates":         { emoji: "🥜", subtitle: "Roasted nuts layered with milk and dark chocolate",              rating: "4.92", badge: "Loved"       },
+  "Gongura Chicken Pickle (Boneless)": { emoji: "🌿", subtitle: "Tangy, spicy, and richly savory pickle with gongura leaves",    rating: "4.97", badge: "Spicy"       },
+};
+
+// Build bestseller list from real product data at module load time (static import, no fetch)
+const allProducts = getAllProductContent();
+const bestsellers = BESTSELLER_NAMES.flatMap((name) => {
+  const product = allProducts.find((p) => p.name === name);
+  if (!product) return [];
+  const meta = BESTSELLER_META[name];
+  const firstOption = product.priceOptions[0];
+  return [{
+    slug:      slugifyProductName(name),
+    name:      product.name,
+    category:  product.category,
+    emoji:     meta.emoji,
+    subtitle:  meta.subtitle,
+    rating:    meta.rating,
+    badge:     meta.badge,
+    startingPrice: firstOption.price,
+  }];
+});
 
 export function BestsellersSection() {
   return (
@@ -96,7 +51,7 @@ export function BestsellersSection() {
               Our Best Sellers are here ❤️‍🔥
             </h2>
             <p className="mt-2 max-w-md text-xs text-white/75 sm:text-sm">
-              Our most loved products - tried, tested and trusted by happy Bhagi&apos;s Kitchen customers.
+              Our most loved products — tried, tested and trusted by happy Bhagi&apos;s Kitchen customers.
             </p>
           </div>
           <span className="inline-flex self-start rounded-full bg-[#E07B00] px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] md:self-auto">
@@ -107,7 +62,7 @@ export function BestsellersSection() {
         <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 hide-scrollbar">
           {bestsellers.map((product) => (
             <article
-              key={product.id}
+              key={product.slug}
               className="group relative flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white text-xs shadow-[0_8px_30px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_50px_rgba(27,67,50,0.18)] w-[calc(100%-2rem)] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]"
             >
               <div className="absolute left-3 top-3 space-y-1 text-[9px] font-extrabold uppercase">
@@ -128,28 +83,25 @@ export function BestsellersSection() {
                   </h3>
                   <p className="text-[11px] text-[#7A9580]">{product.subtitle}</p>
                   <div className="flex items-center gap-2 text-[11px]">
-                    <span className="text-[#F5A623]">*****</span>
+                    <span className="text-[#F5A623]">★★★★★</span>
                     <span className="font-semibold text-[#7A9580]">{product.rating}</span>
                   </div>
                 </div>
               </Link>
-              <div className="px-4 pb-3">
+              <div className="px-4 pb-4">
                 <div className="mt-1 flex items-center justify-between gap-2">
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-[10px] text-[#7A9580]">from</span>
                     <span className="text-[15px] font-extrabold text-[#1A2614]">
-                      Rs. {product.priceNow}
-                    </span>
-                    <span className="text-[11px] text-[#7A9580] line-through">
-                      Rs. {product.priceWas}
+                      Rs. {product.startingPrice}
                     </span>
                   </div>
-                  <ProductAddToCartButton
-                    id={product.id}
-                    name={product.name}
-                    price={product.priceNow}
-                    category={product.category}
-                    className="rounded-lg bg-[#1B4332] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white hover:bg-[#2D6A4F]"
-                  />
+                  <Link
+                    href={getProductHref(product.name)}
+                    className="rounded-lg bg-[#1B4332] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white transition hover:bg-[#2D6A4F]"
+                  >
+                    Shop Now
+                  </Link>
                 </div>
               </div>
             </article>
@@ -157,9 +109,12 @@ export function BestsellersSection() {
         </div>
 
         <div className="mt-8 text-center">
-          <Button asChild variant="outline" className="rounded-full border-[#2D6A4F] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#2D6A4F] hover:bg-[#2D6A4F] hover:text-white">
-            <Link href="/products">View All Products -&gt;</Link>
-          </Button>
+          <Link
+            href="/products"
+            className="inline-flex items-center rounded-full border border-[#2D6A4F] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#2D6A4F] transition hover:bg-[#2D6A4F] hover:text-white"
+          >
+            View All Products →
+          </Link>
         </div>
       </div>
     </section>
