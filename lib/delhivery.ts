@@ -152,7 +152,9 @@ export async function createDelhiveryShipment(
   }
 
   const productDesc = params.items.map((i) => `${i.name} x${i.quantity}`).join(", ");
-  const weightKg = Math.max(0.5, params.totalWeightKg);
+  // Only guard against zero/garbage input — do NOT inflate real light-weight orders.
+  // Delhivery's minimum billable weight is applied by their rate card server-side.
+  const weightKg = Math.max(0.05, params.totalWeightKg);
 
   const shipmentData = {
     format: "json",

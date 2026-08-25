@@ -29,8 +29,8 @@ export const onRequestGet = async (context: any) => {
     return Response.json({ ok: true, fee: 0, isFree: true, rawCharge: 0 });
   }
 
-  // Bucket weight to 100g increments to improve cache hit rate
-  const bucketedWeight = Math.ceil(weightKg * 10) / 10;
+  // Bucket weight to 50g increments to improve cache hit rate without over-quoting
+  const bucketedWeight = Math.ceil(weightKg * 20) / 20;
   const cacheKey = `${pincode}:${bucketedWeight}`;
 
   // In-process cache

@@ -7,6 +7,11 @@ type ProductAddToCartButtonProps = {
   name: string;
   price: number;
   category: string;
+  /** Variant label e.g. '250g', '10 Piece' — stored on cart item for display and weight lookup */
+  quantityLabel?: string;
+  /** Net product weight in grams for this variant (excl. packaging) — used for shipping calculation */
+  weightGrams?: number;
+  slug?: string;
   className?: string;
 };
 
@@ -15,6 +20,9 @@ export function ProductAddToCartButton({
   name,
   price,
   category,
+  quantityLabel,
+  weightGrams,
+  slug,
   className,
 }: ProductAddToCartButtonProps) {
   const { items, addItem, updateQuantity } = useCart();
@@ -67,7 +75,7 @@ export function ProductAddToCartButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        addItem({ id, name, price, category });
+        addItem({ id, name, price, category, quantityLabel, weightGrams, slug });
       }}
       className={className}
     >

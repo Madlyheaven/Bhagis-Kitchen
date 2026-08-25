@@ -267,13 +267,23 @@ export function ProductsClient() {
                       </div>
                     )}
                   </div>
-                  <ProductAddToCartButton
-                    id={`${product.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${product.priceOptions.find(o => o.price === startingPrice)?.quantity.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "default"}`}
-                    name={`${product.name} - ${product.priceOptions.find(o => o.price === startingPrice)?.quantity || "Default"}`}
-                    price={getChocolateSalePrice(startingPrice, product.name).price}
-                    category={product.category}
-                    className="rounded-full bg-[#1B4332] px-5 py-2 min-w-[120px] text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
-                  />
+                  {(() => {
+                    const defaultOption = product.priceOptions.find(o => o.price === startingPrice) ?? product.priceOptions[0];
+                    const variantSlug = defaultOption.quantity.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+                    const productSlug = product.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+                    return (
+                      <ProductAddToCartButton
+                        id={`${productSlug}-${variantSlug}`}
+                        name={`${product.name} - ${defaultOption.quantity}`}
+                        price={getChocolateSalePrice(defaultOption.price, product.name).price}
+                        category={product.category}
+                        quantityLabel={defaultOption.quantity}
+                        weightGrams={defaultOption.weightGrams}
+                        slug={productSlug}
+                        className="rounded-full bg-[#1B4332] px-5 py-2 min-w-[120px] text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
+                      />
+                    );
+                  })()}
                 </div>
               </article>
             );
