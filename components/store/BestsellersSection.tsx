@@ -25,8 +25,8 @@ const bestsellers = [
     name: "Dry Fruit Laddu",
     subtitle: "Rich dry fruit goodness in a nourishing festive sweet",
     rating: "4.94",
-    priceNow: 299,
-    priceWas: 329,
+    priceNow: 319,
+    priceWas: 349,
     badge: "Best Seller",
   },
   {
