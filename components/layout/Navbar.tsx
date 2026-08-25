@@ -297,10 +297,8 @@ export function Navbar() {
             </nav>
 
             {/* Desktop right actions */}
-            <div className="ml-auto hidden items-center gap-2 xl:flex">
+            <div className="ml-auto hidden items-center gap-4 xl:flex">
               <ZoneToggle />
-
-
 
               {/* Search */}
               <form
@@ -313,7 +311,7 @@ export function Navbar() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search products..."
-                  className={`w-24 border-none bg-transparent text-[11px] outline-none ${t.searchInput}`}
+                  className={`w-32 border-none bg-transparent text-[11px] outline-none ${t.searchInput}`}
                 />
                 <button
                   type="submit"
