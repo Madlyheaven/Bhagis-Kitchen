@@ -16,12 +16,25 @@ export type CartItem = {
 export const CART_STORAGE_KEY = "bhagis-kitchen-cart";
 export const CART_UPDATED_EVENT = "bhagis-cart-updated";
 
+// Bump this any time the CartItem shape changes in a breaking way.
+// All users with an older stored version will get a fresh empty cart on next visit.
+const CART_VERSION = "v2";
+const CART_VERSION_KEY = "bhagis-kitchen-cart-version";
+
 export function getStoredCart() {
   if (typeof window === "undefined") {
     return [] as CartItem[];
   }
 
   try {
+    // Clear cart if it was stored by an older code version
+    const storedVersion = window.localStorage.getItem(CART_VERSION_KEY);
+    if (storedVersion !== CART_VERSION) {
+      window.localStorage.removeItem(CART_STORAGE_KEY);
+      window.localStorage.setItem(CART_VERSION_KEY, CART_VERSION);
+      return [] as CartItem[];
+    }
+
     const stored = window.localStorage.getItem(CART_STORAGE_KEY);
     return stored ? (JSON.parse(stored) as CartItem[]) : [];
   } catch {

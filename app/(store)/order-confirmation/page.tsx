@@ -132,10 +132,12 @@ function OrderConfirmationContent() {
     );
   }
 
-  const subtotal = Number(order.subtotal);
-  const shippingFee = Number(order.shippingFee);
-  const couponDiscount = Number(order.couponDiscount);
-  const total = Number(order.total);
+  const subtotal = Number(order.subtotal) || 0;
+  const shippingFee = Number(order.shippingFee) || 0;
+  const couponDiscount = Number(order.couponDiscount) || 0;
+  // total may be null on orders created before the column had a default;
+  // fall back to computing it so customers never see "NaN"
+  const total = Number(order.total) || (subtotal + shippingFee - couponDiscount);
 
   return (
     <main className="min-h-screen bg-[#FFFDF7] py-10 sm:py-16">
