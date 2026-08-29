@@ -16,8 +16,10 @@ import {
   User,
   Tag,
   ChevronRight,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buildStoreOrderWhatsAppUrl } from "@/lib/food/whatsapp-notify";
 
 interface OrderItem {
   id: number;
@@ -163,6 +165,38 @@ function OrderConfirmationContent() {
             Thank you, <span className="font-semibold text-[#1A2614]">{order.customerFirstName} {order.customerLastName}</span>!
             Your order has been placed and is being prepared.
           </p>
+
+          {/* ── Owner WhatsApp Notification ──────────────────────────────── */}
+          <a
+            href={buildStoreOrderWhatsAppUrl({
+              orderId: order.id,
+              orderRef: getFormattedOrderId(order.id, order.createdAt),
+              customerFirstName: order.customerFirstName,
+              customerLastName: order.customerLastName,
+              customerPhone: order.customerPhone,
+              addressLine1: order.shippingLine1,
+              addressLine2: order.shippingLine2,
+              city: order.shippingCity,
+              state: order.shippingState,
+              pincode: order.shippingPincode,
+              items: items.map((i) => ({
+                productName: i.productName,
+                quantity: i.quantity,
+                unitPrice: i.unitPrice,
+                totalPrice: i.totalPrice,
+              })),
+              subtotal: Number(order.subtotal) || 0,
+              shippingFee: Number(order.shippingFee) || 0,
+              total: Number(order.total) || 0,
+              razorpayPaymentId: order.razorpayPaymentId,
+            })}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#25D366]/20 transition hover:bg-[#1eb558] active:scale-95"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Notify Bhagi&apos;s Kitchen on WhatsApp
+          </a>
         </div>
 
         {/* ── Order Meta Strip ─────────────────────────────────────────────── */}

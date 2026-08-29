@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { X, User, Phone, CheckCircle } from "lucide-react";
+import { useState, useRef } from "react";
+import { X, User, Phone, CheckCircle, MessageCircle } from "lucide-react";
 import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart } from "@/lib/food/cart";
 import { SlotPicker, type SlotSelection } from "@/components/food/SlotPicker";
 import { DeliveryPicker, type DeliverySelection } from "@/components/food/DeliveryPicker";
 import { bookSlot } from "@/lib/food/slots";
 import { openFoodOrderCheckout } from "@/lib/food/razorpay-checkout";
+import { buildFoodOrderWhatsAppUrl, type FoodOrderNotifyParams } from "@/lib/food/whatsapp-notify";
 
 const WHATSAPP_NUMBER =
   typeof window !== "undefined"
@@ -23,7 +24,12 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     fee: 0,
     distanceKm: null,
     coordinates: null,
+    isConfirmed: true,  // pickup is always confirmed
+    isTooFar: false,
   });
+
+  // Stored after payment succeeds — used for WhatsApp notify
+  const ownerWaUrlRef = useRef<string | null>(null);
 
   // Customer info
   const [customerName, setCustomerName] = useState("");
@@ -62,10 +68,12 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
   // Validation
   const phoneValid = /^\d{10}$/.test(customerPhone);
   const customerValid = customerName.trim().length > 0 && phoneValid;
-  const deliveryValid =
-    deliverySelection.mode === "pickup" ||
-    (deliverySelection.mode === "delivery" && deliverySelection.distanceKm !== null);
-  const canPay = selectedSlot !== null && customerValid && deliveryValid && items.length > 0;
+  const deliveryConfirmed = deliverySelection.isConfirmed && !deliverySelection.isTooFar;
+  const canPay =
+    selectedSlot !== null &&
+    customerValid &&
+    deliveryConfirmed &&
+    items.length > 0;
 
   const buildWhatsAppMessage = () => {
     const lines = items.map(({ dish, variantLabel, addOns, customization, quantity, itemPrice }) => {
@@ -147,6 +155,21 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
       subtotal: totalPrice,
       deliveryFee,
       onSuccess: (orderId) => {
+        // Build owner WhatsApp notification URL before clearing cart
+        const notifyParams: FoodOrderNotifyParams = {
+          orderId,
+          customerName: customerName.trim(),
+          customerPhone: customerPhone.trim(),
+          slot: { meal: selectedSlot!.meal, dateLabel: selectedSlot!.dateLabel },
+          deliveryMode: delivery.mode,
+          coordinates: delivery.mode === "rapido" ? { lat: delivery.lat, lon: delivery.lon } : null,
+          items: items.map((i) => ({ name: i.dish.name, quantity: i.quantity, itemPrice: i.itemPrice })),
+          subtotal: totalPrice,
+          deliveryFee,
+          paymentOption: effectivePaymentOption,
+          amountPaid: chargeNow,
+        };
+        ownerWaUrlRef.current = buildFoodOrderWhatsAppUrl(notifyParams);
         setConfirmedOrderId(orderId);
         clearCart();
         setIsPaymentLoading(false);
@@ -174,21 +197,41 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
         >
           <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 text-center">
             <CheckCircle className="h-20 w-20 text-[#25D366]" />
-            <div>
+              <div>
               <h2 className="text-2xl font-bold text-[#1A2614]">Order Placed! 🎉</h2>
               <p className="mt-2 text-sm text-[#686B78]">
-                Order #{confirmedOrderId} confirmed. We'll send a WhatsApp confirmation shortly.
+                Order #{confirmedOrderId} confirmed. Tap below to notify us on WhatsApp!
               </p>
             </div>
+
+            {/* Owner WhatsApp notification — primary CTA */}
+            {ownerWaUrlRef.current && (
+              <a
+                href={ownerWaUrlRef.current}
+                target="_blank"
+                rel="noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-4 text-sm font-bold text-white shadow-lg shadow-[#25D366]/30 transition hover:bg-[#1eb558] active:scale-95"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Notify Bhagi&apos;s Kitchen on WhatsApp
+              </a>
+            )}
+
+            {/* Delivery COD reminder */}
             {isRapido && paymentOption === "food_only" && (
               <div className="rounded-xl border border-[#FFE0B2] bg-[#FFF8F0] px-4 py-3 text-sm text-[#7A3500]">
                 <p className="font-semibold">Delivery fee: ₹{deliveryFee}</p>
                 <p className="mt-1 text-xs text-[#A05000]">Pay cash to the Rapido rider on delivery.</p>
               </div>
             )}
+
+            <p className="text-[11px] text-center text-[#93959F]">
+              We&apos;ll send a WhatsApp confirmation to you shortly after reviewing your order.
+            </p>
+
             <button
               onClick={onClose}
-              className="w-full rounded-2xl bg-[#E23744] py-3 text-sm font-bold text-white shadow transition hover:bg-[#c41e2e]"
+              className="w-full rounded-2xl border border-[#E0E0E0] py-3 text-sm font-bold text-[#686B78] transition hover:border-[#E23744] hover:text-[#E23744]"
             >
               Back to Menu
             </button>
@@ -543,8 +586,10 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
                     "Select a slot to continue"
                   ) : !customerValid ? (
                     "Enter your name & phone"
-                  ) : !deliveryValid ? (
-                    "Share your location for delivery"
+                  ) : deliverySelection.isTooFar ? (
+                    "Delivery not available — too far"
+                  ) : isRapido && !deliverySelection.isConfirmed ? (
+                    "Confirm your location first"
                   ) : (
                     `Pay ₹${chargeNow} · Confirm Order`
                   )}

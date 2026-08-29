@@ -1,14 +1,14 @@
 // ─── Bhagi's Kitchen — Delivery Calculation ──────────────────────────────────
 // Uses browser Geolocation API to find user's coordinates.
 // Uses free OSRM (Open Source Routing Machine) API for driving distance.
-// Base coordinates: MVSR Engineering College (17.2821114° N, 78.5368° E).
+// Base coordinates: Bhagi's Kitchen — Ravi Prakash Plot (17.2854242° N, 78.5349562° E).
 //
 // Rapido fee formula:
 //   ≤ 2 km  → ₹35 (base fare)
 //   > 2 km  → ₹35 + (distance − 2) × ₹15  (rounded to nearest rupee)
 
-export const BASE_LAT = 17.2821114;
-export const BASE_LON = 78.5368;
+export const BASE_LAT = 17.2854242;
+export const BASE_LON = 78.5349562;
 
 export interface DeliveryResult {
   distanceKm: number;
