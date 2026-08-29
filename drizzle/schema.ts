@@ -465,3 +465,56 @@ export const couponUsages = sqliteTable(
 );
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 19. food_orders  (Ready to Eat section — Razorpay payments)
+// Kept separate from `orders` which is Delhivery/pickle-focused.
+// ─────────────────────────────────────────────────────────────────────────────
+export const foodOrders = sqliteTable(
+  "food_orders",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+
+    // ── Customer ──────────────────────────────────────────────────────────────
+    customerName: text("customer_name").notNull(),
+    customerPhone: text("customer_phone").notNull(),
+
+    // ── Slot ─────────────────────────────────────────────────────────────────
+    slotDate: text("slot_date").notNull(),   // "YYYY-MM-DD"
+    slotMeal: text("slot_meal").notNull(),   // "lunch" | "dinner"
+
+    // ── Delivery ──────────────────────────────────────────────────────────────
+    deliveryMode: text("delivery_mode").notNull(), // "pickup" | "rapido"
+    deliveryLat: real("delivery_lat"),             // null for pickup
+    deliveryLon: real("delivery_lon"),             // null for pickup
+    deliveryFee: real("delivery_fee").notNull().default(0),
+
+    // ── Items (JSON snapshot of cart at time of order) ────────────────────────
+    itemsJson: text("items_json").notNull(),
+
+    // ── Financials ────────────────────────────────────────────────────────────
+    subtotal: real("subtotal").notNull(),
+    total: real("total").notNull(), // amount actually charged via Razorpay
+
+    // ── Payment option ────────────────────────────────────────────────────────
+    // "food_only" = pay food now, delivery fee paid cash on arrival
+    // "full"      = pay food + delivery together now
+    paymentOption: text("payment_option").notNull().default("full"),
+
+    // ── Razorpay ──────────────────────────────────────────────────────────────
+    razorpayOrderId: text("razorpay_order_id"),
+    razorpayPaymentId: text("razorpay_payment_id"),
+    razorpaySignature: text("razorpay_signature"),
+    // "pending" | "paid" | "failed"
+    paymentStatus: text("payment_status").notNull().default("pending"),
+
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("food_orders_payment_status_idx").on(t.paymentStatus),
+    index("food_orders_slot_idx").on(t.slotDate, t.slotMeal),
+    index("food_orders_razorpay_idx").on(t.razorpayOrderId),
+    index("food_orders_created_at_idx").on(t.createdAt),
+  ]
+);

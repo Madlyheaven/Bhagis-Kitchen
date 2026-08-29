@@ -5,9 +5,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Chicken Bone Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g",  price: 269, weightGrams: 250 },
-      { quantity: "500g",  price: 499, weightGrams: 500 },
-      { quantity: "1kg",   price: 969, weightGrams: 1000 },
+      { quantity: "250g", price: 269, weightGrams: 250 },
+      { quantity: "500g", price: 499, weightGrams: 500 },
+      { quantity: "1kg", price: 969, weightGrams: 1000 },
     ],
     description:
       "Chicken Bone Pickle is a bold Andhra-style non-veg pickle made with bone-in chicken pieces, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It delivers a rich, spicy, and deeply savory taste that pairs beautifully with hot rice, rotis, and simple meals.",
@@ -47,9 +47,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g",  price: 339, weightGrams: 250 },
-      { quantity: "500g",  price: 659, weightGrams: 500 },
-      { quantity: "1kg",   price: 1279, weightGrams: 1000 },
+      { quantity: "250g", price: 339, weightGrams: 250 },
+      { quantity: "500g", price: 659, weightGrams: 500 },
+      { quantity: "1kg", price: 1279, weightGrams: 1000 },
     ],
     description:
       "Chicken Boneless Pickle is made with boneless chicken cubes blended with ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It has a rich spicy taste and smooth boneless texture, making it easy to enjoy with everyday meals.",
@@ -89,9 +89,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g",  price: 379, weightGrams: 250 },
-      { quantity: "500g",  price: 719, weightGrams: 500 },
-      { quantity: "1kg",   price: 1399, weightGrams: 1000 },
+      { quantity: "250g", price: 379, weightGrams: 250 },
+      { quantity: "500g", price: 719, weightGrams: 500 },
+      { quantity: "1kg", price: 1399, weightGrams: 1000 },
     ],
     description:
       "Gongura Chicken Pickle (Boneless) blends boneless chicken pieces with gongura leaves, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, garlic cloves, mustard seeds, curry leaves, and groundnut oil. The result is a tangy, spicy, and richly savory pickle with the unmistakable punch of gongura.",
@@ -130,9 +130,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Mutton Boneless Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g",  price: 499, weightGrams: 250 },
-      { quantity: "500g",  price: 989, weightGrams: 500 },
-      { quantity: "1kg",   price: 1969, weightGrams: 1000 },
+      { quantity: "250g", price: 499, weightGrams: 250 },
+      { quantity: "500g", price: 989, weightGrams: 500 },
+      { quantity: "1kg", price: 1969, weightGrams: 1000 },
     ],
     description:
       "Mutton Boneless Pickle is prepared with boneless mutton cubes, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It offers a rich, meaty, and spicy pickle experience with the ease of boneless pieces.",
@@ -171,9 +171,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Gongura Mutton Pickle (Boneless)",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g",  price: 559, weightGrams: 250 },
-      { quantity: "500g",  price: 1059, weightGrams: 500 },
-      { quantity: "1kg",   price: 2099, weightGrams: 1000 },
+      { quantity: "250g", price: 559, weightGrams: 250 },
+      { quantity: "500g", price: 1059, weightGrams: 500 },
+      { quantity: "1kg", price: 2099, weightGrams: 1000 },
     ],
     description:
       "Gongura Mutton Pickle (Boneless) combines boneless mutton pieces with gongura leaves, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, garlic cloves, mustard seeds, curry leaves, and groundnut oil. It is tangy, bold, and richly spiced, with the unmistakable sour warmth of gongura.",
@@ -212,9 +212,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Prawns Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g",  price: 429, weightGrams: 250 },
-      { quantity: "500g",  price: 829, weightGrams: 500 },
-      { quantity: "1kg",   price: 1629, weightGrams: 1000 },
+      { quantity: "250g", price: 429, weightGrams: 250 },
+      { quantity: "500g", price: 829, weightGrams: 500 },
+      { quantity: "1kg", price: 1629, weightGrams: 1000 },
     ],
     description:
       "Prawns Pickle is a spicy coastal-style pickle made with prawns, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It has a bold seafood flavor wrapped in a rich Andhra-style masala.",
@@ -254,9 +254,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     isTrending: true,
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g",  price: 459, weightGrams: 250 },
-      { quantity: "500g",  price: 899, weightGrams: 500 },
-      { quantity: "1kg",   price: 1779, weightGrams: 1000 },
+      { quantity: "250g", price: 459, weightGrams: 250 },
+      { quantity: "500g", price: 899, weightGrams: 500 },
+      { quantity: "1kg", price: 1779, weightGrams: 1000 },
     ],
     description:
       "Gongura Prawns Pickle blends prawns with gongura leaves, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, garlic cloves, mustard seeds, curry leaves, and groundnut oil. It is tangy, spicy, and coastal in character, making it a vibrant pickle for rice lovers.",

@@ -1,11 +1,14 @@
 // ─── Bhagi's Kitchen — Delivery Calculation ──────────────────────────────────
 // Uses browser Geolocation API to find user's coordinates.
-// Uses free OSRM (Open Source Routing Machine) API for driving distance to MVSR.
-// Base coordinates: MVSR Engineering College (17.3197° N, 78.5303° E).
-// Fee logic: ₹18 per KM. Minimum ₹39 for distance < 2KM.
+// Uses free OSRM (Open Source Routing Machine) API for driving distance.
+// Base coordinates: MVSR Engineering College (17.2821114° N, 78.5368° E).
+//
+// Rapido fee formula:
+//   ≤ 2 km  → ₹35 (base fare)
+//   > 2 km  → ₹35 + (distance − 2) × ₹15  (rounded to nearest rupee)
 
-export const BASE_LAT = 17.3197;
-export const BASE_LON = 78.5303;
+export const BASE_LAT = 17.2821114;
+export const BASE_LON = 78.5368;
 
 export interface DeliveryResult {
   distanceKm: number;
@@ -13,8 +16,8 @@ export interface DeliveryResult {
 }
 
 export function calculateDeliveryFee(distanceKm: number): number {
-  if (distanceKm < 2) return 39;
-  return Math.round(distanceKm * 18);
+  if (distanceKm <= 2) return 35;
+  return Math.round(35 + (distanceKm - 2) * 15);
 }
 
 /**

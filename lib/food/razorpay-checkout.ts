@@ -1,0 +1,153 @@
+// ─── Bhagi's Kitchen — Food Order Razorpay Checkout ──────────────────────────
+// Loads the Razorpay script, opens the payment modal, calls verify on success.
+
+export interface FoodOrderCheckoutParams {
+  customer: { name: string; phone: string };
+  items: Array<{
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+    variantLabel?: string;
+    category?: string;
+  }>;
+  slot: { date: string; meal: "lunch" | "dinner"; dateLabel: string };
+  delivery:
+    | { mode: "pickup" }
+    | { mode: "rapido"; lat: number; lon: number; distanceKm: number };
+  paymentOption: "food_only" | "full";
+  subtotal: number;
+  deliveryFee: number;
+  onSuccess: (orderId: number) => void;
+  onError: (message: string) => void;
+  onDismiss?: () => void;
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if ((window as any).Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+export async function openFoodOrderCheckout(
+  params: FoodOrderCheckoutParams
+): Promise<void> {
+  const {
+    customer,
+    items,
+    slot,
+    delivery,
+    paymentOption,
+    subtotal,
+    deliveryFee,
+    onSuccess,
+    onError,
+    onDismiss,
+  } = params;
+
+  // 1. Load Razorpay script
+  const loaded = await loadRazorpayScript();
+  if (!loaded) {
+    onError("Failed to load payment gateway. Please check your connection and try again.");
+    return;
+  }
+
+  // 2. Create order on server
+  let createResponse: {
+    ok: boolean;
+    orderId: number;
+    razorpayOrderId: string;
+    amount: number;
+    currency: string;
+    keyId: string;
+    error?: string;
+  };
+
+  try {
+    const res = await fetch("/api/food-orders/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer,
+        items,
+        slot,
+        delivery,
+        paymentOption,
+      }),
+    });
+    createResponse = await res.json();
+    if (!res.ok || !createResponse.ok) {
+      onError(createResponse.error ?? "Failed to create order. Please try again.");
+      return;
+    }
+  } catch {
+    onError("Network error while creating order. Please try again.");
+    return;
+  }
+
+  const chargeAmount = paymentOption === "food_only" ? subtotal : subtotal + deliveryFee;
+  const description =
+    delivery.mode === "pickup"
+      ? `Ready to Eat — Self Pickup — ${slot.meal} ${slot.dateLabel}`
+      : `Ready to Eat — Rapido Delivery — ${slot.meal} ${slot.dateLabel}`;
+
+  // 3. Open Razorpay modal
+  const rzp = new (window as any).Razorpay({
+    key: createResponse.keyId,
+    amount: createResponse.amount,
+    currency: createResponse.currency,
+    order_id: createResponse.razorpayOrderId,
+    name: "Bhagi's Kitchen",
+    description,
+    image: "/images/brand/logo.png",
+    prefill: {
+      name: customer.name,
+      contact: customer.phone,
+    },
+    theme: { color: "#E23744" },
+    modal: {
+      ondismiss: () => {
+        onDismiss?.();
+      },
+    },
+    handler: async (response: {
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+    }) => {
+      // 4. Verify payment on server
+      try {
+        const verifyRes = await fetch("/api/food-orders/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySignature: response.razorpay_signature,
+            orderId: createResponse.orderId,
+          }),
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok || !verifyData.ok) {
+          onError(
+            verifyData.error ??
+              "Payment received but verification failed. Please contact us on WhatsApp."
+          );
+          return;
+        }
+        onSuccess(createResponse.orderId);
+      } catch {
+        onError(
+          "Payment received but verification failed. Please contact us on WhatsApp with your order details."
+        );
+      }
+    },
+  });
+
+  rzp.open();
+}

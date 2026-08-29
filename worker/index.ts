@@ -9,6 +9,8 @@ import * as reviews from "../functions/api/reviews";
 import * as upload from "../functions/api/upload";
 import * as users from "../functions/api/users";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
+import * as foodOrdersCreate from "../functions/api/food-orders/create";
+import * as foodOrdersVerify from "../functions/api/food-orders/verify";
 
 
 // ── Shipping routes ───────────────────────────────────────────────────────────
@@ -37,6 +39,10 @@ export default {
     const orderId = path.match(/^\/api\/orders\/([^/]+)$/);
     if (orderId) return call(ordersId, request, env, { id: orderId[1] });
     if (path === "/api/orders") return call(ordersIndex, request, env, {});
+
+    // ── Food Orders (Ready to Eat) ────────────────────────────────────────────
+    if (path === "/api/food-orders/create") return call(foodOrdersCreate, request, env, {});
+    if (path === "/api/food-orders/verify") return call(foodOrdersVerify, request, env, {});
 
     // ── Shipping ──────────────────────────────────────────────────────────────
     if (path === "/api/shipping/rate")   return call(shippingRate, request, env, {});
