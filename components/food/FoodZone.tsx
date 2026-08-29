@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { type DishCategory, categoryToSlug } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
@@ -21,6 +21,13 @@ export function FoodZone() {
   const handleCategoryClick = (cat: DishCategory) => {
     router.push(`/food/category/${categoryToSlug(cat)}`);
   };
+
+  // Listen for the Navbar Cart button dispatching "foodzone-open-cart"
+  useEffect(() => {
+    const handler = () => setIsCartOpen(true);
+    window.addEventListener("foodzone-open-cart", handler);
+    return () => window.removeEventListener("foodzone-open-cart", handler);
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#0D0000]">

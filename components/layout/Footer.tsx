@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useAppMode } from "@/lib/app-mode";
@@ -7,7 +7,7 @@ import { categoryToSlug } from "@/data/food-menu";
 const whatsappNumber =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I need help with my order")}`;
-const foodWhatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to place a Ready to Eat order ðŸ›")}`;
+const foodWhatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to place a Ready to Eat order 🍛")}`;
 
 export function Footer() {
   const { isRedZone } = useAppMode();
@@ -19,7 +19,7 @@ export function Footer() {
   return <StoreFooter />;
 }
 
-// â”€â”€â”€ Ready to Eat Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ----------------------------------------------------------------------------------------------------
 function FoodFooter() {
   return (
     <footer className="bg-[#0D0000] text-[13px] text-white/80">
@@ -31,7 +31,7 @@ function FoodFooter() {
               Order via WhatsApp
             </h3>
             <p className="mt-1 text-xs text-white/60">
-              Same-day delivery Â· Fresh made to order Â· Just send us a message and we'll handle the rest.
+              Same-day delivery · Fresh made to order · Just send us a message and we'll handle the rest.
             </p>
           </div>
           <a
@@ -54,7 +54,7 @@ function FoodFooter() {
         <div>
           <div className="mb-3 flex items-center gap-2 text-xl font-semibold">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl">
-              ðŸœ
+              🥘
             </span>
             <span>
               Bhagi&apos;s{" "}
@@ -62,7 +62,7 @@ function FoodFooter() {
             </span>
           </div>
           <p className="mb-5 max-w-xs text-xs text-white/60">
-            Fresh, hot meals made daily â€” Pulavs, Curries, Starters & Combos.
+            Fresh, hot meals made daily — Pulavs, Curries, Starters & Combos.
             Same-day delivery within our service area. Order before 12 PM for
             lunch delivery, before 5 PM for dinner.
           </p>
@@ -87,11 +87,11 @@ function FoodFooter() {
           <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF9999]">
             Ordering Info
           </h4>
-          <p className="mb-1.5 text-xs text-white/60">ðŸ• Order by 11 AM â†’ Lunch delivery</p>
-          <p className="mb-1.5 text-xs text-white/60">ðŸ•” Order by 5 PM â†’ Dinner delivery</p>
-          <p className="mb-1.5 text-xs text-white/60">ðŸ“ Same-day delivery only</p>
-          <p className="mb-1.5 text-xs text-white/60">ðŸ”¥ Made fresh, never frozen</p>
-          <p className="mb-1.5 text-xs text-white/60">ðŸ›µ Hot & packed for delivery</p>
+          <p className="mb-1.5 text-xs text-white/60">🕛 Order by 11 AM → Lunch delivery</p>
+          <p className="mb-1.5 text-xs text-white/60">🕔 Order by 5 PM → Dinner delivery</p>
+          <p className="mb-1.5 text-xs text-white/60">📅 Same-day delivery only</p>
+          <p className="mb-1.5 text-xs text-white/60">🔥 Made fresh, never frozen</p>
+          <p className="mb-1.5 text-xs text-white/60">🛵 Hot & packed for delivery</p>
         </div>
 
         <div>

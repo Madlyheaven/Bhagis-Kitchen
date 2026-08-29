@@ -1,4 +1,4 @@
-﻿const DEFAULT_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
+const DEFAULT_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 
 export function buildWhatsAppOrderUrl(orderId?: string, number = DEFAULT_NUMBER) {
   const baseMessage = orderId
