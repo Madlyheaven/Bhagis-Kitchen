@@ -5,9 +5,7 @@ import { ChevronDown, Clock, AlertTriangle, Calendar } from "lucide-react";
 import {
   getAvailableDates,
   getCountdown,
-  getRemainingSlots,
   isOrderingOpen,
-  SLOTS_PER_MEAL,
   todayStr,
   type DateOption,
   type MealType,
@@ -34,24 +32,6 @@ function useCountdown(meal: MealType) {
   return cd;
 }
 
-// ── Slot dots ─────────────────────────────────────────────────────────────────
-function SlotDots({ remaining, total }: { remaining: number; total: number }) {
-  return (
-    <div className="flex items-center gap-1">
-      {Array.from({ length: total }).map((_, i) => (
-        <span
-          key={i}
-          className={`h-2.5 w-2.5 rounded-full transition-colors ${
-            i < remaining
-              ? "bg-[#E23744]"
-              : "bg-[#E0E0E0]"
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
-
 // ── Main component ────────────────────────────────────────────────────────────
 export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProps) {
   const dates = useRef<DateOption[]>(getAvailableDates()).current;
@@ -63,12 +43,18 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
   const isToday = dateStr === todayStr();
   const lunchOpen = isOrderingOpen(dateStr, "lunch");
   const dinnerOpen = isOrderingOpen(dateStr, "dinner");
+  const bothClosedToday = isToday && !lunchOpen && !dinnerOpen;
   const currentMealOpen = meal === "lunch" ? lunchOpen : dinnerOpen;
-  const remaining = getRemainingSlots(dateStr, meal);
-  const isFull = remaining === 0;
   const countdownToday = useCountdown(meal);
 
   const selectedDate = dates.find((d) => d.dateStr === dateStr)!;
+
+  // Auto-advance to tomorrow when both today's slots are closed
+  useEffect(() => {
+    if (bothClosedToday && dates.length > 1) {
+      setDateStr(dates[1].dateStr);
+    }
+  }, [bothClosedToday]);
 
   // Auto-switch to dinner if lunch is closed today
   useEffect(() => {
@@ -79,7 +65,7 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
 
   // Notify parent whenever selection changes
   useEffect(() => {
-    if (!currentMealOpen || isFull) {
+    if (!currentMealOpen) {
       onSelectionChange(null);
     } else {
       onSelectionChange({
@@ -88,7 +74,7 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
         meal,
       });
     }
-  }, [dateStr, meal, currentMealOpen, isFull, selectedDate.dateStr, selectedDate.label, onSelectionChange]);
+  }, [dateStr, meal, currentMealOpen, selectedDate.dateStr, selectedDate.label, onSelectionChange]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -174,8 +160,6 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
       <div className="grid grid-cols-2 gap-2">
         {(["lunch", "dinner"] as MealType[]).map((m) => {
           const open = isOrderingOpen(dateStr, m);
-          const rem = getRemainingSlots(dateStr, m);
-          const full = rem === 0;
           const selected = meal === m;
           const isClosedToday = !open && isToday;
           const isActive = selected && !isClosedToday;
@@ -203,29 +187,15 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
                 <span className="mt-1 text-[10px] font-semibold text-[#E23744]">
                   Closed today
                 </span>
-              ) : full ? (
-                <span className="mt-1 text-[10px] font-bold text-[#FF6B35]">
-                  All slots full
-                </span>
               ) : (
-                <span className={`mt-1 text-[10px] font-semibold ${isActive ? "text-white/90" : rem <= 2 ? "text-[#FF6B35]" : "text-[#40916C]"}`}>
-                  {rem} slot{rem !== 1 ? "s" : ""} left
+                <span className={`mt-1 text-[10px] font-semibold ${isActive ? "text-white/90" : "text-[#40916C]"}`}>
+                  Available
                 </span>
               )}
             </button>
           );
         })}
       </div>
-
-      {/* ── Slot capacity visual ── */}
-      {currentMealOpen && (
-        <div className="flex items-center justify-between rounded-xl bg-white border border-[#F0F0F0] px-4 py-2.5">
-          <span className="text-xs text-[#686B78]">
-            <span className="font-bold text-[#282C3F]">{remaining}</span> of {SLOTS_PER_MEAL} slots available
-          </span>
-          <SlotDots remaining={remaining} total={SLOTS_PER_MEAL} />
-        </div>
-      )}
 
       {/* ── Countdown timer (only for today) ── */}
       {isToday && currentMealOpen && !countdownToday.closed && (
@@ -241,10 +211,7 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
       )}
 
       {/* ── Notifications ── */}
-      {isFull && currentMealOpen && (
-        <UrgentOrderBanner meal={meal} dateLabel={selectedDate.shortLabel} overflowUrl={overflowWhatsApp("full")} reason="full" />
-      )}
-      {!currentMealOpen && isToday && (
+      {!currentMealOpen && isToday && !bothClosedToday && (
         <UrgentOrderBanner meal={meal} dateLabel={selectedDate.shortLabel} overflowUrl={overflowWhatsApp("closed")} reason="closed" />
       )}
     </div>

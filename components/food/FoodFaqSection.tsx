@@ -24,8 +24,8 @@ const faqs = [
     a: "Absolutely. We handle office lunch orders, party catering, and bulk orders. Contact us at least 24 hours in advance for bulk orders.",
   },
   {
-    q: "Are your curries available with roti / chapati?",
-    a: "Yes — call us after ordering if you'd like roti or chapati added to your curry order. We'll confirm availability and pricing.",
+    q: "Can our curries  paired with roti / chapati?",
+    a: "Yes — absolutely they are even flavourful when paired with Chapathi or Roti.",
   },
 ];
 
@@ -69,9 +69,8 @@ export function FoodFaqSection() {
                 return (
                   <div
                     key={item.q}
-                    className={`overflow-hidden rounded-xl border text-sm transition ${
-                      open ? "border-[#E23744]" : "border-white/10"
-                    }`}
+                    className={`overflow-hidden rounded-xl border text-sm transition ${open ? "border-[#E23744]" : "border-white/10"
+                      }`}
                   >
                     <button
                       type="button"
@@ -80,9 +79,8 @@ export function FoodFaqSection() {
                     >
                       <span>{item.q}</span>
                       <span
-                        className={`ml-3 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                          open ? "bg-[#E23744] text-white" : "bg-white/10 text-white/60"
-                        }`}
+                        className={`ml-3 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${open ? "bg-[#E23744] text-white" : "bg-white/10 text-white/60"
+                          }`}
                       >
                         {open ? "−" : "+"}
                       </span>

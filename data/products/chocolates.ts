@@ -38,7 +38,7 @@ export const chocolates: ProductContentEntry[] = [
     name: "Roasted Almond Choclates",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 129, weightGrams: 175 },
+      { quantity: "10 Piece", price: 1, weightGrams: 175 },
       { quantity: "15 Piece", price: 159, weightGrams: 265 },
       { quantity: "20 Piece", price: 219, weightGrams: 350 },
     ],
@@ -146,8 +146,8 @@ export const chocolates: ProductContentEntry[] = [
     name: "Dubai Kunafa Chocolate",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "1 Bar",   price: 299, weightGrams: 350 },
-      { quantity: "2 Bars",  price: 579, weightGrams: 700 },
+      { quantity: "1 Bar", price: 299, weightGrams: 350 },
+      { quantity: "2 Bars", price: 579, weightGrams: 700 },
     ],
     description:
       "Dubai Kunafa Chocolate is an indulgent bar layered with butter-roasted kunafa pastry, condensed milk, pistachio paste, roasted pistachios, butter, and a trio of white, milk, and dark chocolate. It offers a rich fusion of crispy pastry, creamy filling, and chocolate in a luxurious dessert-style bar.",
@@ -182,8 +182,8 @@ export const chocolates: ProductContentEntry[] = [
     name: "Kunafa Bites",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "5 Piece",  price: 299, weightGrams: 350 },
-      { quantity: "8 Piece",  price: 349, weightGrams: 550 },
+      { quantity: "5 Piece", price: 299, weightGrams: 350 },
+      { quantity: "8 Piece", price: 349, weightGrams: 550 },
       { quantity: "10 Piece", price: 389, weightGrams: 700 },
     ],
     description:
@@ -220,8 +220,8 @@ export const chocolates: ProductContentEntry[] = [
     isTrending: true,
     category: "Chocolates",
     priceOptions: [
-      { quantity: "5 Piece",  price: 199, weightGrams: 150 },
-      { quantity: "8 Piece",  price: 299, weightGrams: 250 },
+      { quantity: "5 Piece", price: 199, weightGrams: 150 },
+      { quantity: "8 Piece", price: 299, weightGrams: 250 },
       { quantity: "10 Piece", price: 369, weightGrams: 300 },
     ],
     description:

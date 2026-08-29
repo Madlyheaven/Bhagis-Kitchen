@@ -292,7 +292,7 @@ export const foodMenu: Dish[] = [
     emoji: "🌾",
     gradient: "from-[#C8A200] to-[#6B5600]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 119 },
+      { label: "Mini", serves: "Serves - 1", price: 1 },
       { label: "Regular", serves: "Serves - 2", price: 199 },
       { label: "Family", serves: "Serves - 4-5", price: 389 },
     ],
