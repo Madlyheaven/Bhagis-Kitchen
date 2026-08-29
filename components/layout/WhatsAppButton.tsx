@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { useCart } from "@/components/store/CartProvider";
 
 const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX";
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 
 const baseMessage =
   "Hi! I need help with my order"; // order id can be appended by callers if needed
@@ -60,4 +60,5 @@ export function WhatsAppButton() {
     </AnimatePresence>
   );
 }
+
 

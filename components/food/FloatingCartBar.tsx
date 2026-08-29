@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -7,8 +7,8 @@ import { useFoodCart } from "@/lib/food/cart";
 
 const WHATSAPP_NUMBER =
   typeof window !== "undefined"
-    ? (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX")
-    : "91XXXXXXXXXX";
+    ? (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392")
+    : "918978298392";
 
 export function FloatingCartBar() {
   const { items, totalCount, totalPrice, incrementQuantity, removeOne } = useFoodCart();
@@ -21,15 +21,15 @@ export function FloatingCartBar() {
   const buildWhatsAppMessage = () => {
     const lines = items.map(({ dish, variantLabel, quantity, itemPrice }) => {
       const name = variantLabel ? `${dish.name} (${variantLabel})` : dish.name;
-      return `• ${name} × ${quantity} = ₹${itemPrice * quantity}`;
+      return `â€¢ ${name} Ã— ${quantity} = â‚¹${itemPrice * quantity}`;
     });
     const msg = [
-      "Hi! I'd like to place a Ready to Eat order 🍛",
+      "Hi! I'd like to place a Ready to Eat order ðŸ›",
       "",
       "*My Order:*",
       ...lines,
       "",
-      `*Total: ₹${totalPrice}*`,
+      `*Total: â‚¹${totalPrice}*`,
       "",
       "Please confirm availability and delivery time. Thank you!",
     ].join("\n");
@@ -83,7 +83,7 @@ export function FloatingCartBar() {
                             </span>
                           )}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#686B78]">₹{item.itemPrice} each</p>
+                        <p className="mt-0.5 text-[11px] text-[#686B78]">â‚¹{item.itemPrice} each</p>
                       </div>
                       <div className="flex items-center gap-1.5 rounded-lg border border-[#E23744] bg-white">
                         <button
@@ -91,7 +91,7 @@ export function FloatingCartBar() {
                           onClick={() => removeOne(item.id)}
                           className="flex h-7 w-7 items-center justify-center text-[#E23744] text-lg font-bold transition hover:bg-[#FFF0F1]"
                         >
-                          −
+                          âˆ’
                         </button>
                         <span className="min-w-[1rem] text-center text-xs font-bold text-[#282C3F]">
                           {item.quantity}
@@ -105,7 +105,7 @@ export function FloatingCartBar() {
                         </button>
                       </div>
                       <p className="w-14 text-right text-xs font-bold text-[#282C3F]">
-                        ₹{item.itemPrice * item.quantity}
+                        â‚¹{item.itemPrice * item.quantity}
                       </p>
                     </div>
                   ))}
@@ -117,8 +117,8 @@ export function FloatingCartBar() {
                     rel="noreferrer"
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1eb558] active:scale-[0.98]"
                   >
-                    <span>🛒</span>
-                    Order via WhatsApp · ₹{totalPrice}
+                    <span>ðŸ›’</span>
+                    Order via WhatsApp Â· â‚¹{totalPrice}
                   </a>
                 </div>
               </motion.div>
@@ -138,7 +138,7 @@ export function FloatingCartBar() {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white">₹{totalPrice}</span>
+              <span className="text-sm font-bold text-white">â‚¹{totalPrice}</span>
               <motion.span
                 animate={{ rotate: isExpanded ? 180 : 0 }}
                 transition={{ duration: 0.2 }}
@@ -153,3 +153,4 @@ export function FloatingCartBar() {
     </AnimatePresence>
   );
 }
+

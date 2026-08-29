@@ -11,8 +11,8 @@ import { buildFoodOrderWhatsAppUrl, type FoodOrderNotifyParams } from "@/lib/foo
 
 const WHATSAPP_NUMBER =
   typeof window !== "undefined"
-    ? (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX")
-    : "91XXXXXXXXXX";
+    ? (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392")
+    : "918978298392";
 
 export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { items, totalCount, totalPrice, addItem, removeOne, removeItem, incrementQuantity, clearCart } =

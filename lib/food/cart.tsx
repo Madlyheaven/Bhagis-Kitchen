@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, {
   createContext,
@@ -91,8 +91,8 @@ export function FoodCartProvider({ children }: { children: ReactNode }) {
 
   const whatsappNumber =
     typeof window !== "undefined"
-      ? (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "91XXXXXXXXXX")
-      : "91XXXXXXXXXX";
+      ? (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392")
+      : "918978298392";
 
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     WHATSAPP_BULK_ORDER_TEXT,
@@ -238,3 +238,4 @@ export function useFoodCart() {
   if (!ctx) throw new Error("useFoodCart must be used within FoodCartProvider");
   return ctx;
 }
+
