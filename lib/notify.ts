@@ -28,7 +28,7 @@ export async function notifyOwnerTelegram(
           chat_id: chatId,
           text: message,
           parse_mode: "HTML",
-          disable_web_page_preview: false,
+          disable_web_page_preview: true,
         }),
       }
     );
@@ -77,26 +77,39 @@ export function buildShelfLifeMessage(o: ShelfLifeNotification): string {
   const itemLines = o.items
     .map(
       (i) =>
-        `  • ${i.productName} \u00d7${i.quantity} \u2014 \u20b9${Math.round(i.unitPrice * i.quantity)}`
+        `    \u{1F37D} ${i.productName} x${i.quantity}  \u2014  Rs.${Math.round(i.unitPrice * i.quantity)}`
     )
     .join("\n");
 
   const lines = [
-    `\u{1F6CD}\uFE0F <b>New Shelf Life Order #BK-${o.orderId}</b>`,
+    `\u{1F389} <b>New Order at Bhagi's Kitchen!</b>`,
+    `<code>\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501</code>`,
     ``,
-    `\u{1F464} ${name}`,
-    `\u{1F4DE} +91 ${o.customerPhone}`,
-    `\u{1F3E0} ${address}`,
+    `\u{1F4E6} <b>Order #BK-${o.orderId}</b>`,
     ``,
-    `<b>Items:</b>`,
+    `\u{1F464} <b>${name}</b>`,
+    `\u{1F4F1} +91 ${o.customerPhone}`,
+    `\u{1F4CD} ${address}`,
+    ``,
+    `<code>\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 ITEMS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</code>`,
     itemLines,
+    `<code>\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</code>`,
     ``,
-    `\u{1F4B0} Subtotal: \u20b9${Math.round(o.subtotal)}`,
+    `\u{1F4B0} Subtotal   : <b>Rs.${Math.round(o.subtotal)}</b>`,
   ];
 
-  if (o.shippingFee > 0) lines.push(`\u{1F69A} Shipping: \u20b9${Math.round(o.shippingFee)}`);
-  if (o.couponDiscount > 0) lines.push(`\u{1F3DF}\uFE0F Discount: -\u20b9${Math.round(o.couponDiscount)}`);
-  lines.push(`<b>\u2705 Total Paid: \u20b9${Math.round(o.total)}</b>`);
+  if (o.shippingFee > 0) {
+    lines.push(`\u{1F69A} Shipping   : <b>Rs.${Math.round(o.shippingFee)}</b>`);
+  }
+  if (o.couponDiscount > 0) {
+    lines.push(`\u{1F3DF} Discount   : <b>-Rs.${Math.round(o.couponDiscount)}</b>`);
+  }
+
+  lines.push(`\u2705 <b>Total Paid  : Rs.${Math.round(o.total)}</b>`);
+  lines.push(``);
+  lines.push(`<code>\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501</code>`);
+  lines.push(`\u{1F49B} Someone just trusted Bhagi's Kitchen with their taste buds!`);
+  lines.push(`Pack this order with love \u2014 make them a regular. \u{1F64F}`);
 
   return lines.join("\n");
 }
@@ -122,44 +135,52 @@ export interface ReadyToEatNotification {
 export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
   const locationLine =
     o.deliveryMode === "rapido" && o.deliveryLat && o.deliveryLon
-      ? `\u{1F4CD} <a href="https://www.google.com/maps?q=${o.deliveryLat},${o.deliveryLon}">View on Maps</a> (Rapido)`
+      ? `\u{1F4CD} <a href="https://www.google.com/maps?q=${o.deliveryLat},${o.deliveryLon}">View Delivery Location</a> (Rapido)`
       : `\u{1F3E0} Self Pickup`;
 
-  const mealLabel =
-    o.slotMeal.charAt(0).toUpperCase() + o.slotMeal.slice(1);
+  const mealEmoji = o.slotMeal === "dinner" ? "\u{1F319}" : "\u2600\uFE0F";
+  const mealLabel = o.slotMeal.charAt(0).toUpperCase() + o.slotMeal.slice(1);
 
   const itemLines = o.items
     .map((i) => {
       const variant = i.variantLabel ? ` (${i.variantLabel})` : "";
-      return `  \u2022 ${i.name}${variant} \u00d7${i.quantity} \u2014 \u20b9${Math.round(i.price * i.quantity)}`;
+      return `    \u{1F37D} ${i.name}${variant} x${i.quantity}  \u2014  Rs.${Math.round(i.price * i.quantity)}`;
     })
     .join("\n");
 
   const lines = [
-    `\u{1F37D}\uFE0F <b>New Ready to Eat Order #BKF-${o.orderId}</b>`,
+    `\u{1F372} <b>New Ready to Eat Order!</b>`,
+    `<code>\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501</code>`,
     ``,
-    `\u{1F464} ${o.customerName}`,
-    `\u{1F4DE} +91 ${o.customerPhone}`,
-    `\u{1F550} Slot: ${mealLabel} on ${o.slotDate}`,
+    `\u{1F4E6} <b>Order #BKF-${o.orderId}</b>`,
+    ``,
+    `\u{1F464} <b>${o.customerName}</b>`,
+    `\u{1F4F1} +91 ${o.customerPhone}`,
+    `${mealEmoji} <b>${mealLabel}</b> on ${o.slotDate}`,
     locationLine,
     ``,
-    `<b>Items:</b>`,
+    `<code>\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 ITEMS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</code>`,
     itemLines,
+    `<code>\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</code>`,
     ``,
-    `\u{1F4B0} Subtotal: \u20b9${Math.round(o.subtotal)}`,
+    `\u{1F4B0} Subtotal   : <b>Rs.${Math.round(o.subtotal)}</b>`,
   ];
 
   if (o.deliveryMode === "rapido") {
     if (o.paymentOption === "full") {
-      lines.push(`\u{1F6F5} Rapido Delivery: \u20b9${Math.round(o.deliveryFee)}`);
-      lines.push(`<b>\u2705 Total Paid: \u20b9${Math.round(o.total)}</b>`);
+      lines.push(`\u{1F6F5} Rapido     : <b>Rs.${Math.round(o.deliveryFee)}</b>`);
+      lines.push(`\u2705 <b>Total Paid  : Rs.${Math.round(o.total)}</b>`);
     } else {
-      lines.push(`<b>\u2705 Food Paid: \u20b9${Math.round(o.total)}</b>`);
-      lines.push(`\u26A0\uFE0F Delivery fee \u20b9${Math.round(o.deliveryFee)} collected by Rapido on arrival`);
+      lines.push(`\u2705 <b>Food Paid   : Rs.${Math.round(o.total)}</b>`);
+      lines.push(`\u26A0\uFE0F Delivery Rs.${Math.round(o.deliveryFee)} \u2014 collected by Rapido on arrival`);
     }
   } else {
-    lines.push(`<b>\u2705 Total Paid: \u20b9${Math.round(o.total)}</b>`);
+    lines.push(`\u2705 <b>Total Paid  : Rs.${Math.round(o.total)}</b>`);
   }
+
+  lines.push(``);
+  lines.push(`<code>\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501</code>`);
+  lines.push(`\u{1F49B} Fresh order in! Cook it with your signature love, Bhagi! \u{1F64F}`);
 
   return lines.join("\n");
 }
