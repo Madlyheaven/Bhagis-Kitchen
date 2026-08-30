@@ -93,7 +93,8 @@ export const onRequestPost = async (context: any) => {
       shippingFee = rateResult.fee;
     }
 
-    const grandTotal = Math.ceil(subtotal) + shippingFee;
+    // TODO: restore `+ shippingFee` before go-live — removed temporarily for testing
+    const grandTotal = Math.ceil(subtotal);
 
     // ── Create Razorpay Order ─────────────────────────────────────────────────
     const receiptTs = Date.now();
