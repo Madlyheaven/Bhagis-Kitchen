@@ -220,6 +220,10 @@ export default function CheckoutPage() {
       // Pure state update — no side effects inside
       setFormData((prev) => {
         const updated = { ...prev, [name]: newValue };
+        if (name === "pincode" && newValue.length < 6) {
+          updated.city = "";
+          updated.state = "";
+        }
         window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
         return updated;
       });

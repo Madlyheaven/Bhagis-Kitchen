@@ -31,19 +31,15 @@ export function usePincodeAutofill() {
         try {
           const res = await fetch(`/api/pincode/${pincode}`);
           if (!res.ok) {
-            // 404 = pincode not found — silent, let user type manually
+            setWarning("Invalid pincode. Please check and try again.");
             return;
           }
           const data: PincodeData = await res.json();
           lastLookedUp.current = pincode;
           onResult(data);
 
-          // Soft warning for ODA/non-serviceable — never hard-blocks checkout
           if (!data.serviceable) {
-            setWarning(
-              "Heads up: Delhivery may not deliver to this pincode. " +
-              "You can still place the order and we'll confirm delivery."
-            );
+            setWarning("This pincode is currently unserviceable by our delivery partners.");
           }
         } catch {
           // Network error — silent fail, user just types manually
