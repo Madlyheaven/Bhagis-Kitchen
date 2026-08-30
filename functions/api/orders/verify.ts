@@ -19,6 +19,7 @@ import { verifyRazorpaySignature } from "../../../lib/razorpay";
 import { createDelhiveryShipment } from "../../../lib/delhivery";
 import { calculateTotalWeightKg } from "../../../lib/product-weights";
 import { notifyOwnerTelegram, buildShelfLifeMessage } from "../../../lib/notify";
+import { generateOrderToken } from "../../../lib/order-token";
 
 
 const verifySchema = z.object({
@@ -229,7 +230,11 @@ export const onRequestPost = async (context: any) => {
       }
     })();
 
-    return Response.json({ ok: true, orderId });
+    // Generate a signed token so only the paying customer can view this order
+    const secret = context.env.ORDER_TOKEN_SECRET ?? "dev-fallback-secret-change-in-prod";
+    const confirmToken = await generateOrderToken(orderId, secret);
+
+    return Response.json({ ok: true, orderId, confirmToken });
   } catch (err) {
     console.error("[/api/orders/verify] Error:", err);
     return Response.json(

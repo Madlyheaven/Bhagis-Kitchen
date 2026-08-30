@@ -354,7 +354,8 @@ export default function CheckoutPage() {
           // 5. Clear cart and redirect to confirmation
           window.localStorage.removeItem("bhagis-kitchen-cart");
           window.dispatchEvent(new Event("bhagis-cart-updated"));
-          router.push(`/order-confirmation?id=${orderId}`);
+          const token = verifyData.confirmToken ?? "";
+          router.push(`/order-confirmation?id=${orderId}&token=${token}`);
         },
       });
 

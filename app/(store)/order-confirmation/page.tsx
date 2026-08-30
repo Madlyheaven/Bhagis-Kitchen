@@ -82,6 +82,7 @@ function getFormattedOrderId(id: number, timestamp: number) {
 function OrderConfirmationContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("id");
+  const token = searchParams.get("token") ?? "";
   const [order, setOrder] = useState<Order | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [r2Url, setR2Url] = useState<string>("");
@@ -90,8 +91,9 @@ function OrderConfirmationContent() {
 
   useEffect(() => {
     if (!orderId) return;
-    fetch(`/api/orders/${orderId}`)
+    fetch(`/api/orders/${orderId}?token=${encodeURIComponent(token)}`)
       .then((r) => {
+        if (r.status === 403) throw new Error("access_denied");
         if (!r.ok) throw new Error("Order not found");
         return r.json();
       })
@@ -100,9 +102,12 @@ function OrderConfirmationContent() {
         setItems(items);
         if (r2Url) setR2Url(r2Url);
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(e.message === "access_denied"
+        ? "This order confirmation link is invalid or has expired. Please check your order history."
+        : e.message
+      ))
       .finally(() => setLoading(false));
-  }, [orderId]);
+  }, [orderId, token]);
 
   // Clear cart the moment this page mounts — order is paid, cart is stale.
   useEffect(() => {
