@@ -22,10 +22,10 @@ function pickHandler(mod: any, method: string) {
   return mod[key] || mod.onRequest;
 }
 
-async function call(mod: any, request: Request, env: any, params: Record<string, string>) {
+async function call(mod: any, request: Request, env: any, ctx: any, params: Record<string, string>) {
   const handler = pickHandler(mod, request.method);
   if (!handler) return new Response("Method not allowed", { status: 405 });
-  return handler({ request, env, params, data: {}, waitUntil: () => { }, next: () => new Response("Not found", { status: 404 }) });
+  return handler({ request, env, params, data: {}, waitUntil: ctx.waitUntil.bind(ctx), next: () => new Response("Not found", { status: 404 }) });
 }
 
 export default {
@@ -33,30 +33,30 @@ export default {
     const path = new URL(request.url).pathname;
 
     // ── Orders ────────────────────────────────────────────────────────────────
-    if (path === "/api/orders/create") return call(ordersCreate, request, env, {});
-    if (path === "/api/orders/verify") return call(ordersVerify, request, env, {});
+    if (path === "/api/orders/create") return call(ordersCreate, request, env, ctx, {});
+    if (path === "/api/orders/verify") return call(ordersVerify, request, env, ctx, {});
     const track = path.match(/^\/api\/orders\/([^/]+)\/track$/);
-    if (track) return call(ordersTrack, request, env, { id: track[1] });
+    if (track) return call(ordersTrack, request, env, ctx, { id: track[1] });
     const orderId = path.match(/^\/api\/orders\/([^/]+)$/);
-    if (orderId) return call(ordersId, request, env, { id: orderId[1] });
-    if (path === "/api/orders") return call(ordersIndex, request, env, {});
+    if (orderId) return call(ordersId, request, env, ctx, { id: orderId[1] });
+    if (path === "/api/orders") return call(ordersIndex, request, env, ctx, {});
 
     // ── Food Orders (Ready to Eat) ────────────────────────────────────────────
-    if (path === "/api/food-orders/create") return call(foodOrdersCreate, request, env, {});
-    if (path === "/api/food-orders/verify") return call(foodOrdersVerify, request, env, {});
+    if (path === "/api/food-orders/create") return call(foodOrdersCreate, request, env, ctx, {});
+    if (path === "/api/food-orders/verify") return call(foodOrdersVerify, request, env, ctx, {});
 
     // ── Shipping ──────────────────────────────────────────────────────────────
-    if (path === "/api/shipping/rate")   return call(shippingRate, request, env, {});
+    if (path === "/api/shipping/rate")   return call(shippingRate, request, env, ctx, {});
     const pincode = path.match(/^\/api\/pincode\/([^/]+)$/);
-    if (pincode) return call(pincodeLookup, request, env, { code: pincode[1] });
+    if (pincode) return call(pincodeLookup, request, env, ctx, { code: pincode[1] });
 
     // ── Other existing routes ─────────────────────────────────────────────────
-    if (path === "/api/products")          return call(products, request, env, {});
-    if (path === "/api/reels")             return call(reels, request, env, {});
-    if (path === "/api/reviews")           return call(reviews, request, env, {});
-    if (path === "/api/upload")            return call(upload, request, env, {});
-    if (path === "/api/users")             return call(users, request, env, {});
-    if (path === "/api/webhooks/razorpay") return call(razorpayWebhook, request, env, {});
+    if (path === "/api/products")          return call(products, request, env, ctx, {});
+    if (path === "/api/reels")             return call(reels, request, env, ctx, {});
+    if (path === "/api/reviews")           return call(reviews, request, env, ctx, {});
+    if (path === "/api/upload")            return call(upload, request, env, ctx, {});
+    if (path === "/api/users")             return call(users, request, env, ctx, {});
+    if (path === "/api/webhooks/razorpay") return call(razorpayWebhook, request, env, ctx, {});
 
     // ── Static assets (Next.js export) ────────────────────────────────────────
     return env.ASSETS.fetch(request);

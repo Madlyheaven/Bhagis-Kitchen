@@ -118,7 +118,7 @@ export const onRequestPost = async (context: any) => {
     });
 
     // ── 6. Post-payment background tasks (non-blocking) ──────────────────────
-    void (async () => {
+    context.waitUntil((async () => {
       try {
         const items = await db
           .select()
@@ -227,7 +227,7 @@ export const onRequestPost = async (context: any) => {
         // Do NOT fail the user's experience — order is paid and confirmed.
         console.error("[verify] Background task error:", bgErr);
       }
-    })();
+    })());
 
     return Response.json({ ok: true, orderId });
   } catch (err) {
