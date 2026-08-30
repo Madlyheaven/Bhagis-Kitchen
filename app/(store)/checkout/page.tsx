@@ -152,7 +152,7 @@ export default function CheckoutPage() {
     : (shippingFee ?? 0);
 
   const grandTotal = useMemo(
-    () => Math.ceil(subtotal) + shippingDisplay,
+    () => Math.ceil(subtotal),
     [subtotal, shippingDisplay]
   );
 
