@@ -15,6 +15,7 @@ import * as foodOrdersVerify from "../functions/api/food-orders/verify";
 
 // ── Shipping routes ───────────────────────────────────────────────────────────
 import * as shippingRate from "../functions/api/shipping/rate";
+import * as pincodeLookup from "../functions/api/pincode/[code]";
 
 function pickHandler(mod: any, method: string) {
   const key = "onRequest" + method[0].toUpperCase() + method.slice(1).toLowerCase();
@@ -46,6 +47,8 @@ export default {
 
     // ── Shipping ──────────────────────────────────────────────────────────────
     if (path === "/api/shipping/rate")   return call(shippingRate, request, env, {});
+    const pincode = path.match(/^\/api\/pincode\/([^/]+)$/);
+    if (pincode) return call(pincodeLookup, request, env, { code: pincode[1] });
 
     // ── Other existing routes ─────────────────────────────────────────────────
     if (path === "/api/products")          return call(products, request, env, {});
