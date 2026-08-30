@@ -5,6 +5,17 @@
     "nodejs_compat"
   ],
   "main": "./worker/index.ts",
+
+  "keep_vars": true,
+
+  "vars": {
+    "DELHIVERY_PICKUP_LOCATION": "2nd Left 1st Building",
+    "DELHIVERY_SELLER_NAME": "Bhagi Kitchen",
+    "DELHIVERY_SELLER_ADDRESS": "1st House, 2nd left Vaikuntapuram Road no 2, Dawoodkhanguda",
+    "DELHIVERY_SELLER_PINCODE": "501510",
+    "NEXT_PUBLIC_WHATSAPP_NUMBER": "918978298392"
+  },
+
   "assets": {
     "directory": "out",
     "binding": "ASSETS"
