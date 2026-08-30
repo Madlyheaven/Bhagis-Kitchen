@@ -539,9 +539,9 @@ export default function CheckoutPage() {
                       City
                     </label>
                     <input type="text" id="city" name="city"
-                      value={formData.city} onChange={handleInputChange} onBlur={handleBlur}
-                      placeholder="e.g. Hyderabad"
-                      className="w-full rounded-xl border border-[#D4E8DA] bg-[#F9F5ED] px-4 py-3 pb-2.5 text-sm text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]" />
+                      value={formData.city} readOnly tabIndex={-1}
+                      placeholder="Auto-filled via Pincode"
+                      className="w-full rounded-xl border border-[#D4E8DA] bg-[#F1EBE0] px-4 py-3 pb-2.5 text-sm text-[#556b5d] cursor-not-allowed outline-none" />
                   </div>
                   <div>
                     <label htmlFor="pincode" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
@@ -571,9 +571,9 @@ export default function CheckoutPage() {
                       State <span className="text-red-500">*</span>
                     </label>
                     <select id="state" name="state" required
-                      value={formData.state} onChange={handleInputChange} onBlur={handleBlur}
-                      className={inputClass("state")}>
-                      <option value="" disabled>Select state</option>
+                      value={formData.state} disabled tabIndex={-1}
+                      className="w-full rounded-xl border border-[#D4E8DA] bg-[#F1EBE0] px-4 py-3 pb-2.5 text-sm text-[#556b5d] cursor-not-allowed outline-none appearance-none">
+                      <option value="" disabled>Auto-filled via Pincode</option>
                       {INDIAN_STATES.map((s) => (
                         <option key={s} value={s}>{s}</option>
                       ))}
