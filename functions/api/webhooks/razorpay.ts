@@ -16,8 +16,7 @@ import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
-import { createDelhiveryShipment } from "../../../lib/delhivery";
-import { calculateTotalWeightKg } from "../../../lib/product-weights";
+import { executePostPaymentTasks } from "../../../lib/post-payment";
 
 
 /** Verify Razorpay webhook signature (different from payment signature). */
@@ -119,75 +118,11 @@ export const onRequestPost = async (context: any) => {
           createdAt: nowEpoch,
         });
 
-        // Create Delhivery shipment
-        try {
-          const items = await db
-            .select()
-            .from(orderItems)
-            .where(eq(orderItems.orderId, order.id));
+        // ── 5. Post-payment background tasks ──────────────────────────────────────
+        // The webhook does not block on background tasks, but context.waitUntil 
+        // prevents Cloudflare from killing the isolate early.
+        context.waitUntil(executePostPaymentTasks(order.id, context.env));
 
-          const addressParts = [
-            order.shippingLine1,
-            order.shippingLine2,
-            order.shippingLandmark,
-            order.shippingCity,
-            order.shippingState,
-          ].filter(Boolean);
-
-          const totalWeightKg = calculateTotalWeightKg(
-            items.map((i) => ({
-              name: i.productName,
-              quantity: i.quantity,
-              quantityLabel: i.productName,
-            }))
-          );
-
-          const shipmentResult = await createDelhiveryShipment({
-            orderId: String(order.id),
-            customerName: `${order.customerFirstName} ${order.customerLastName}`.trim(),
-            customerPhone: order.customerPhone,
-            addressLine: addressParts.join(", "),
-            pincode: order.shippingPincode,
-            state: order.shippingState,
-            city: order.shippingCity,
-            orderValue: order.total,
-            totalWeightKg,
-            items: items.map((i) => ({
-              name: i.productName,
-              quantity: i.quantity,
-              price: i.unitPrice,
-            })),
-            pickupLocation: context.env.DELHIVERY_PICKUP_LOCATION ?? "",
-            sellerName: context.env.DELHIVERY_SELLER_NAME ?? "Bhagi's Kitchen",
-            sellerAddress: context.env.DELHIVERY_SELLER_ADDRESS ?? "",
-            sellerPincode: context.env.DELHIVERY_SELLER_PINCODE ?? "",
-            sellerPhone: context.env.DELHIVERY_SELLER_PHONE ?? "",
-          }, context.env);
-
-
-          if (shipmentResult.success && shipmentResult.waybill) {
-            await db
-              .update(orders)
-              .set({
-                delhiveryWaybill: shipmentResult.waybill,
-                delhiveryTrackingUrl: shipmentResult.trackingUrl,
-                status: "processing",
-                updatedAt: Math.floor(Date.now() / 1000),
-              })
-              .where(eq(orders.id, order.id));
-
-            await db.insert(orderStatusHistory).values({
-              orderId: order.id,
-              fromStatus: "confirmed",
-              toStatus: "processing",
-              changedBy: "webhook:razorpay",
-              note: `Shipment created. AWB: ${shipmentResult.waybill}`,
-              createdAt: Math.floor(Date.now() / 1000),
-            });
-          }
-        } catch (dErr) {
-          console.error("[Webhook/Razorpay] Delhivery error:", dErr);
-        }
         break;
       }
 
