@@ -213,33 +213,35 @@ export default function CheckoutPage() {
         newValue = value.replace(/[^A-Za-z0-9\s.,\-/#]/g, "").slice(0, 70);
       else if (name === "pincode") {
         newValue = value.replace(/\D/g, "").slice(0, 6);
-        // Reset autofill dedup when user clears/changes pincode
         if (newValue.length < 6) resetPincode();
       }
       else if (name === "city") newValue = value.replace(/[^A-Za-z\s]/g, "").slice(0, 40);
 
+      // Pure state update — no side effects inside
       setFormData((prev) => {
         const updated = { ...prev, [name]: newValue };
         window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
-        // Trigger pincode autofill when 6 digits are entered
-        if (name === "pincode" && newValue.length === 6) {
-          lookupPincode(newValue, (data) => {
-            setFormData((p) => {
-              const filled = {
-                ...p,
-                city: data.city || p.city,
-                state: data.state || p.state,
-              };
-              window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(filled));
-              return filled;
-            });
-          });
-        }
         return updated;
       });
+
+      // Pincode autofill — called OUTSIDE setFormData (side-effect safe)
+      if (name === "pincode" && newValue.length === 6) {
+        lookupPincode(newValue, (data) => {
+          setFormData((p) => {
+            const filled = {
+              ...p,
+              city: data.city || p.city,
+              state: data.state || p.state,
+            };
+            window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(filled));
+            return filled;
+          });
+        });
+      }
+
       if (formErrors[name]) setFormErrors((prev) => ({ ...prev, [name]: "" }));
     },
-    [formErrors]
+    [formErrors, lookupPincode, resetPincode]
   );
 
   const handleBlur = useCallback(
