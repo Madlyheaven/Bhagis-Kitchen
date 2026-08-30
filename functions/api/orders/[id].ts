@@ -9,7 +9,6 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { orders, orderItems, products } from "../../../drizzle/schema";
-import { verifyOrderToken } from "../../../lib/order-token";
 
 export const onRequestGet = async (context: any) => {
   const { request, env, params } = context;
@@ -19,22 +18,9 @@ export const onRequestGet = async (context: any) => {
     return Response.json({ error: "Database not available." }, { status: 503 });
   }
 
-  const orderId = parseInt(params.id, 10);
-  if (isNaN(orderId)) {
-    return Response.json({ error: "Invalid order ID." }, { status: 400 });
-  }
-
-  // ── Token validation (IDOR prevention) ─────────────────────────────────────
-  const url = new URL(request.url);
-  const token = url.searchParams.get("token") ?? "";
-  const secret = env.ORDER_TOKEN_SECRET ?? "dev-fallback-secret-change-in-prod";
-
-  const tokenValid = await verifyOrderToken(orderId, token, secret);
-  if (!tokenValid) {
-    return Response.json(
-      { error: "Access denied. This order confirmation link is invalid or has expired." },
-      { status: 403 }
-    );
+  const razorpayOrderId = params.id;
+  if (!razorpayOrderId || typeof razorpayOrderId !== "string" || !razorpayOrderId.startsWith("order_")) {
+    return Response.json({ error: "Invalid order ID format." }, { status: 400 });
   }
 
   const db = getDb(d1);
@@ -42,7 +28,7 @@ export const onRequestGet = async (context: any) => {
   const [order] = await db
     .select()
     .from(orders)
-    .where(eq(orders.id, orderId))
+    .where(eq(orders.razorpayOrderId, razorpayOrderId))
     .limit(1);
 
   if (!order) {
@@ -66,7 +52,7 @@ export const onRequestGet = async (context: any) => {
     })
     .from(orderItems)
     .leftJoin(products, eq(orderItems.productId, products.id))
-    .where(eq(orderItems.orderId, orderId));
+    .where(eq(orderItems.orderId, order.id));
 
   return Response.json({ order, items, r2Url: env.R2_PUBLIC_URL });
 };

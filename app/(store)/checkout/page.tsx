@@ -377,11 +377,10 @@ export default function CheckoutPage() {
             return;
           }
 
-          // 5. Clear cart and redirect to confirmation
+          // 5. Clear cart and redirect to confirmation using opaque Razorpay Order ID
           window.localStorage.removeItem("bhagis-kitchen-cart");
           window.dispatchEvent(new Event("bhagis-cart-updated"));
-          const token = verifyData.confirmToken ?? "";
-          router.push(`/order-confirmation?id=${orderId}&token=${token}`);
+          router.push(`/order-confirmation?id=${response.razorpay_order_id}`);
         },
       });
 
