@@ -31,22 +31,28 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   // ── Always start with an empty cart so SSR and the initial client render match.
-  // We load from localStorage in the useEffect below (runs after hydration only).
+  // We load from sessionStorage in the useEffect below (runs after hydration only).
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [cartShakeTick, setCartShakeTick] = useState(0);
 
-  // ── Hydrate from localStorage after mount (client only) ──────────────────
+  // ── Hydrate from sessionStorage after mount (client only) ──────────────────
   useEffect(() => {
-    setItems(getStoredCart());
+    const handleStorageChange = () => {
+      setItems(getStoredCart());
+    };
+    handleStorageChange();
     setIsHydrated(true);
+
+    window.addEventListener("bhagis-cart-updated", handleStorageChange);
+    return () => window.removeEventListener("bhagis-cart-updated", handleStorageChange);
   }, []);
 
-  // ── Persist to localStorage whenever items change (after hydration) ───────
+  // ── Persist to sessionStorage whenever items change (after hydration) ───────
   useEffect(() => {
     if (!isHydrated) return;
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   }, [items, isHydrated]);
 
   const value = useMemo<CartContextValue>(

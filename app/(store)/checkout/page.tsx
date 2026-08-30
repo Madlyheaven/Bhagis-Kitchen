@@ -52,7 +52,7 @@ type CheckoutForm = typeof defaultCheckoutForm;
 function getStoredCheckoutForm(): CheckoutForm {
   if (typeof window === "undefined") return defaultCheckoutForm;
   try {
-    const stored = window.localStorage.getItem(CHECKOUT_FORM_STORAGE_KEY);
+    const stored = window.sessionStorage.getItem(CHECKOUT_FORM_STORAGE_KEY);
     return stored ? { ...defaultCheckoutForm, ...JSON.parse(stored) } : defaultCheckoutForm;
   } catch {
     return defaultCheckoutForm;
@@ -224,7 +224,7 @@ export default function CheckoutPage() {
           updated.city = "";
           updated.state = "";
         }
-        window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
+        window.sessionStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
         return updated;
       });
 
@@ -237,7 +237,7 @@ export default function CheckoutPage() {
               city: data.city || p.city,
               state: data.state || p.state,
             };
-            window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(filled));
+            window.sessionStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(filled));
             return filled;
           });
         });
@@ -255,7 +255,7 @@ export default function CheckoutPage() {
       if (trimmed !== value) {
         setFormData((prev) => {
           const updated = { ...prev, [name]: trimmed };
-          window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
+          window.sessionStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
           return updated;
         });
       }
@@ -378,7 +378,7 @@ export default function CheckoutPage() {
           }
 
           // 5. Clear cart and redirect to confirmation using opaque Razorpay Order ID
-          window.localStorage.removeItem("bhagis-kitchen-cart");
+          window.sessionStorage.removeItem("bhagis-kitchen-cart");
           window.dispatchEvent(new Event("bhagis-cart-updated"));
           router.push(`/order-confirmation?id=${response.razorpay_order_id}`);
         },

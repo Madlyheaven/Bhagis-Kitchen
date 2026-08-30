@@ -28,23 +28,23 @@ export function getStoredCart() {
 
   try {
     // Clear cart if it was stored by an older code version
-    const storedVersion = window.localStorage.getItem(CART_VERSION_KEY);
+    const storedVersion = window.sessionStorage.getItem(CART_VERSION_KEY);
     if (storedVersion !== CART_VERSION) {
-      window.localStorage.removeItem(CART_STORAGE_KEY);
-      window.localStorage.setItem(CART_VERSION_KEY, CART_VERSION);
+      window.sessionStorage.removeItem(CART_STORAGE_KEY);
+      window.sessionStorage.setItem(CART_VERSION_KEY, CART_VERSION);
       return [] as CartItem[];
     }
 
-    const stored = window.localStorage.getItem(CART_STORAGE_KEY);
+    const stored = window.sessionStorage.getItem(CART_STORAGE_KEY);
     return stored ? (JSON.parse(stored) as CartItem[]) : [];
   } catch {
-    window.localStorage.removeItem(CART_STORAGE_KEY);
+    window.sessionStorage.removeItem(CART_STORAGE_KEY);
     return [] as CartItem[];
   }
 }
 
 export function saveCart(items: CartItem[]) {
-  window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+  window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   window.dispatchEvent(new Event(CART_UPDATED_EVENT));
 }
 

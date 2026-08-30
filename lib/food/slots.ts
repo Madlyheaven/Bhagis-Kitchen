@@ -1,5 +1,5 @@
 // ─── Bhagi's Kitchen — Fresh Food Slot System ─────────────────────────────────
-// Slots are tracked in localStorage (key per calendar date).
+// Slots are tracked in sessionStorage (key per calendar date).
 // Replace with a server-side store once a backend is added.
 
 export const SLOTS_PER_MEAL = 5; // 5 lunch + 5 dinner = 10/day
@@ -37,7 +37,7 @@ function key(dateStr: string) {
 export function getSlotData(dateStr: string): SlotData {
   if (typeof window === "undefined") return { lunch: 0, dinner: 0 };
   try {
-    const raw = localStorage.getItem(key(dateStr));
+    const raw = sessionStorage.getItem(key(dateStr));
     if (!raw) return { lunch: 0, dinner: 0 };
     return JSON.parse(raw) as SlotData;
   } catch {
@@ -58,7 +58,7 @@ export function bookSlot(dateStr: string, meal: MealType): boolean {
   const data = getSlotData(dateStr);
   if (data[meal] >= SLOTS_PER_MEAL) return false;
   try {
-    localStorage.setItem(
+    sessionStorage.setItem(
       key(dateStr),
       JSON.stringify({ ...data, [meal]: data[meal] + 1 }),
     );
