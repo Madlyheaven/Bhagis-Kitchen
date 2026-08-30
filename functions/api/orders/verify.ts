@@ -158,11 +158,18 @@ export const onRequestPost = async (context: any) => {
         ].filter(Boolean);
         const addressLine = addressParts.join(", ");
 
+        // Product names in DB: "Roasted Almond Choclates - 10 Piece"
+        // calculateTotalWeightKg needs the bare name + variant label separately.
+        const extractVariantLabel = (productName: string) => {
+          const idx = productName.lastIndexOf(" - ");
+          return idx >= 0 ? productName.slice(idx + 3) : "";
+        };
+
         const totalWeightKg = calculateTotalWeightKg(
           items.map((i) => ({
             name: i.productName,
             quantity: i.quantity,
-            quantityLabel: i.productName,
+            quantityLabel: extractVariantLabel(i.productName),
           }))
         );
 

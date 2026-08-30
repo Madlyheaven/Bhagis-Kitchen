@@ -104,6 +104,12 @@ function OrderConfirmationContent() {
       .finally(() => setLoading(false));
   }, [orderId]);
 
+  // Clear cart the moment this page mounts — order is paid, cart is stale.
+  useEffect(() => {
+    window.localStorage.removeItem("bhagis-kitchen-cart");
+    window.dispatchEvent(new Event("bhagis-cart-updated"));
+  }, []);
+
   if (loading) {
     return (
       <main className="min-h-screen bg-[#FFFDF7] flex items-center justify-center">

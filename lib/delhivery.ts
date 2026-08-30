@@ -152,9 +152,10 @@ export async function createDelhiveryShipment(
   }
 
   const productDesc = params.items.map((i) => `${i.name} x${i.quantity}`).join(", ");
-  // Only guard against zero/garbage input — do NOT inflate real light-weight orders.
-  // Delhivery's minimum billable weight is applied by their rate card server-side.
+  // Delhivery weight field expects GRAMS (not kg)
   const weightKg = Math.max(0.05, params.totalWeightKg);
+  const weightGrams = Math.round(weightKg * 1000);
+  const dims = getBoxDimensions(weightGrams);
 
   const shipmentData = {
     format: "json",
@@ -186,11 +187,11 @@ export async function createDelhiveryShipment(
           seller_name: params.sellerName,
           seller_inv: `BK-${params.orderId}`,
           quantity: params.items.reduce((s, i) => s + i.quantity, 0),
-          weight: weightKg,
+          weight: weightGrams,
           waybill: "",
-          shipment_width: 20,
-          shipment_height: 15,
-          shipment_length: 25,
+          shipment_width: dims.b,
+          shipment_height: dims.h,
+          shipment_length: dims.l,
           fragile_shipment: false,
           pickup_location: params.pickupLocation,
           vendor_outward_id: `BK-${params.orderId}`,
