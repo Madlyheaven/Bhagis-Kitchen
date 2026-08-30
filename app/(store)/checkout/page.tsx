@@ -13,6 +13,7 @@ import {
   isEligibleForFreeShipping,
 } from "@/lib/services/shipping-fees";
 import { calculateTotalWeightKg } from "@/lib/product-weights";
+import { usePincodeAutofill } from "@/hooks/usePincodeAutofill";
 
 // ── Razorpay global type ──────────────────────────────────────────────────────
 declare global {
@@ -83,6 +84,7 @@ export default function CheckoutPage() {
   const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
   const [successOverlayMessage, setSuccessOverlayMessage] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const { lookup: lookupPincode, loading: pincodeLoading, warning: pincodeWarning, reset: resetPincode } = usePincodeAutofill();
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({
@@ -209,12 +211,30 @@ export default function CheckoutPage() {
       else if (name === "mobile") newValue = value.replace(/\D/g, "").slice(0, 10);
       else if (name === "addressLine1" || name === "addressLine2")
         newValue = value.replace(/[^A-Za-z0-9\s.,\-/#]/g, "").slice(0, 70);
-      else if (name === "pincode") newValue = value.replace(/\D/g, "").slice(0, 6);
+      else if (name === "pincode") {
+        newValue = value.replace(/\D/g, "").slice(0, 6);
+        // Reset autofill dedup when user clears/changes pincode
+        if (newValue.length < 6) resetPincode();
+      }
       else if (name === "city") newValue = value.replace(/[^A-Za-z\s]/g, "").slice(0, 40);
 
       setFormData((prev) => {
         const updated = { ...prev, [name]: newValue };
         window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
+        // Trigger pincode autofill when 6 digits are entered
+        if (name === "pincode" && newValue.length === 6) {
+          lookupPincode(newValue, (data) => {
+            setFormData((p) => {
+              const filled = {
+                ...p,
+                city: data.city || p.city,
+                state: data.state || p.state,
+              };
+              window.localStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(filled));
+              return filled;
+            });
+          });
+        }
         return updated;
       });
       if (formErrors[name]) setFormErrors((prev) => ({ ...prev, [name]: "" }));
@@ -521,10 +541,20 @@ export default function CheckoutPage() {
                     <label htmlFor="pincode" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#40916C]">
                       Pincode <span className="text-red-500">*</span>
                     </label>
-                    <input type="text" id="pincode" name="pincode" required
-                      value={formData.pincode} onChange={handleInputChange} onBlur={handleBlur}
-                      placeholder="e.g. 500001" className={inputClass("pincode")} />
+                    <div className="relative">
+                      <input type="text" id="pincode" name="pincode" required
+                        value={formData.pincode} onChange={handleInputChange} onBlur={handleBlur}
+                        placeholder="e.g. 500001" className={inputClass("pincode")} />
+                      {pincodeLoading && (
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#40916C]" />
+                        </span>
+                      )}
+                    </div>
                     {formErrors.pincode && <p className="mt-1 text-xs text-red-500">{formErrors.pincode}</p>}
+                    {pincodeWarning && !formErrors.pincode && (
+                      <p className="mt-1 text-xs text-amber-600">{pincodeWarning}</p>
+                    )}
                   </div>
                 </div>
 
