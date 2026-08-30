@@ -18,6 +18,7 @@ import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema"
 import { verifyRazorpaySignature } from "../../../lib/razorpay";
 import { createDelhiveryShipment } from "../../../lib/delhivery";
 import { calculateTotalWeightKg } from "../../../lib/product-weights";
+import { notifyOwnerTelegram, buildShelfLifeMessage } from "../../../lib/notify";
 
 
 const verifySchema = z.object({
@@ -116,7 +117,7 @@ export const onRequestPost = async (context: any) => {
       createdAt: nowEpoch,
     });
 
-    // ── 6. Create Delhivery shipment (non-blocking — catch all errors) ─────────
+    // ── 6. Post-payment background tasks (non-blocking) ──────────────────────
     void (async () => {
       try {
         const items = await db
@@ -124,7 +125,30 @@ export const onRequestPost = async (context: any) => {
           .from(orderItems)
           .where(eq(orderItems.orderId, orderId));
 
-        // Build address from structured fields (new schema)
+        // ── 6a. Telegram owner notification ───────────────────────────────────
+        const telegramMsg = buildShelfLifeMessage({
+          orderId,
+          customerFirstName: order.customerFirstName,
+          customerLastName: order.customerLastName,
+          customerPhone: order.customerPhone,
+          shippingLine1: order.shippingLine1,
+          shippingLine2: order.shippingLine2,
+          shippingCity: order.shippingCity,
+          shippingState: order.shippingState,
+          shippingPincode: order.shippingPincode,
+          subtotal: order.subtotal,
+          shippingFee: order.shippingFee,
+          couponDiscount: order.couponDiscount,
+          total: order.total,
+          items: items.map((i) => ({
+            productName: i.productName,
+            quantity: i.quantity,
+            unitPrice: i.unitPrice,
+          })),
+        });
+        await notifyOwnerTelegram(telegramMsg, context.env);
+
+        // ── 6b. Delhivery shipment creation ────────────────────────────────────
         const addressParts = [
           order.shippingLine1,
           order.shippingLine2,
@@ -138,7 +162,7 @@ export const onRequestPost = async (context: any) => {
           items.map((i) => ({
             name: i.productName,
             quantity: i.quantity,
-            quantityLabel: i.productName, // fallback — slug not stored on items
+            quantityLabel: i.productName,
           }))
         );
 
@@ -192,10 +216,9 @@ export const onRequestPost = async (context: any) => {
             shipmentResult.error
           );
         }
-      } catch (delhiveryErr) {
+      } catch (bgErr) {
         // Do NOT fail the user's experience — order is paid and confirmed.
-        // Can create shipment manually from Delhivery dashboard.
-        console.error("[Delhivery] Unexpected error:", delhiveryErr);
+        console.error("[verify] Background task error:", bgErr);
       }
     })();
 

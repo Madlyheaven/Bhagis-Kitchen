@@ -10,6 +10,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
+import { notifyOwnerTelegram, buildReadyToEatMessage } from "../../../lib/notify";
 
 const verifySchema = z.object({
   razorpayOrderId: z.string(),
@@ -79,6 +80,40 @@ export const onRequestPost = async (context: any) => {
         razorpaySignature,
       })
       .where(eq(foodOrders.id, orderId));
+
+    // ── 5. Telegram owner notification (non-blocking) ───────────────────────────
+    void (async () => {
+      try {
+        // itemsJson is a JSON string stored at order creation time
+        const items = JSON.parse(order.itemsJson ?? "[]") as {
+          name: string;
+          quantity: number;
+          price: number;
+          variantLabel?: string;
+        }[];
+
+        const msg = buildReadyToEatMessage({
+          orderId,
+          customerName: order.customerName,
+          customerPhone: order.customerPhone,
+          deliveryMode: order.deliveryMode,
+          deliveryLat: order.deliveryLat,
+          deliveryLon: order.deliveryLon,
+          slotDate: order.slotDate,
+          slotMeal: order.slotMeal,
+          subtotal: order.subtotal,
+          deliveryFee: order.deliveryFee,
+          total: order.total,
+          paymentOption: order.paymentOption,
+          items,
+        });
+
+        await notifyOwnerTelegram(msg, context.env);
+      } catch (err) {
+        // Never block order processing on a notification failure
+        console.error("[food-orders/verify] Telegram notification error:", err);
+      }
+    })();
 
     return Response.json({ ok: true, orderId });
   } catch (err) {

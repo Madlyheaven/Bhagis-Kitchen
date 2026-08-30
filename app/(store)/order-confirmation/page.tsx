@@ -139,7 +139,7 @@ function OrderConfirmationContent() {
   const couponDiscount = Number(order.couponDiscount) || 0;
   // total may be null on orders created before the column had a default;
   // fall back to computing it so customers never see "NaN"
-  const total = Number(order.total) || (subtotal + shippingFee - couponDiscount);
+  const total = Number(order.total) || (subtotal - couponDiscount);
 
   return (
     <main className="min-h-screen bg-[#FFFDF7] py-10 sm:py-16">
@@ -238,10 +238,10 @@ function OrderConfirmationContent() {
 
         {/* ── Main Content Grid ────────────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
+
           {/* ── Left Column: Items & Payment ── */}
           <div className="lg:col-span-7 space-y-6">
-            
+
             {/* Items */}
             <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white shadow-[0_12px_40px_rgba(27,67,50,0.06)] p-6 sm:p-8">
               <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
@@ -342,7 +342,7 @@ function OrderConfirmationContent() {
 
           {/* ── Right Column: Customer & Delivery ── */}
           <div className="lg:col-span-5 space-y-6">
-            
+
             {/* Customer Details */}
             <div className="overflow-hidden rounded-[28px] border border-[#D4E8DA] bg-white shadow-[0_12px_40px_rgba(27,67,50,0.06)] p-6 sm:p-8">
               <h2 className="mb-5 flex items-center gap-2 font-serif text-lg font-semibold text-[#1B4332]">
