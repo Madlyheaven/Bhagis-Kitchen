@@ -117,6 +117,51 @@ export async function getDelhiveryRate(
   }
 }
 
+// ─── Pincode Serviceability ───────────────────────────────────────────────────
+// GET /c/api/pin-codes/json/?filter_codes=PINCODE
+// Returns [] for NSZ (non-serviceable), [{remark:"Embargo"}] for temporary NSZ,
+// [{remark:""}] for fully serviceable.
+
+export async function checkPincodeServiceability(
+  pincode: string,
+  env: Record<string, string | undefined>
+): Promise<{ serviceable: boolean; embargo: boolean; error?: string }> {
+  const token = env.DELHIVERY_API_TOKEN;
+  if (!token) {
+    // No token — fail open so checkout isn't blocked during local dev
+    return { serviceable: true, embargo: false };
+  }
+
+  try {
+    const res = await fetch(
+      `${DELHIVERY_BASE_URL}/c/api/pin-codes/json/?filter_codes=${pincode}`,
+      { headers: { Authorization: `Token ${token}` } }
+    );
+
+    if (!res.ok) {
+      console.warn("[delhivery] Serviceability check failed:", res.status);
+      return { serviceable: true, embargo: false }; // fail open
+    }
+
+    const data: any[] = await res.json();
+
+    if (!Array.isArray(data) || data.length === 0) {
+      // Empty array = pincode not in Delhivery network (NSZ)
+      return { serviceable: false, embargo: false };
+    }
+
+    const remark: string = data[0]?.remark ?? "";
+    if (remark === "Embargo") {
+      return { serviceable: false, embargo: true };
+    }
+
+    return { serviceable: true, embargo: false };
+  } catch (err) {
+    console.error("[delhivery] Serviceability check error:", err);
+    return { serviceable: true, embargo: false }; // fail open
+  }
+}
+
 export interface CreateShipmentParams {
   orderId: string;
   customerName: string;
@@ -160,6 +205,8 @@ export async function createDelhiveryShipment(
   const shipmentData = {
     format: "json",
     data: JSON.stringify({
+      // pickup_location must be a TOP-LEVEL object per Delhivery API spec
+      pickup_location: { name: params.pickupLocation },
       shipments: [
         {
           name: params.customerName,
@@ -193,7 +240,6 @@ export async function createDelhiveryShipment(
           shipment_height: dims.h,
           shipment_length: dims.l,
           fragile_shipment: false,
-          pickup_location: params.pickupLocation,
           vendor_outward_id: `BK-${params.orderId}`,
         },
       ],

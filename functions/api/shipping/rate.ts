@@ -5,7 +5,7 @@
 // Rule: Delhivery rate + ₹15 → round up to ₹5 → min ₹49
 // Free if subtotal ≥ ₹1499.
 
-import { getDelhiveryRate, FREE_SHIPPING_THRESHOLD } from "../../../lib/delhivery";
+import { getDelhiveryRate, checkPincodeServiceability, FREE_SHIPPING_THRESHOLD } from "../../../lib/delhivery";
 
 // Simple in-process cache (survives across requests in the same Worker instance)
 const rateCache = new Map<string, { fee: number; rawCharge: number; ts: number }>();
@@ -26,7 +26,16 @@ export const onRequestGet = async (context: any) => {
 
   // Free shipping threshold — skip API call
   if (subtotal >= FREE_SHIPPING_THRESHOLD) {
-    return Response.json({ ok: true, fee: 0, isFree: true, rawCharge: 0 });
+    return Response.json({ ok: true, fee: 0, isFree: true, rawCharge: 0, serviceable: true });
+  }
+
+  // ── Pincode serviceability check ─────────────────────────────────────────
+  const serviceability = await checkPincodeServiceability(pincode, env);
+  if (!serviceability.serviceable) {
+    const msg = serviceability.embargo
+      ? `Delivery to ${pincode} is temporarily unavailable. Please try again later.`
+      : `Sorry, we don't deliver to pincode ${pincode} yet. Please try a nearby pincode.`;
+    return Response.json({ ok: false, fee: 0, rawCharge: 0, isFree: false, serviceable: false, error: msg });
   }
 
   // Bucket weight to 50g increments to improve cache hit rate without over-quoting

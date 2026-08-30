@@ -99,6 +99,7 @@ export default function CheckoutPage() {
   const [shippingFee, setShippingFee] = useState<number | null>(null);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
+  const [pincodeNonServiceable, setPincodeNonServiceable] = useState(false);
   const shippingDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Total cart weight (used for Delhivery rate query)
@@ -119,6 +120,7 @@ export default function CheckoutPage() {
 
     if (pincode.length !== 6) {
       setShippingFee(null);
+      setPincodeNonServiceable(false);
       return;
     }
 
@@ -127,12 +129,18 @@ export default function CheckoutPage() {
     shippingDebounce.current = setTimeout(async () => {
       setShippingLoading(true);
       setShippingError(null);
+      setPincodeNonServiceable(false);
       try {
         const res = await fetch(
           `/api/shipping/rate?pincode=${pincode}&weight=${totalWeightKg}&subtotal=${subtotal}`
         );
         const data = await res.json();
-        if (data.ok || data.fee !== undefined) {
+        if (data.serviceable === false) {
+          // Pincode is not in Delhivery's delivery network
+          setPincodeNonServiceable(true);
+          setShippingError(data.error ?? "This pincode is not serviceable.");
+          setShippingFee(null);
+        } else if (data.ok || data.fee !== undefined) {
           setShippingFee(data.fee);
         } else {
           setShippingError(data.error ?? "Could not calculate shipping.");
@@ -245,6 +253,7 @@ export default function CheckoutPage() {
     formData.addressLine1.trim() !== "" &&
     formData.pincode.trim().length === 6 &&
     formData.state !== "" &&
+    !pincodeNonServiceable &&
     Object.values(formErrors).every((e) => e === "");
 
   // ── Razorpay payment flow ─────────────────────────────────────────────────
