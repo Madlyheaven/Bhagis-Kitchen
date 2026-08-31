@@ -140,6 +140,7 @@ export function Navbar() {
     searchBorder: "border-[#D4E8DA] bg-[#F9F5ED] text-[#7A9580]",
     searchInput: "text-[#1A2614] placeholder:text-[#7A9580]",
     searchGo: "text-[#2D6A4F]",
+    searchIcon: "text-[#1B4332]",
     downloadBtn: "border-[#D4E8DA] text-[#1B4332]",
     cartBtn: "bg-[#1B4332]",
     cartBadge: "bg-[#E07B00]",
@@ -178,6 +179,7 @@ export function Navbar() {
     searchBorder: "border-[#4A0010] bg-[#2A0008] text-[#FF9999]",
     searchInput: "text-white placeholder:text-[#FF9999]/60",
     searchGo: "text-[#FF6B35]",
+    searchIcon: "text-[#FF9999]",
     downloadBtn: "border-[#4A0010] text-white/80",
     cartBtn: "bg-[#C41E2E]",
     cartBadge: "bg-[#FF6B35]",
@@ -430,13 +432,13 @@ export function Navbar() {
 
       {/* Mobile search bar */}
       {searchOpen && (
-        <div className={`border-b bg-white xl:hidden ${t.drawerBorder}`}>
+        <div className={`border-b xl:hidden ${t.drawerBg} ${t.drawerBorder}`}>
           <div className="site-container py-3">
             <form
               onSubmit={handleSearchSubmit}
               className={`flex items-center gap-2 rounded-2xl border px-3 py-2 ${t.searchBarBg}`}
             >
-              <Search className="h-4 w-4 shrink-0 text-[#1B4332]" />
+              <Search className={`h-4 w-4 shrink-0 ${t.searchIcon}`} />
               <input
                 type="text"
                 value={query}
