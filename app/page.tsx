@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useState, useEffect } from "react";
 import { useAppMode } from "@/lib/app-mode";
 import { FoodZone } from "@/components/food/FoodZone";
 import { HeroSlider } from "../components/store/HeroSlider";
@@ -24,26 +25,41 @@ const SocialProofSection = dynamic(
 export default function HomePage() {
   const { isRedZone } = useAppMode();
 
+  // "Mount once, keep alive" — only mount each zone the first time the user
+  // visits it. After that it stays mounted (hidden via CSS) so iframes and
+  // state are never destroyed on store switches.
+  const [hasVisitedShelf, setHasVisitedShelf] = useState(!isRedZone);
+  const [hasVisitedFood, setHasVisitedFood] = useState(isRedZone);
+
+  useEffect(() => {
+    if (isRedZone) setHasVisitedFood(true);
+    else setHasVisitedShelf(true);
+  }, [isRedZone]);
+
   return (
     <>
-      {/* ── Shelf Store ── always mounted; hidden in food mode */}
-      <div className={isRedZone ? "hidden" : "block"}>
-        <div className="space-y-0">
-          <HeroSlider />
-          <PerksBar />
-          <CategoryCircles />
-          <BestsellersSection />
-          <SocialProofSection />
-          <Testimonials />
-          <FaqSection />
-          <PillarsSection />
+      {/* ── Shelf Store ── rendered only after first visit; hidden when in food mode */}
+      {hasVisitedShelf && (
+        <div className={isRedZone ? "hidden" : "block"}>
+          <div className="space-y-0">
+            <HeroSlider />
+            <PerksBar />
+            <CategoryCircles />
+            <BestsellersSection />
+            <SocialProofSection />
+            <Testimonials />
+            <FaqSection />
+            <PillarsSection />
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* ── Ready to Eat ── always mounted; hidden in shelf mode */}
-      <div className={isRedZone ? "block" : "hidden"}>
-        <FoodZone />
-      </div>
+      {/* ── Ready to Eat ── rendered only after first visit; hidden when in shelf mode */}
+      {hasVisitedFood && (
+        <div className={isRedZone ? "block" : "hidden"}>
+          <FoodZone />
+        </div>
+      )}
     </>
   );
 }
