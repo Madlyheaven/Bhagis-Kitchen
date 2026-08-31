@@ -5,22 +5,37 @@ import { motion } from "framer-motion";
 import { Instagram, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-const R2_DOMAIN = "https://media.bhagiskitchen.in/reels";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 
-const foodReels = [
-  { id: "1", label: "Ghee Roast Chicken", videoUrl: `${R2_DOMAIN}/ghee-roast-chicken.mp4` },
-  { id: "2", label: "Chicken Pulav", videoUrl: `${R2_DOMAIN}/chicken-pulav.mp4` },
-  { id: "3", label: "Gongura Chicken", videoUrl: `${R2_DOMAIN}/gongura-chicken.mp4` },
-  { id: "4", label: "Mutton Curry", videoUrl: `${R2_DOMAIN}/mutton-curry.mp4` },
-  { id: "5", label: "Kaju Prawns Fry", videoUrl: `${R2_DOMAIN}/kaju-prawns-fry.mp4` },
-  { id: "6", label: "Bagara Rice Combo", videoUrl: `${R2_DOMAIN}/bagara-rice-combo.mp4` },
-  { id: "7", label: "Karivepaku Fry", videoUrl: `${R2_DOMAIN}/karivepaku-fry.mp4` },
-  { id: "8", label: "Special Pulav", videoUrl: `${R2_DOMAIN}/special-pulav.mp4` },
+const instagramLinks = [
+  "https://www.instagram.com/reel/DZlATm5TmBN/?igsi=MTJtYTYwd3I5MHo0bQ==",
+  "https://www.instagram.com/reel/DZnqm2oPhkv/?igsi=ZnFnYmo1bDV6NW1p",
+  "https://www.instagram.com/reel/DZfvfJVvolR/?igsi=NmM3Z3IxcGd0eTF2",
+  "https://www.instagram.com/reel/DbnWoG5vOAx/?igsi=MXVndmRyNGMzc2N1aA==",
+  "https://www.instagram.com/reel/DbY3mDVJj-U/?igsi=OXVtajdpZGpubnB1",
+  "https://www.instagram.com/reel/Da6I7hizahk/?igsi=ZWozY3M5ZG15MjF1",
+  "https://www.instagram.com/reel/DZSn6PqSp2C/?igsi=MzMxMGFiYmowYmU1",
+  "https://www.instagram.com/reel/DZaetWAMNeT/?igsi=ZjJzZHB5a2t6Nnc1",
+  "https://www.instagram.com/reel/DZdDWh7uTql/?igsi=MWZzNjZzZjZwazVibw==",
+  "https://www.instagram.com/reel/DaQrnEUvnnd/?igsi=MXQ3dWhhaTYyOHho",
+  "https://www.instagram.com/reel/DaTP55YhYc3/?igsi=ZGl4dGo3ZDQ4NWh3",
+  "https://www.instagram.com/reel/DagX2TtP9nz/?igsi=YjB0ZGV2ZGxtNHE=",
 ];
+
+function getEmbedUrl(link: string) {
+  const cleanLink = link.split('?')[0].replace(/\/$/, "");
+  return `${cleanLink}/embed`;
+}
 
 export function FoodSocialProofSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const extendedReels = [...foodReels, ...foodReels, ...foodReels];
+  const extendedReels = [...instagramLinks, ...instagramLinks, ...instagramLinks];
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -85,30 +100,40 @@ export function FoodSocialProofSection() {
 
           <div ref={scrollRef} onScroll={handleScroll}
             className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-4 sm:gap-4">
-            {extendedReels.map((reel, idx) => (
-              <motion.div key={`${idx}-${reel.id}`}
+            {extendedReels.map((link, idx) => (
+              <motion.div
+                key={`${idx}`}
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ delay: (idx % 8) * 0.04, duration: 0.35 }}
                 viewport={{ once: true }}
-                className="group relative aspect-[9/16] w-[calc(50%-6px)] flex-shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl shadow-md transition-shadow hover:shadow-[0_8px_30px_rgba(226,55,68,0.25)] sm:w-[calc(50%-8px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-13px)]">
-                {reel.videoUrl ? (
-                  <video src={reel.videoUrl} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
-                ) : (
-                  <div className="absolute inset-0 bg-[#1A0000]" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-[#E23744]/40">
-                    <Play className="ml-0.5 h-5 w-5 fill-white text-white" />
-                  </div>
+                className="relative flex-shrink-0 snap-center w-[300px] h-[520px] sm:w-[320px] sm:h-[540px] rounded-2xl overflow-hidden bg-[#1A0000] shadow-md border border-white/10"
+              >
+                {/* Shimmer Placeholder */}
+                <div className="absolute inset-0 z-0">
+                  <Card className="h-full w-full border-none shadow-none rounded-none bg-[#1A0000]">
+                    <CardHeader>
+                      <Skeleton className="h-4 w-4/5 bg-white/10" />
+                      <Skeleton className="h-4 w-2/3 bg-white/10" />
+                    </CardHeader>
+                    <CardContent>
+                      <Skeleton className="h-[280px] w-full rounded bg-white/10" />
+                    </CardContent>
+                    <CardFooter className="gap-2">
+                      <Skeleton className="h-8 w-20 bg-white/10" />
+                      <Skeleton className="h-8 w-20 bg-white/10" />
+                    </CardFooter>
+                  </Card>
                 </div>
-                <div className="absolute right-3 top-3"><Instagram className="h-4 w-4 text-white/60" /></div>
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="text-[11px] font-bold text-white/90">{reel.label}</p>
-                  <p className="mt-0.5 text-[9px] font-medium text-white/50">@bhagis__kitchen</p>
-                </div>
-                <div className="absolute inset-0 rounded-2xl border-2 border-white/0 transition-all duration-300 group-hover:border-[#E23744]/30" />
+
+                {/* Actual iframe */}
+                <iframe
+                  src={getEmbedUrl(link)}
+                  className="relative z-10 w-full h-full border-none"
+                  scrolling="no"
+                  allowTransparency={true}
+                  allow="encrypted-media"
+                />
               </motion.div>
             ))}
           </div>
