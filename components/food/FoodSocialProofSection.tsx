@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Instagram, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -35,6 +36,8 @@ function getEmbedUrl(link: string) {
 
 export function FoodSocialProofSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [loadedFrames, setLoadedFrames] = useState<Record<number, boolean>>({});
+
   const extendedReels = [...instagramLinks, ...instagramLinks, ...instagramLinks];
 
   useEffect(() => {
@@ -129,7 +132,11 @@ export function FoodSocialProofSection() {
                 {/* Actual iframe */}
                 <iframe
                   src={getEmbedUrl(link)}
-                  className="relative z-10 w-full h-full border-none"
+                  onLoad={() => setLoadedFrames((prev) => ({ ...prev, [idx]: true }))}
+                  className={cn(
+                    "relative z-10 w-full h-full border-none transition-opacity duration-700",
+                    loadedFrames[idx] ? "opacity-100" : "opacity-0"
+                  )}
                   scrolling="no"
                   allowTransparency={true}
                   allow="encrypted-media"

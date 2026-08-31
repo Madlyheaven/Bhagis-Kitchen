@@ -11,7 +11,8 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 const instagramLinks = [
   "https://www.instagram.com/reel/DZlATm5TmBN/?igsi=MTJtYTYwd3I5MHo0bQ==",
@@ -35,6 +36,7 @@ function getEmbedUrl(link: string) {
 
 export function SocialProofSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [loadedFrames, setLoadedFrames] = useState<Record<number, boolean>>({});
 
   const extendedReels = [...instagramLinks, ...instagramLinks, ...instagramLinks];
 
@@ -150,7 +152,11 @@ export function SocialProofSection() {
                 {/* Actual iframe */}
                 <iframe
                   src={getEmbedUrl(link)}
-                  className="relative z-10 w-full h-full border-none"
+                  onLoad={() => setLoadedFrames((prev) => ({ ...prev, [idx]: true }))}
+                  className={cn(
+                    "relative z-10 w-full h-full border-none transition-opacity duration-700",
+                    loadedFrames[idx] ? "opacity-100" : "opacity-0"
+                  )}
                   scrolling="no"
                   allowTransparency={true}
                   allow="encrypted-media"
