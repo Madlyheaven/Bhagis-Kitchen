@@ -10,6 +10,7 @@ import { BackToTopButton } from "./BackToTopButton";
 import { CartProvider } from "@/components/store/CartProvider";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode";
 import { FoodCartProvider } from "@/lib/food/cart";
+import { cn } from "@/lib/utils";
 
 type Props = {
   children: ReactNode;
