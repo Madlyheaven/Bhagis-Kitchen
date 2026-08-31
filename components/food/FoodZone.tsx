@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { type DishCategory, categoryToSlug } from "@/data/food-menu";
@@ -9,9 +10,18 @@ import { FloatingCartBar } from "./FloatingCartBar";
 import { FoodHeroBanner } from "./FoodHeroBanner";
 import { FoodCategoryCircles } from "./FoodCategoryCircles";
 import { FoodBestsellersSection } from "./FoodBestsellersSection";
-import { FoodSocialProofSection } from "./FoodSocialProofSection";
 import { FoodTestimonials } from "./FoodTestimonials";
 import { FoodFaqSection } from "./FoodFaqSection";
+import { ReelsSkeleton } from "@/components/store/ReelsSkeleton";
+
+// Lazy-load the heavy Reels section — deferred until after initial food zone paint
+const FoodSocialProofSection = dynamic(
+  () =>
+    import("./FoodSocialProofSection").then((m) => ({
+      default: m.FoodSocialProofSection,
+    })),
+  { ssr: false, loading: () => <ReelsSkeleton dark={true} /> }
+);
 
 export function FoodZone() {
   const router = useRouter();
