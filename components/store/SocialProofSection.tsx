@@ -121,11 +121,25 @@ export function SocialProofSection() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ delay: (idx % 9) * 0.04, duration: 0.35 }}
                 viewport={{ once: true }}
-                className="flex-shrink-0 snap-center w-[300px] h-[520px] sm:w-[320px] sm:h-[540px] rounded-2xl overflow-hidden bg-white shadow-md border border-[#EEF4EF]"
+                className="relative flex-shrink-0 snap-center w-[300px] h-[520px] sm:w-[320px] sm:h-[540px] rounded-2xl overflow-hidden bg-white shadow-md border border-[#EEF4EF]"
               >
+                {/* Shimmer Placeholder */}
+                <div className="absolute inset-0 z-0 bg-[#F9F5ED]/50">
+                  <div className="h-full w-full bg-[linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.03)_50%,transparent_100%)] bg-[length:200%_100%] animate-[shimmer_1.5s_infinite]" />
+                  {/* Decorative skeleton UI */}
+                  <div className="absolute top-4 left-4 flex items-center gap-3">
+                    <div className="h-8 w-8 rounded-full bg-black/5" />
+                    <div className="space-y-2">
+                      <div className="h-2 w-24 rounded-full bg-black/5" />
+                      <div className="h-2 w-16 rounded-full bg-black/5" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actual iframe */}
                 <iframe
                   src={getEmbedUrl(link)}
-                  className="w-full h-full border-none"
+                  className="relative z-10 w-full h-full border-none"
                   scrolling="no"
                   allowTransparency={true}
                   allow="encrypted-media"
