@@ -29,16 +29,16 @@ const ALL_CATEGORY_ITEMS = [
 ];
 
 const storeNavLinks = [
-  { label: "Chocolates", href: "/products?q=chocolates" },
-  ...(SHOW_NON_VEG_PICKLES ? [{ label: "Non Veg Pickles", href: "/products?q=non veg pickle" }] : []),
-  { label: "Kids Special", href: "/products?q=kids" },
+  { label: "Chocolates", href: "/products?q=Chocolates" },
+  ...(SHOW_NON_VEG_PICKLES ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }] : []),
+  { label: "Kids Special", href: "/products?q=Kids%20Special" },
   { label: "All Products", href: "/products" },
   {
     label: "Shop by Category",
     href: "/products",
     items: ALL_CATEGORY_ITEMS.filter((i) => i.flag).map((i) => i.label),
   },
-  // { label: "Skin Care", href: "/products?q=skin" },
+  // { label: "Skin Care", href: "/products?q=Skin%20Care" },
 ];
 
 const foodNavLinks = [

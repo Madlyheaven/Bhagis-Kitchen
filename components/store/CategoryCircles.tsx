@@ -2,11 +2,11 @@ import Link from "next/link";
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const allCategories = [
-  { emoji: "SF", label: "Sugar Free", href: "/products?q=sweets", flag: true },
-  { emoji: "DF", label: "Dry Fruit Snacks", href: "/products?q=dry fruit", flag: true },
-  { emoji: "CH", label: "Chocolates", href: "/products?q=chocolate", flag: true },
-  { emoji: "NV", label: "Non Veg Pickles", href: "/products?q=non veg pickle", flag: SHOW_NON_VEG_PICKLES },
-  { emoji: "HO", label: "Hair Oils", href: "/products?q=hair", flag: SHOW_HAIR_OILS },
+  { emoji: "SF", label: "Sugar Free", href: "/products?q=Sugar%20Free", flag: true },
+  { emoji: "DF", label: "Dry Fruit Snacks", href: "/products?q=Dry%20Fruit%20Snacks", flag: true },
+  { emoji: "CH", label: "Chocolates", href: "/products?q=Chocolates", flag: true },
+  { emoji: "NV", label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles", flag: SHOW_NON_VEG_PICKLES },
+  { emoji: "HO", label: "Hair Oils", href: "/products?q=Hair%20Oils", flag: SHOW_HAIR_OILS },
 ];
 
 const categories = allCategories.filter((c) => c.flag);
