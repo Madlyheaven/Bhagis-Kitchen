@@ -1,22 +1,88 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getDrivingDistance, DeliveryResult, BASE_LAT, BASE_LON } from "@/lib/food/delivery-calc";
-import { Store, MapPin, Loader2, CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
+import { Store, MapPin, Loader2, CheckCircle2, AlertTriangle, XCircle, Navigation } from "lucide-react";
 import dynamic from "next/dynamic";
 
-const MapContainer = dynamic(() => import("react-leaflet").then((mod) => mod.MapContainer), { ssr: false });
-const TileLayer = dynamic(() => import("react-leaflet").then((mod) => mod.TileLayer), { ssr: false });
-const Marker = dynamic(() => import("react-leaflet").then((mod) => mod.Marker), { ssr: false });
+// Dynamically import all react-leaflet pieces (no SSR)
+const MapContainer = dynamic(() => import("react-leaflet").then((m) => m.MapContainer), { ssr: false });
+const TileLayer = dynamic(() => import("react-leaflet").then((m) => m.TileLayer), { ssr: false });
+const Marker = dynamic(() => import("react-leaflet").then((m) => m.Marker), { ssr: false });
 
-const createCustomIcon = (color: string) => {
+// Draggable marker — uses a ref so Leaflet can move it without React re-renders
+const DraggableMarker = dynamic(
+  () =>
+    import("react-leaflet").then((mod) => {
+      const { useMapEvents } = mod;
+      // eslint-disable-next-line react/display-name
+      return function DraggableMarkerInner({
+        position,
+        onDragEnd,
+      }: {
+        position: [number, number];
+        onDragEnd: (lat: number, lng: number) => void;
+      }) {
+        const markerRef = useRef<import("leaflet").Marker | null>(null);
+        const L = typeof window !== "undefined" ? require("leaflet") : null;
+
+        const icon = L
+          ? L.divIcon({
+              className: "",
+              html: `<div style="
+                width:36px;height:36px;
+                background:#E23744;
+                border-radius:50% 50% 50% 0;
+                transform:rotate(-45deg);
+                border:3px solid white;
+                box-shadow:0 3px 10px rgba(0,0,0,0.35);
+              "></div>`,
+              iconSize: [36, 36],
+              iconAnchor: [18, 36],
+            })
+          : undefined;
+
+        // Allow clicking on the map to move the pin
+        useMapEvents({
+          click(e) {
+            onDragEnd(e.latlng.lat, e.latlng.lng);
+          },
+        });
+
+        return (
+          <Marker
+            draggable
+            position={position}
+            ref={markerRef}
+            icon={icon}
+            eventHandlers={{
+              dragend() {
+                const m = markerRef.current;
+                if (m) {
+                  const { lat, lng } = m.getLatLng();
+                  onDragEnd(lat, lng);
+                }
+              },
+            }}
+          />
+        );
+      };
+    }),
+  { ssr: false }
+);
+
+const createKitchenIcon = () => {
   if (typeof window === "undefined") return undefined;
   const L = require("leaflet");
   return L.divIcon({
-    className: "custom-leaflet-icon",
-    html: `<div style="background-color: ${color}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 4px rgba(0,0,0,0.4);"></div>`,
-    iconSize: [16, 16],
-    iconAnchor: [8, 8],
+    className: "",
+    html: `<div style="
+      background:#1B4332;width:14px;height:14px;
+      border-radius:50%;border:3px solid white;
+      box-shadow:0 2px 6px rgba(0,0,0,0.4);
+    "></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
   });
 };
 
@@ -27,8 +93,8 @@ export interface DeliverySelection {
   fee: number;
   distanceKm: number | null;
   coordinates: { lat: number; lon: number } | null;
-  isConfirmed: boolean;  // true only after customer clicks "Confirm Location"
-  isTooFar: boolean;     // true if distance > 35 km
+  isConfirmed: boolean;
+  isTooFar: boolean;
 }
 
 const MAX_DELIVERY_KM = 35;
@@ -41,14 +107,15 @@ interface DeliveryPickerProps {
 
 export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProps) {
   const [mode, setMode] = useState<DeliveryMode>("pickup");
-  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
+  const [isLoadingDistance, setIsLoadingDistance] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [mapKey, setMapKey] = useState(0);
 
+  // Pin starts near the restaurant so user just drags to their location
+  const [pinCoords, setPinCoords] = useState<[number, number]>([BASE_LAT + 0.01, BASE_LON + 0.01]);
   const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [deliveryResult, setDeliveryResult] = useState<DeliveryResult | null>(null);
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const [showMap, setShowMap] = useState(true);
 
   const isTooFar = deliveryResult !== null && deliveryResult.distanceKm > MAX_DELIVERY_KM;
   const isDistanceWarning =
@@ -71,72 +138,38 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
     });
   }, [mode, deliveryResult, userCoords, isConfirmed, isTooFar]);
 
-  const handleLocateMe = () => {
-    setIsLoadingLocation(true);
-    setLocationError(null);
+  const handlePinMove = async (lat: number, lng: number) => {
+    setPinCoords([lat, lng]);
+    setUserCoords({ lat, lon: lng });
     setIsConfirmed(false);
-    setShowMap(true);
+    setLocationError(null);
+    setIsLoadingDistance(true);
+    setDeliveryResult(null);
 
-    if (!navigator.geolocation) {
-      setLocationError("Geolocation is not supported by your browser.");
-      setIsLoadingLocation(false);
-      return;
+    const result = await getDrivingDistance(lat, lng);
+    if (result) {
+      setDeliveryResult(result);
+    } else {
+      setLocationError("Could not calculate route distance. Please try again.");
     }
-
-    const onSuccess = async (position: GeolocationPosition) => {
-      const { latitude, longitude } = position.coords;
-      setUserCoords({ lat: latitude, lon: longitude });
-
-      const result = await getDrivingDistance(latitude, longitude);
-      if (result) {
-        setDeliveryResult(result);
-      } else {
-        setLocationError("Could not calculate route. Please try again.");
-      }
-      setIsLoadingLocation(false);
-    };
-
-    const onError = (error: GeolocationPositionError) => {
-      console.error("Geolocation error:", error.code, error.message);
-
-      if (error.code === 1) {
-        // PERMISSION_DENIED
-        setLocationError("Location access denied. Please allow location permission in your browser settings and try again.");
-        setIsLoadingLocation(false);
-      } else if (error.code === 3 || error.code === 2) {
-        // TIMEOUT or POSITION_UNAVAILABLE — retry with low accuracy (WiFi/cell)
-        navigator.geolocation.getCurrentPosition(
-          onSuccess,
-          () => {
-            setLocationError("Unable to detect your location. Please check your GPS/location settings and try again.");
-            setIsLoadingLocation(false);
-          },
-          { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
-        );
-      } else {
-        setLocationError("Unable to retrieve your location. Please try again.");
-        setIsLoadingLocation(false);
-      }
-    };
-
-    navigator.geolocation.getCurrentPosition(
-      onSuccess,
-      onError,
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-    );
+    setIsLoadingDistance(false);
   };
 
   const handleConfirmLocation = () => {
+    if (!userCoords || !deliveryResult || isTooFar) return;
     setIsConfirmed(true);
-    setShowMap(false);
   };
 
   const handleChangeLocation = () => {
     setIsConfirmed(false);
-    setShowMap(true);
-    setUserCoords(null);
     setDeliveryResult(null);
+    setUserCoords(null);
+    setPinCoords([BASE_LAT + 0.01, BASE_LON + 0.01]);
   };
+
+  const googleMapsLink = userCoords
+    ? `https://maps.google.com/?q=${userCoords.lat},${userCoords.lon}`
+    : null;
 
   return (
     <div className="rounded-2xl border border-[#E0E0E0] bg-white p-4 space-y-4 shadow-sm">
@@ -194,14 +227,17 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                 <span className="text-[#686B78]">Delivery Fee</span>
                 <span className="font-bold text-[#E23744]">₹{deliveryResult.feeRs}</span>
               </div>
-              <a
-                href={`https://maps.google.com/?q=${userCoords.lat},${userCoords.lon}`}
-                target="_blank"
-                rel="noreferrer"
-                className="block text-[10px] text-blue-500 hover:underline"
-              >
-                📍 View on Google Maps
-              </a>
+              {googleMapsLink && (
+                <a
+                  href={googleMapsLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-1 text-[10px] text-blue-500 hover:underline"
+                >
+                  <Navigation className="h-3 w-3" />
+                  View on Google Maps
+                </a>
+              )}
               <button
                 type="button"
                 onClick={handleChangeLocation}
@@ -212,29 +248,38 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
             </div>
           )}
 
-          {/* Locate + Map flow (shown when not confirmed yet) */}
+          {/* Map + pin flow */}
           {!isConfirmed && (
             <div className="space-y-3 rounded-xl bg-[#F8F8F8] p-3 border border-[#E8E8E8]">
-              {/* Locate button */}
-              {(!userCoords || !deliveryResult) && (
-                <button
-                  type="button"
-                  onClick={handleLocateMe}
-                  disabled={isLoadingLocation}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#282C3F] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#3D4152] active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+              {/* Instruction */}
+              <p className="text-xs text-[#686B78] text-center font-medium">
+                📍 Drag the pin or tap the map to set your delivery location
+              </p>
+
+              {/* Map */}
+              <div className="h-52 w-full rounded-xl overflow-hidden border border-[#E0E0E0] z-0 relative">
+                <MapContainer
+                  key={mapKey}
+                  center={pinCoords}
+                  zoom={13}
+                  scrollWheelZoom={false}
+                  style={{ height: "100%", width: "100%" }}
+                  attributionControl={false}
                 >
-                  {isLoadingLocation ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Locating…
-                    </>
-                  ) : (
-                    <>
-                      <MapPin className="h-4 w-4" />
-                      Use Current Location
-                    </>
-                  )}
-                </button>
+                  <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+                  {/* Restaurant marker */}
+                  <Marker position={[BASE_LAT, BASE_LON]} icon={createKitchenIcon()} />
+                  {/* Draggable user pin */}
+                  <DraggableMarker position={pinCoords} onDragEnd={handlePinMove} />
+                </MapContainer>
+              </div>
+
+              {/* Distance loading */}
+              {isLoadingDistance && (
+                <div className="flex items-center justify-center gap-2 text-xs text-[#686B78]">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Calculating distance…
+                </div>
               )}
 
               {/* Location error */}
@@ -249,18 +294,17 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                 <div className="rounded-xl border border-red-200 bg-red-50 p-3 flex gap-2">
                   <XCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-bold text-red-700">We don't deliver to your area</p>
+                    <p className="text-xs font-bold text-red-700">We don't deliver to this area</p>
                     <p className="text-[11px] text-red-600 mt-0.5">
-                      Your location is {deliveryResult.distanceKm} km away — we currently deliver within 35 km. Please choose Self Pickup.
+                      This location is {deliveryResult.distanceKm} km away — we deliver within {MAX_DELIVERY_KM} km. Try moving the pin closer or choose Self Pickup.
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Distance + Map preview (in range) */}
-              {userCoords && deliveryResult && !isTooFar && showMap && (
-                <div className="space-y-3">
-                  {/* Distance + fee */}
+              {/* Distance + fee preview (in range) */}
+              {userCoords && deliveryResult && !isTooFar && (
+                <div className="space-y-2">
                   <div className="flex justify-between items-center bg-white p-3 rounded-lg border border-[#E0E0E0]">
                     <div className="flex flex-col">
                       <span className="text-xs text-[#686B78]">Driving Distance</span>
@@ -272,7 +316,6 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                     </div>
                   </div>
 
-                  {/* Cold food warning (12–35 km) */}
                   {isDistanceWarning && (
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 flex gap-2">
                       <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
@@ -281,51 +324,17 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                       </p>
                     </div>
                   )}
-
-                  {/* Map */}
-                  <div className="h-32 w-full rounded-lg overflow-hidden border border-[#E0E0E0] z-0">
-                    <MapContainer
-                      key={mapKey}
-                      center={[userCoords.lat, userCoords.lon]}
-                      zoom={13}
-                      scrollWheelZoom={false}
-                      style={{ height: "100%", width: "100%" }}
-                      attributionControl={false}
-                    >
-                      <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
-                      <Marker position={[userCoords.lat, userCoords.lon]} icon={createCustomIcon("#3B82F6")} />
-                      <Marker position={[BASE_LAT, BASE_LON]} icon={createCustomIcon("#E23744")} />
-                    </MapContainer>
-                  </div>
-
-                  {/* Action buttons */}
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={handleLocateMe}
-                      className="flex-1 rounded-xl border border-[#E0E0E0] py-2.5 text-xs font-bold text-[#686B78] transition hover:border-[#282C3F] hover:text-[#282C3F]"
-                    >
-                      Re-detect
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleConfirmLocation}
-                      className="flex-1 rounded-xl bg-[#E23744] py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#c41e2e] active:scale-95"
-                    >
-                      ✓ Confirm Location
-                    </button>
-                  </div>
                 </div>
               )}
 
-              {/* Re-detect when too far */}
-              {userCoords && deliveryResult && isTooFar && (
+              {/* Confirm button */}
+              {userCoords && deliveryResult && !isTooFar && (
                 <button
                   type="button"
-                  onClick={handleLocateMe}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E0E0E0] py-2.5 text-xs font-bold text-[#686B78] transition hover:border-[#282C3F]"
+                  onClick={handleConfirmLocation}
+                  className="w-full rounded-xl bg-[#E23744] py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#c41e2e] active:scale-95"
                 >
-                  Try a different location
+                  ✓ Confirm This Location
                 </button>
               )}
             </div>
