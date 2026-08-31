@@ -4,7 +4,13 @@
 import { motion } from "framer-motion";
 import { Instagram, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useRef, useEffect } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 
 const instagramLinks = [
   "https://www.instagram.com/reel/DZlATm5TmBN/?igsi=MTJtYTYwd3I5MHo0bQ==",
@@ -124,16 +130,20 @@ export function SocialProofSection() {
                 className="relative flex-shrink-0 snap-center w-[300px] h-[520px] sm:w-[320px] sm:h-[540px] rounded-2xl overflow-hidden bg-white shadow-md border border-[#EEF4EF]"
               >
                 {/* Shimmer Placeholder */}
-                <div className="absolute inset-0 z-0 bg-[#F9F5ED]/50">
-                  <div className="h-full w-full bg-[linear-gradient(90deg,transparent_0%,rgba(0,0,0,0.03)_50%,transparent_100%)] bg-[length:200%_100%] animate-[shimmer_1.5s_infinite]" />
-                  {/* Decorative skeleton UI */}
-                  <div className="absolute top-4 left-4 flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-black/5" />
-                    <div className="space-y-2">
-                      <div className="h-2 w-24 rounded-full bg-black/5" />
-                      <div className="h-2 w-16 rounded-full bg-black/5" />
-                    </div>
-                  </div>
+                <div className="absolute inset-0 z-0">
+                  <Card className="h-full w-full border-none shadow-none rounded-none bg-white">
+                    <CardHeader>
+                      <Skeleton className="h-4 w-4/5" />
+                      <Skeleton className="h-4 w-2/3" />
+                    </CardHeader>
+                    <CardContent>
+                      <Skeleton className="h-[280px] w-full rounded" />
+                    </CardContent>
+                    <CardFooter className="gap-2">
+                      <Skeleton className="h-8 w-20" />
+                      <Skeleton className="h-8 w-20" />
+                    </CardFooter>
+                  </Card>
                 </div>
 
                 {/* Actual iframe */}
