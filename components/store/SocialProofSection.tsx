@@ -7,12 +7,18 @@ import Link from "next/link";
 import { useRef, useEffect } from "react";
 
 const instagramLinks = [
-  "https://www.instagram.com/reel/DBjY6R3vA1X/", // 1. Replace with your actual reel link
-  "https://www.instagram.com/reel/DCe0XMyS7qC/", // 2. Replace with your actual reel link
-  "https://www.instagram.com/reel/DCb-e-3SWtV/", // 3. Replace with your actual reel link
-  "https://www.instagram.com/reel/DCRx2O7yp6Z/", // 4. Replace with your actual reel link
-  "https://www.instagram.com/reel/DCMsJ6lSooG/", // 5. Replace with your actual reel link
-  "https://www.instagram.com/reel/DCErFqASo60/", // 6. Replace with your actual reel link
+  "https://www.instagram.com/reel/DZlATm5TmBN/?igsi=MTJtYTYwd3I5MHo0bQ==",
+  "https://www.instagram.com/reel/DZnqm2oPhkv/?igsi=ZnFnYmo1bDV6NW1p",
+  "https://www.instagram.com/reel/DZfvfJVvolR/?igsi=NmM3Z3IxcGd0eTF2",
+  "https://www.instagram.com/reel/DbnWoG5vOAx/?igsi=MXVndmRyNGMzc2N1aA==",
+  "https://www.instagram.com/reel/DbY3mDVJj-U/?igsi=OXVtajdpZGpubnB1",
+  "https://www.instagram.com/reel/Da6I7hizahk/?igsi=ZWozY3M5ZG15MjF1",
+  "https://www.instagram.com/reel/DZSn6PqSp2C/?igsi=MzMxMGFiYmowYmU1",
+  "https://www.instagram.com/reel/DZaetWAMNeT/?igsi=ZjJzZHB5a2t6Nnc1",
+  "https://www.instagram.com/reel/DZdDWh7uTql/?igsi=MWZzNjZzZjZwazVibw==",
+  "https://www.instagram.com/reel/DaQrnEUvnnd/?igsi=MXQ3dWhhaTYyOHho",
+  "https://www.instagram.com/reel/DaTP55YhYc3/?igsi=ZGl4dGo3ZDQ4NWh3",
+  "https://www.instagram.com/reel/DagX2TtP9nz/?igsi=YjB0ZGV2ZGxtNHE=",
 ];
 
 function getEmbedUrl(link: string) {
@@ -23,11 +29,9 @@ function getEmbedUrl(link: string) {
 export function SocialProofSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // We render 3 copies to create a seamless infinite scroll loop
   const extendedReels = [...instagramLinks, ...instagramLinks, ...instagramLinks];
 
   useEffect(() => {
-    // Start at the middle set so the user can scroll both left and right infinitely
     if (scrollRef.current) {
       const el = scrollRef.current;
       el.scrollLeft = el.scrollWidth / 3;
@@ -56,7 +60,7 @@ export function SocialProofSection() {
     const el = scrollRef.current;
     if (!el) return;
     const cardWidth = el.querySelector("div")?.offsetWidth ?? 320;
-    const distance = cardWidth * 2 + 24; 
+    const distance = cardWidth * 2 + 24;
     el.scrollBy({ left: direction === "left" ? -distance : distance, behavior: "smooth" });
   };
 
