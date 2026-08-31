@@ -13,3 +13,6 @@ export const SHOW_NON_VEG_PICKLES = true;
 
 /** Hair Oils launch flag — keep false until inventory is confirmed */
 export const SHOW_HAIR_OILS = false;
+
+/** Shop by Reels section (Instagram embeds) — set true when ready to re-enable */
+export const SHOW_REELS = false;

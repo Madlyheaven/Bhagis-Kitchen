@@ -13,6 +13,7 @@ import { FoodBestsellersSection } from "./FoodBestsellersSection";
 import { FoodTestimonials } from "./FoodTestimonials";
 import { FoodFaqSection } from "./FoodFaqSection";
 import { ReelsSkeleton } from "@/components/store/ReelsSkeleton";
+import { SHOW_REELS } from "@/lib/feature-flags";
 
 // Lazy-load the heavy Reels section — deferred until after initial food zone paint
 const FoodSocialProofSection = dynamic(
@@ -44,7 +45,7 @@ export function FoodZone() {
       <FoodHeroBanner onCategoryClick={handleCategoryClick} />
       <FoodCategoryCircles />
       <FoodBestsellersSection />
-      <FoodSocialProofSection />
+      {SHOW_REELS && <FoodSocialProofSection />}
       <FoodTestimonials />
       <FoodFaqSection />
 

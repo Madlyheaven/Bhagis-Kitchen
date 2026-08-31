@@ -12,6 +12,7 @@ import { Testimonials } from "../components/store/Testimonials";
 import { FaqSection } from "../components/store/FaqSection";
 import { PillarsSection } from "../components/store/PillarsSection";
 import { ReelsSkeleton } from "../components/store/ReelsSkeleton";
+import { SHOW_REELS } from "@/lib/feature-flags";
 
 // Lazy-load the heavy Reels section — deferred until after initial paint
 const SocialProofSection = dynamic(
@@ -46,7 +47,7 @@ export default function HomePage() {
             <PerksBar />
             <CategoryCircles />
             <BestsellersSection />
-            <SocialProofSection />
+            {SHOW_REELS && <SocialProofSection />}
             <Testimonials />
             <FaqSection />
             <PillarsSection />
