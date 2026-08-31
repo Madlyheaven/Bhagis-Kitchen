@@ -83,25 +83,46 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-        setUserCoords({ lat: latitude, lon: longitude });
+    const onSuccess = async (position: GeolocationPosition) => {
+      const { latitude, longitude } = position.coords;
+      setUserCoords({ lat: latitude, lon: longitude });
 
-        const result = await getDrivingDistance(latitude, longitude);
-        if (result) {
-          setDeliveryResult(result);
-        } else {
-          setLocationError("Could not calculate route. Please try again.");
-        }
+      const result = await getDrivingDistance(latitude, longitude);
+      if (result) {
+        setDeliveryResult(result);
+      } else {
+        setLocationError("Could not calculate route. Please try again.");
+      }
+      setIsLoadingLocation(false);
+    };
+
+    const onError = (error: GeolocationPositionError) => {
+      console.error("Geolocation error:", error.code, error.message);
+
+      if (error.code === 1) {
+        // PERMISSION_DENIED
+        setLocationError("Location access denied. Please allow location permission in your browser settings and try again.");
         setIsLoadingLocation(false);
-      },
-      (error) => {
-        console.error(error);
-        setLocationError("Unable to retrieve your location. Please allow location access.");
+      } else if (error.code === 3 || error.code === 2) {
+        // TIMEOUT or POSITION_UNAVAILABLE — retry with low accuracy (WiFi/cell)
+        navigator.geolocation.getCurrentPosition(
+          onSuccess,
+          () => {
+            setLocationError("Unable to detect your location. Please check your GPS/location settings and try again.");
+            setIsLoadingLocation(false);
+          },
+          { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+        );
+      } else {
+        setLocationError("Unable to retrieve your location. Please try again.");
         setIsLoadingLocation(false);
-      },
-      { enableHighAccuracy: true }
+      }
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      onSuccess,
+      onError,
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
   };
 
