@@ -2,7 +2,7 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  --color-background: #FFFDF7;
+  --color-background: #F9F5ED;
   --color-foreground: #1A2614;
 }
 

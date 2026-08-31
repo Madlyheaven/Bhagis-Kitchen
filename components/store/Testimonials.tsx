@@ -132,7 +132,7 @@ export function Testimonials() {
   const thirdColumn = allTestimonials.slice(Math.ceil((2 * allTestimonials.length) / 3));
 
   return (
-    <section className="relative overflow-hidden bg-[#FFFDF7] pt-10 pb-0">
+    <section className="relative overflow-hidden bg-[#F9F5ED] pt-10 pb-0">
       <div className="site-container relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -195,7 +195,7 @@ export function Testimonials() {
                 value={newStory.text}
                 onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
                 placeholder="What did you love about Bhagi's Kitchen?"
-                className="h-32 w-full rounded-2xl border border-[#EEF4EF] bg-[#FFFDF7] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10 resize-none"
+                className="h-32 w-full rounded-2xl border border-[#EEF4EF] bg-[#F9F5ED] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10 resize-none"
               />
             </div>
 
@@ -208,7 +208,7 @@ export function Testimonials() {
                   value={newStory.name}
                   onChange={(e) => setNewStory({ ...newStory, name: e.target.value })}
                   placeholder="Your Name"
-                  className="w-full rounded-full border border-[#EEF4EF] bg-[#FFFDF7] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                  className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                 />
               </div>
               <div>
@@ -219,7 +219,7 @@ export function Testimonials() {
                   value={newStory.location}
                   onChange={(e) => setNewStory({ ...newStory, location: e.target.value })}
                   placeholder="e.g. Hyderabad"
-                  className="w-full rounded-full border border-[#EEF4EF] bg-[#FFFDF7] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                  className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                 />
               </div>
             </div>

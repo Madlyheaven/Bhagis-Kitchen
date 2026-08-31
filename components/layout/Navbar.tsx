@@ -130,7 +130,7 @@ export function Navbar() {
     logoBg: "from-[#1B4332] to-[#40916C]",
     logoText: "text-[#1B4332]",
     logoSub: "text-[#7A9580]",
-    menuBtn: "border-[#D4E8DA] bg-[#FFFDF7] text-[#1B4332]",
+    menuBtn: "border-[#D4E8DA] bg-[#F9F5ED] text-[#1B4332]",
     navText: "text-[#1A2614]",
     navHover: "hover:bg-[#D8F3DC] hover:text-[#1B4332]",
     navActive: "bg-[#D8F3DC] text-[#1B4332]",
@@ -146,7 +146,7 @@ export function Navbar() {
     // mobile drawer
     drawerBg: "bg-white",
     drawerBorder: "border-[#EEF4EF]",
-    drawerItemBg: "border-[#E6EFE8] bg-[#FFFDF7]",
+    drawerItemBg: "border-[#E6EFE8] bg-[#F9F5ED]",
     drawerItemText: "text-[#1A2614]",
     drawerItemHover: "hover:border-[#74C69D] hover:text-[#1B4332]",
     drawerSubText: "text-[#35533B]",

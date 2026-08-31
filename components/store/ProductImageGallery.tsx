@@ -29,7 +29,7 @@ export function ProductImageGallery({
     <div className="space-y-4">
       {/* Main Product Image 4:5 aspect ratio */}
       {images.length === 0 ? (
-        <div className="overflow-hidden rounded-[30px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] via-[#FFFDF7] to-[#D8F3DC] p-8 shadow-[0_18px_45px_rgba(27,67,50,0.08)]">
+        <div className="overflow-hidden rounded-[30px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] via-[#F9F5ED] to-[#D8F3DC] p-8 shadow-[0_18px_45px_rgba(27,67,50,0.08)]">
           <div className="flex aspect-[4/5] flex-col items-center justify-center rounded-[24px] border border-dashed border-[#9CC9AE] bg-white/70 text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#40916C]">
               {category}

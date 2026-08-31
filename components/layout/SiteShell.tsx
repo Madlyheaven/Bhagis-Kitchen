@@ -22,9 +22,10 @@ function ShellInner({ children }: Props) {
 
   return (
     <div
-      className={`flex min-h-screen flex-col text-[#1A2614] transition-colors duration-300 ${
-        isRedZone ? "bg-[#F8F8F8]" : "bg-[#FFFDF7]"
-      }`}
+      className={cn(
+        "flex min-h-screen flex-col text-[#1A2614] transition-colors duration-500",
+        isRedZone ? "bg-[#F8F8F8]" : "bg-[#F9F5ED]"
+      )}
     >
       <AnnouncementBar />
       <Navbar />

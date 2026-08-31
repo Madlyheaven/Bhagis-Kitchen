@@ -13,7 +13,7 @@ const categories = allCategories.filter((c) => c.flag);
 
 export function CategoryCircles() {
   return (
-    <section className="bg-[#FFFDF7] py-12">
+    <section className="bg-[#F9F5ED] py-12">
       <div className="site-container">
         <header className="mb-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#40916C]">
