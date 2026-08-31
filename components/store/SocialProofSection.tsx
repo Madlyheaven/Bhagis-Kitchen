@@ -6,28 +6,25 @@ import { Instagram, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRef, useEffect } from "react";
 
-// ── Placeholder data until Instagram Graph API is connected ──
-// Each item will eventually have: { id, mediaUrl, thumbnailUrl, permalink, caption }
-// Expected structure: { id, label, videoUrl }
-const R2_DOMAIN = "https://media.bhagiskitchen.in/reels";
-
-const placeholderReels = [
-  { id: "1", label: "Gongura Pickle", videoUrl: `${R2_DOMAIN}/gongura-pickle.mp4` },
-  { id: "2", label: "Nellore Pappudi", videoUrl: `${R2_DOMAIN}/nellore-pappudi.mp4` },
-  { id: "3", label: "De Tan Soap", videoUrl: `${R2_DOMAIN}/detan-soap.mp4` },
-  { id: "4", label: "Nannari Sharbath", videoUrl: `${R2_DOMAIN}/nannari-sharbath.mp4` },
-  { id: "5", label: "Skin Glow Oil", videoUrl: `${R2_DOMAIN}/skin-glow-oil.mp4` },
-  { id: "6", label: "Kunafa Chocolate", videoUrl: `${R2_DOMAIN}/kunafa-chocolate.mp4` },
-  { id: "7", label: "Dry Fruit Laddu", videoUrl: `${R2_DOMAIN}/dry-fruit-laddu.mp4` },
-  { id: "8", label: "Hair Oil Special", videoUrl: `${R2_DOMAIN}/hair-oil-special.mp4` },
-  { id: "9", label: "Summer Essentials", videoUrl: `${R2_DOMAIN}/summer-essentials.mp4` },
+const instagramLinks = [
+  "https://www.instagram.com/reel/DBjY6R3vA1X/", // 1. Replace with your actual reel link
+  "https://www.instagram.com/reel/DCe0XMyS7qC/", // 2. Replace with your actual reel link
+  "https://www.instagram.com/reel/DCb-e-3SWtV/", // 3. Replace with your actual reel link
+  "https://www.instagram.com/reel/DCRx2O7yp6Z/", // 4. Replace with your actual reel link
+  "https://www.instagram.com/reel/DCMsJ6lSooG/", // 5. Replace with your actual reel link
+  "https://www.instagram.com/reel/DCErFqASo60/", // 6. Replace with your actual reel link
 ];
+
+function getEmbedUrl(link: string) {
+  const cleanLink = link.split('?')[0].replace(/\/$/, "");
+  return `${cleanLink}/embed`;
+}
 
 export function SocialProofSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // We render 3 copies to create a seamless infinite scroll loop
-  const extendedReels = [...placeholderReels, ...placeholderReels, ...placeholderReels];
+  const extendedReels = [...instagramLinks, ...instagramLinks, ...instagramLinks];
 
   useEffect(() => {
     // Start at the middle set so the user can scroll both left and right infinitely
@@ -58,7 +55,7 @@ export function SocialProofSection() {
   const scroll = (direction: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    const cardWidth = el.querySelector("div")?.offsetWidth ?? 200;
+    const cardWidth = el.querySelector("div")?.offsetWidth ?? 320;
     const distance = cardWidth * 2 + 24; 
     el.scrollBy({ left: direction === "left" ? -distance : distance, behavior: "smooth" });
   };
@@ -81,7 +78,7 @@ export function SocialProofSection() {
             Shop by <span className="italic text-[#40916C]">Reels</span> 🎬
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#7A9580]">
-            Watch how we craft each product with love. Tap any reel to see the full story on Instagram.
+            Watch how we craft each product with love.
           </p>
         </div>
 
@@ -111,56 +108,24 @@ export function SocialProofSection() {
           <div
             ref={scrollRef}
             onScroll={handleScroll}
-            className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-4 sm:gap-4"
+            className="scrollbar-hide flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-4"
           >
-            {extendedReels.map((reel, idx) => (
+            {extendedReels.map((link, idx) => (
               <motion.div
-                key={`${idx}-${reel.id}`}
+                key={`${idx}`}
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ delay: (idx % 9) * 0.04, duration: 0.35 }}
                 viewport={{ once: true }}
-                className="group relative aspect-[9/16] w-[calc(50%-6px)] flex-shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl shadow-md transition-shadow hover:shadow-xl sm:w-[calc(50%-8px)] md:w-[calc(25%-12px)] lg:w-[calc(20%-13px)]"
+                className="flex-shrink-0 snap-center w-[300px] h-[520px] sm:w-[320px] sm:h-[540px] rounded-2xl overflow-hidden bg-white shadow-md border border-[#EEF4EF]"
               >
-                {reel.videoUrl ? (
-                  <video
-                    src={reel.videoUrl}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-[#E8F3EC]" /> 
-                )}
-
-                {/* Shimmer overlay for premium feel */}
-                <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.15)_50%,transparent_75%)] bg-[length:200%_100%] transition-all duration-700 group-hover:animate-[shimmer_1.5s_infinite]" />
-
-                {/* Dark gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-
-                {/* Play button */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/25 backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-white/35">
-                    <Play className="ml-0.5 h-5 w-5 fill-white text-white" />
-                  </div>
-                </div>
-
-                {/* Instagram icon badge */}
-                <div className="absolute right-3 top-3">
-                  <Instagram className="h-4 w-4 text-white/60" />
-                </div>
-
-                {/* Label */}
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="text-[11px] font-bold text-white/90">{reel.label}</p>
-                  <p className="mt-0.5 text-[9px] font-medium text-white/50">@bhagis__kitchen</p>
-                </div>
-
-                {/* Hover border glow */}
-                <div className="absolute inset-0 rounded-2xl border-2 border-white/0 transition-all duration-300 group-hover:border-white/20" />
+                <iframe
+                  src={getEmbedUrl(link)}
+                  className="w-full h-full border-none"
+                  scrolling="no"
+                  allowTransparency={true}
+                  allow="encrypted-media"
+                />
               </motion.div>
             ))}
           </div>
