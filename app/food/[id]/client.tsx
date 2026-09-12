@@ -216,25 +216,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
         </div>
       </div>
 
-      {/* Floating cart bar */}
-      {totalCount > 0 && (
-        <div className="fixed bottom-6 left-1/2 z-30 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2">
-          <button
-            onClick={() => setIsCartOpen(true)}
-            className="flex w-full items-center justify-between rounded-2xl bg-gradient-to-r from-[#E23744] to-[#FF6B35] px-5 py-4 shadow-[0_8px_30px_rgba(226,55,68,0.45)] transition hover:brightness-105 active:scale-[0.98]"
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-sm font-bold text-white">
-                {totalCount}
-              </span>
-              <span className="text-sm font-bold text-white">
-                {totalCount} item{totalCount !== 1 ? "s" : ""} added
-              </span>
-            </div>
-            <span className="text-sm font-bold text-white">₹ {totalPrice} ▲</span>
-          </button>
-        </div>
-      )}
 
       {/* Cart sheet */}
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
