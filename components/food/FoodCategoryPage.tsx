@@ -242,40 +242,6 @@ function CategoryHero({ category }: { category: DishCategory }) {
   );
 }
 
-// ─── Floating cart bar ────────────────────────────────────────────────────────
-function FloatingCartBar({ onOpenCart }: { onOpenCart: () => void }) {
-  const { totalCount, totalPrice } = useFoodCart();
-
-  return (
-    <AnimatePresence>
-      {totalCount > 0 && (
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          className="fixed bottom-6 left-1/2 z-30 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2"
-        >
-          <button
-            onClick={onOpenCart}
-            className="flex w-full items-center justify-between rounded-2xl bg-gradient-to-r from-[#E23744] to-[#FF6B35] px-5 py-4 shadow-[0_8px_30px_rgba(226,55,68,0.45)] transition hover:brightness-105 active:scale-[0.98]"
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-sm font-bold text-white">
-                {totalCount}
-              </span>
-              <span className="text-sm font-bold text-white">
-                {totalCount} item{totalCount !== 1 ? "s" : ""} in cart
-              </span>
-            </div>
-            <span className="text-sm font-bold text-white">₹{totalPrice} ▲</span>
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
 // ─── Main FoodCategoryPage ────────────────────────────────────────────────────
 
 export function FoodCategoryPage({ category }: { category: DishCategory }) {
@@ -350,8 +316,6 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
         </div>
       </div>
 
-      {/* ── Floating cart bar ── */}
-      <FloatingCartBar onOpenCart={() => setIsCartOpen(true)} />
 
       {/* ── Cart sheet ── */}
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />

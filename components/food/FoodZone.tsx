@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { type DishCategory, categoryToSlug } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { CartSheet } from "./CartSheet";
-import { FloatingCartBar } from "./FloatingCartBar";
 import { FoodHeroBanner } from "./FoodHeroBanner";
 import { FoodCategoryCircles } from "./FoodCategoryCircles";
 import { FoodBestsellersSection } from "./FoodBestsellersSection";
@@ -50,7 +49,6 @@ export function FoodZone() {
       <FoodFaqSection />
 
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      <FloatingCartBar />
     </div>
   );
 }
