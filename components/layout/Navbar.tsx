@@ -31,7 +31,7 @@ const ALL_CATEGORY_ITEMS = [
 const storeNavLinks = [
   { label: "Chocolates", href: "/products?q=Chocolates" },
   ...(SHOW_NON_VEG_PICKLES ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }] : []),
-  { label: "Kids Special", href: "/products?q=Kids%20Special" },
+  { label: "Kids Special", href: "/products?q=kids" },
   { label: "All Products", href: "/products" },
   {
     label: "Shop by Category",
