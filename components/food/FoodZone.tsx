@@ -12,6 +12,7 @@ import { FoodBestsellersSection } from "./FoodBestsellersSection";
 import { FoodTestimonials } from "./FoodTestimonials";
 import { FoodFaqSection } from "./FoodFaqSection";
 import { ReelsSkeleton } from "@/components/store/ReelsSkeleton";
+import { AboutMeSection } from "@/components/store/AboutMeSection";
 import { SHOW_REELS } from "@/lib/feature-flags";
 
 // Lazy-load the heavy Reels section — deferred until after initial food zone paint
@@ -47,6 +48,7 @@ export function FoodZone() {
       {SHOW_REELS && <FoodSocialProofSection />}
       <FoodTestimonials />
       <FoodFaqSection />
+      <AboutMeSection />
 
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </div>
