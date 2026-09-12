@@ -38,6 +38,12 @@ export interface Dish {
   variants?: PulayVariant[] | ComboVariant[];
   /** Special note e.g. "1 Piece / 2 Piece" */
   sizeNote?: string;
+  /** Total serving quantity the customer receives e.g. "500 ml", "400 gms" */
+  servingQty?: string;
+  /** Raw meat / main ingredient quantity used e.g. "350 gms chicken" */
+  rawMeatQty?: string;
+  /** Price per KG for reference e.g. 649 */
+  pricePerKg?: number;
 }
 
 export const foodMenu: Dish[] = [
@@ -47,6 +53,9 @@ export const foodMenu: Dish[] = [
     name: "Ghee Roast Chicken Fry",
     category: "Starters & Fry Items",
     price: 299,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Tender chicken pieces slow-roasted in rich ghee with aromatic spices and curry leaves. A chef's signature creation.",
     dietType: "non-veg",
@@ -59,6 +68,9 @@ export const foodMenu: Dish[] = [
     name: "Karivepaku Chicken Fry",
     category: "Starters & Fry Items",
     price: 299,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Crispy fried chicken tossed with fresh curry leaves, green chillies, and Andhra spices. A must-try classic.",
     dietType: "non-veg",
@@ -71,6 +83,9 @@ export const foodMenu: Dish[] = [
     name: "Kaju Chicken Fry",
     category: "Starters & Fry Items",
     price: 329,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Premium chicken fried with whole cashews (kaju), butter, and signature spices. Rich, crunchy, and indulgent.",
     dietType: "non-veg",
@@ -83,6 +98,9 @@ export const foodMenu: Dish[] = [
     name: "Prawns Fry",
     category: "Starters & Fry Items",
     price: 349,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Juicy prawns marinated in Andhra-style red chilli paste and pan-fried to golden perfection. Simply irresistible.",
     dietType: "non-veg",
@@ -94,6 +112,9 @@ export const foodMenu: Dish[] = [
     name: "Ghee Roast Prawns Fry",
     category: "Starters & Fry Items",
     price: 379,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Plump prawns slow-roasted in ghee with aromatic whole spices and fresh herbs. A chef's special coastal delicacy.",
     dietType: "non-veg",
@@ -106,6 +127,9 @@ export const foodMenu: Dish[] = [
     name: "Kaju Prawns Fry",
     category: "Starters & Fry Items",
     price: 419,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Premium prawns fried with crunchy cashews in a rich buttery spice blend. The ultimate coastal indulgence.",
     dietType: "non-veg",
@@ -118,6 +142,9 @@ export const foodMenu: Dish[] = [
     name: "Mutton Fry",
     category: "Starters & Fry Items",
     price: 449,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Succulent mutton pieces tossed in Andhra-style dry spices with curry leaves and fresh coriander.",
     dietType: "non-veg",
@@ -129,6 +156,9 @@ export const foodMenu: Dish[] = [
     name: "Fluffy Omelette",
     category: "Starters & Fry Items",
     price: 99,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Light and airy egg omelette with onions, green chillies, and fresh coriander. A simple and satisfying starter.",
     dietType: "non-veg",
@@ -140,6 +170,9 @@ export const foodMenu: Dish[] = [
     name: "Egg Bhurji",
     category: "Starters & Fry Items",
     price: 129,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Street-style scrambled eggs with onions, green chillies, tomatoes, and fresh coriander. Quick and comforting.",
     dietType: "non-veg",
@@ -147,12 +180,15 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#C8A200] to-[#6B5600]",
   },
 
-
+  // ─── Pulavs ──────────────────────────────────────────────────────────────
   {
     id: "special-chicken-pulav",
     name: "Special Chicken Pulav – Boneless",
     category: "Pulavs",
     price: 269,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Fragrant basmati rice cooked with tender boneless chicken, whole spices, and caramelised onions.",
     dietType: "non-veg",
@@ -170,6 +206,9 @@ export const foodMenu: Dish[] = [
     name: "Chicken Fry Piece Pulav",
     category: "Pulavs",
     price: 289,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Classic Andhra-style pulav with crispy fried chicken pieces nestled in aromatic basmati rice.",
     dietType: "non-veg",
@@ -186,6 +225,9 @@ export const foodMenu: Dish[] = [
     name: "Kaju Prawns Pulav",
     category: "Pulavs",
     price: 359,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Premium pulav with plump prawns and crunchy cashews slow-cooked in a rich spice blend with basmati rice.",
     dietType: "non-veg",
@@ -203,6 +245,9 @@ export const foodMenu: Dish[] = [
     name: "Prawns Pulav",
     category: "Pulavs",
     price: 319,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Plump prawns tossed with basmati rice in a coastal-style spice base with curry leaves.",
     dietType: "non-veg",
@@ -219,6 +264,9 @@ export const foodMenu: Dish[] = [
     name: "Special Prawn Pulav",
     category: "Pulavs",
     price: 329,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Our signature prawn pulav made with a secret spice blend. The one everyone can't stop talking about!",
     dietType: "non-veg",
@@ -236,6 +284,9 @@ export const foodMenu: Dish[] = [
     name: "Kaju Chicken Pulav",
     category: "Pulavs",
     price: 299,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Premium chicken pulav with whole cashews, saffron, and aromatic basmati rice. Rich and indulgent.",
     dietType: "non-veg",
@@ -253,6 +304,9 @@ export const foodMenu: Dish[] = [
     name: "Mutton Pulav",
     category: "Pulavs",
     price: 369,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Tender mutton pieces cooked low and slow with basmati rice, whole spices, and crispy fried onions.",
     dietType: "non-veg",
@@ -270,6 +324,9 @@ export const foodMenu: Dish[] = [
     name: "Mutton Fry Piece Pulav",
     category: "Pulavs",
     price: 399,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Crispy fried mutton pieces served atop fragrant basmati rice. Bold flavours in every bite.",
     dietType: "non-veg",
@@ -286,6 +343,9 @@ export const foodMenu: Dish[] = [
     name: "Bagara Rice",
     category: "Pulavs",
     price: 119,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Fragrant Hyderabadi-style bagara rice tempered with whole spices, fried onions, and fresh herbs.",
     dietType: "veg",
@@ -302,6 +362,9 @@ export const foodMenu: Dish[] = [
     name: "Chicken Joint Pulav",
     category: "Pulavs",
     price: 299,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Classic pulav with full chicken joints slow-cooked in aromatic basmati rice and Andhra spices.",
     dietType: "non-veg",
@@ -320,6 +383,9 @@ export const foodMenu: Dish[] = [
     name: "Chicken Curry",
     category: "Curries & Gravies",
     price: 259,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Home-style Andhra chicken curry with a rich, spicy gravy made from freshly ground masala and sun-ripened tomatoes.",
     dietType: "non-veg",
@@ -332,6 +398,9 @@ export const foodMenu: Dish[] = [
     name: "Green Chicken",
     category: "Curries & Gravies",
     price: 279,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Succulent chicken cooked in a vibrant green herb gravy with mint, coriander, and green chillies.",
     dietType: "non-veg",
@@ -344,6 +413,9 @@ export const foodMenu: Dish[] = [
     name: "Gongura Chicken Curry",
     category: "Curries & Gravies",
     price: 289,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Tangy gongura (sorrel) leaves cooked with tender chicken in a robust Andhra-style masala.",
     dietType: "non-veg",
@@ -355,6 +427,9 @@ export const foodMenu: Dish[] = [
     name: "Guntur Chicken Curry",
     category: "Curries & Gravies",
     price: 269,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Fiery Guntur-style chicken curry with the famous Guntur red chilli. For heat lovers only!",
     dietType: "non-veg",
@@ -367,6 +442,9 @@ export const foodMenu: Dish[] = [
     name: "Egg Curry",
     category: "Curries & Gravies",
     price: 169,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Boiled eggs (3 pcs) simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
     dietType: "non-veg",
@@ -378,6 +456,9 @@ export const foodMenu: Dish[] = [
     name: "Curd Rice",
     category: "Curries & Gravies",
     price: 129,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Creamy curd mixed with soft rice, tempered with mustard seeds, curry leaves, and fresh pomegranate.",
     dietType: "veg",
@@ -389,6 +470,9 @@ export const foodMenu: Dish[] = [
     name: "Mutton Curry",
     category: "Curries & Gravies",
     price: 429,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Fall-off-the-bone mutton slow-cooked in a deep, spiced Andhra-style gravy. Perfect with rice or pulav.",
     dietType: "non-veg",
@@ -403,6 +487,9 @@ export const foodMenu: Dish[] = [
     name: "Bagara Rice + Chicken Curry",
     category: "Combos",
     price: 349,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "The perfect combo — fragrant Bagara Rice paired with our rich Chicken Curry. Serves 2.",
     dietType: "non-veg",
@@ -419,6 +506,9 @@ export const foodMenu: Dish[] = [
     name: "Bagara Rice + Mutton Curry",
     category: "Combos",
     price: 549,
+    servingQty: "",
+    rawMeatQty: "",
+    pricePerKg: 0,
     description:
       "Indulge in the ultimate combo — fragrant Bagara Rice with our slow-cooked Mutton Curry. Serves 2.",
     dietType: "non-veg",
