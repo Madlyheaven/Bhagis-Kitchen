@@ -58,7 +58,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   const handleAddToCart = () => {
     const customId = [dish.id, currentVariant?.label, customization].filter(Boolean).join("--");
     addItem({ id: customId, dish, variantLabel: currentVariant?.label, customization, itemPrice: unitPrice });
-    setIsCartOpen(true);
   };
 
   // Remove one from the first matching cart entry for this dish
