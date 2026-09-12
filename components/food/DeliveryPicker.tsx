@@ -71,20 +71,6 @@ const DraggableMarker = dynamic(
   { ssr: false }
 );
 
-const createKitchenIcon = () => {
-  if (typeof window === "undefined") return undefined;
-  const L = require("leaflet");
-  return L.divIcon({
-    className: "",
-    html: `<div style="
-      background:#1B4332;width:14px;height:14px;
-      border-radius:50%;border:3px solid white;
-      box-shadow:0 2px 6px rgba(0,0,0,0.4);
-    "></div>`,
-    iconSize: [14, 14],
-    iconAnchor: [7, 7],
-  });
-};
 
 export type DeliveryMode = "pickup" | "delivery";
 
@@ -267,8 +253,6 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                   attributionControl={false}
                 >
                   <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
-                  {/* Restaurant marker */}
-                  <Marker position={[BASE_LAT, BASE_LON]} icon={createKitchenIcon()} />
                   {/* Draggable user pin */}
                   <DraggableMarker position={pinCoords} onDragEnd={handlePinMove} />
                 </MapContainer>
