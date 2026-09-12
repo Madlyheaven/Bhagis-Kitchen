@@ -47,7 +47,31 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-sm text-[#7A9580]">
-              <div className="text-5xl font-black text-[#1B4332]">Cart</div>
+              {/* Empty cart illustration */}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 120 120"
+                className="w-28 h-28 opacity-80"
+                fill="none"
+              >
+                {/* Cart body */}
+                <rect x="28" y="52" width="64" height="38" rx="8" fill="#D8F3DC" stroke="#1B4332" strokeWidth="3"/>
+                {/* Cart front face detail */}
+                <rect x="34" y="60" width="52" height="22" rx="4" fill="#B7E4C7"/>
+                {/* Handle */}
+                <path d="M14 28h8l12 36h52l8-28H36" stroke="#1B4332" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                {/* Wheels */}
+                <circle cx="46" cy="96" r="6" fill="#1B4332"/>
+                <circle cx="46" cy="96" r="3" fill="#D8F3DC"/>
+                <circle cx="74" cy="96" r="6" fill="#1B4332"/>
+                <circle cx="74" cy="96" r="3" fill="#D8F3DC"/>
+                {/* Empty dashes inside cart */}
+                <line x1="44" y1="68" x2="56" y2="68" stroke="#40916C" strokeWidth="2.5" strokeLinecap="round"/>
+                <line x1="44" y1="74" x2="64" y2="74" stroke="#40916C" strokeWidth="2.5" strokeLinecap="round"/>
+                {/* Sad face dot */}
+                <circle cx="60" cy="38" r="3" fill="#40916C" opacity="0.5"/>
+              </svg>
+              <div className="text-4xl font-black text-[#1B4332]">Cart</div>
               <p>Your cart is empty</p>
               <Link
                 href="/products"

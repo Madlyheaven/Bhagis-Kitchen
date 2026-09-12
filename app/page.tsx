@@ -9,6 +9,7 @@ import { PerksBar } from "../components/store/PerksBar";
 import { CategoryCircles } from "../components/store/CategoryCircles";
 import { BestsellersSection } from "../components/store/BestsellersSection";
 import { Testimonials } from "../components/store/Testimonials";
+import { AboutMeSection } from "../components/store/AboutMeSection";
 import { FaqSection } from "../components/store/FaqSection";
 import { PillarsSection } from "../components/store/PillarsSection";
 import { ReelsSkeleton } from "../components/store/ReelsSkeleton";
@@ -49,6 +50,7 @@ export default function HomePage() {
             <BestsellersSection />
             {SHOW_REELS && <SocialProofSection />}
             <Testimonials />
+            <AboutMeSection />
             <FaqSection />
             <PillarsSection />
           </div>
