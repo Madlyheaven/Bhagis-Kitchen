@@ -478,8 +478,7 @@ function StoryCard({
 const styles: Record<string, React.CSSProperties> = {
   // Login
   loginRoot: {
-    minHeight: "100vh",
-    background: "#0F172A",
+    flex: 1,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -568,8 +567,7 @@ const styles: Record<string, React.CSSProperties> = {
   // Dashboard
   dashRoot: {
     display: "flex",
-    minHeight: "100vh",
-    background: "#0F172A",
+    flex: 1,
     fontFamily: "Inter, system-ui, sans-serif",
     color: "#F1F5F9",
   },
@@ -582,7 +580,7 @@ const styles: Record<string, React.CSSProperties> = {
     flexDirection: "column",
     position: "sticky",
     top: 0,
-    height: "100vh",
+    height: "calc(100vh - 56px)",
     overflowY: "auto",
   },
   sidebarBrand: {

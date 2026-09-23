@@ -21,6 +21,12 @@ function ShellInner({ children }: Props) {
   const { isRedZone } = useAppMode();
   const isAdmin = pathname.startsWith("/(admin") || pathname.startsWith("/admin");
 
+  // Admin pages get a clean, distraction-free shell — no announcement bar,
+  // nav, footer, or floating buttons. Only the admin layout header is shown.
+  if (isAdmin) {
+    return <>{children}</>;
+  }
+
   return (
     <div
       className={cn(
@@ -32,7 +38,7 @@ function ShellInner({ children }: Props) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
-      {!isAdmin && <WhatsAppButton />}
+      <WhatsAppButton />
       <BackToTopButton />
     </div>
   );
