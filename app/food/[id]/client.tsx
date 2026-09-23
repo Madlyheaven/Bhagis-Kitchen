@@ -71,6 +71,12 @@ export function FreshFoodProductClient({ id }: { id: string }) {
       ? bonelessPrice
       : basePrice;
 
+  // Resolve serving qty & raw meat qty: variant-level overrides dish-level
+  const resolvedServingQty =
+    (currentVariant as any)?.servingQty || dish.servingQty || null;
+  const resolvedRawMeatQty =
+    (currentVariant as any)?.rawMeatQty || dish.rawMeatQty || null;
+
   const handleAddToCart = () => {
     const boneNote = hasBonelessToggle
       ? bonePreference === "boneless"
@@ -127,6 +133,29 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               <h1 className="mt-3 font-serif text-3xl font-semibold text-[#101A0D] sm:text-4xl">
                 {dish.name}
               </h1>
+
+              {/* Info badges — update live when variant changes */}
+              {(resolvedServingQty || resolvedRawMeatQty) && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {resolvedServingQty && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F0FAF3] border border-[#C8E6D0] px-3 py-1">
+                      <span className="text-[11px]">🍽️</span>
+                      <span className="text-[11px] font-semibold text-[#1B4332] uppercase tracking-wider">
+                        Serving: {resolvedServingQty}
+                      </span>
+                    </div>
+                  )}
+                  {resolvedRawMeatQty && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF8F0] border border-[#FDDCB5] px-3 py-1">
+                      <span className="text-[11px]">🥩</span>
+                      <span className="text-[11px] font-semibold text-[#92400E] uppercase tracking-wider">
+                        {resolvedRawMeatQty}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <p className="mt-4 text-base leading-8 text-[#4F664E]">
                 {dish.description}
               </p>

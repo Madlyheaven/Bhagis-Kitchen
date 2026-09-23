@@ -10,12 +10,20 @@ export interface PulayVariant {
   label: string;
   serves: string;
   price: number;
+  /** Optional per-variant serving qty — overrides dish.servingQty when set */
+  servingQty?: string;
+  /** Optional per-variant raw meat/ingredient qty — overrides dish.rawMeatQty when set */
+  rawMeatQty?: string;
 }
 
 export interface ComboVariant {
   label: string;
   serves: string;
   price: number;
+  /** Optional per-variant serving qty — overrides dish.servingQty when set */
+  servingQty?: string;
+  /** Optional per-variant raw meat/ingredient qty — overrides dish.rawMeatQty when set */
+  rawMeatQty?: string;
 }
 
 export interface BonelessPricing {
@@ -195,8 +203,8 @@ export const foodMenu: Dish[] = [
     name: "Egg Bhurji",
     category: "Starters & Fry Items",
     price: 129,
-    servingQty: "",
-    rawMeatQty: "",
+    servingQty: "150-200 gms",
+    rawMeatQty: "4 Eggs",
     pricePerKg: 0,
     description:
       "Street-style scrambled eggs with onions, green chillies, tomatoes, and fresh coriander. Quick and comforting.",
@@ -211,7 +219,6 @@ export const foodMenu: Dish[] = [
     name: "Special Chicken Pulav – Boneless",
     category: "Pulavs",
     price: 269,
-    servingQty: "",
     rawMeatQty: "",
     pricePerKg: 0,
     description:
@@ -221,9 +228,9 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E07B00] to-[#8B4500]",
     isPopular: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 269 },
-      { label: "Regular", serves: "Serves - 2", price: 399 },
-      { label: "Family", serves: "Serves - 4-5", price: 799 },
+      { label: "Mini", serves: "Serves - 1", price: 269, servingQty: "350-400 gms" },
+      { label: "Regular", serves: "Serves - 2", price: 399, servingQty: "650-700 gms" },
+      { label: "Family", serves: "Serves - 4-5", price: 799, servingQty: "1.2-1.4 kg" },
     ],
   },
   {
