@@ -108,7 +108,7 @@ export function Testimonials() {
 
   // Fetch live approved stories from D1
   useEffect(() => {
-    fetch("/api/customer-stories")
+    fetch("/api/customer-stories?zone=shelf")
       .then((r) => r.json())
       .then((data) => {
         if (data.ok && Array.isArray(data.stories) && data.stories.length > 0) {
@@ -129,7 +129,7 @@ export function Testimonials() {
       const res = await fetch("/api/customer-stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newStory.name, location: newStory.location, text: newStory.text, rating: newStory.rating }),
+        body: JSON.stringify({ name: newStory.name, location: newStory.location, text: newStory.text, rating: newStory.rating, zone: "shelf" }),
       });
       if (!res.ok) throw new Error("Failed");
       setNewStory({ text: "", name: "", location: "", rating: 0 });

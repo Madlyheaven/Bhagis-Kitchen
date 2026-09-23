@@ -94,8 +94,8 @@ export default function AdminStoriesPage() {
     }
   };
 
-  const pending  = stories.filter((s) => !s.is_approved);
-  const approved = stories.filter((s) => s.is_approved);
+  const pending  = stories.filter((s) => !s.isApproved);
+  const approved = stories.filter((s) => s.isApproved);
 
   // ── Login screen ────────────────────────────────────────────────────────────
   if (!token) {
@@ -193,7 +193,7 @@ export default function AdminStoriesPage() {
                         <p className="font-semibold text-white">{story.name}</p>
                         <p className="text-xs text-white/40">{story.location}</p>
                         <div className="mt-1 flex gap-0.5">
-                          {[1,2,3,4,5].map((s) => (
+                          {story.rating && [1,2,3,4,5].map((s) => (
                             <Star key={s} className={`h-3.5 w-3.5 ${story.rating >= s ? "fill-yellow-400 text-yellow-400" : "text-white/20"}`} />
                           ))}
                         </div>

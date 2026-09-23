@@ -1,8 +1,4 @@
-// ─── GET  /api/customer-stories          → list approved stories ─────────────
-// ─── POST /api/customer-stories          → submit a new story ────────────────
-// ─── PATCH /api/customer-stories?id=X&action=approve|reject  → admin mod ─────
-
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { getDb } from "../../lib/db";
 import { customerStories } from "../../drizzle/schema";
 import { z } from "zod";
@@ -12,6 +8,7 @@ const submitSchema = z.object({
   location: z.string().min(1).max(100),
   text: z.string().min(10).max(2000),
   rating: z.number().int().min(1).max(5),
+  zone: z.enum(["shelf", "food"]),
 });
 
 // ─── GET /api/customer-stories ────────────────────────────────────────────────
@@ -24,7 +21,7 @@ export const onRequestGet = async (context: any) => {
     const { searchParams } = new URL(context.request.url);
     const isAdminRequest = searchParams.get("admin") === "1";
 
-    // Admin mode: return ALL stories (pending + approved) if token is valid
+    // Admin mode: return ALL stories if token is valid
     if (isAdminRequest) {
       const authHeader = context.request.headers.get("Authorization") ?? "";
       const adminToken = context.env.ADMIN_TOKEN ?? "dev-admin-token";
@@ -35,15 +32,20 @@ export const onRequestGet = async (context: any) => {
         .select()
         .from(customerStories)
         .orderBy(desc(customerStories.createdAt))
-        .limit(200);
+        .limit(500);
       return Response.json({ ok: true, stories });
     }
 
-    // Public mode: only approved stories
+    // Public mode: approved stories filtered by zone
+    const zone = searchParams.get("zone") as "shelf" | "food" | null;
+    const whereClause = zone
+      ? and(eq(customerStories.isApproved, true), eq((customerStories as any).zone, zone))
+      : eq(customerStories.isApproved, true);
+
     const stories = await db
       .select()
       .from(customerStories)
-      .where(eq(customerStories.isApproved, true))
+      .where(whereClause)
       .orderBy(desc(customerStories.createdAt))
       .limit(100);
 
@@ -78,8 +80,9 @@ export const onRequestPost = async (context: any) => {
         location: parsed.data.location,
         text: parsed.data.text,
         rating: parsed.data.rating,
-        isApproved: false, // pending your review
-      })
+        isApproved: false,
+        ...(parsed.data.zone ? { zone: parsed.data.zone } : {}),
+      } as any)
       .returning();
 
     return Response.json({
@@ -96,7 +99,6 @@ export const onRequestPost = async (context: any) => {
 // ─── PATCH /api/customer-stories?id=X&action=approve|reject  (admin) ─────────
 export const onRequestPatch = async (context: any) => {
   try {
-    // ── Auth check ──────────────────────────────────────────────────────────
     const authHeader = context.request.headers.get("Authorization") ?? "";
     const adminToken = context.env.ADMIN_TOKEN ?? "dev-admin-token";
     if (authHeader !== `Bearer ${adminToken}`) {
@@ -118,14 +120,20 @@ export const onRequestPatch = async (context: any) => {
     if (!d1) return Response.json({ error: "Database not available" }, { status: 503 });
 
     const db = getDb(d1);
+
+    if (action === "reject") {
+      // Hard delete rejected stories
+      await db.delete(customerStories).where(eq(customerStories.id, id));
+      return Response.json({ ok: true, action: "deleted", id });
+    }
+
     const [updated] = await db
       .update(customerStories)
-      .set({ isApproved: action === "approve" })
+      .set({ isApproved: true })
       .where(eq(customerStories.id, id))
       .returning({ id: customerStories.id });
 
     if (!updated) return Response.json({ error: "Story not found." }, { status: 404 });
-
     return Response.json({ ok: true, action, id });
   } catch (err) {
     console.error("[PATCH /api/customer-stories] Error:", err);

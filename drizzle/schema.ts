@@ -538,3 +538,5 @@ export const customerStories = sqliteTable(
     index("customer_stories_created_at_idx").on(t.createdAt),
   ]
 );
+
+// zone column added to customerStories via migration 0004
