@@ -6,18 +6,34 @@ export type DishCategory =
 
 export type DietType = "veg" | "non-veg";
 
-// For items with size variants (Mini / Regular / Family)
 export interface PulayVariant {
   label: string;
   serves: string;
   price: number;
 }
 
-// For combo items (Regular / Family only)
 export interface ComboVariant {
   label: string;
   serves: string;
   price: number;
+}
+
+export interface BonelessPricing {
+  /** Label for the bone option. Defaults to "With Bone" */
+  boneLabel?: string;
+  /** Label for the boneless option. Defaults to "Boneless" */
+  bonelessLabel?: string;
+  /**
+   * Boneless price for single-serve / no-variant items.
+   * Set to 0 if not yet decided — UI will show "Price TBD".
+   */
+  bonelessPrice: number;
+  /**
+   * Per-variant boneless prices keyed by variant label.
+   * e.g. { Mini: 319, Regular: 499, Family: 999 }
+   * Set a variant's value to 0 if price is not yet decided.
+   */
+  variantBonelessPrices?: Record<string, number>;
 }
 
 export interface Dish {
@@ -44,6 +60,11 @@ export interface Dish {
   rawMeatQty?: string;
   /** Price per KG for reference e.g. 649 */
   pricePerKg?: number;
+  /**
+   * When present, the food detail page shows a Bone / Boneless toggle.
+   * Only applicable to chicken and mutton items.
+   */
+  bonelessPricing?: BonelessPricing;
 }
 
 export const foodMenu: Dish[] = [
@@ -53,54 +74,57 @@ export const foodMenu: Dish[] = [
     name: "Ghee Roast Chicken Fry",
     category: "Starters & Fry Items",
     price: 299,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
+    servingQty: "300-350 gms",
+    rawMeatQty: "300-350 gms",
+    pricePerKg: 949,
     description:
       "Tender chicken pieces slow-roasted in rich ghee with aromatic spices and curry leaves. A chef's signature creation.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#FF6B35] to-[#E23744]",
     isChefSpecial: true,
+    bonelessPricing: { bonelessPrice: 379 },
   },
   {
     id: "karivepaku-chicken-fry",
     name: "Karivepaku Chicken Fry",
     category: "Starters & Fry Items",
     price: 299,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
+    servingQty: "300-350 gms",
+    rawMeatQty: "350 gms",
+    pricePerKg: 899,
     description:
       "Crispy fried chicken tossed with fresh curry leaves, green chillies, and Andhra spices. A must-try classic.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#2D7A3A] to-[#1B4D25]",
     isMustTry: true,
+    bonelessPricing: { bonelessPrice: 359 },
   },
   {
     id: "kaju-chicken-fry",
     name: "Kaju Chicken Fry",
     category: "Starters & Fry Items",
     price: 329,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
+    servingQty: "300-350 gms",
+    rawMeatQty: "350 gms",
+    pricePerKg: 1049,
     description:
       "Premium chicken fried with whole cashews (kaju), butter, and signature spices. Rich, crunchy, and indulgent.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#D4A017] to-[#7A5800]",
     isPremium: true,
+    bonelessPricing: { bonelessPrice: 399 },
   },
   {
     id: "prawns-fry",
     name: "Prawns Fry",
     category: "Starters & Fry Items",
-    price: 349,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
+    price: 369,
+    servingQty: "200-250 gms",
+    rawMeatQty: "250 gms",
+    pricePerKg: 1299,
     description:
       "Juicy prawns marinated in Andhra-style red chilli paste and pan-fried to golden perfection. Simply irresistible.",
     dietType: "non-veg",
@@ -111,10 +135,10 @@ export const foodMenu: Dish[] = [
     id: "ghee-roast-prawns-fry",
     name: "Ghee Roast Prawns Fry",
     category: "Starters & Fry Items",
-    price: 379,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
+    price: 399,
+    servingQty: "200-250 gms",
+    rawMeatQty: "250 gms",
+    pricePerKg: 1399,
     description:
       "Plump prawns slow-roasted in ghee with aromatic whole spices and fresh herbs. A chef's special coastal delicacy.",
     dietType: "non-veg",
@@ -126,10 +150,10 @@ export const foodMenu: Dish[] = [
     id: "kaju-prawns-fry",
     name: "Kaju Prawns Fry",
     category: "Starters & Fry Items",
-    price: 419,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
+    price: 439,
+    servingQty: "200-250 gms",
+    rawMeatQty: "250 gms",
+    pricePerKg: 1499,
     description:
       "Premium prawns fried with crunchy cashews in a rich buttery spice blend. The ultimate coastal indulgence.",
     dietType: "non-veg",
@@ -141,23 +165,24 @@ export const foodMenu: Dish[] = [
     id: "mutton-fry",
     name: "Mutton Fry",
     category: "Starters & Fry Items",
-    price: 449,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
+    price: 499,
+    servingQty: "250-300 gms",
+    rawMeatQty: "250 gms",
+    pricePerKg: 1899,
     description:
       "Succulent mutton pieces tossed in Andhra-style dry spices with curry leaves and fresh coriander.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#8B1A1A] to-[#5C0A0A]",
+    bonelessPricing: { bonelessPrice: 579 },
   },
   {
     id: "fluffy-omelette",
     name: "Fluffy Omelette",
     category: "Starters & Fry Items",
     price: 99,
-    servingQty: "",
-    rawMeatQty: "",
+    servingQty: "100-150 gms",
+    rawMeatQty: "4 Eggs",
     pricePerKg: 0,
     description:
       "Light and airy egg omelette with onions, green chillies, and fresh coriander. A simple and satisfying starter.",
@@ -219,6 +244,10 @@ export const foodMenu: Dish[] = [
       { label: "Regular", serves: "Serves - 2", price: 399 },
       { label: "Family", serves: "Serves - 4-5", price: 799 },
     ],
+    bonelessPricing: {
+      bonelessPrice: 0,
+      variantBonelessPrices: { Mini: 0, Regular: 0, Family: 0 },
+    },
   },
   {
     id: "kaju-prawns-pulav",
@@ -298,6 +327,10 @@ export const foodMenu: Dish[] = [
       { label: "Regular", serves: "Serves - 2", price: 549 },
       { label: "Family", serves: "Serves - 4-5", price: 1049 },
     ],
+    bonelessPricing: {
+      bonelessPrice: 0,
+      variantBonelessPrices: { Mini: 0, Regular: 0, Family: 0 },
+    },
   },
   {
     id: "mutton-pulav",
@@ -318,6 +351,10 @@ export const foodMenu: Dish[] = [
       { label: "Regular", serves: "Serves - 2", price: 629 },
       { label: "Family", serves: "Serves - 4-5", price: 1199 },
     ],
+    bonelessPricing: {
+      bonelessPrice: 0,
+      variantBonelessPrices: { Mini: 0, Regular: 0, Family: 0 },
+    },
   },
   {
     id: "mutton-fry-piece-pulav",
@@ -337,6 +374,10 @@ export const foodMenu: Dish[] = [
       { label: "Regular", serves: "Serves - 2", price: 699 },
       { label: "Family", serves: "Serves - 4-5", price: 1299 },
     ],
+    bonelessPricing: {
+      bonelessPrice: 0,
+      variantBonelessPrices: { Mini: 0, Regular: 0, Family: 0 },
+    },
   },
   {
     id: "bagara-rice",
@@ -375,6 +416,10 @@ export const foodMenu: Dish[] = [
       { label: "1 Piece", serves: "Serves - 1 Piece", price: 299 },
       { label: "2 Piece", serves: "Serves - 2 Pieces", price: 589 },
     ],
+    bonelessPricing: {
+      bonelessPrice: 0,
+      variantBonelessPrices: { "1 Piece": 0, "2 Piece": 0 },
+    },
   },
 
   // ─── Curries & Gravies ──────────────────────────────────────────────────────
@@ -392,6 +437,7 @@ export const foodMenu: Dish[] = [
     emoji: "🍛",
     gradient: "from-[#E23744] to-[#8B0000]",
     isPopular: true,
+    bonelessPricing: { bonelessPrice: 0 },
   },
   {
     id: "green-chicken",
@@ -407,6 +453,7 @@ export const foodMenu: Dish[] = [
     emoji: "🍛",
     gradient: "from-[#2D7A3A] to-[#1B4D25]",
     isChefSpecial: true,
+    bonelessPricing: { bonelessPrice: 0 },
   },
   {
     id: "gongura-chicken-curry",
@@ -421,6 +468,7 @@ export const foodMenu: Dish[] = [
     dietType: "non-veg",
     emoji: "🍛",
     gradient: "from-[#5D8A3C] to-[#2D5020]",
+    bonelessPricing: { bonelessPrice: 0 },
   },
   {
     id: "guntur-chicken-curry",
@@ -436,6 +484,7 @@ export const foodMenu: Dish[] = [
     emoji: "🌶️",
     gradient: "from-[#E23744] to-[#C41E2E]",
     isMustTry: true,
+    bonelessPricing: { bonelessPrice: 0 },
   },
   {
     id: "egg-curry",
@@ -479,6 +528,7 @@ export const foodMenu: Dish[] = [
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
     isChefSpecial: true,
+    bonelessPricing: { bonelessPrice: 0 },
   },
 
   // ─── Combos ────────────────────────────────────────────────────────────────
@@ -505,7 +555,7 @@ export const foodMenu: Dish[] = [
     id: "bagara-rice-mutton-curry-combo",
     name: "Bagara Rice + Mutton Curry",
     category: "Combos",
-    price: 549,
+    price: 599,
     servingQty: "",
     rawMeatQty: "",
     pricePerKg: 0,

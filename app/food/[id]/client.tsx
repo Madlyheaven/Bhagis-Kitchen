@@ -6,6 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import { foodMenu } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
+import { ProductReviewsPanel } from "@/components/store/ProductImageGallery";
 import { CartSheet } from "@/components/food/CartSheet";
 
 const FRESH_FOOD_FAQS = [
@@ -45,6 +46,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
 
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [customization, setCustomization] = useState("");
+  const [bonePreference, setBonePreference] = useState<"bone" | "boneless">("bone");
 
   if (!dish) {
     return notFound();
@@ -53,11 +55,31 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   const hasVariants = dish.variants && dish.variants.length > 0;
   const currentVariant = hasVariants ? dish.variants![selectedVariantIdx] : null;
   const basePrice = currentVariant ? currentVariant.price : dish.price;
-  const unitPrice = basePrice;
+
+  // Resolve the effective boneless price (per-variant or flat)
+  const bp = dish.bonelessPricing;
+  const hasBonelessToggle = !!bp;
+  const bonelessPrice = bp
+    ? (currentVariant && bp.variantBonelessPrices)
+      ? (bp.variantBonelessPrices[currentVariant.label] ?? bp.bonelessPrice)
+      : bp.bonelessPrice
+    : 0;
+  const bonelessPriceTBD = bonelessPrice === 0;
+
+  const unitPrice =
+    hasBonelessToggle && bonePreference === "boneless" && !bonelessPriceTBD
+      ? bonelessPrice
+      : basePrice;
 
   const handleAddToCart = () => {
-    const customId = [dish.id, currentVariant?.label, customization].filter(Boolean).join("--");
-    addItem({ id: customId, dish, variantLabel: currentVariant?.label, customization, itemPrice: unitPrice });
+    const boneNote = hasBonelessToggle
+      ? bonePreference === "boneless"
+        ? `[Boneless]`
+        : `[With Bone]`
+      : "";
+    const fullCustomization = [boneNote, customization].filter(Boolean).join(" ");
+    const customId = [dish.id, currentVariant?.label, boneNote, customization].filter(Boolean).join("--");
+    addItem({ id: customId, dish, variantLabel: currentVariant?.label, customization: fullCustomization, itemPrice: unitPrice });
   };
 
   // Remove one from the first matching cart entry for this dish
@@ -78,11 +100,13 @@ export function FreshFoodProductClient({ id }: { id: string }) {
         </button>
 
         <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] md:items-start lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-          {/* Left: Emoji Hero */}
-          <section className="order-1 flex flex-col md:col-start-1 md:row-start-1 h-full">
+          {/* Left: Emoji Hero + Reviews */}
+          <section className="order-1 flex flex-col gap-6 md:col-start-1 md:row-start-1">
             <div className={`flex aspect-square w-full items-center justify-center rounded-[30px] bg-gradient-to-br ${dish.gradient} text-[120px] sm:text-[180px] shadow-[0_18px_45px_rgba(27,67,50,0.06)]`}>
               {dish.emoji}
             </div>
+            {/* Reviews Panel */}
+            <ProductReviewsPanel />
           </section>
 
           {/* Right: Info and Config */}
@@ -137,6 +161,71 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                       );
                     })}
                   </div>
+                </div>
+              )}
+
+              {/* Bone / Boneless Toggle */}
+              {hasBonelessToggle && (
+                <div className="mt-8">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A9580] mb-4">
+                    {bp!.boneLabel ?? "With Bone"} &amp; {bp!.bonelessLabel ?? "Boneless"} Options
+                  </h2>
+                  <div className="flex gap-3">
+                    {/* With Bone */}
+                    <button
+                      id="bone-option-btn"
+                      type="button"
+                      onClick={() => setBonePreference("bone")}
+                      className={`flex-1 rounded-2xl border px-4 py-3 text-center transition ${
+                        bonePreference === "bone"
+                          ? "border-[#1B4332] bg-[#1B4332] text-white shadow-[0_12px_30px_rgba(27,67,50,0.18)]"
+                          : "border-[#D4E8DA] bg-[#F9F5ED] text-[#1A2614]"
+                      }`}
+                    >
+                      <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                        bonePreference === "bone" ? "text-white/80" : "text-[#7A9580]"
+                      }`}>
+                        🍖 {bp!.boneLabel ?? "With Bone"}
+                      </p>
+                      <p className="mt-1 text-lg font-extrabold">
+                        Rs. {basePrice}
+                      </p>
+                    </button>
+
+                    {/* Boneless */}
+                    <button
+                      id="boneless-option-btn"
+                      type="button"
+                      onClick={() => setBonePreference("boneless")}
+                      className={`flex-1 rounded-2xl border px-4 py-3 text-center transition ${
+                        bonePreference === "boneless"
+                          ? "border-[#E23744] bg-[#E23744] text-white shadow-[0_12px_30px_rgba(226,55,68,0.2)]"
+                          : "border-[#D4E8DA] bg-[#F9F5ED] text-[#1A2614]"
+                      }`}
+                    >
+                      <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                        bonePreference === "boneless" ? "text-white/80" : "text-[#7A9580]"
+                      }`}>
+                        ✂️ {bp!.bonelessLabel ?? "Boneless"}
+                      </p>
+                      <p className="mt-1 text-lg font-extrabold">
+                        {bonelessPriceTBD ? (
+                          <span className="text-sm font-semibold">
+                            {bonePreference === "boneless" ? "📞 Call us" : "Tap to check"}
+                          </span>
+                        ) : (
+                          `Rs. ${bonelessPrice}`
+                        )}
+                      </p>
+                    </button>
+                  </div>
+
+                  {/* TBD notice */}
+                  {bonelessPriceTBD && bonePreference === "boneless" && (
+                    <p className="mt-3 text-xs text-[#E23744] font-medium">
+                      ⚠️ Boneless price for this item is not listed yet — please call us to confirm before ordering.
+                    </p>
+                  )}
                 </div>
               )}
 
