@@ -21,6 +21,25 @@ export const onRequestGet = async (context: any) => {
     if (!d1) return Response.json({ error: "Database not available" }, { status: 503 });
 
     const db = getDb(d1);
+    const { searchParams } = new URL(context.request.url);
+    const isAdminRequest = searchParams.get("admin") === "1";
+
+    // Admin mode: return ALL stories (pending + approved) if token is valid
+    if (isAdminRequest) {
+      const authHeader = context.request.headers.get("Authorization") ?? "";
+      const adminToken = context.env.ADMIN_TOKEN ?? "dev-admin-token";
+      if (authHeader !== `Bearer ${adminToken}`) {
+        return Response.json({ error: "Unauthorized." }, { status: 401 });
+      }
+      const stories = await db
+        .select()
+        .from(customerStories)
+        .orderBy(desc(customerStories.createdAt))
+        .limit(200);
+      return Response.json({ ok: true, stories });
+    }
+
+    // Public mode: only approved stories
     const stories = await db
       .select()
       .from(customerStories)
@@ -77,6 +96,13 @@ export const onRequestPost = async (context: any) => {
 // ─── PATCH /api/customer-stories?id=X&action=approve|reject  (admin) ─────────
 export const onRequestPatch = async (context: any) => {
   try {
+    // ── Auth check ──────────────────────────────────────────────────────────
+    const authHeader = context.request.headers.get("Authorization") ?? "";
+    const adminToken = context.env.ADMIN_TOKEN ?? "dev-admin-token";
+    if (authHeader !== `Bearer ${adminToken}`) {
+      return Response.json({ error: "Unauthorized." }, { status: 401 });
+    }
+
     const { searchParams } = new URL(context.request.url);
     const id = parseInt(searchParams.get("id") ?? "");
     const action = searchParams.get("action");

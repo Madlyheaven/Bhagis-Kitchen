@@ -7,6 +7,7 @@ import * as products from "../functions/api/products";
 import * as reels from "../functions/api/reels";
 import * as reviews from "../functions/api/reviews";
 import * as customerStories from "../functions/api/customer-stories";
+import * as adminAuth from "../functions/api/admin/auth";
 import * as upload from "../functions/api/upload";
 import * as users from "../functions/api/users";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
@@ -56,6 +57,7 @@ export default {
     if (path === "/api/reels")             return call(reels, request, env, ctx, {});
     if (path === "/api/reviews")           return call(reviews, request, env, ctx, {});
     if (path === "/api/customer-stories")   return call(customerStories, request, env, ctx, {});
+    if (path === "/api/admin/auth")           return call(adminAuth, request, env, ctx, {});
     if (path === "/api/upload")            return call(upload, request, env, ctx, {});
     if (path === "/api/users")             return call(users, request, env, ctx, {});
     if (path === "/api/webhooks/razorpay") return call(razorpayWebhook, request, env, ctx, {});
