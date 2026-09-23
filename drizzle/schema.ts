@@ -1,4 +1,4 @@
-﻿import {
+import {
   sqliteTable,
   integer,
   text,
@@ -532,11 +532,13 @@ export const customerStories = sqliteTable(
     rating: integer("rating").notNull(), // 1–5, explicitly chosen by submitter
     isApproved: integer("is_approved", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull().default(nowSql),
+    // Added via migration 0004 — 'shelf' = Shelf Collection, 'food' = Ready to Eat
+    zone: text("zone", { enum: ["shelf", "food"] }).notNull().default("shelf"),
   },
   (t) => [
     index("customer_stories_approved_idx").on(t.isApproved),
     index("customer_stories_created_at_idx").on(t.createdAt),
+    index("customer_stories_zone_idx").on(t.zone),
   ]
 );
 
-// zone column added to customerStories via migration 0004

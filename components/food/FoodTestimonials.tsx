@@ -215,7 +215,7 @@ export function FoodTestimonials() {
                 <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">Area / Location</label>
                 <input required type="text" value={newStory.location}
                   onChange={(e) => setNewStory({ ...newStory, location: e.target.value })}
-                  placeholder="e.g. Hyderabad"
+                  placeholder="e.g. Madhapur, Hyderabad"
                   className="w-full rounded-full border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-[#E23744]/50 focus:ring-4 focus:ring-[#E23744]/10"
                 />
               </div>

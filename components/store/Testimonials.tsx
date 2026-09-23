@@ -251,7 +251,7 @@ export function Testimonials() {
                   type="text"
                   value={newStory.location}
                   onChange={(e) => setNewStory({ ...newStory, location: e.target.value })}
-                  placeholder="e.g. Hyderabad"
+                  placeholder="e.g. Madhapur, Hyderabad"
                   className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                 />
               </div>
