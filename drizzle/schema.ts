@@ -518,3 +518,23 @@ export const foodOrders = sqliteTable(
     index("food_orders_created_at_idx").on(t.createdAt),
   ]
 );
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 17. customer_stories  (general testimonials — no auth / product FK required)
+// ─────────────────────────────────────────────────────────────────────────────
+export const customerStories = sqliteTable(
+  "customer_stories",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    name: text("name").notNull(),
+    location: text("location").notNull(),
+    text: text("text").notNull(),
+    rating: integer("rating").notNull(), // 1–5, explicitly chosen by submitter
+    isApproved: integer("is_approved", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("customer_stories_approved_idx").on(t.isApproved),
+    index("customer_stories_created_at_idx").on(t.createdAt),
+  ]
+);

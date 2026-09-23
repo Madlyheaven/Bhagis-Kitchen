@@ -3,8 +3,8 @@
 
 import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import { Send, Heart } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Send, Heart, Star } from "lucide-react";
 
 const initialTestimonials = [
   {
@@ -101,26 +101,45 @@ const initialTestimonials = [
 
 export function Testimonials() {
   const [allTestimonials, setAllTestimonials] = useState(initialTestimonials);
-  const [newStory, setNewStory] = useState({ text: "", name: "", location: "" });
+  const [newStory, setNewStory] = useState({ text: "", name: "", location: "", rating: 0 });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Fetch live approved stories from D1
+  useEffect(() => {
+    fetch("/api/customer-stories")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.ok && Array.isArray(data.stories) && data.stories.length > 0) {
+          setAllTestimonials(
+            data.stories.map((s: any) => ({ text: s.text, name: s.name, location: s.location }))
+          );
+        }
+      })
+      .catch(() => { /* silently keep hardcoded fallback */ });
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStory.text || !newStory.name || !newStory.location) return;
-
+    if (!newStory.text || !newStory.name || !newStory.location || newStory.rating === 0) return;
     setIsSubmitting(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      setAllTestimonials([newStory, ...allTestimonials]);
-      setNewStory({ text: "", name: "", location: "" });
-      setIsSubmitting(false);
+    setSubmitError("");
+    try {
+      const res = await fetch("/api/customer-stories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newStory.name, location: newStory.location, text: newStory.text, rating: newStory.rating }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setNewStory({ text: "", name: "", location: "", rating: 0 });
       setSubmitted(true);
-
-      // Reset success message after 5 seconds
-      setTimeout(() => setSubmitted(false), 5000);
-    }, 800);
+      setTimeout(() => setSubmitted(false), 6000);
+    } catch {
+      setSubmitError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Re-calculate columns based on current state
@@ -188,15 +207,29 @@ export function Testimonials() {
           </div>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-4">
-            <div className="md:col-span-2">
-              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Experience</label>
-              <textarea
-                required
-                value={newStory.text}
-                onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
-                placeholder="What did you love about Bhagi's Kitchen?"
-                className="h-32 w-full rounded-2xl border border-[#EEF4EF] bg-[#F9F5ED] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10 resize-none"
-              />
+            <div className="md:col-span-2 space-y-4">
+              <div>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Rating</label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button key={star} type="button" onClick={() => setNewStory({ ...newStory, rating: star })}
+                      className="transition-transform hover:scale-110 focus:outline-none">
+                      <Star className={`h-7 w-7 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-[#C8D8C8]"}`} />
+                    </button>
+                  ))}
+                  {newStory.rating === 0 && <span className="ml-2 self-center text-xs text-[#A6B8A9]">Tap a star</span>}
+                </div>
+              </div>
+              <div>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Experience</label>
+                <textarea
+                  required
+                  value={newStory.text}
+                  onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
+                  placeholder="What did you love about Bhagi's Kitchen?"
+                  className="h-28 w-full rounded-2xl border border-[#EEF4EF] bg-[#F9F5ED] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10 resize-none"
+                />
+              </div>
             </div>
 
             <div className="space-y-6 md:col-span-1">
@@ -248,13 +281,15 @@ export function Testimonials() {
 
               <AnimatePresence>
                 {submitted && (
-                  <motion.p
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#40916C]"
-                  >
-                    Story Received!
+                  <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#40916C]">
+                    Submitted! Appears after review 🙏
+                  </motion.p>
+                )}
+                {submitError && (
+                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-red-500">
+                    {submitError}
                   </motion.p>
                 )}
               </AnimatePresence>

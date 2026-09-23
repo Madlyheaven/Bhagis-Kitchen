@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Heart } from "lucide-react";
+import { Send, Heart, Star } from "lucide-react";
 import TestimonialsSection from "@/components/ui/community-testimonial";
 
 const testimonialsData = {
@@ -86,26 +86,76 @@ const testimonialsData = {
 };
 
 export function FoodTestimonials() {
-  const [newStory, setNewStory] = useState({ text: "", name: "", location: "" });
+  const [liveData, setLiveData] = useState(testimonialsData);
+  const [newStory, setNewStory] = useState({ text: "", name: "", location: "", rating: 0 });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Fetch live approved stories and reshape into the scrolling rows format
+  useEffect(() => {
+    fetch("/api/customer-stories")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.ok && Array.isArray(data.stories) && data.stories.length >= 4) {
+          const stories = data.stories;
+          const half = Math.ceil(stories.length / 2);
+          setLiveData({
+            ...testimonialsData,
+            rows: [
+              {
+                ...testimonialsData.rows[0],
+                testimonials: stories.slice(0, half).map((s: any, i: number) => ({
+                  id: `live-${s.id}`,
+                  quote: s.text,
+                  authorName: s.name,
+                  authorTitle: s.location,
+                  avatarUrl: `https://placehold.co/100x100/3D0000/FF9999?text=${encodeURIComponent(s.name.slice(0, 2).toUpperCase())}`,
+                })),
+              },
+              {
+                ...testimonialsData.rows[1],
+                testimonials: stories.slice(half).map((s: any, i: number) => ({
+                  id: `live2-${s.id}`,
+                  quote: s.text,
+                  authorName: s.name,
+                  authorTitle: s.location,
+                  avatarUrl: `https://placehold.co/100x100/3D0000/FF9999?text=${encodeURIComponent(s.name.slice(0, 2).toUpperCase())}`,
+                })),
+              },
+            ],
+          });
+        }
+      })
+      .catch(() => { /* silently keep hardcoded fallback */ });
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStory.text || !newStory.name || !newStory.location) return;
+    if (!newStory.text || !newStory.name || !newStory.location || newStory.rating === 0) return;
     setIsSubmitting(true);
-    setTimeout(() => {
-      setNewStory({ text: "", name: "", location: "" });
-      setIsSubmitting(false);
+    setSubmitError("");
+    try {
+      const res = await fetch("/api/customer-stories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newStory.name, location: newStory.location, text: newStory.text, rating: newStory.rating }),
+      });
+      if (!res.ok) throw new Error("Failed");
+      setNewStory({ text: "", name: "", location: "", rating: 0 });
       setSubmitted(true);
-      setTimeout(() => setSubmitted(false), 5000);
-    }, 800);
+      setTimeout(() => setSubmitted(false), 6000);
+    } catch {
+      setSubmitError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <section className="relative overflow-hidden bg-[#080000]">
       {/* Community testimonials scroller */}
-      <TestimonialsSection data={testimonialsData} />
+      <TestimonialsSection data={liveData} />
 
       {/* Share your story form */}
       <div className="site-container pb-14">
@@ -127,17 +177,29 @@ export function FoodTestimonials() {
           </div>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-4">
-            <div className="md:col-span-2">
-              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">
-                Your Experience
-              </label>
-              <textarea
-                required
-                value={newStory.text}
-                onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
-                placeholder="What did you love about Bhagi's Ready to Eat food?"
-                className="h-32 w-full rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-[#E23744]/50 focus:ring-4 focus:ring-[#E23744]/10 resize-none"
-              />
+            <div className="md:col-span-2 space-y-4">
+              <div>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">Your Rating</label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button key={star} type="button" onClick={() => setNewStory({ ...newStory, rating: star })}
+                      className="transition-transform hover:scale-110 focus:outline-none">
+                      <Star className={`h-7 w-7 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-white/20"}`} />
+                    </button>
+                  ))}
+                  {newStory.rating === 0 && <span className="ml-2 self-center text-xs text-white/30">Tap a star</span>}
+                </div>
+              </div>
+              <div>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">Your Experience</label>
+                <textarea
+                  required
+                  value={newStory.text}
+                  onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
+                  placeholder="What did you love about Bhagi's Ready to Eat food?"
+                  className="h-28 w-full rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-[#E23744]/50 focus:ring-4 focus:ring-[#E23744]/10 resize-none"
+                />
+              </div>
             </div>
 
             <div className="space-y-6 md:col-span-1">
@@ -179,7 +241,13 @@ export function FoodTestimonials() {
                 {submitted && (
                   <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                     className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#E23744]">
-                    Story Received! ❤️
+                    Submitted! Appears after review 🙏
+                  </motion.p>
+                )}
+                {submitError && (
+                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-red-400">
+                    {submitError}
                   </motion.p>
                 )}
               </AnimatePresence>
