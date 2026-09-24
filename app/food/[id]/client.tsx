@@ -76,6 +76,11 @@ export function FreshFoodProductClient({ id }: { id: string }) {
     (currentVariant as any)?.servingQty || dish.servingQty || null;
   const resolvedRawMeatQty =
     (currentVariant as any)?.rawMeatQty || dish.rawMeatQty || null;
+  // Resolve original (MRP) price for showing savings
+  const resolvedOriginalPrice: number | null =
+    (currentVariant as any)?.originalPrice ?? dish.originalPrice ?? null;
+  const savings = resolvedOriginalPrice && resolvedOriginalPrice > unitPrice
+    ? resolvedOriginalPrice - unitPrice : null;
 
   const handleAddToCart = () => {
     const boneNote = hasBonelessToggle
@@ -156,6 +161,28 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                 </div>
               )}
 
+              {/* Per-kg rate row — shows bone vs boneless rates for starters */}
+              {(dish.pricePerKg || bp?.bonelessPricePerKg) && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {dish.pricePerKg && dish.pricePerKg > 0 && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] border border-[#E0E0E0] px-3 py-1">
+                      <span className="text-[11px]">🍖</span>
+                      <span className="text-[11px] font-semibold text-[#555] uppercase tracking-wider">
+                        With Bone: ₹{dish.pricePerKg}/kg
+                      </span>
+                    </div>
+                  )}
+                  {bp?.bonelessPricePerKg && bp.bonelessPricePerKg > 0 && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3E0] border border-[#FFD180] px-3 py-1">
+                      <span className="text-[11px]">✂️</span>
+                      <span className="text-[11px] font-semibold text-[#E65100] uppercase tracking-wider">
+                        Boneless: ₹{bp.bonelessPricePerKg}/kg
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <p className="mt-4 text-base leading-8 text-[#4F664E]">
                 {dish.description}
               </p>
@@ -169,6 +196,8 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   <div className="flex flex-wrap gap-3">
                     {dish.variants!.map((v, i) => {
                       const isSelected = selectedVariantIdx === i;
+                      const vOriginal = (v as any).originalPrice as number | undefined;
+                      const vSave = vOriginal && vOriginal > v.price ? vOriginal - v.price : null;
                       return (
                         <button
                           key={v.label}
@@ -185,7 +214,15 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                           >
                             {v.label} ({v.serves})
                           </p>
-                          <p className="mt-1 text-lg font-extrabold">Rs. {v.price}</p>
+                          <div className="mt-1 flex items-baseline gap-1.5">
+                            {vOriginal && <span className={`text-xs line-through ${isSelected ? "text-white/50" : "text-[#93959F]"}`}>Rs. {vOriginal}</span>}
+                            <span className="text-lg font-extrabold">Rs. {v.price}</span>
+                          </div>
+                          {vSave && (
+                            <span className={`mt-1 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                              isSelected ? "bg-white/20 text-white" : "bg-[#E8F5E9] text-[#2E7D32]"
+                            }`}>Save ₹{vSave}</span>
+                          )}
                         </button>
                       );
                     })}
@@ -281,9 +318,17 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                     <p className="text-[11px] uppercase tracking-[0.18em] text-[#7A9580]">
                       {cartQty > 0 ? "In Cart" : "Price"}
                     </p>
+                    {resolvedOriginalPrice && resolvedOriginalPrice > unitPrice && (
+                      <p className="text-sm text-[#93959F] line-through">Rs. {resolvedOriginalPrice}</p>
+                    )}
                     <p className="text-3xl font-extrabold text-[#101A0D]">
                       Rs. {cartQty > 0 ? unitPrice * cartQty : unitPrice}
                     </p>
+                    {savings && (
+                      <span className="mt-1 inline-block rounded-full bg-[#E8F5E9] px-2 py-0.5 text-[11px] font-bold text-[#2E7D32]">
+                        You save ₹{savings}!
+                      </span>
+                    )}
                     {cartQty > 0 && (
                       <p className="mt-0.5 text-xs text-[#7A9580]">
                         Rs. {unitPrice} each

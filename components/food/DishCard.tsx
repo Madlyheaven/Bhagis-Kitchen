@@ -88,7 +88,19 @@ export function DishCard({ dish }: { dish: Dish }) {
 
         <div className="mt-auto pt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-[#282C3F]">₹ {dish.price}</span>
+            <div className="flex flex-col">
+              {dish.originalPrice && dish.originalPrice > dish.price && (
+                <span className="text-[10px] text-[#93959F] line-through">₹ {dish.originalPrice}</span>
+              )}
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-bold text-[#282C3F]">₹ {dish.price}</span>
+                {dish.originalPrice && dish.originalPrice > dish.price && (
+                  <span className="rounded-full bg-[#E8F5E9] px-1.5 py-0.5 text-[9px] font-bold text-[#2E7D32]">
+                    Save ₹{dish.originalPrice - dish.price}
+                  </span>
+                )}
+              </div>
+            </div>
             {qty > 0 ? (
               <div className="flex h-8 w-[72px] items-center justify-between overflow-hidden rounded-lg border-2 border-[#E23744] bg-[#E23744] shadow-sm">
                 <button
