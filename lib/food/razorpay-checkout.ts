@@ -112,6 +112,9 @@ export async function openFoodOrderCheckout(
     theme: { color: "#E23744" },
     modal: {
       ondismiss: () => {
+        // Modal closed without completing — user cancelled or closed after a failed attempt.
+        // Call onError so the UI resets; payment.failed is NOT terminal so we don't handle it.
+        onError("Payment was cancelled. You can try again.");
         onDismiss?.();
       },
     },

@@ -350,7 +350,10 @@ export default function CheckoutPage() {
         theme: { color: "#1B4332" },
         modal: {
           ondismiss: () => {
+            // Modal closed without completing payment (user cancelled or closed after failure).
+            // This is the right place to reset state — NOT in payment.failed.
             setIsProcessing(false);
+            setPaymentError("Payment was cancelled. You can try again.");
           },
         },
         handler: async (response: {
@@ -384,12 +387,13 @@ export default function CheckoutPage() {
         },
       });
 
-      // Capture real Razorpay failure reason instead of falling back to browser alert
+      // NOTE: payment.failed fires when a single attempt fails (wrong MPIN/OTP etc.)
+      // but the Razorpay modal stays open and offers a built-in retry.
+      // Do NOT call setPaymentError or setIsProcessing here — that would
+      // corrupt the UI state while the modal is still alive. If the user
+      // retries successfully, handler() fires normally and we verify + redirect.
       rzp.on("payment.failed", (failureResponse: { error: { code: string; description: string; reason: string } }) => {
-        const { code, description, reason } = failureResponse.error;
-        console.error("[Razorpay] payment.failed:", failureResponse.error);
-        setPaymentError(`Payment failed: ${description || reason || code}`);
-        setIsProcessing(false);
+        console.error("[Razorpay] payment.failed (non-terminal, retry available):", failureResponse.error);
       });
 
       console.debug("[Razorpay] Opening modal with keyId:", keyId, "orderId:", razorpayOrderId);

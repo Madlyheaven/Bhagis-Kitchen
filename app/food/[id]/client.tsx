@@ -111,13 +111,11 @@ export function FreshFoodProductClient({ id }: { id: string }) {
         </button>
 
         <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] md:items-start lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-          {/* Left: Emoji Hero + Reviews */}
-          <section className="order-1 flex flex-col gap-6 md:col-start-1 md:row-start-1">
+          {/* Left col top: Emoji Hero */}
+          <section className="order-1 md:col-start-1 md:row-start-1">
             <div className={`flex aspect-square w-full items-center justify-center rounded-[30px] bg-gradient-to-br ${dish.gradient} text-[120px] sm:text-[180px] shadow-[0_18px_45px_rgba(27,67,50,0.06)]`}>
               {dish.emoji}
             </div>
-            {/* Reviews Panel */}
-            <ProductReviewsPanel />
           </section>
 
           {/* Right: Info and Config */}
@@ -370,6 +368,11 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               </div>
 
             </div>
+          </section>
+
+          {/* Left col bottom: Reviews — order-3 on mobile so it appears after Info */}
+          <section className="order-3 md:col-start-1 md:row-start-2">
+            <ProductReviewsPanel />
           </section>
         </div>
 
