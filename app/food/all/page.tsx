@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Check } from "lucide-react";
 import { foodMenu, type Dish } from "@/data/food-menu";
 import { DishCard } from "@/components/food/DishCard";
 import { CartSheet } from "@/components/food/CartSheet";
@@ -10,45 +10,108 @@ import { CartSheet } from "@/components/food/CartSheet";
 const ITEMS_PER_PAGE = 10;
 
 // ── Meat type derivation ────────────────────────────────────────────────────
-type MeatType = "all" | "chicken" | "mutton" | "prawns" | "egg" | "veg";
+type MeatType = "Chicken" | "Mutton" | "Prawns" | "Egg" | "Veg";
 
 function getMeatType(dish: Dish): MeatType {
-  if (dish.dietType === "veg") return "veg";
+  if (dish.dietType === "veg") return "Veg";
   const haystack = (dish.id + " " + dish.name).toLowerCase();
-  if (haystack.includes("mutton")) return "mutton";
-  if (haystack.includes("prawn") || haystack.includes("seafood")) return "prawns";
-  if (haystack.includes("egg") || haystack.includes("omelette")) return "egg";
-  if (haystack.includes("chicken")) return "chicken";
-  return "chicken"; // default non-veg
+  if (haystack.includes("mutton")) return "Mutton";
+  if (haystack.includes("prawn") || haystack.includes("seafood")) return "Prawns";
+  if (haystack.includes("egg") || haystack.includes("omelette")) return "Egg";
+  return "Chicken";
 }
 
-const MEAT_FILTERS: { label: string; value: MeatType; emoji: string }[] = [
-  { label: "All Meats", value: "all",     emoji: "🍽️" },
-  { label: "Chicken",   value: "chicken", emoji: "🍗" },
-  { label: "Mutton",    value: "mutton",  emoji: "🥩" },
-  { label: "Prawns",    value: "prawns",  emoji: "🦐" },
-  { label: "Egg",       value: "egg",     emoji: "🍳" },
-  { label: "Veg",       value: "veg",     emoji: "🥦" },
-];
-
-const CATEGORY_FILTERS = [
-  { label: "All Types",         value: "all" },
-  { label: "Starters & Fries",  value: "Starters & Fry Items" },
-  { label: "Pulavs",            value: "Pulavs" },
-  { label: "Curries & Gravies", value: "Curries & Gravies" },
-  { label: "Combos",            value: "Combos" },
+const MEAT_OPTIONS: MeatType[] = ["Chicken", "Mutton", "Prawns", "Egg", "Veg"];
+const CATEGORY_OPTIONS = [
+  "Starters & Fry Items",
+  "Pulavs",
+  "Curries & Gravies",
+  "Combos",
 ];
 
 function scrollTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// ── Dropdown component ────────────────────────────────────────────────────
+function FilterDropdown<T extends string>({
+  label,
+  options,
+  selected,
+  onToggle,
+}: {
+  label: string;
+  options: T[];
+  selected: Set<T>;
+  onToggle: (v: T) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Close on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const activeCount = selected.size;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
+          activeCount > 0
+            ? "border-[#E23744] bg-[#FFF0F1] text-[#E23744]"
+            : "border-[#E0E0E0] bg-white text-[#282C3F] hover:border-[#E23744] hover:text-[#E23744]"
+        }`}
+      >
+        {label}
+        {activeCount > 0 && (
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#E23744] text-[9px] font-bold text-white">
+            {activeCount}
+          </span>
+        )}
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full z-50 mt-2 min-w-[180px] rounded-2xl border border-[#F0F0F0] bg-white py-2 shadow-lg">
+          {options.map((opt) => {
+            const checked = selected.has(opt);
+            return (
+              <button
+                key={opt}
+                onClick={() => onToggle(opt)}
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-xs font-medium text-[#282C3F] transition hover:bg-[#FFF5F5]"
+              >
+                <span
+                  className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition ${
+                    checked ? "border-[#E23744] bg-[#E23744]" : "border-[#CCCCCC]"
+                  }`}
+                >
+                  {checked && <Check className="h-2.5 w-2.5 text-white" />}
+                </span>
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────
 export default function AllFoodItemsPage() {
   const router = useRouter();
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [meat, setMeat]         = useState<MeatType>("all");
-  const [category, setCategory] = useState("all");
-  const [page, setPage]         = useState(1);
+  const [isCartOpen, setIsCartOpen]       = useState(false);
+  const [selectedMeats, setSelectedMeats] = useState<Set<MeatType>>(new Set());
+  const [selectedCats, setSelectedCats]   = useState<Set<string>>(new Set());
+  const [page, setPage]                   = useState(1);
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -56,24 +119,42 @@ export default function AllFoodItemsPage() {
     return () => window.removeEventListener("foodzone-open-cart", handler);
   }, []);
 
-  // Reset page whenever filters change
-  useEffect(() => { setPage(1); }, [meat, category]);
+  useEffect(() => { setPage(1); }, [selectedMeats, selectedCats]);
 
   const filtered = useMemo(() =>
     foodMenu.filter((d) => {
-      const meatOk     = meat     === "all" || getMeatType(d) === meat;
-      const categoryOk = category === "all" || d.category     === category;
-      return meatOk && categoryOk;
+      const meatOk = selectedMeats.size === 0 || selectedMeats.has(getMeatType(d));
+      const catOk  = selectedCats.size  === 0 || selectedCats.has(d.category);
+      return meatOk && catOk;
     }),
-    [meat, category]
+    [selectedMeats, selectedCats]
   );
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginated  = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
-  const pillBase    = "rounded-full px-4 py-1.5 text-xs font-semibold transition whitespace-nowrap";
-  const pillActive  = "bg-[#E23744] text-white shadow-sm";
-  const pillInactive = "bg-white text-[#282C3F] shadow-sm hover:bg-[#FFF0F1] hover:text-[#E23744]";
+  function toggleMeat(v: MeatType) {
+    setSelectedMeats((prev) => {
+      const next = new Set(prev);
+      next.has(v) ? next.delete(v) : next.add(v);
+      return next;
+    });
+  }
+
+  function toggleCat(v: string) {
+    setSelectedCats((prev) => {
+      const next = new Set(prev);
+      next.has(v) ? next.delete(v) : next.add(v);
+      return next;
+    });
+  }
+
+  function clearAll() {
+    setSelectedMeats(new Set());
+    setSelectedCats(new Set());
+  }
+
+  const hasFilters = selectedMeats.size > 0 || selectedCats.size > 0;
 
   return (
     <div className="min-h-screen bg-[#F8F8F8] pb-32 font-sans">
@@ -101,43 +182,28 @@ export default function AllFoodItemsPage() {
           <span className="text-xs font-semibold text-[#282C3F]">All Items</span>
         </div>
 
-        {/* ── Filter Row 1: Meat Type ── */}
-        <div className="mb-1">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[#93959F]">
-            Meat Type
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {MEAT_FILTERS.map((m) => (
-              <button
-                key={m.value}
-                onClick={() => setMeat(m.value)}
-                className={`${pillBase} ${meat === m.value ? pillActive : pillInactive}`}
-              >
-                {m.emoji} {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Divider ── */}
-        <div className="my-4 border-t border-[#EFEFEF]" />
-
-        {/* ── Filter Row 2: Category ── */}
-        <div className="mb-5">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-[#93959F]">
-            Category
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {CATEGORY_FILTERS.map((c) => (
-              <button
-                key={c.value}
-                onClick={() => setCategory(c.value)}
-                className={`${pillBase} ${category === c.value ? pillActive : pillInactive}`}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
+        {/* ── Filter bar ── */}
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <FilterDropdown
+            label="Meat Type"
+            options={MEAT_OPTIONS}
+            selected={selectedMeats}
+            onToggle={toggleMeat}
+          />
+          <FilterDropdown
+            label="Category"
+            options={CATEGORY_OPTIONS as any}
+            selected={selectedCats}
+            onToggle={toggleCat}
+          />
+          {hasFilters && (
+            <button
+              onClick={clearAll}
+              className="text-xs font-semibold text-[#93959F] underline underline-offset-2 transition hover:text-[#E23744]"
+            >
+              Clear all
+            </button>
+          )}
         </div>
 
         {/* ── Result count ── */}
