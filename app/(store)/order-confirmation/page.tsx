@@ -89,7 +89,11 @@ function OrderConfirmationContent() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!orderId) return;
+    if (!orderId || orderId.trim() === "") {
+      setLoading(false);
+      setError("No order ID found. Please complete a purchase to see your order confirmation.");
+      return;
+    }
     fetch(`/api/orders/${orderId}`)
       .then((r) => {
         if (r.status === 403) throw new Error("access_denied");

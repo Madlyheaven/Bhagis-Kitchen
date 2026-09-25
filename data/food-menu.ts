@@ -107,12 +107,26 @@ export const foodMenu: Dish[] = [
     bonelessPricing: { bonelessPrice: 399, bonelessPricePerKg: 1299 },
   },
   {
+    id: "chicken-joint-fry",
+    name: "Chicken Joint Fry",
+    category: "Starters & Fry Items",
+    price: 199,
+    servingQty: "300 gms",
+    rawMeatQty: "300 gms",
+    description:
+      "Premium chicken fried with whole cashews (kaju), butter, and signature spices. Rich, crunchy, and indulgent.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#D4A017] to-[#7A5800]",
+    isPopular: true,
+  },
+  {
     id: "prawns-fry",
     name: "Prawns Fry",
     category: "Starters & Fry Items",
     price: 369,
     servingQty: "200-250 gms",
-    rawMeatQty: "250 gms",
+    rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
     pricePerKg: 1299,
     description:
       "Juicy prawns marinated in Andhra-style red chilli paste and pan-fried to golden perfection. Simply irresistible.",
@@ -126,7 +140,7 @@ export const foodMenu: Dish[] = [
     category: "Starters & Fry Items",
     price: 399,
     servingQty: "200-220 gms",
-    rawMeatQty: "250 gms",
+    rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
     pricePerKg: 1399,
     description:
       "Plump prawns slow-roasted in ghee with aromatic whole spices and fresh herbs. A chef's special coastal delicacy.",
@@ -141,7 +155,7 @@ export const foodMenu: Dish[] = [
     category: "Starters & Fry Items",
     price: 439,
     servingQty: "200-250 gms",
-    rawMeatQty: "250 gms",
+    rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
     pricePerKg: 1499,
     description:
       "Premium prawns fried with crunchy cashews in a rich buttery spice blend. The ultimate coastal indulgence.",
@@ -290,9 +304,6 @@ export const foodMenu: Dish[] = [
     name: "Chicken Joint Pulav",
     category: "Pulavs",
     price: 299,
-    servingQty: "",
-    rawMeatQty: "",
-    pricePerKg: 0,
     description:
       "Classic pulav with full chicken joints slow-cooked in aromatic basmati rice and Andhra spices.",
     dietType: "non-veg",
@@ -300,8 +311,8 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E07B00] to-[#8B4500]",
     sizeNote: "1 Piece / 2 Piece",
     variants: [
-      { label: "1 Piece", serves: "Serves - 1 Piece", price: 299, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "2 Piece", serves: "Serves - 2 Pieces", price: 589, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Chicken" },
+      { label: "1 Piece", serves: "Serves - 1 Piece", price: 299, servingQty: "1100ml of Pulav Rice", rawMeatQty: "1 Chicken Joint" },
+      { label: "2 Piece", serves: "Serves - 2 Pieces", price: 589, servingQty: "2 x 1100 ml of Pulav Rice", rawMeatQty: "2 Chicken Joints" },
     ],
     bonelessPricing: {
       bonelessPrice: 0,
@@ -382,9 +393,9 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#D4A017] to-[#8B1A1A]",
     isPremium: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 359, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Boneless-Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 599, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Boneless-Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 1299, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "750-800 gms of Boneless-Chicken" },
+      { label: "Mini", serves: "Serves - 1", price: 359, servingQty: "650ml of Pulav Rice", rawMeatQty: "150 gms of De-shelled & De-veined Prawns" },
+      { label: "Regular", serves: "Serves - 2", price: 599, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "250 gms of De-shelled & De-veined Prawns " },
+      { label: "Family", serves: "Serves - 3-4", price: 1299, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "500 gms of De-shelled & De-veined Prawns" },
     ],
   },
   {
@@ -398,9 +409,9 @@ export const foodMenu: Dish[] = [
     emoji: "🦐",
     gradient: "from-[#E05A00] to-[#7A2D00]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 319, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 529, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 1049, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "750-800 gms of Chicken" },
+      { label: "Mini", serves: "Serves - 1", price: 319, servingQty: "650ml of Pulav Rice", rawMeatQty: "150 gms Of De-shelled & De-veined Prawns" },
+      { label: "Regular", serves: "Serves - 2", price: 529, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "250 gms Of De-shelled & De-veined Prawns" },
+      { label: "Family", serves: "Serves - 3-4", price: 1049, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "500 gms of De-shelled & De-veined Prawns" },
     ],
   },
   {
@@ -415,9 +426,9 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E23744] to-[#7A0000]",
     isMustTry: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 329, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 579, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 1119, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "750-800 gms of Chicken" },
+      { label: "Mini", serves: "Serves - 1", price: 329, servingQty: "650ml of Pulav Rice", rawMeatQty: "150 gms Of De-shelled & De-veined Prawns" },
+      { label: "Regular", serves: "Serves - 2", price: 579, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "250 gms Of De-shelled & De-veined Prawns" },
+      { label: "Family", serves: "Serves - 3-4", price: 1119, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "500 gms Of De-shelled & De-veined Prawns" },
     ],
   },
   {
@@ -499,7 +510,7 @@ export const foodMenu: Dish[] = [
     dietType: "non-veg",
     emoji: "🍛",
     gradient: "from-[#5D8A3C] to-[#2D5020]",
-    bonelessPricing: { bonelessPrice: 349 },
+    bonelessPricing: { bonelessPrice: 349, bonelessPricePerKg: 899 },
   },
   {
     id: "green-chicken",
@@ -575,7 +586,6 @@ export const foodMenu: Dish[] = [
     price: 149,
     servingQty: "450-500 ml",
     rawMeatQty: "4 eggs",
-    pricePerKg: 399,
     description:
       "Boiled eggs (4 pcs) simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
     dietType: "non-veg",
@@ -589,7 +599,6 @@ export const foodMenu: Dish[] = [
     price: 179,
     servingQty: "450-500 ml",
     rawMeatQty: "4 eggs",
-    pricePerKg: 399,
     description:
       "Boiled eggs (4 pcs) simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
     dietType: "non-veg",
