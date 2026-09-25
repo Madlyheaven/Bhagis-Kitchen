@@ -6,6 +6,10 @@
   ],
   "main": "./worker/index.ts",
 
+  "build": {
+    "command": "npm run build"
+  },
+
   "keep_vars": true,
 
   "vars": {
