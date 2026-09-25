@@ -13,6 +13,7 @@ import * as users from "../functions/api/users";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
 import * as foodOrdersCreate from "../functions/api/food-orders/create";
 import * as foodOrdersVerify from "../functions/api/food-orders/verify";
+import * as testTelegram from "../functions/api/test-telegram";
 
 
 // ── Shipping routes ───────────────────────────────────────────────────────────
@@ -61,6 +62,7 @@ export default {
     if (path === "/api/upload")            return call(upload, request, env, ctx, {});
     if (path === "/api/users")             return call(users, request, env, ctx, {});
     if (path === "/api/webhooks/razorpay") return call(razorpayWebhook, request, env, ctx, {});
+    if (path === "/api/test-telegram")     return call(testTelegram, request, env, ctx, {});
 
     // ── Static assets (Next.js export) ────────────────────────────────────────
     return env.ASSETS.fetch(request);

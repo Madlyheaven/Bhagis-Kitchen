@@ -42,6 +42,7 @@ const storeNavLinks = [
 ];
 
 const foodNavLinks = [
+  { label: "All Items", href: "/food/all" },
   { label: "Starters & Fry Items", href: "/food/category/starters-fry-items" },
   { label: "Pulavs", href: "/food/category/pulavs" },
   { label: "Curries & Gravies", href: "/food/category/curries-gravies" },
