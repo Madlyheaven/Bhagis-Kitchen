@@ -110,16 +110,11 @@ export default function CheckoutPage() {
     items.map((i) => ({ name: i.name, quantity: i.quantity, quantityLabel: i.quantityLabel ?? i.name, weightGrams: i.weightGrams }))
   ), [items]);
 
-  // Fetch Delhivery rate whenever pincode is complete (6 digits) or subtotal/coupon changes
+  // Fetch Delhivery rate whenever pincode is complete (6 digits) or cart weight changes.
+  // NOTE: shippingFee always holds the REAL Delhivery rate.
+  // Free shipping (when coupon applied) is handled via shippingDisplay — never overwrite shippingFee with 0.
   useEffect(() => {
     const pincode = formData.pincode.trim();
-
-    // Free shipping only when coupon explicitly applied
-    if (appliedCoupon === "FREESHIPPING") {
-      setShippingFee(0);
-      setShippingError(null);
-      return;
-    }
 
     if (pincode.length !== 6) {
       setShippingFee(null);
@@ -133,7 +128,7 @@ export default function CheckoutPage() {
       setShippingError(null);
       try {
         const res = await fetch(
-          `/api/shipping/rate?pincode=${pincode}&weight=${totalWeightKg}&subtotal=${subtotal}`
+          `/api/shipping/rate?pincode=${pincode}&weight=${totalWeightKg}`
         );
         const data = await res.json();
         if (data.ok || data.fee !== undefined) {
@@ -149,7 +144,7 @@ export default function CheckoutPage() {
     }, 600);
 
     return () => { if (shippingDebounce.current) clearTimeout(shippingDebounce.current); };
-  }, [formData.pincode, subtotal, totalWeightKg, appliedCoupon]);
+  }, [formData.pincode, totalWeightKg]);
 
   // Shipping is free only when FREESHIPPING coupon is explicitly applied
   const shippingDisplay = appliedCoupon === "FREESHIPPING" ? 0 : (shippingFee ?? 0);

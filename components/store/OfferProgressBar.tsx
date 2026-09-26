@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
+import { Check, Gift, Sparkles, Tag, Truck } from "lucide-react";
 import { useCart } from "@/components/store/CartProvider";
 import {
   DISCOUNT_THRESHOLD,
@@ -8,130 +9,190 @@ import {
   FREEBIE_THRESHOLD,
 } from "@/lib/services/shipping-fees";
 
-// ── Milestones ───────────────────────────────────────────────────────────────
-// Each occupies exactly 1/3 of the bar.
-const MILESTONES = [
-  { threshold: DISCOUNT_THRESHOLD,       emoji: "🏷️", label: "10% OFF",      sub: "max ₹100", pct: 33.33 },
-  { threshold: FREE_SHIPPING_THRESHOLD,  emoji: "🚚", label: "Free Shipping", sub: "",          pct: 66.67 },
-  { threshold: FREEBIE_THRESHOLD,        emoji: "🎁", label: "Free Gift",     sub: "",          pct: 100   },
+const REWARDS = [
+  {
+    threshold: DISCOUNT_THRESHOLD,
+    label: "10% off",
+    detail: "Up to Rs.100",
+    icon: Tag,
+  },
+  {
+    threshold: FREE_SHIPPING_THRESHOLD,
+    label: "Free shipping",
+    detail: "Use FREESHIPPING",
+    icon: Truck,
+  },
+  {
+    threshold: FREEBIE_THRESHOLD,
+    label: "Free gift",
+    detail: "With your order",
+    icon: Gift,
+  },
 ] as const;
 
-// ── Bar fill (0-100) ─────────────────────────────────────────────────────────
-function calcFill(s: number): number {
-  if (s >= FREEBIE_THRESHOLD)        return 100;
-  if (s >= FREE_SHIPPING_THRESHOLD)  return 66.67 + ((s - FREE_SHIPPING_THRESHOLD) / (FREEBIE_THRESHOLD - FREE_SHIPPING_THRESHOLD)) * 33.33;
-  if (s >= DISCOUNT_THRESHOLD)       return 33.33 + ((s - DISCOUNT_THRESHOLD) / (FREE_SHIPPING_THRESHOLD - DISCOUNT_THRESHOLD)) * 33.33;
-  if (s > 0)                         return Math.max(1, (s / DISCOUNT_THRESHOLD) * 33.33);
+function calcFill(subtotal: number): number {
+  if (subtotal >= FREEBIE_THRESHOLD) return 100;
+  if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+    return (
+      66.67 +
+      ((subtotal - FREE_SHIPPING_THRESHOLD) /
+        (FREEBIE_THRESHOLD - FREE_SHIPPING_THRESHOLD)) *
+        33.33
+    );
+  }
+  if (subtotal >= DISCOUNT_THRESHOLD) {
+    return (
+      33.33 +
+      ((subtotal - DISCOUNT_THRESHOLD) /
+        (FREE_SHIPPING_THRESHOLD - DISCOUNT_THRESHOLD)) *
+        33.33
+    );
+  }
+  if (subtotal > 0) {
+    return Math.max(3, (subtotal / DISCOUNT_THRESHOLD) * 33.33);
+  }
   return 0;
 }
 
-// ── Dynamic message ──────────────────────────────────────────────────────────
-function getMsg(s: number): { text: string; done: boolean } {
-  if (s >= FREEBIE_THRESHOLD)
-    return { text: "🎉 All offers unlocked — you're a VIP!", done: true };
-  if (s >= FREE_SHIPPING_THRESHOLD)
-    return { text: `Add ₹${Math.ceil(FREEBIE_THRESHOLD - s)} more to unlock 🎁 Free Gift`, done: false };
-  if (s >= DISCOUNT_THRESHOLD)
-    return { text: `Add ₹${Math.ceil(FREE_SHIPPING_THRESHOLD - s)} more to unlock 🚚 Free Shipping`, done: false };
-  if (s > 0)
-    return { text: `Add ₹${Math.ceil(DISCOUNT_THRESHOLD - s)} more to unlock 🏷️ 10% OFF`, done: false };
-  return { text: "Add items and unlock offers — 10% OFF · Free Shipping · Free Gift", done: false };
+function getNextReward(subtotal: number) {
+  return REWARDS.find((reward) => subtotal < reward.threshold) ?? null;
 }
 
-// ── Component ────────────────────────────────────────────────────────────────
 interface OfferProgressBarProps {
   className?: string;
 }
 
 export function OfferProgressBar({ className = "" }: OfferProgressBarProps) {
-  const { subtotal } = useCart();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
+  const { subtotal, isHydrated } = useCart();
 
-  const fill    = useMemo(() => calcFill(subtotal), [subtotal]);
-  const { text: msg, done } = useMemo(() => getMsg(subtotal), [subtotal]);
+  const fill = useMemo(() => calcFill(subtotal), [subtotal]);
+  const nextReward = useMemo(() => getNextReward(subtotal), [subtotal]);
+  const unlockedCount = REWARDS.filter((reward) => subtotal >= reward.threshold).length;
+  const amountToNext = nextReward
+    ? Math.max(0, Math.ceil(nextReward.threshold - subtotal))
+    : 0;
 
-  if (!mounted) return null; // prevent SSR hydration mismatch
+  if (!isHydrated) return null;
 
   return (
-    <div className={`rounded-2xl border border-[#EBEBEB] bg-white px-4 pt-3 pb-4 shadow-sm ${className}`}>
+    <section
+      className={`overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white shadow-[0_12px_28px_rgba(27,67,50,0.08)] ${className}`}
+      aria-label="Offer rewards progress"
+    >
+      <div className="border-b border-[#EEF4EF] bg-[#F7FBF8] px-4 py-4 sm:px-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E6F3EA] text-[#1B4332]">
+                <Sparkles className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#40916C]">
+                  Cart rewards
+                </p>
+                <p className="text-sm font-bold leading-snug text-[#1A2614] sm:text-base">
+                  {nextReward
+                    ? `Add Rs.${amountToNext} more to unlock ${nextReward.label}`
+                    : "All rewards unlocked for this order"}
+                </p>
+              </div>
+            </div>
+          </div>
 
-      {/* Message — single line, never repeated */}
-      <p className={`mb-3 text-[11px] font-bold leading-snug ${done ? "text-[#1B4332]" : "text-[#282C3F]"}`}>
-        {msg}
-      </p>
-
-      {/* ── Track + milestone markers ── */}
-      <div className="relative">
-
-        {/* Track */}
-        <div className="relative h-3 w-full overflow-visible rounded-full bg-[#F0F0F0]">
-          {/* Gradient fill */}
-          <div
-            className="absolute inset-y-0 left-0 rounded-full transition-all duration-500 ease-out"
-            style={{
-              width: `${fill}%`,
-              background: "linear-gradient(to right, #F59E0B, #10B981, #EF4444)",
-            }}
-          />
-
-          {/* Divider ticks at 33.33% and 66.67% — always visible */}
-          <div className="absolute inset-y-0 w-px bg-white/60" style={{ left: "33.33%" }} />
-          <div className="absolute inset-y-0 w-px bg-white/60" style={{ left: "66.67%" }} />
+          <div className="flex shrink-0 items-center justify-between gap-3 rounded-full border border-[#D4E8DA] bg-white px-3 py-2 sm:justify-start">
+            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7A9580]">
+              Subtotal
+            </span>
+            <span className="text-sm font-black text-[#1B4332]">Rs.{Math.ceil(subtotal)}</span>
+          </div>
         </div>
 
-        {/* Milestone dot + label — positioned at the correct % */}
-        <div className="relative mt-2" style={{ height: "3.5rem" }}>
-          {MILESTONES.map((m) => {
-            const unlocked  = subtotal >= m.threshold;
-            // Right-align the last milestone so it doesn't overflow
-            const isLast    = m.pct === 100;
-            const leftStyle = isLast ? undefined : { left: `${m.pct}%` };
-            const rightStyle = isLast ? { right: "0%" } : undefined;
-            const alignClass = isLast
-              ? "items-end"
-              : m.pct === 33.33
-              ? "items-start"
-              : "items-center";
-            const translateClass = isLast
-              ? ""
-              : m.pct === 33.33
-              ? "-translate-x-[30%]"
-              : "-translate-x-1/2";
+        <div className="mt-4">
+          <div className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A9580]">
+            <span>
+              {unlockedCount} of {REWARDS.length} rewards unlocked
+            </span>
+            <span className="shrink-0 text-[#1B4332]">
+              {nextReward
+                ? `Rs.${Math.ceil(subtotal)} / Rs.${nextReward.threshold}`
+                : "Complete"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="px-10 pb-3 pt-4 sm:px-16 sm:pb-4 sm:pt-5">
+        <div
+          className="relative h-28 sm:h-24"
+          role="progressbar"
+          aria-label="Cart rewards progress"
+          aria-valuemin={0}
+          aria-valuemax={FREEBIE_THRESHOLD}
+          aria-valuenow={Math.min(Math.ceil(subtotal), FREEBIE_THRESHOLD)}
+          aria-valuetext={
+            nextReward
+              ? `Add Rs.${amountToNext} more to unlock ${nextReward.label}`
+              : "All cart rewards unlocked"
+          }
+        >
+          <div className="absolute left-0 right-0 top-4 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-[#E8EFEA]">
+            <div
+              className="h-full rounded-full bg-[#1B4332] transition-[width] duration-500 ease-out"
+              style={{ width: `${fill}%` }}
+            />
+          </div>
+
+          {REWARDS.map((reward, index) => {
+            const Icon = reward.icon;
+            const unlocked = subtotal >= reward.threshold;
+            const active = nextReward?.threshold === reward.threshold;
+            const position = ((index + 1) / REWARDS.length) * 100;
 
             return (
               <div
-                key={m.threshold}
-                className={`absolute top-0 flex flex-col ${alignClass} ${translateClass}`}
-                style={leftStyle ?? rightStyle}
+                key={reward.threshold}
+                className="absolute top-0 z-10 flex -translate-x-1/2 flex-col items-center"
+                style={{ left: `${position}%` }}
               >
-                {/* Circle marker */}
-                <div
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold shadow transition-all duration-300 ${
-                    unlocked
-                      ? "bg-[#1B4332] text-white scale-110"
-                      : "bg-[#EBEBEB] text-[#AAAAAA]"
-                  }`}
-                >
-                  {unlocked ? "✓" : m.emoji}
-                </div>
-                {/* Label */}
                 <span
-                  className={`mt-0.5 text-center text-[10px] font-bold leading-tight ${
-                    unlocked ? "text-[#1B4332]" : "text-[#AAAAAA]"
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-[0_2px_6px_rgba(27,67,50,0.1)] transition-colors ${
+                    unlocked
+                      ? "border-[#1B4332] bg-[#1B4332] text-white"
+                      : active
+                        ? "border-[#E6B656] bg-[#FFF8E7] text-[#946200]"
+                        : "border-[#DDE7E0] bg-white text-[#8AA08E]"
                   }`}
                 >
-                  {m.label}
-                  {m.sub && (
-                    <span className="block text-[9px] font-normal">{m.sub}</span>
+                  {unlocked ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Icon className="h-4 w-4" />
                   )}
                 </span>
-                <span className="text-[9px] text-[#CCCCCC]">₹{m.threshold}+</span>
+
+                <div className="mt-2 w-20 text-center sm:w-36">
+                  <div className="flex min-h-8 flex-col items-center justify-start gap-1 sm:min-h-0 sm:flex-row sm:justify-center">
+                    <p className="text-xs font-bold leading-tight text-[#1A2614] sm:text-sm">
+                      {reward.label}
+                    </p>
+                    {active ? (
+                      <span className="rounded-full bg-[#FFE8A3] px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.1em] text-[#7A4D00] sm:text-[9px]">
+                        Next
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 hidden text-xs leading-snug text-[#6D7F70] sm:block">
+                    {reward.detail}
+                  </p>
+                  <p className="mt-1 text-[10px] font-bold text-[#40916C] sm:text-[11px]">
+                    Rs.{reward.threshold}+
+                  </p>
+                </div>
               </div>
             );
           })}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
