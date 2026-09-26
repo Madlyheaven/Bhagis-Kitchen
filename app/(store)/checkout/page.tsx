@@ -10,6 +10,7 @@ import {
   applyShippingCoupon,
   ALL_COUPONS,
   FREE_SHIPPING_THRESHOLD,
+  DISCOUNT_THRESHOLD,
   isEligibleForFreeShipping,
 } from "@/lib/services/shipping-fees";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
@@ -153,9 +154,21 @@ export default function CheckoutPage() {
   // Shipping is free only when FREESHIPPING coupon is explicitly applied
   const shippingDisplay = appliedCoupon === "FREESHIPPING" ? 0 : (shippingFee ?? 0);
 
+  // 10% discount — auto-applied when subtotal ≥ ₹999, capped at ₹100
+  const discount10 = subtotal >= DISCOUNT_THRESHOLD
+    ? Math.min(Math.floor(subtotal * 0.1), 100)
+    : 0;
+
+  // Shipping saving = actual fee saved when FREESHIPPING coupon is applied
+  const shippingSaving = (appliedCoupon === "FREESHIPPING" && shippingFee !== null)
+    ? shippingFee
+    : 0;
+
+  const totalSavings = discount10 + shippingSaving;
+
   const grandTotal = useMemo(
-    () => Math.ceil(subtotal + shippingDisplay),
-    [subtotal, shippingDisplay]
+    () => Math.ceil(subtotal - discount10 + shippingDisplay),
+    [subtotal, discount10, shippingDisplay]
   );
 
 
@@ -315,6 +328,7 @@ export default function CheckoutPage() {
           })),
 
           couponCode: appliedCoupon ?? null,
+          discountAmount: discount10,  // 10% auto-discount (max ₹100)
         }),
       });
 
@@ -683,12 +697,24 @@ export default function CheckoutPage() {
 
               {/* Price breakdown */}
               <div className="mt-6 border-t-2 border-dashed border-[#D4E8DA] pt-5 space-y-3">
+
+                {/* Subtotal */}
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#5A7059]">Subtotal</span>
                   <span className="font-bold text-[#1B4332]">₹{subtotal}</span>
                 </div>
 
-                {/* Live Delhivery shipping row */}
+                {/* 10% Discount — auto when subtotal ≥ ₹999 */}
+                {discount10 > 0 && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-semibold text-[#40916C] flex items-center gap-1">
+                      🏷️ 10% Offer Discount
+                    </span>
+                    <span className="font-bold text-[#40916C]">-₹{discount10}</span>
+                  </div>
+                )}
+
+                {/* Shipping row */}
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#5A7059] flex items-center gap-1">
                     <Truck className="h-3.5 w-3.5" /> Shipping
@@ -699,8 +725,9 @@ export default function CheckoutPage() {
                     )}
                     {!shippingLoading && (
                       <span className="font-bold text-[#1A2614]">
-                        {appliedCoupon === "FREESHIPPING" ? (
-                          <span className="text-[#40916C] font-black">FREE 🎉</span>
+                        {/* Always show actual fee; never phantom ₹0 */}
+                        {appliedCoupon === "FREESHIPPING" && shippingFee !== null ? (
+                          <span className="line-through text-[#AAAAAA] text-xs mr-1">₹{shippingFee}</span>
                         ) : shippingFee === null ? (
                           <span className="text-[10px] font-semibold text-[#7A9580] italic">Enter pincode ↑</span>
                         ) : (
@@ -711,6 +738,16 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
+                {/* Coupon applied — free shipping savings line */}
+                {appliedCoupon === "FREESHIPPING" && shippingFee !== null && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-semibold text-[#40916C] flex items-center gap-1">
+                      🚚 Coupon Applied — Free Shipping
+                    </span>
+                    <span className="font-bold text-[#40916C]">-₹{shippingFee}</span>
+                  </div>
+                )}
+
                 {/* Shipping error */}
                 {shippingError && (
                   <p className="text-[11px] text-amber-600 font-semibold">
@@ -718,8 +755,15 @@ export default function CheckoutPage() {
                   </p>
                 )}
 
+                {/* Total savings banner */}
+                {totalSavings > 0 && (
+                  <div className="flex items-center justify-between rounded-xl bg-[#F0FAF3] border border-[#D4E8DA] px-3 py-2.5">
+                    <span className="text-xs font-bold text-[#1B4332]">🎉 You’re saving on this order!</span>
+                    <span className="text-sm font-black text-[#40916C]">₹{totalSavings}</span>
+                  </div>
+                )}
 
-
+                {/* Grand total */}
                 <div className="flex items-center justify-between pt-2 border-t border-[#EEF4EF]">
                   <span className="text-sm font-bold uppercase tracking-wider text-[#40916C]">Grand Total</span>
                   <span className="text-2xl font-bold text-[#1B4332]">₹{grandTotal}</span>
