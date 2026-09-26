@@ -14,6 +14,7 @@ import { FaqSection } from "../components/store/FaqSection";
 import { PillarsSection } from "../components/store/PillarsSection";
 import { ReelsSkeleton } from "../components/store/ReelsSkeleton";
 import { SHOW_REELS } from "@/lib/feature-flags";
+import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 // Lazy-load the heavy Reels section — deferred until after initial paint
 const SocialProofSection = dynamic(
@@ -46,6 +47,9 @@ export default function HomePage() {
           <div className="space-y-0">
             <HeroSlider />
             <PerksBar />
+            <div className="site-container py-4">
+              <OfferProgressBar />
+            </div>
             <CategoryCircles />
             <BestsellersSection />
             {SHOW_REELS && <SocialProofSection />}

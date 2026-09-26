@@ -17,6 +17,7 @@ import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButto
 import { getChocolateSalePrice, CHOCOLATE_SALE_BADGE } from "@/lib/chocolate-sale";
 import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
+import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 const allProducts = getAllProductContent();
 
@@ -166,6 +167,9 @@ export function ProductsClient() {
             ) : null}
           </div>
         </div>
+
+        {/* Offer progress bar */}
+        <OfferProgressBar className="mt-5" />
 
         {/* Product grid */}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

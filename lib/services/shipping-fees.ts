@@ -2,14 +2,24 @@
 // Shipping fee helpers for the checkout page (client-safe, no API keys).
 //
 // How shipping works:
-//   1. Subtotal ≥ ₹1499              → FREE (no Delhivery call needed)
-//   2. Otherwise                      → Live Delhivery rate via /api/shipping/rate
+//   1. Coupon FREESHIPPING applied + subtotal ≥ FREE_SHIPPING_THRESHOLD → FREE
+//   2. Otherwise → Live Delhivery rate via /api/shipping/rate
 //      Rule: rate + ₹15 → round up to ₹5 → minimum ₹49
 //
-// The old static tier system (₹99/₹149/₹199 tiers) has been REMOVED.
+// ─── Offer milestones ────────────────────────────────────────────────────────
+//   ₹999+  → 10% OFF (max ₹100)
+//   ₹1299+ → Free Shipping (coupon FREESHIPPING eligible)
+//   ₹1449+ → Pick a Freebie
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const FREE_SHIPPING_THRESHOLD = 1499;
+/** Subtotal at which the 10% OFF coupon becomes eligible (max discount ₹100) */
+export const DISCOUNT_THRESHOLD = 999;
+
+/** Subtotal at which FREESHIPPING coupon becomes eligible */
+export const FREE_SHIPPING_THRESHOLD = 1299;
+
+/** Subtotal at which "Pick a Freebie" becomes available */
+export const FREEBIE_THRESHOLD = 1449;
 
 export interface ShippingResult {
   fee: number;
@@ -18,12 +28,12 @@ export interface ShippingResult {
   error: string | null;
 }
 
-/** Only coupon remaining: FREESHIPPING for orders ≥ ₹1499 */
+/** Available coupons */
 export const ALL_COUPONS = [
   {
     code: "FREESHIPPING",
     title: "Free Shipping",
-    description: "Free shipping on orders ₹1,499 and above",
+    description: "Free shipping on orders ₹1,299 and above",
     minOrder: FREE_SHIPPING_THRESHOLD,
     highlight: true,
   },
@@ -35,6 +45,7 @@ export const SHIPPING_COUPON_CODES: readonly string[] = ["FREESHIPPING"];
 /**
  * Validate & apply a coupon code against the current subtotal.
  * Only FREESHIPPING is valid now.
+ * Free shipping is NOT automatically applied — user must apply coupon explicitly.
  */
 export function applyShippingCoupon(
   code: string,
@@ -57,8 +68,9 @@ export function applyShippingCoupon(
 }
 
 /**
- * Check if a subtotal qualifies for free shipping.
- * Used to skip the Delhivery API call.
+ * Check if a subtotal qualifies for free shipping via coupon.
+ * NOTE: This only indicates eligibility — it does NOT auto-apply.
+ * Free shipping is only active when the user explicitly applies FREESHIPPING coupon.
  */
 export function isEligibleForFreeShipping(subtotal: number): boolean {
   return subtotal >= FREE_SHIPPING_THRESHOLD;
@@ -66,7 +78,6 @@ export function isEligibleForFreeShipping(subtotal: number): boolean {
 
 /**
  * Apply the Delhivery shipping business rule to a raw API charge.
- * Exported for use in the checkout page if needed for display.
  *   fee = max(49, roundUpToFive(rawCharge + 15))
  */
 export function applyShippingRule(rawCharge: number): number {
@@ -76,12 +87,12 @@ export function applyShippingRule(rawCharge: number): number {
 }
 
 // Legacy exports kept to avoid breaking any other imports
-export function calculateShipping(subtotal: number, _coupon: string | null): ShippingResult {
-  if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+export function calculateShipping(subtotal: number, coupon: string | null): ShippingResult {
+  // Free shipping only when coupon is explicitly applied AND eligible
+  if (coupon === "FREESHIPPING" && subtotal >= FREE_SHIPPING_THRESHOLD) {
     return { fee: 0, isFree: true, isLoading: false, error: null };
   }
   // Dynamic — the real fee comes from /api/shipping/rate
-  // Return a loading state so the checkout knows to fetch
   return { fee: 0, isFree: false, isLoading: true, error: null };
 }
 

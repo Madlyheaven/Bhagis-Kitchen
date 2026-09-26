@@ -16,6 +16,7 @@ import {
   useFoodCart,
 } from "@/lib/food/cart";
 import { CartSheet } from "@/components/food/CartSheet";
+import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 
 // ─── Category metadata ────────────────────────────────────────────────────────
@@ -278,6 +279,9 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
             {categoryEmoji[category]} {category}
           </span>
         </div>
+
+        {/* Offer progress bar */}
+        <OfferProgressBar className="mb-4" />
 
         {/* Category heading */}
         <div className="mb-4 flex items-center gap-2">

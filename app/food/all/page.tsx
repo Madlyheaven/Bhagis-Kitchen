@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, ChevronDown, Check } from "lucide-react";
 import { foodMenu, type Dish } from "@/data/food-menu";
 import { DishCard } from "@/components/food/DishCard";
 import { CartSheet } from "@/components/food/CartSheet";
+import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -181,6 +182,9 @@ export default function AllFoodItemsPage() {
           <span className="text-[#CCCCCC]">/</span>
           <span className="text-xs font-semibold text-[#282C3F]">All Items</span>
         </div>
+
+        {/* ── Offer progress bar ── */}
+        <OfferProgressBar className="mb-5" />
 
         {/* ── Filter bar ── */}
         <div className="mb-5 flex flex-wrap items-center gap-3">

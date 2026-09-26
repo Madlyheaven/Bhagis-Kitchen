@@ -12,6 +12,7 @@ import {
   FREE_SHIPPING_THRESHOLD,
   isEligibleForFreeShipping,
 } from "@/lib/services/shipping-fees";
+import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 import { calculateTotalWeightKg } from "@/lib/product-weights";
 import { usePincodeAutofill } from "@/hooks/usePincodeAutofill";
 
@@ -108,12 +109,12 @@ export default function CheckoutPage() {
     items.map((i) => ({ name: i.name, quantity: i.quantity, quantityLabel: i.quantityLabel ?? i.name, weightGrams: i.weightGrams }))
   ), [items]);
 
-  // Fetch Delhivery rate whenever pincode is complete (6 digits) or subtotal changes
+  // Fetch Delhivery rate whenever pincode is complete (6 digits) or subtotal/coupon changes
   useEffect(() => {
     const pincode = formData.pincode.trim();
 
-    // Free shipping — no API call needed
-    if (isEligibleForFreeShipping(subtotal) || appliedCoupon === "FREESHIPPING") {
+    // Free shipping only when coupon explicitly applied
+    if (appliedCoupon === "FREESHIPPING") {
       setShippingFee(0);
       setShippingError(null);
       return;
@@ -149,12 +150,11 @@ export default function CheckoutPage() {
     return () => { if (shippingDebounce.current) clearTimeout(shippingDebounce.current); };
   }, [formData.pincode, subtotal, totalWeightKg, appliedCoupon]);
 
-  const shippingDisplay = isEligibleForFreeShipping(subtotal) || appliedCoupon === "FREESHIPPING"
-    ? 0
-    : (shippingFee ?? 0);
+  // Shipping is free only when FREESHIPPING coupon is explicitly applied
+  const shippingDisplay = appliedCoupon === "FREESHIPPING" ? 0 : (shippingFee ?? 0);
 
   const grandTotal = useMemo(
-    () => Math.ceil(subtotal),
+    () => Math.ceil(subtotal + shippingDisplay),
     [subtotal, shippingDisplay]
   );
 
@@ -431,26 +431,8 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        {/* Free shipping progress bar */}
-        {subtotal > 0 && subtotal < FREE_SHIPPING_THRESHOLD && (
-          <div className="mx-auto mb-8 max-w-5xl rounded-2xl border border-[#D4E8DA] bg-gradient-to-r from-[#F0FAF3] to-[#FFFDF7] px-5 py-3">
-            <div className="flex items-center justify-between text-sm mb-2">
-              <span className="flex items-center gap-1.5 font-semibold text-[#1B4332]">
-                <Truck className="h-4 w-4 text-[#40916C]" />
-                Add ₹{FREE_SHIPPING_THRESHOLD - subtotal} more for FREE shipping!
-              </span>
-              <span className="text-xs font-bold text-[#40916C]">
-                ₹{subtotal} / ₹{FREE_SHIPPING_THRESHOLD}
-              </span>
-            </div>
-            <div className="h-2 w-full rounded-full bg-[#D4E8DA]">
-              <div
-                className="h-2 rounded-full bg-gradient-to-r from-[#40916C] to-[#1B4332] transition-all duration-500"
-                style={{ width: `${Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100)}%` }}
-              />
-            </div>
-          </div>
-        )}
+        {/* Offer progress bar */}
+        <OfferProgressBar className="mx-auto mb-8 max-w-5xl" />
 
         {items.length === 0 ? (
           <div className="mx-auto max-w-md rounded-[28px] border border-dashed border-[#D4E8DA] bg-white px-6 py-12 text-center shadow-sm">
@@ -632,23 +614,8 @@ export default function CheckoutPage() {
                 </Button>
               </div>
 
-              {/* Free shipping progress bar — show when < ₹1499 threshold */}
-              {!isEligibleForFreeShipping(subtotal) && subtotal > 0 && (
-                <div className="mt-4 rounded-xl bg-[#FFF9E6] border border-[#F4D03F]/40 px-3 py-2.5">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <p className="text-xs font-semibold text-[#7D6608]">
-                      ₹{Math.ceil(FREE_SHIPPING_THRESHOLD - subtotal)} more for <span className="font-black">FREE shipping</span> 🚚
-                    </p>
-                    <span className="text-[10px] font-bold text-[#B7950B]">{Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F4D03F]/30">
-                    <div
-                      className="h-full rounded-full bg-[#D4AC0D] transition-all duration-500"
-                      style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              )}
+              {/* Offer progress bar inside order summary */}
+              <OfferProgressBar className="mt-4" />
 
 
               {/* Coupon input */}
@@ -697,8 +664,14 @@ export default function CheckoutPage() {
                     <Tag className="h-4 w-4 text-[#1B4332]" />
                     <span className="font-bold text-[#1B4332]">{appliedCoupon}</span>
                     <span className="text-xs font-semibold text-[#40916C]">Applied!</span>
-                    <span className="ml-auto text-[10px] text-[#7A9580] italic">Uncheck to remove</span>
+
                   </label>
+                )}
+                {/* Eligible for free shipping — shown when qualified but coupon not applied */}
+                {!appliedCoupon && isEligibleForFreeShipping(subtotal) && (
+                  <p className="mt-2 text-xs font-semibold text-[#40916C]">
+                    ✅ You're eligible for free shipping! Apply coupon <strong>FREESHIPPING</strong>.
+                  </p>
                 )}
                 <button
                   type="button"
@@ -726,7 +699,7 @@ export default function CheckoutPage() {
                     )}
                     {!shippingLoading && (
                       <span className="font-bold text-[#1A2614]">
-                        {isEligibleForFreeShipping(subtotal) || appliedCoupon === "FREESHIPPING" ? (
+                        {appliedCoupon === "FREESHIPPING" ? (
                           <span className="text-[#40916C] font-black">FREE 🎉</span>
                         ) : shippingFee === null ? (
                           <span className="text-[10px] font-semibold text-[#7A9580] italic">Enter pincode ↑</span>
@@ -745,13 +718,7 @@ export default function CheckoutPage() {
                   </p>
                 )}
 
-                {/* Free shipping coupon applied */}
-                {appliedCoupon === "FREESHIPPING" && (
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#40916C]">Coupon (FREESHIPPING)</span>
-                    <span className="font-bold text-[#40916C]">FREE 🎉</span>
-                  </div>
-                )}
+
 
                 <div className="flex items-center justify-between pt-2 border-t border-[#EEF4EF]">
                   <span className="text-sm font-bold uppercase tracking-wider text-[#40916C]">Grand Total</span>

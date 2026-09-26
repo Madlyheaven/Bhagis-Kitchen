@@ -53,16 +53,14 @@ export function ProductPurchasePanel({
               key={option.quantity}
               type="button"
               onClick={() => setSelectedIndex(index)}
-              className={`rounded-2xl border px-4 py-3 text-left transition ${
-                isSelected
+              className={`rounded-2xl border px-4 py-3 text-left transition ${isSelected
                   ? "border-[#1B4332] bg-[#1B4332] text-white shadow-[0_12px_30px_rgba(27,67,50,0.18)]"
                   : "border-[#D4E8DA] bg-[#F9F5ED] text-[#1A2614]"
-              }`}
+                }`}
             >
               <p
-                className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
-                  isSelected ? "text-white/80" : "text-[#7A9580]"
-                }`}
+                className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${isSelected ? "text-white/80" : "text-[#7A9580]"
+                  }`}
               >
                 {option.quantity}
               </p>
@@ -115,11 +113,6 @@ export function ProductPurchasePanel({
                 <div className="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">
                   {CHOCOLATE_SALE_BADGE}
                 </div>
-              )}
-              {selectedOption.weightGrams && (
-                <p className="mt-1.5 text-[11px] text-[#7A9580]">
-                  📦 Approx. weight: {selectedOption.weightGrams}g
-                </p>
               )}
             </div>
 
