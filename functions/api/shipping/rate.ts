@@ -1,11 +1,11 @@
 // functions/api/shipping/rate.ts
 // GET /api/shipping/rate?pincode=<6digits>&weight=<kg>&subtotal=<rupees>
 //
-// Returns the shipping fee for a given destination pincode + cart weight.
+// Returns the real Delhivery shipping fee for a given destination pincode + cart weight.
 // Rule: Delhivery rate + ₹15 → round up to ₹5 → min ₹49
-// Free if subtotal ≥ ₹1499.
+// NOTE: Free shipping is coupon-gated on the client; this endpoint ALWAYS returns the real rate.
 
-import { getDelhiveryRate, FREE_SHIPPING_THRESHOLD } from "../../../lib/delhivery";
+import { getDelhiveryRate } from "../../../lib/delhivery";
 
 // Simple in-process cache (survives across requests in the same Worker instance)
 const rateCache = new Map<string, { fee: number; rawCharge: number; ts: number }>();
@@ -17,16 +17,10 @@ export const onRequestGet = async (context: any) => {
   const { searchParams } = new URL(request.url);
   const pincode  = (searchParams.get("pincode") ?? "").trim();
   const weightKg = parseFloat(searchParams.get("weight") ?? "0.5");
-  const subtotal = parseFloat(searchParams.get("subtotal") ?? "0");
 
   // Validate pincode
   if (!/^\d{6}$/.test(pincode)) {
     return Response.json({ error: "Enter a valid 6-digit pincode." }, { status: 400 });
-  }
-
-  // Free shipping threshold — skip API call
-  if (subtotal >= FREE_SHIPPING_THRESHOLD) {
-    return Response.json({ ok: true, fee: 0, isFree: true, rawCharge: 0 });
   }
 
   // Bucket weight to 50g increments to improve cache hit rate without over-quoting
