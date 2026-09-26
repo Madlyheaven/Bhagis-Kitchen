@@ -4,6 +4,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import Link from "next/link";
 import type { CartItem } from "@/lib/store/cart";
+import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 type CartDrawerProps = {
   open: boolean;
@@ -132,7 +133,10 @@ export function CartDrawer({
           )}
         </div>
 
-        <footer className="border-t px-5 py-4">
+        <footer className="border-t px-4 py-3">
+          {/* Offer progress bar — always visible */}
+          <OfferProgressBar className="mb-3" />
+
           <div className="mb-3 flex items-center justify-between text-sm font-semibold">
             <span>Subtotal</span>
             <span>Rs. {subtotal.toFixed(2)}</span>

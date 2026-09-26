@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
 import { slugifyProductName } from "@/lib/product-content";
 import { getChocolateSalePrice, CHOCOLATE_SALE_BADGE } from "@/lib/chocolate-sale";
+import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 type PriceOption = {
   quantity: string;
@@ -162,6 +163,9 @@ export function ProductPurchasePanel({
           </div>
         );
       })()}
+
+      {/* Offer progress bar — always visible, updates live as user adds to cart */}
+      <OfferProgressBar className="mt-5" />
     </div>
   );
 }
