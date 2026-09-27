@@ -49,13 +49,13 @@ export function FoodAboutSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
-          className="mb-6"
+          className="mb-6 text-center"
         >
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E23744]">
             Behind the ready-to-eat kitchen
           </p>
-          <h2 className="mt-2 max-w-2xl text-3xl font-bold text-[#1C1C1C] sm:text-4xl">
-            Meet Bhagi, the cook behind every order
+          <h2 className="mx-auto mt-2 max-w-2xl font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl">
+            Meet <span className="italic text-[#E23744]">Bhagi</span>, the cook behind every order
           </h2>
         </motion.header>
 
@@ -94,10 +94,10 @@ export function FoodAboutSection() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              className="text-2xl font-bold leading-tight text-[#1C1C1C] sm:text-3xl"
+              className="font-serif text-2xl font-semibold leading-tight text-[#1C1C1C] sm:text-3xl"
             >
-              Food that leaves the kitchen hot and reaches your table with its
-              character intact.
+              Food that leaves the kitchen hot and reaches your table{" "}
+              <span className="italic text-[#E23744]">with its character intact.</span>
             </motion.h3>
 
             <motion.div

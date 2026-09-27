@@ -43,7 +43,7 @@ export function FoodFaqSection() {
               <h3 className="font-serif text-2xl font-semibold">
                 Questions?
                 <br />
-                We&apos;ve Got Answers.
+                We&apos;ve Got <span className="italic text-[#FFB3B8]">Answers.</span>
               </h3>
               <p className="mt-2 text-xs text-white/75">
                 Everything you need to know about ordering, delivery and our food.
@@ -57,9 +57,9 @@ export function FoodFaqSection() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
                 FAQ
               </p>
-              <h2 className="mt-1 text-2xl font-bold text-[#1C1C1C] sm:text-3xl">
+              <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-3xl">
                 Frequently Asked{" "}
-                <span className="text-[#E23744]">Questions</span>
+                <span className="italic text-[#E23744]">Questions</span>
               </h2>
             </header>
 

@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { getAllProductContent, getProductHref, slugifyProductName } from "@/lib/product-content";
+import {
+  getAllProductContent,
+  getProductHref,
+  slugifyProductName,
+} from "@/lib/product-content";
 
 // ── Bestseller product names — must match names in data/products/*.ts exactly ──
 const BESTSELLER_NAMES = [
@@ -13,13 +17,47 @@ const BESTSELLER_NAMES = [
   "Gongura Chicken Pickle (Boneless)",
 ];
 
-const BESTSELLER_META: Record<string, { emoji: string; subtitle: string; rating: string; badge: string }> = {
-  "Dry Fruit Laddu":                   { emoji: "DF", subtitle: "Rich dry fruit goodness in a nourishing festive sweet",          rating: "4.94", badge: "Best Seller" },
-  "Chicken Boneless Pickle":           { emoji: "🍗", subtitle: "Rich spicy boneless chicken pickle with Andhra flavors",         rating: "4.96", badge: "Best Seller" },
-  "Dubai Kunafa Chocolate":            { emoji: "🍫", subtitle: "Crispy kunafa pastry layered with pistachio and chocolates",     rating: "4.98", badge: "Trending"    },
-  "Sunnundalu":                        { emoji: "🍯", subtitle: "Traditional homemade sweet made with black gram and Buffalo Ghee",rating: "4.95", badge: "Best Seller" },
-  "Mixed Dry Fruit Choclates":         { emoji: "🥜", subtitle: "Roasted nuts layered with milk and dark chocolate",              rating: "4.92", badge: "Loved"       },
-  "Gongura Chicken Pickle (Boneless)": { emoji: "🌿", subtitle: "Tangy, spicy, and richly savory pickle with gongura leaves",    rating: "4.97", badge: "Spicy"       },
+const BESTSELLER_META: Record<
+  string,
+  { emoji: string; subtitle: string; rating: string; badge: string }
+> = {
+  "Dry Fruit Laddu": {
+    emoji: "DF",
+    subtitle: "Rich dry fruit goodness in a nourishing festive sweet",
+    rating: "4.94",
+    badge: "Best Seller",
+  },
+  "Chicken Boneless Pickle": {
+    emoji: "🍗",
+    subtitle: "Rich spicy boneless chicken pickle with Andhra flavors",
+    rating: "4.96",
+    badge: "Best Seller",
+  },
+  "Dubai Kunafa Chocolate": {
+    emoji: "🍫",
+    subtitle: "Crispy kunafa pastry layered with pistachio and chocolates",
+    rating: "4.98",
+    badge: "Trending",
+  },
+  Sunnundalu: {
+    emoji: "🍯",
+    subtitle:
+      "Traditional homemade sweet made with black gram and Buffalo Ghee",
+    rating: "4.95",
+    badge: "Best Seller",
+  },
+  "Mixed Dry Fruit Choclates": {
+    emoji: "🥜",
+    subtitle: "Roasted nuts layered with milk and dark chocolate",
+    rating: "4.92",
+    badge: "Loved",
+  },
+  "Gongura Chicken Pickle (Boneless)": {
+    emoji: "🌿",
+    subtitle: "Tangy, spicy, and richly savory pickle with gongura leaves",
+    rating: "4.97",
+    badge: "Spicy",
+  },
 };
 
 // Build bestseller list from real product data at module load time (static import, no fetch)
@@ -29,16 +67,18 @@ const bestsellers = BESTSELLER_NAMES.flatMap((name) => {
   if (!product) return [];
   const meta = BESTSELLER_META[name];
   const firstOption = product.priceOptions[0];
-  return [{
-    slug:      slugifyProductName(name),
-    name:      product.name,
-    category:  product.category,
-    emoji:     meta.emoji,
-    subtitle:  meta.subtitle,
-    rating:    meta.rating,
-    badge:     meta.badge,
-    startingPrice: firstOption.price,
-  }];
+  return [
+    {
+      slug: slugifyProductName(name),
+      name: product.name,
+      category: product.category,
+      emoji: meta.emoji,
+      subtitle: meta.subtitle,
+      rating: meta.rating,
+      badge: meta.badge,
+      startingPrice: firstOption.price,
+    },
+  ];
 });
 
 export function BestsellersSection() {
@@ -48,10 +88,11 @@ export function BestsellersSection() {
         <div className="mb-8 flex flex-col justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#1B4332] via-[#2D6A4F] to-[#40916C] px-5 py-6 text-white sm:px-6 sm:py-8 md:flex-row md:items-center">
           <div>
             <h2 className="font-serif text-2xl font-semibold sm:text-3xl">
-              Our Best Sellers are here ❤️‍🔥
+              Our Best Sellers ❤️‍🔥
             </h2>
             <p className="mt-2 max-w-md text-xs text-white/75 sm:text-sm">
-              Our most loved products — tried, tested and trusted by happy Bhagi&apos;s Kitchen customers.
+              Our most loved products — tried, tested and trusted by happy
+              Bhagi&apos;s Kitchen customers.
             </p>
           </div>
           <span className="inline-flex self-start rounded-full bg-[#E07B00] px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] md:self-auto">
@@ -81,10 +122,14 @@ export function BestsellersSection() {
                   <h3 className="text-[13px] font-bold text-[#1A2614] transition group-hover:text-[#1B4332]">
                     {product.name}
                   </h3>
-                  <p className="text-[11px] text-[#7A9580]">{product.subtitle}</p>
+                  <p className="text-[11px] text-[#7A9580]">
+                    {product.subtitle}
+                  </p>
                   <div className="flex items-center gap-2 text-[11px]">
                     <span className="text-[#F5A623]">★★★★★</span>
-                    <span className="font-semibold text-[#7A9580]">{product.rating}</span>
+                    <span className="font-semibold text-[#7A9580]">
+                      {product.rating}
+                    </span>
                   </div>
                 </div>
               </Link>

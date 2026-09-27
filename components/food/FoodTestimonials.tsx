@@ -20,7 +20,8 @@ type CustomerStoriesResponse = {
 };
 
 const testimonialsData = {
-  title: "Loved by our Community",
+  title: "Loved by our",
+  titleAccent: "Community",
   subtitle:
     "Join hundreds of happy families who order fresh, home-cooked food from Bhagi's Kitchen every week.",
   rows: [

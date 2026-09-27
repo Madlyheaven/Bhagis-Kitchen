@@ -83,6 +83,7 @@ interface TestimonialsRow {
 
 interface TestimonialsSectionData {
   title: string;
+  titleAccent?: string;
   subtitle: string;
   rows: TestimonialsRow[];
 }
@@ -99,10 +100,13 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
           Customer Stories
         </div>
         <h2
-          className="text-3xl font-bold text-[#1C1C1C] sm:text-4xl"
+          className="font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl"
           style={{ opacity: 0, animation: "fadeInUp 0.7s ease-out 0.2s forwards" }}
         >
-          {data.title}
+          {data.title}{data.titleAccent ? " " : null}
+          {data.titleAccent ? (
+            <span className="italic text-[#E23744]">{data.titleAccent}</span>
+          ) : null}
         </h2>
         <p
           className="text-sm leading-relaxed text-[#696969]"

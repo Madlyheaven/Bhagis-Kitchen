@@ -17,8 +17,11 @@ export function FoodBestsellersSection() {
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[#E9E9EB] pb-4 md:flex-row md:items-end">
           <div>
-            <h2 className="text-2xl font-bold text-[#1C1C1C] sm:text-3xl">
-              Our Best Sellers ❤️‍🔥
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
+              Most loved dishes
+            </p>
+            <h2 className="mt-2 font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-3xl">
+              Our <span className="italic text-[#E23744]">Best Sellers</span> ❤️‍🔥
             </h2>
             <p className="mt-2 max-w-md text-xs text-[#696969] sm:text-sm">
               Most loved dishes — tried, tested and ordered again by our happy

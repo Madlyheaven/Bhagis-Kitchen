@@ -52,9 +52,9 @@ export function FoodCategoryCircles() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
             Browse by Category
           </p>
-          <h2 className="mt-2 text-3xl font-bold text-[#1C1C1C] sm:text-4xl">
+          <h2 className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl">
             What&apos;s on your{" "}
-            <span className="text-[#E23744]">mind?</span>
+            <span className="italic text-[#E23744]">mind?</span>
           </h2>
           <p className="mt-2 text-xs text-[#696969] sm:text-sm">
             Order before 11 AM for lunch · 6 PM for dinner delivery.

@@ -3,7 +3,7 @@
 import { useRef, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
-import { Instagram, Play, ChevronLeft, ChevronRight } from "lucide-react";
+import { Instagram, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -81,7 +81,7 @@ export function FoodSocialProofSection() {
               From our Kitchen
             </span>
           </div>
-          <h2 className="text-3xl font-bold text-[#1C1C1C] sm:text-4xl">
+          <h2 className="font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl">
             Shop by <span className="italic text-[#E23744]">Reels</span> 🎬
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#696969]">
