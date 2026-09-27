@@ -1,361 +1,276 @@
+import {
+  PolicyDocument,
+  PolicyList,
+  PolicySection,
+  policyLinkClass,
+} from "@/components/legal/PolicyDocument";
+
+const email = "bhagiskitchen.helpdesk@gmail.com";
+
 export default function PrivacyPolicyPage() {
   return (
-    <main className="bg-[#FFFDF7] py-12 sm:py-16">
-      <div className="site-container max-w-4xl">
-        <section className="rounded-[2rem] border border-[#D7E5D9] bg-white px-6 py-8 shadow-[0_24px_80px_rgba(15,23,42,0.06)] sm:px-10 sm:py-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2D6A4F]">
-            Bhagi&apos;s Kitchen
-          </p>
-          <h1 className="mt-3 font-serif text-3xl font-bold text-[#132A13] sm:text-4xl">
-            Privacy Policy
-          </h1>
-          <p className="mt-3 text-sm text-[#52796F]">Last Updated: April 8, 2026</p>
+    <PolicyDocument
+      title="Privacy Policy"
+      updated="27 September 2026"
+      intro={
+        <p>
+          This policy explains how Bhagi&apos;s Kitchen collects, uses, stores,
+          shares, and protects personal data when you use our Shelf Collection,
+          Ready-to-Eat store, payment, delivery, review, and support services.
+        </p>
+      }
+      notice={
+        <>
+          <strong>Payment safety:</strong> we never ask for your card PIN, UPI
+          PIN, CVV, OTP, or banking password. Do not share these credentials
+          with us, a rider, or anyone claiming to represent Bhagi&apos;s Kitchen.
+        </>
+      }
+    >
+      <PolicySection number={1} title="Who Is Responsible for Your Data">
+        <p className="mt-3">
+          Bhagi&apos;s Kitchen is the data fiduciary for personal data collected
+          through this website and our direct order and support channels. Our
+          contact for privacy questions and rights requests is {email}.
+        </p>
+      </PolicySection>
 
-          <div className="mt-8 space-y-8 text-sm leading-7 text-[#2F3E34]">
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                1. Introduction
-              </h2>
-              <p className="mt-3">
-                Bhagi&apos;s Kitchen (&quot;we&quot;, &quot;us&quot;, or
-                &quot;our&quot;) operates a website and application (the
-                &quot;Services&quot;) that enables users to browse a menu,
-                generate order summaries, and communicate orders for
-                fulfilment.
-              </p>
-              <p className="mt-3">
-                This Privacy Policy explains how we collect, use, process, and
-                disclose your personal information.
-              </p>
-              <p className="mt-3">
-                By accessing or using the Services and submitting your
-                information, you consent to the collection and use of your data
-                in accordance with this Privacy Policy.
-              </p>
-            </section>
+      <PolicySection number={2} title="Personal Data We Collect">
+        <PolicyList>
+          <li>
+            <strong>Identity and contact data:</strong> name, mobile number,
+            email address, and account details where account features are used.
+          </li>
+          <li>
+            <strong>Order and delivery data:</strong> products, quantities,
+            customizations, delivery slot, postal address, landmark, pincode,
+            pickup choice, and precise map coordinates for local delivery.
+          </li>
+          <li>
+            <strong>Payment records:</strong> amount, payment status, Razorpay
+            order and payment identifiers, refund information, and fraud or
+            chargeback records. Razorpay collects payment credentials directly;
+            we do not receive or store complete card, bank, CVV, OTP, or UPI PIN
+            details.
+          </li>
+          <li>
+            <strong>Fulfilment records:</strong> invoice information, courier
+            waybill, tracking events, proof of delivery, rider handover details,
+            and order-status history.
+          </li>
+          <li>
+            <strong>Communications and complaints:</strong> WhatsApp or email
+            messages, support requests, call details you provide, photographs,
+            videos, and other evidence submitted for a claim.
+          </li>
+          <li>
+            <strong>Reviews and stories:</strong> name, area or location,
+            rating, review text, product reference, moderation status, and any
+            content voluntarily submitted for publication.
+          </li>
+          <li>
+            <strong>Technical and security data:</strong> IP address, browser or
+            device information, request logs, session identifiers, timestamps,
+            and signals used to secure the service and investigate abuse.
+          </li>
+        </PolicyList>
+        <p className="mt-3">
+          Please do not include unnecessary medical, financial, identity, or
+          other sensitive information in special instructions, reviews, or
+          support messages.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                2. Nature of the Platform
-              </h2>
-              <p className="mt-3">
-                Our Services are independently developed and hosted using
-                third-party infrastructure providers. We operate solely as a
-                menu display and order coordination platform.
-              </p>
-              <p className="mt-3">
-                We do not process or facilitate digital payments. All payments
-                are completed independently by users through third-party UPI
-                applications.
-              </p>
-            </section>
+      <PolicySection number={3} title="How We Collect Data">
+        <PolicyList>
+          <li>Directly from forms, checkout, reviews, and communications.</li>
+          <li>
+            Automatically when the service stores a cart or slot in browser
+            session storage and records essential security or request logs.
+          </li>
+          <li>
+            From payment, courier, delivery, hosting, and communication
+            providers involved in an order or support request.
+          </li>
+        </PolicyList>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                3. Personal Information We Collect
-              </h2>
-              <p className="mt-3">
-                We collect personal information that you voluntarily provide
-                when placing an order, including:
-              </p>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>Full name</li>
-                <li>Mobile number</li>
-                <li>Delivery address</li>
-                <li>Email address (optional)</li>
-                <li>Order details and preferences</li>
-              </ul>
-              <p className="mt-3">
-                We may also process limited technical data such as IP address,
-                device type, and basic request metadata strictly for operational
-                and security purposes.
-              </p>
-              <p className="mt-3">
-                We do not collect or store financial information, including
-                bank details, card information, or UPI credentials.
-              </p>
-            </section>
+      <PolicySection number={4} title="Why We Process Personal Data">
+        <PolicyList>
+          <li>To create, verify, prepare, deliver, and support orders.</li>
+          <li>To process and reconcile payments, refunds, and invoices.</li>
+          <li>
+            To calculate delivery, confirm serviceability, provide tracking,
+            and coordinate pickup or rapid delivery.
+          </li>
+          <li>
+            To answer questions, investigate complaints, moderate reviews, and
+            publish approved reviews or testimonials.
+          </li>
+          <li>
+            To prevent fraud, duplicate claims, payment abuse, unauthorized
+            access, false reviews, and other misuse; and to establish, exercise,
+            or defend legal claims.
+          </li>
+          <li>
+            To comply with tax, accounting, food-safety, consumer-protection,
+            payment, and other legal obligations.
+          </li>
+          <li>
+            To send marketing only where you have requested or consented to it,
+            with an option to stop future messages.
+          </li>
+        </PolicyList>
+        <p className="mt-3">
+          Processing is based on your consent, data voluntarily provided for a
+          requested service, applicable law, or another use permitted under the
+          Digital Personal Data Protection Act, 2023.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                4. How We Collect Information
-              </h2>
-              <p className="mt-3">Your information is collected:</p>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>Directly from you during order placement</li>
-                <li>During communication with us</li>
-                <li>
-                  Automatically in limited form for system functionality and
-                  security
-                </li>
-              </ul>
-              <p className="mt-3">
-                We do not use advertising trackers, profiling tools, or
-                behavioral analytics systems.
-              </p>
-            </section>
+      <PolicySection number={5} title="Who Receives Data">
+        <PolicyList>
+          <li>
+            <strong>Razorpay and banking networks</strong> for payment,
+            verification, refunds, fraud checks, and dispute handling.
+          </li>
+          <li>
+            <strong>Delhivery, Rapido, Uber, and other delivery providers</strong>{" "}
+            for serviceability, shipment creation, tracking, and handover.
+          </li>
+          <li>
+            <strong>Cloudflare and technical service providers</strong> for
+            hosting, databases, media storage, security, and application
+            operation.
+          </li>
+          <li>
+            <strong>WhatsApp, email, and authorized internal messaging tools</strong>{" "}
+            when you contact us or when order details are sent to authorized
+            team members for fulfilment.
+          </li>
+          <li>
+            Professional advisers, regulators, law-enforcement bodies, courts,
+            or payment providers where reasonably necessary or legally
+            required.
+          </li>
+        </PolicyList>
+        <p className="mt-3">
+          We do not sell personal data. Providers receive only the information
+          reasonably required for their role and process it under their own
+          terms and applicable law. Some providers may process data outside
+          India where legally permitted.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                5. Purpose of Data Processing
-              </h2>
-              <p className="mt-3">Your information is used strictly for:</p>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>Generating order summaries or invoices</li>
-                <li>Processing and coordinating orders</li>
-                <li>Facilitating delivery through logistics partners</li>
-                <li>Communicating with you regarding your order</li>
-                <li>Ensuring platform functionality and security</li>
-              </ul>
-              <p className="mt-3">
-                We do not use your data for marketing, advertising, or
-                profiling.
-              </p>
-            </section>
+      <PolicySection number={6} title="Reviews and Public Content">
+        <p className="mt-3">
+          Reviews are moderated before publication. If approved, the submitted
+          name, general location, rating, and review text may be publicly visible
+          and associated with the relevant store or product. Do not submit
+          another person&apos;s personal data, private information, or content
+          you do not have permission to publish. You may request removal, subject
+          to legal record-retention needs.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                6. Data Sharing and Third Parties
-              </h2>
-              <p className="mt-3">
-                We do not sell or rent your personal information.
-              </p>
-              <p className="mt-3">
-                Your data may be shared only in the following cases:
-              </p>
-              <div className="mt-3 space-y-4">
-                <div>
-                  <p className="font-semibold text-[#132A13]">Logistics Partner</p>
-                  <p>
-                    Your order details, including name, phone number, and
-                    address, are shared with our delivery partner (Delhivery)
-                    solely for fulfilment.
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-[#132A13]">
-                    Service Infrastructure Providers
-                  </p>
-                  <p>
-                    Data may pass through hosting and infrastructure systems
-                    required to operate the Services.
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-[#132A13]">
-                    Legal Requirements
-                  </p>
-                  <p>
-                    We may disclose information where required by law, legal
-                    process, or to protect our rights and prevent fraud or
-                    misuse.
-                  </p>
-                </div>
-              </div>
-            </section>
+      <PolicySection number={7} title="Browser Storage and Cookies">
+        <p className="mt-3">
+          We use essential browser storage for functions such as cart contents,
+          selected store mode, delivery slots, and session continuity. Payment,
+          hosting, map, or linked third-party services may set their own
+          essential cookies or collect technical data under their policies. We
+          do not sell data for cross-site advertising.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                7. Payment Disclaimer
-              </h2>
-              <p className="mt-3">
-                We do not collect, process, or verify payments.
-              </p>
-              <p className="mt-3">
-                All payments are made independently via third-party UPI
-                applications. We are not responsible for:
-              </p>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>Incorrect payments made to wrong UPI IDs</li>
-                <li>Payment delays or failures</li>
-                <li>Fraudulent transactions outside our platform</li>
-              </ul>
-              <p className="mt-3">
-                Users are responsible for verifying payment details before
-                completing transactions.
-              </p>
-            </section>
+      <PolicySection number={8} title="Retention and Deletion">
+        <p className="mt-3">
+          We keep personal data only for the period reasonably necessary for
+          fulfilment, support, food-safety traceability, accounting, tax,
+          payment reconciliation, fraud prevention, dispute handling, and legal
+          compliance. Retention periods differ by record type. Browser cart and
+          slot data may expire when the session ends, while order, payment,
+          complaint, and audit records may be retained longer where required.
+        </p>
+        <p className="mt-3">
+          Data will be erased or anonymized when its purpose and mandatory
+          retention period end. A deletion request does not require us to erase
+          records still needed to complete an order, comply with law, protect
+          food safety, prevent fraud, or resolve a dispute.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                8. Data Storage and Retention
-              </h2>
-              <p className="mt-3">
-                We do not maintain a permanent database of customer personal
-                information within our application.
-              </p>
-              <p className="mt-3">
-                However, personal information may be temporarily processed and
-                transmitted during order handling.
-              </p>
-              <p className="mt-3">
-                Order-related data may be retained by third-party partners such
-                as logistics providers in accordance with their own policies.
-              </p>
-            </section>
+      <PolicySection number={9} title="Security and Breach Response">
+        <p className="mt-3">
+          We use reasonable administrative, technical, and access-control
+          safeguards. No system is completely secure, so customers must also
+          protect their device, payment credentials, and communications. Where
+          required by law, affected individuals and the competent authority will
+          be notified of a personal-data breach.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                9. Data Security
-              </h2>
-              <p className="mt-3">
-                We implement reasonable technical and organizational measures to
-                protect data during transmission and processing.
-              </p>
-              <p className="mt-3">
-                However, no system can guarantee complete security. Use of the
-                Services is at your own risk.
-              </p>
-            </section>
+      <PolicySection number={10} title="Your Rights and Responsibilities">
+        <p className="mt-3">Subject to applicable law, you may request:</p>
+        <PolicyList>
+          <li>A summary of your personal data and how it is processed.</li>
+          <li>Correction, completion, or updating of inaccurate data.</li>
+          <li>Erasure where retention is no longer necessary or required.</li>
+          <li>Withdrawal of consent for consent-based future processing.</li>
+          <li>Grievance redressal and nomination where legally applicable.</li>
+        </PolicyList>
+        <p className="mt-3">
+          We may verify identity before acting on a request. Requests must use
+          authentic information and must not impersonate another person,
+          conceal material facts, or be false or frivolous. Withdrawing consent
+          does not invalidate earlier lawful processing and may prevent us from
+          providing a requested service, but it will not stop fulfilment or
+          legally required processing for an existing paid order.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                10. Cookies and Technical Data
-              </h2>
-              <p className="mt-3">
-                We do not intentionally use cookies or tracking technologies
-                for analytics or advertising.
-              </p>
-              <p className="mt-3">
-                However, minimal technical cookies or logs may be used by
-                browsers or infrastructure providers for essential functionality
-                and security.
-              </p>
-            </section>
+      <PolicySection number={11} title="Children">
+        <p className="mt-3">
+          Our ordering service is intended for adults. We do not knowingly
+          process a child&apos;s personal data for ordering without verifiable
+          consent from a parent or lawful guardian where required. Contact us if
+          you believe a child has submitted personal data without authorization.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                11. Children&apos;s Privacy
-              </h2>
-              <p className="mt-3">
-                The Services are not intended for individuals under 18 years of
-                age. We do not knowingly collect personal data from minors.
-              </p>
-            </section>
+      <PolicySection number={12} title="Third-Party Services">
+        <p className="mt-3">
+          Links or integrations with maps, couriers, payment services, WhatsApp,
+          and other third parties are governed by their privacy practices. We
+          are responsible for our own processing and for selecting processors as
+          required by law, but we do not control independent third-party
+          services you choose to use outside our service.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                12. User Rights
-              </h2>
-              <p className="mt-3">
-                Subject to applicable laws, you may have the right to:
-              </p>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>Access your personal data</li>
-                <li>Request correction of inaccurate data</li>
-                <li>Request deletion of your data</li>
-                <li>Object to or restrict certain processing</li>
-              </ul>
-              <p className="mt-3">
-                Requests may require identity verification. Some data requests
-                may need to be directed to third-party processors such as
-                logistics providers.
-              </p>
-            </section>
+      <PolicySection number={13} title="Privacy Requests and Grievances">
+        <p className="mt-3">
+          Email{" "}
+          <a href={`mailto:${email}`} className={policyLinkClass}>
+            {email}
+          </a>{" "}
+          with the subject “Privacy Request” and include the phone number or
+          email used for the relevant order. Do not send passwords, OTPs, or
+          payment credentials. We will acknowledge and handle the request in
+          accordance with applicable law. You may pursue remedies before the
+          competent authority after using our grievance process where required.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                13. Third-Party Links
-              </h2>
-              <p className="mt-3">
-                Our platform may include links to third-party services,
-                including UPI applications.
-              </p>
-              <p className="mt-3">
-                We are not responsible for the privacy, security, or practices
-                of such third-party platforms.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                14. Limitation of Liability
-              </h2>
-              <p className="mt-3">
-                To the maximum extent permitted by law, Bhagi&apos;s Kitchen
-                shall not be liable for:
-              </p>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>Errors in user-provided information</li>
-                <li>Payment issues outside the platform</li>
-                <li>Delays or failures caused by third-party services</li>
-                <li>Unauthorized access beyond our reasonable control</li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                15. Governing Law
-              </h2>
-              <p className="mt-3">
-                This Privacy Policy shall be governed by and interpreted in
-                accordance with the laws of India. Any disputes shall be
-                subject to the jurisdiction of competent courts in Telangana,
-                India.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                16. Changes to This Policy
-              </h2>
-              <p className="mt-3">
-                We may update this Privacy Policy periodically. Updated versions
-                will be posted with a revised &quot;Last Updated&quot; date.
-              </p>
-              <p className="mt-3">
-                Continued use of the Services constitutes acceptance of the
-                updated policy.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                17. Contact Information
-              </h2>
-              <div className="mt-4 rounded-[1.5rem] border border-[#D7E5D9] bg-[#F7FBF8] px-5 py-5">
-                <p className="font-semibold text-[#132A13]">Bhagi&apos;s Kitchen</p>
-                <p className="mt-3">
-                  Email:{" "}
-                  <a
-                    href="mailto:bhagiskitchen.helpdesk@gmail.com"
-                    className="font-medium text-[#1B4332] underline underline-offset-4"
-                  >
-                    bhagiskitchen.helpdesk@gmail.com
-                  </a>
-                </p>
-                <p className="mt-2">
-                  Phone / WhatsApp:{" "}
-                  <a
-                    href="https://wa.me/918978298392"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-[#1B4332] underline underline-offset-4"
-                  >
-                    +91 8978298392
-                  </a>
-                </p>
-                <p className="mt-2">
-                  Address:
-                  <br />
-                  Near MVSR College,
-                  <br />
-                  Nadergul,
-                  <br />
-                  Hyderabad, Telangana - 501501
-                </p>
-                <p className="mt-2">
-                  Hours:
-                  <br />
-                  Mon-Sat: 10:00 AM - 10:00 PM
-                  <br />
-                  Sun: 10:00 AM - 7:00 PM
-                </p>
-              </div>
-            </section>
-          </div>
-        </section>
-      </div>
-    </main>
+      <PolicySection number={14} title="Changes and Governing Law">
+        <p className="mt-3">
+          We may update this policy to reflect legal, operational, or service
+          changes. Material changes will be identified by a revised date and,
+          where required, an additional notice or fresh consent. This policy is
+          governed by Indian law, without limiting any mandatory right or forum
+          available to a data principal or consumer.
+        </p>
+      </PolicySection>
+    </PolicyDocument>
   );
 }

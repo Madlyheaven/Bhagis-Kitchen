@@ -3,12 +3,12 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, ChevronDown, Check } from "lucide-react";
-import { foodMenu, type Dish } from "@/data/food-menu";
+import { foodMenu, type Dish, type DishCategory } from "@/data/food-menu";
 import { DishCard } from "@/components/food/DishCard";
 import { CartSheet } from "@/components/food/CartSheet";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 7;
 
 // ── Meat type derivation ────────────────────────────────────────────────────
 type MeatType = "Chicken" | "Mutton" | "Prawns" | "Egg" | "Veg";
@@ -23,7 +23,7 @@ function getMeatType(dish: Dish): MeatType {
 }
 
 const MEAT_OPTIONS: MeatType[] = ["Chicken", "Mutton", "Prawns", "Egg", "Veg"];
-const CATEGORY_OPTIONS = [
+const CATEGORY_OPTIONS: DishCategory[] = [
   "Starters & Fry Items",
   "Pulavs",
   "Curries & Gravies",
@@ -111,7 +111,7 @@ export default function AllFoodItemsPage() {
   const router = useRouter();
   const [isCartOpen, setIsCartOpen]       = useState(false);
   const [selectedMeats, setSelectedMeats] = useState<Set<MeatType>>(new Set());
-  const [selectedCats, setSelectedCats]   = useState<Set<string>>(new Set());
+  const [selectedCats, setSelectedCats]   = useState<Set<DishCategory>>(new Set());
   const [page, setPage]                   = useState(1);
 
   useEffect(() => {
@@ -119,8 +119,6 @@ export default function AllFoodItemsPage() {
     window.addEventListener("foodzone-open-cart", handler);
     return () => window.removeEventListener("foodzone-open-cart", handler);
   }, []);
-
-  useEffect(() => { setPage(1); }, [selectedMeats, selectedCats]);
 
   const filtered = useMemo(() =>
     foodMenu.filter((d) => {
@@ -135,22 +133,27 @@ export default function AllFoodItemsPage() {
   const paginated  = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
   function toggleMeat(v: MeatType) {
+    setPage(1);
     setSelectedMeats((prev) => {
       const next = new Set(prev);
-      next.has(v) ? next.delete(v) : next.add(v);
+      if (next.has(v)) next.delete(v);
+      else next.add(v);
       return next;
     });
   }
 
-  function toggleCat(v: string) {
+  function toggleCat(v: DishCategory) {
+    setPage(1);
     setSelectedCats((prev) => {
       const next = new Set(prev);
-      next.has(v) ? next.delete(v) : next.add(v);
+      if (next.has(v)) next.delete(v);
+      else next.add(v);
       return next;
     });
   }
 
   function clearAll() {
+    setPage(1);
     setSelectedMeats(new Set());
     setSelectedCats(new Set());
   }
@@ -196,7 +199,7 @@ export default function AllFoodItemsPage() {
           />
           <FilterDropdown
             label="Category"
-            options={CATEGORY_OPTIONS as any}
+            options={CATEGORY_OPTIONS}
             selected={selectedCats}
             onToggle={toggleCat}
           />
@@ -219,7 +222,7 @@ export default function AllFoodItemsPage() {
 
         {/* ── Dish grid ── */}
         {paginated.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {paginated.map((dish) => (
               <DishCard key={dish.id} dish={dish} />
             ))}

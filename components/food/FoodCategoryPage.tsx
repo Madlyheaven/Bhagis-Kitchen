@@ -22,6 +22,12 @@ import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart } from "@/lib/food/cart";
 import { CartSheet } from "@/components/food/CartSheet";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
+const ITEMS_PER_PAGE = 7;
+
+function scrollTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 // ─── Category metadata ────────────────────────────────────────────────────────
 const categoryMeta: Record<
   DishCategory,
@@ -251,8 +257,13 @@ function CategoryHero({ category }: { category: DishCategory }) {
 export function FoodCategoryPage({ category }: { category: DishCategory }) {
   const router = useRouter();
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
   const dishes = foodMenu.filter((d) => d.category === category);
+  const totalPages = Math.ceil(dishes.length / ITEMS_PER_PAGE);
+  const safePage = Math.min(page, Math.max(totalPages, 1));
+  const pageStart = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedDishes = dishes.slice(pageStart, pageStart + ITEMS_PER_PAGE);
 
   // Listen for the navbar Cart button event
   useEffect(() => {
@@ -292,6 +303,8 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
           <div>
             <h2 className="text-lg font-bold text-[#1C1C1C]">{category}</h2>
             <p className="text-xs text-[#9A9A9A]">
+              Showing {pageStart + 1}–
+              {Math.min(pageStart + ITEMS_PER_PAGE, dishes.length)} of{" "}
               {dishes.length} item{dishes.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -299,8 +312,8 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
 
         {/* Dish grid */}
         {dishes.length > 0 ? (
-          <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {dishes.map((dish) => (
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {paginatedDishes.map((dish) => (
               <DishCard key={dish.id} dish={dish} />
             ))}
           </div>
@@ -313,6 +326,59 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
             <p className="mt-1 text-xs text-[#9A9A9A]">Check back soon!</p>
           </div>
         )}
+
+        {/* Pagination */}
+        {totalPages > 1 ? (
+          <div className="mt-8 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              aria-label="Previous page"
+              onClick={() => {
+                setPage((current) => current - 1);
+                scrollTop();
+              }}
+              disabled={safePage === 1}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+              (pageNumber) => (
+                <button
+                  key={pageNumber}
+                  type="button"
+                  aria-label={`Page ${pageNumber}`}
+                  aria-current={pageNumber === safePage ? "page" : undefined}
+                  onClick={() => {
+                    setPage(pageNumber);
+                    scrollTop();
+                  }}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition ${
+                    pageNumber === safePage
+                      ? "bg-[#E23744] text-white shadow"
+                      : "border border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744] hover:text-[#E23744]"
+                  }`}
+                >
+                  {pageNumber}
+                </button>
+              ),
+            )}
+
+            <button
+              type="button"
+              aria-label="Next page"
+              onClick={() => {
+                setPage((current) => current + 1);
+                scrollTop();
+              }}
+              disabled={safePage === totalPages}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
 
         {/* Footer note */}
         <div className="mt-6 rounded-2xl bg-white p-5 text-center shadow-sm">

@@ -1,10 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
 import { type DishCategory, categoryToSlug } from "@/data/food-menu";
+import { SectionReveal } from "@/components/shared/SectionReveal";
 import { CartSheet } from "./CartSheet";
 import { FoodHeroBanner } from "./FoodHeroBanner";
 import { FoodCategoryCircles } from "./FoodCategoryCircles";
@@ -24,33 +24,6 @@ const FoodSocialProofSection = dynamic(
     })),
   { ssr: false, loading: () => <ReelsSkeleton dark={true} /> }
 );
-
-function SectionReveal({
-  children,
-  name,
-}: {
-  children: ReactNode;
-  name: string;
-}) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      data-food-section={name}
-      initial={
-        reduceMotion
-          ? false
-          : { opacity: 0, y: 56, scale: 0.985, filter: "blur(4px)" }
-      }
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.1, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
-      style={{ transformOrigin: "top center" }}
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 export function FoodZone() {
   const router = useRouter();

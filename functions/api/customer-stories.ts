@@ -9,6 +9,7 @@ const submitSchema = z.object({
   text: z.string().min(10).max(2000),
   rating: z.number().int().min(1).max(5),
   zone: z.enum(["shelf", "food"]),
+  productId: z.string().trim().min(1).max(160).optional(),
 });
 
 // ─── GET /api/customer-stories ────────────────────────────────────────────────
@@ -39,9 +40,11 @@ export const onRequestGet = async (context: any) => {
 
     // Public mode: approved stories filtered by zone
     const zone = searchParams.get("zone") as "shelf" | "food" | null;
-    const whereClause = zone
-      ? and(eq(customerStories.isApproved, true), eq((customerStories as any).zone, zone))
-      : eq(customerStories.isApproved, true);
+    const whereClause = and(
+      eq(customerStories.isApproved, true),
+      zone ? eq(customerStories.zone, zone) : undefined,
+      productId ? eq(customerStories.productId, productId) : undefined,
+    );
 
     const stories = await db
       .select()
@@ -50,14 +53,7 @@ export const onRequestGet = async (context: any) => {
       .orderBy(desc(customerStories.createdAt))
       .limit(100);
 
-    const productStories = productId
-      ? stories.filter((story) => {
-          const record = story as unknown as Record<string, unknown>;
-          return String(record.productId ?? record.product_id ?? "") === productId;
-        })
-      : stories;
-
-    return Response.json({ ok: true, stories: productStories });
+    return Response.json({ ok: true, stories });
   } catch (err) {
     console.error("[GET /api/customer-stories] Error:", err);
     return Response.json({ error: "Failed to fetch stories." }, { status: 500 });
@@ -89,8 +85,9 @@ export const onRequestPost = async (context: any) => {
         text: parsed.data.text,
         rating: parsed.data.rating,
         isApproved: false,
-        ...(parsed.data.zone ? { zone: parsed.data.zone } : {}),
-      } as any)
+        zone: parsed.data.zone,
+        productId: parsed.data.productId ?? null,
+      })
       .returning();
 
     return Response.json({

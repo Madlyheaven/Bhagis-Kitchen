@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
+import { BackButton } from "@/components/shared/BackButton";
 import { ProductAccordions } from "@/components/store/ProductAccordions";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
-import { ProductImageGallery, ProductReviewsPanel } from "@/components/store/ProductImageGallery";
+import { ProductImageGallery } from "@/components/store/ProductImageGallery";
 import { ProductPurchasePanel } from "@/components/store/ProductPurchasePanel";
+import { ProductReviews } from "@/components/shared/ProductReviews";
 import { getProductFaqs } from "@/lib/product-faqs";
 import {
   getAllProductContent,
-  getProductContent,
   getProductContentBySlug,
   slugifyProductName,
 } from "@/lib/product-content";
@@ -19,13 +20,6 @@ export const dynamicParams = false;
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
-};
-
-type DbProduct = {
-  name: string;
-  slug: string;
-  description: string | null;
-  price: number;
 };
 
 export async function generateStaticParams() {
@@ -52,6 +46,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <main className="bg-[#FFFDF7] py-8 sm:py-10">
       <div className="site-container">
+        <BackButton
+          className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2D6A4F] transition hover:text-[#1A2614] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C]/30"
+        />
+
         <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] md:items-start lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           {/* Left: Image, thumbnails */}
           <section className="order-1 md:max-w-[28rem] flex flex-col md:col-start-1 md:row-start-1">
@@ -137,15 +135,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
               }
             />
           </section>
-
-          {/* Reviews Panel */}
-          <section className="order-3 md:max-w-[28rem] flex flex-col md:col-start-1 md:row-start-2">
-            <ProductReviewsPanel reviews={productContent?.reviews ?? []} />
-          </section>
         </div>
-
-        {faqs.length ? <ProductFaqs faqs={faqs} /> : null}
       </div>
+
+      <div className="mt-10 sm:mt-14">
+        <ProductReviews productId={slug} productName={name} zone="shelf" />
+      </div>
+
+      {faqs.length ? (
+        <div className="site-container">
+          <ProductFaqs faqs={faqs} />
+        </div>
+      ) : null}
     </main>
   );
 }

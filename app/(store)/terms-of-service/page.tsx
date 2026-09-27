@@ -1,222 +1,320 @@
+import Link from "next/link";
+import {
+  PolicyDocument,
+  PolicyList,
+  PolicySection,
+  policyLinkClass,
+} from "@/components/legal/PolicyDocument";
+
+const email = "bhagiskitchen.helpdesk@gmail.com";
+
 export default function TermsOfServicePage() {
   return (
-    <main className="bg-[#FFFDF7] py-12 sm:py-16">
-      <div className="site-container max-w-4xl">
-        <section className="rounded-[2rem] border border-[#D7E5D9] bg-white px-6 py-8 shadow-[0_24px_80px_rgba(15,23,42,0.06)] sm:px-10 sm:py-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2D6A4F]">
-            Bhagi&apos;s Kitchen
-          </p>
-          <h1 className="mt-3 font-serif text-3xl font-bold text-[#132A13] sm:text-4xl">
-            Terms of Service
-          </h1>
-          <p className="mt-3 text-sm text-[#52796F]">Effective Date: 24-12-2025</p>
-          <p className="mt-6 text-sm leading-7 text-[#2F3E34]">
-            By accessing, browsing, or placing an order on the Bhagi&apos;s
-            Kitchen website, you confirm that you have read, understood, and
-            agreed to be bound by these Terms of Service. If you do not agree
-            to any part of these terms, you must discontinue use of the website
-            and services.
-          </p>
+    <PolicyDocument
+      title="Terms of Service"
+      updated="27 September 2026"
+      intro={
+        <p>
+          These Terms govern your use of Bhagi&apos;s Kitchen and purchases from
+          our Shelf Collection and Ready-to-Eat store. By using the website or
+          placing an order, you agree to these Terms and the policies linked
+          below. Mandatory rights available to consumers under Indian law are
+          not excluded.
+        </p>
+      }
+      notice={
+        <>
+          <strong>Order responsibly.</strong>{" "}
+          False orders, payment abuse,
+          manipulated evidence, fraudulent refund or non-delivery claims, and
+          misuse of promotions may result in order cancellation, account or
+          service restrictions, chargeback disputes, and referral to the
+          appropriate authorities.
+        </>
+      }
+    >
+      <PolicySection number={1} title="Who May Use Our Services">
+        <p className="mt-3">
+          You must be at least 18 years old and legally capable of entering a
+          contract, or use the service under the supervision of a parent or
+          legal guardian. If you order for another person or organisation, you
+          confirm that you have authority to provide their delivery details and
+          accept these Terms on their behalf.
+        </p>
+      </PolicySection>
 
-          <div className="mt-8 space-y-8 text-sm leading-7 text-[#2F3E34]">
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                1. Use of Our Website
-              </h2>
-              <p className="mt-3">
-                You agree to use this website solely for lawful purposes and in
-                a manner that does not infringe upon the rights of others or
-                disrupt the website&apos;s operation.
-              </p>
-              <p className="mt-3">You must not:</p>
-              <ul className="mt-2 list-disc space-y-2 pl-5">
-                <li>Violate any applicable laws or regulations.</li>
-                <li>Engage in fraudulent, abusive, or misleading activities.</li>
-                <li>Attempt unauthorized access to systems, servers, or data.</li>
-                <li>Interfere with the website&apos;s functionality or security.</li>
-              </ul>
-              <p className="mt-3">
-                Bhagi&apos;s Kitchen reserves the right to restrict, suspend, or
-                terminate access without notice if misuse or suspicious activity
-                is detected.
-              </p>
-            </section>
+      <PolicySection number={2} title="Our Stores and Products">
+        <PolicyList>
+          <li>
+            <strong>Shelf Collection</strong> includes packaged products that
+            may be shipped through a parcel carrier.
+          </li>
+          <li>
+            <strong>Ready-to-Eat</strong> includes freshly prepared,
+            time-sensitive food supplied for local pickup or local delivery.
+          </li>
+        </PolicyList>
+        <p className="mt-3">
+          Availability, service area, minimum order, preparation time, delivery
+          method, price, portion, and customisation options may differ between
+          the two stores and are the details displayed or confirmed for your
+          particular order.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                2. Product Information
-              </h2>
-              <p className="mt-3">
-                All product descriptions, images, pricing, and availability
-                details are provided in good faith and are accurate at the time
-                of publishing.
-              </p>
-              <p className="mt-3">
-                Due to the handmade, natural, and made-to-order nature of our
-                products, customers acknowledge and accept that minor variations
-                may occur, including but not limited to:
-              </p>
-              <ul className="mt-2 list-disc space-y-2 pl-5">
-                <li>Color differences.</li>
-                <li>Oil separation.</li>
-                <li>Spice intensity.</li>
-                <li>Aroma and texture variations.</li>
-              </ul>
-              <p className="mt-3">
-                Such variations are inherent to traditional food preparation
-                and do not constitute defects.
-              </p>
-              <p className="mt-3">
-                We reserve the right to correct errors, inaccuracies, or
-                omissions related to pricing, availability, or product details
-                at any time without prior notice.
-              </p>
-            </section>
+      <PolicySection number={3} title="Your Order Information">
+        <p className="mt-3">
+          You must provide accurate contact, delivery, map-pin, recipient,
+          allergy, customisation, and payment information and remain reachable
+          during fulfilment. Review the product, quantity, variant, preparation,
+          address, and total before submitting an order. You are responsible for
+          losses or extra delivery costs caused by incorrect information,
+          subject to applicable law.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                3. Orders and Payments
-              </h2>
-              <p className="mt-3">
-                By placing an order, you agree to pay the total amount
-                displayed at checkout, including applicable taxes and shipping
-                charges.
-              </p>
-              <p className="mt-3">
-                All payments are securely processed through authorized
-                third-party payment gateways. Bhagi&apos;s Kitchen does not
-                store, process, or access your payment information.
-              </p>
-              <p className="mt-3">We reserve the right to:</p>
-              <ul className="mt-2 list-disc space-y-2 pl-5">
-                <li>
-                  Refuse, cancel, or limit orders suspected of fraud, misuse,
-                  bulk abuse, or false information.
-                </li>
-                <li>
-                  Block accounts engaging in repeated cancellations,
-                  chargebacks, or policy violations.
-                </li>
-              </ul>
-              <p className="mt-3">
-                Unauthorized payment disputes or chargebacks raised after
-                confirmed delivery may result in account suspension and recovery
-                action.
-              </p>
-            </section>
+      <PolicySection number={4} title="Order Acceptance and Cancellation">
+        <p className="mt-3">
+          Product listings are invitations to place an order, not a guarantee
+          of acceptance. An automated acknowledgement or payment authorisation
+          does not by itself mean an order has been accepted. We may confirm,
+          reject, limit, or cancel an order because of availability, service
+          area, pricing or listing errors, safety concerns, suspected fraud, or
+          circumstances that prevent fulfilment. If we cancel an amount already
+          paid, it will be reversed or refunded as required by law and our
+          Cancellation &amp; Refund Policy.
+        </p>
+        <p className="mt-3">
+          Customer-requested cancellation depends on whether sourcing,
+          preparation, personalisation, packing, or dispatch has begun. Fresh,
+          customised, bulk, and made-to-order items may become non-cancellable
+          once accepted and work has started.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                4. Delivery
-              </h2>
-              <p className="mt-3">
-                Orders are processed and dispatched within the timelines
-                mentioned on the website. Delivery timelines are estimates and
-                not guaranteed.
-              </p>
-              <p className="mt-3">
-                Responsibility and risk transfer to the customer once the order
-                is handed over to the shipping carrier.
-              </p>
-              <p className="mt-3">
-                Bhagi&apos;s Kitchen shall not be liable for delays, losses, or
-                damages caused by courier or logistics partners, natural
-                events, strikes, regulatory restrictions, or unforeseen
-                circumstances.
-              </p>
-              <p className="mt-3">
-                Orders marked as &quot;Delivered&quot; by the courier with valid
-                tracking shall be treated as successfully delivered.
-              </p>
-            </section>
+      <PolicySection number={5} title="Prices, Payments, and Chargebacks">
+        <PolicyList>
+          <li>
+            Prices and applicable delivery charges are those shown or confirmed
+            before acceptance. Obvious pricing or technical errors may be
+            corrected before fulfilment.
+          </li>
+          <li>
+            Online payments are processed by authorised payment providers such
+            as Razorpay. We do not ask for or store your card PIN, CVV, OTP, or
+            UPI PIN.
+          </li>
+          <li>
+            A payment failure, pending status, duplicate debit, or reversal does
+            not confirm an order. Contact us with the transaction reference so
+            the status can be verified.
+          </li>
+          <li>
+            Before raising a chargeback, contact us so we can investigate.
+            Knowingly filing a false or duplicate chargeback, including after
+            receiving or consuming an order, is prohibited. We may provide the
+            payment provider with order, communication, and delivery evidence.
+          </li>
+        </PolicyList>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                5. Returns and Cancellations
-              </h2>
-              <p className="mt-3">
-                All matters related to order cancellation, returns, refunds, or
-                replacements are governed strictly by our Cancellation &amp;
-                Refund Policy, which forms an integral part of these Terms of
-                Service.
-              </p>
-              <p className="mt-3">
-                All edible and perishable products are classified as Final Sale
-                items. Returns, exchanges, or refunds are permitted only in
-                cases of verified damage or incorrect items, in accordance with
-                our Refund &amp; Cancellation Policy.
-              </p>
-              <p className="mt-3">
-                Customers are responsible for reviewing this policy before
-                placing an order.
-              </p>
-            </section>
+      <PolicySection number={6} title="Food Information, Allergies, and Safety">
+        <p className="mt-3">
+          Product photographs are illustrative. Handmade food may vary naturally
+          in colour, shape, texture, weight, spice level, and appearance without
+          being defective. Ingredient and allergen information is provided in
+          good faith, but our home kitchen may handle nuts, dairy, gluten,
+          sesame, and other allergens. Cross-contact cannot be ruled out unless
+          we expressly confirm otherwise in writing for the specific order.
+        </p>
+        <p className="mt-3">
+          Tell us about allergies before ordering and do not consume an item if
+          its seal, smell, appearance, temperature, or condition suggests it may
+          be unsafe. Follow all storage, use-by, reheating, and serving
+          instructions. Nothing in these Terms limits responsibility that cannot
+          lawfully be limited for unsafe food, negligence, or other statutory
+          obligations.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                6. Limitation of Liability
-              </h2>
-              <p className="mt-3">
-                To the fullest extent permitted by law, Bhagi&apos;s Kitchen
-                shall not be liable for any direct, indirect, incidental,
-                special, punitive, or consequential damages arising from use or
-                inability to use the website, consumption or use of products,
-                or website downtime, errors, or interruptions.
-              </p>
-              <p className="mt-3">
-                Customers are solely responsible for reviewing ingredient
-                information and determining product suitability for their
-                dietary needs or allergies. Bhagi&apos;s Kitchen shall not be
-                liable for adverse reactions.
-              </p>
-              <p className="mt-3">
-                In any event, our total liability shall not exceed the amount
-                paid for the specific order in question.
-              </p>
-            </section>
+      <PolicySection number={7} title="Delivery, Pickup, and Risk">
+        <p className="mt-3">
+          Delivery and pickup are governed by our{" "}
+          <Link href="/shipping-policy" className={policyLinkClass}>
+            Shipping &amp; Delivery Policy
+          </Link>
+          . Estimated times are not guarantees, but verified non-delivery,
+          material delay, damage, or a wrong item will be addressed in
+          accordance with law and our policies. Responsibility for safe storage
+          and handling passes to the customer after confirmed delivery or
+          pickup.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                7. Changes to Terms
-              </h2>
-              <p className="mt-3">
-                Bhagi&apos;s Kitchen reserves the right to modify or update these
-                Terms of Service at any time without prior notice.
-              </p>
-              <p className="mt-3">
-                Revised terms will be effective immediately upon posting on the
-                website. Continued use of the website constitutes acceptance of
-                the updated terms.
-              </p>
-            </section>
+      <PolicySection number={8} title="Returns, Refunds, and Complaints">
+        <p className="mt-3">
+          Eligibility, reporting windows, evidence requirements, and remedies
+          are described in our{" "}
+          <Link href="/refund-policy" className={policyLinkClass}>
+            Cancellation &amp; Refund Policy
+          </Link>
+          . Reporting windows help us investigate perishable and delivery
+          issues; they do not remove a mandatory legal remedy. Do not discard,
+          consume, alter, or transfer a disputed item where doing so would
+          prevent a fair inspection, unless disposal is reasonably necessary
+          for safety.
+        </p>
+      </PolicySection>
 
-            <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#132A13]">
-                Additional Legal Provisions
-              </h2>
-              <ul className="mt-3 list-disc space-y-2 pl-5">
-                <li>
-                  Temporary website unavailability shall not give rise to
-                  claims or compensation.
-                </li>
-                <li>
-                  Partial refunds, goodwill discounts, or compensation requests
-                  are not offered unless legally required.
-                </li>
-                <li>These Terms are governed by the laws of India.</li>
-                <li>
-                  Courts of [Your City, State], India shall have exclusive
-                  jurisdiction.
-                </li>
-                <li>
-                  Failure to enforce any provision does not constitute a waiver
-                  of rights.
-                </li>
-              </ul>
-            </section>
-          </div>
-        </section>
-      </div>
-    </main>
+      <PolicySection number={9} title="Reviews and Customer Content">
+        <p className="mt-3">
+          Reviews must reflect a genuine experience with the product identified.
+          Do not post fabricated reviews, private information, unlawful or
+          defamatory content, threats, copied material, promotional spam, or
+          content for which you lack rights. By submitting content, you grant us
+          a non-exclusive, royalty-free licence to store, moderate, reproduce,
+          and display it for operating and promoting Bhagi&apos;s Kitchen.
+        </p>
+        <p className="mt-3">
+          We may reject or remove content that violates these Terms, appears
+          fraudulent, concerns a different product, or creates a legal or safety
+          risk. We will not suppress a genuine critical review merely because it
+          is negative.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={10} title="Prohibited Conduct">
+        <PolicyList>
+          <li>
+            Impersonating another person, using stolen payment credentials, or
+            placing orders without authority.
+          </li>
+          <li>
+            Making false delivery, quality, safety, refund, or payment claims;
+            altering evidence; or colluding with a recipient, rider, or third
+            party.
+          </li>
+          <li>
+            Repeatedly refusing genuine orders, exploiting pricing errors,
+            creating duplicate identities, or manipulating coupons, rewards,
+            referral benefits, or minimum-order rules.
+          </li>
+          <li>
+            Scraping, automated ordering, interference, malware, unauthorised
+            access, reverse engineering, or any act that harms the website,
+            another customer, or our service providers.
+          </li>
+          <li>
+            Threatening, harassing, or abusive communication with our team,
+            delivery partners, or other customers.
+          </li>
+        </PolicyList>
+      </PolicySection>
+
+      <PolicySection number={11} title="Fraud Prevention and Enforcement">
+        <p className="mt-3">
+          Where reasonably necessary, we may verify identity, contact details,
+          location, payment ownership, or order intent; limit quantities or
+          payment methods; pause or cancel an order; preserve relevant records;
+          refuse an unsupported claim; restrict future service; contest a
+          chargeback; recover lawful losses; or report suspected fraud or crime.
+          These measures will be applied proportionately and do not prevent a
+          genuine customer from raising a complaint or exercising a legal right.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={12} title="Intellectual Property and Website Use">
+        <p className="mt-3">
+          The Bhagi&apos;s Kitchen name, branding, recipes, photographs, text,
+          design, and website content are owned by or licensed to us. You may
+          use the website for personal purchasing only. Reproduction,
+          commercial reuse, misleading association, or unauthorised exploitation
+          is prohibited unless we give written permission.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={13} title="Third-Party Services">
+        <p className="mt-3">
+          Payments, maps, messages, hosting, parcel delivery, and local rider
+          services may be supplied by third parties, including Razorpay,
+          Delhivery, WhatsApp, Rapido, or Uber. Their own terms and privacy
+          practices may apply. We remain responsible for our obligations as the
+          seller but are not responsible for an independent third party&apos;s
+          service beyond what applicable law requires.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={14} title="Availability and Liability">
+        <p className="mt-3">
+          We aim to keep product information and the website accurate and
+          available, but temporary interruptions, stock changes, and reasonable
+          errors may occur. To the maximum extent permitted by law, we are not
+          liable for indirect or consequential loss that was not reasonably
+          foreseeable. For a claim arising from an order, our aggregate
+          contractual liability will ordinarily not exceed the amount paid for
+          the affected order.
+        </p>
+        <p className="mt-3">
+          This limitation does not apply where the law does not permit it,
+          including liability for fraud, wilful misconduct, negligence causing
+          death or personal injury, unsafe food, or mandatory consumer rights.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={15} title="Your Responsibility for Misuse">
+        <p className="mt-3">
+          To the extent permitted by law, you are responsible for direct losses
+          and reasonable costs caused by your intentional fraud, unlawful use,
+          infringement of another person&apos;s rights, or material breach of
+          these Terms. This does not require a consumer to indemnify us for our
+          own negligence, legal breach, or failure to provide the contracted
+          goods or services.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={16} title="Privacy">
+        <p className="mt-3">
+          Our collection, use, sharing, retention, and protection of personal
+          data are described in our{" "}
+          <Link href="/privacy-policy" className={policyLinkClass}>
+            Privacy Policy
+          </Link>
+          . You must not submit another person&apos;s personal data unless you
+          are authorised to do so.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={17} title="Governing Law and Disputes">
+        <p className="mt-3">
+          These Terms are governed by the laws of India. Please first contact
+          our Designated Grievance Officer so we can investigate and attempt a
+          fair resolution. Subject to any mandatory consumer forum, data
+          protection authority, or other statutory jurisdiction, disputes will
+          be subject to the competent courts in Hyderabad, Telangana.
+        </p>
+      </PolicySection>
+
+      <PolicySection number={18} title="Changes, Severability, and Contact">
+        <p className="mt-3">
+          We may update these Terms prospectively when our services or legal
+          obligations change. The version displayed when an order is accepted
+          applies to that order unless the law requires otherwise. If one term
+          is unenforceable, the remaining terms continue to apply. A delay in
+          enforcing a term is not a waiver.
+        </p>
+        <p className="mt-3">
+          Questions or complaints may be sent to{" "}
+          <a href={`mailto:${email}`} className={policyLinkClass}>
+            {email}
+          </a>{" "}
+          or WhatsApp +91 89782 98392. Full grievance details are available on
+          our{" "}
+          <Link href="/contact-us" className={policyLinkClass}>
+            Contact Us page
+          </Link>
+          .
+        </p>
+      </PolicySection>
+    </PolicyDocument>
   );
 }

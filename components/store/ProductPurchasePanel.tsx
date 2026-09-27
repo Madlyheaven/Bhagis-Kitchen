@@ -45,7 +45,7 @@ export function ProductPurchasePanel({
         Choose a Variant
       </p>
 
-      <div className="mt-3 flex flex-wrap gap-3">
+      <div className="mt-3 grid grid-flow-col auto-cols-fr gap-2">
         {priceOptions.map((option, index) => {
           const isSelected = index === selectedIndex;
 
@@ -54,7 +54,8 @@ export function ProductPurchasePanel({
               key={option.quantity}
               type="button"
               onClick={() => setSelectedIndex(index)}
-              className={`rounded-2xl border px-4 py-3 text-left transition ${isSelected
+              aria-pressed={isSelected}
+              className={`min-w-0 rounded-xl border px-3 py-2.5 text-left transition ${isSelected
                   ? "border-[#1B4332] bg-[#1B4332] text-white shadow-[0_12px_30px_rgba(27,67,50,0.18)]"
                   : "border-[#D4E8DA] bg-[#F9F5ED] text-[#1A2614]"
                 }`}
@@ -65,13 +66,13 @@ export function ProductPurchasePanel({
               >
                 {option.quantity}
               </p>
-              <p className="mt-1 text-lg font-extrabold">
+              <p className="mt-1 whitespace-nowrap text-base font-extrabold">
                 {(() => {
                   const saleInfo = getChocolateSalePrice(option.price, name);
                   if (saleInfo.isOnSale) {
                     return (
                       <>
-                        <span className={`text-xs line-through mr-1.5 ${isSelected ? "text-white/60" : "text-red-400 opacity-70"}`}>Rs. {saleInfo.originalPrice}</span>
+                        <span className={`mr-1 text-[10px] line-through ${isSelected ? "text-white/60" : "text-red-400 opacity-70"}`}>Rs. {saleInfo.originalPrice}</span>
                         Rs. {saleInfo.price}
                       </>
                     );
@@ -92,8 +93,8 @@ export function ProductPurchasePanel({
         const finalPrice = saleInfo.price;
 
         return (
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <div>
+          <div className="mt-6 grid grid-cols-[minmax(0,1fr)_9.5rem] items-end gap-4">
+            <div className="min-w-0">
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#7A9580]">
                 Selected Variant
               </p>
@@ -119,23 +120,23 @@ export function ProductPurchasePanel({
 
             {inCartQty > 0 ? (
               // Quantity stepper — shown when variant is already in cart
-              <div className="animate-stepper-pop inline-flex items-center overflow-hidden rounded-full border-2 border-[#1B4332] bg-[#1B4332] shadow-lg">
+              <div className="flex h-11 w-full items-center overflow-hidden rounded-full bg-[#1B4332] shadow-lg">
                 <button
                   type="button"
                   aria-label="Remove one"
                   onClick={() => updateQuantity(cartId, inCartQty - 1)}
-                  className="flex h-11 w-11 items-center justify-center text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d] text-lg font-bold"
+                  className="flex h-full flex-1 items-center justify-center text-lg font-bold text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d]"
                 >
                   −
                 </button>
-                <span className="min-w-[2rem] text-center text-[15px] font-extrabold text-white">
+                <span className="w-10 shrink-0 text-center text-[15px] font-extrabold text-white">
                   {inCartQty}
                 </span>
                 <button
                   type="button"
                   aria-label="Add one more"
                   onClick={() => updateQuantity(cartId, inCartQty + 1)}
-                  className="flex h-11 w-11 items-center justify-center text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d] text-lg font-bold"
+                  className="flex h-full flex-1 items-center justify-center text-lg font-bold text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d]"
                 >
                   +
                 </button>
@@ -155,7 +156,7 @@ export function ProductPurchasePanel({
                   })
 
                 }
-                className="rounded-full bg-[#1B4332] px-6 py-3 text-sm font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
+                className="h-11 w-full rounded-full bg-[#1B4332] px-4 text-xs font-bold uppercase tracking-[0.12em] text-white hover:bg-[#2D6A4F]"
               >
                 Add to Cart
               </Button>

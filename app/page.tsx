@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, useEffect } from "react";
 import { useAppMode } from "@/lib/app-mode";
 import { FoodZone } from "@/components/food/FoodZone";
+import { SectionReveal } from "@/components/shared/SectionReveal";
 import { HeroSlider } from "../components/store/HeroSlider";
 import { PerksBar } from "../components/store/PerksBar";
 import { CategoryCircles } from "../components/store/CategoryCircles";
@@ -45,18 +46,40 @@ export default function HomePage() {
       {hasVisitedShelf && (
         <div className={isRedZone ? "hidden" : "block"}>
           <div className="space-y-0">
-            <HeroSlider />
-            <PerksBar />
-            <div className="site-container py-4">
-              <OfferProgressBar />
-            </div>
-            <CategoryCircles />
-            <BestsellersSection />
-            {SHOW_REELS && <SocialProofSection />}
-            <Testimonials />
-            <AboutMeSection />
-            <FaqSection />
-            <PillarsSection />
+            <SectionReveal name="shelf-hero">
+              <HeroSlider />
+            </SectionReveal>
+            <SectionReveal name="shelf-perks">
+              <PerksBar />
+            </SectionReveal>
+            <SectionReveal name="shelf-rewards">
+              <div className="site-container py-4">
+                <OfferProgressBar />
+              </div>
+            </SectionReveal>
+            <SectionReveal name="shelf-categories">
+              <CategoryCircles />
+            </SectionReveal>
+            <SectionReveal name="shelf-bestsellers">
+              <BestsellersSection />
+            </SectionReveal>
+            {SHOW_REELS && (
+              <SectionReveal name="shelf-reels">
+                <SocialProofSection />
+              </SectionReveal>
+            )}
+            <SectionReveal name="shelf-community">
+              <Testimonials />
+            </SectionReveal>
+            <SectionReveal name="shelf-founder">
+              <AboutMeSection />
+            </SectionReveal>
+            <SectionReveal name="shelf-faq">
+              <FaqSection />
+            </SectionReveal>
+            <SectionReveal name="shelf-pillars">
+              <PillarsSection />
+            </SectionReveal>
           </div>
         </div>
       )}

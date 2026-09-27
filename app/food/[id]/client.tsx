@@ -18,7 +18,7 @@ import { foodMenu } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
 import { CartSheet } from "@/components/food/CartSheet";
-import { FoodProductReviews } from "@/components/food/FoodProductReviews";
+import { ProductReviews } from "@/components/shared/ProductReviews";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 import { GooeyFilter, Toggle } from "@/components/ui/liquid-toggle";
 
@@ -52,7 +52,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [customization, setCustomization] = useState("");
-  const [bonePreference, setBonePreference] = useState<"bone" | "boneless">("bone");
+  const [bonePreference, setBonePreference] = useState<"bone" | "boneless">(
+    "bone",
+  );
   const [orderByKg, setOrderByKg] = useState(false);
 
   useEffect(() => {
@@ -64,7 +66,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   if (!dish) return notFound();
 
   const hasVariants = Boolean(dish.variants?.length);
-  const currentVariant = hasVariants ? dish.variants![selectedVariantIdx] : null;
+  const currentVariant = hasVariants
+    ? dish.variants![selectedVariantIdx]
+    : null;
   const basePrice = currentVariant?.price ?? dish.price;
   const bonelessPricing = dish.bonelessPricing;
   const hasBonelessToggle = Boolean(bonelessPricing);
@@ -90,8 +94,10 @@ export function FreshFoodProductClient({ id }: { id: string }) {
     : hasBonelessToggle && bonePreference === "boneless" && !needsBonelessQuote
       ? bonelessPrice
       : basePrice;
-  const resolvedServingQty = currentVariant?.servingQty ?? dish.servingQty ?? null;
-  const resolvedRawMeatQty = currentVariant?.rawMeatQty ?? dish.rawMeatQty ?? null;
+  const resolvedServingQty =
+    currentVariant?.servingQty ?? dish.servingQty ?? null;
+  const resolvedRawMeatQty =
+    currentVariant?.rawMeatQty ?? dish.rawMeatQty ?? null;
   const variantOriginalPrice =
     currentVariant &&
     "originalPrice" in currentVariant &&
@@ -169,7 +175,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
           className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#E23744] transition hover:text-[#1C1C1C]"
         >
           <ChevronLeft className="h-4 w-4" />
-          Back to menu
+          Back
         </button>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
@@ -193,15 +199,21 @@ export function FreshFoodProductClient({ id }: { id: string }) {
             <div className="grid grid-cols-3 overflow-hidden rounded-lg border border-[#E9E9EB] bg-white">
               <div className="flex flex-col items-center gap-1 border-r border-[#E9E9EB] px-2 py-3 text-center">
                 <Clock3 className="h-4 w-4 text-[#E23744]" />
-                <span className="text-[10px] font-bold text-[#696969]">Made fresh</span>
+                <span className="text-[10px] font-bold text-[#696969]">
+                  Made fresh
+                </span>
               </div>
               <div className="flex flex-col items-center gap-1 border-r border-[#E9E9EB] px-2 py-3 text-center">
                 <ShieldCheck className="h-4 w-4 text-[#43A047]" />
-                <span className="text-[10px] font-bold text-[#696969]">Quality packed</span>
+                <span className="text-[10px] font-bold text-[#696969]">
+                  Quality packed
+                </span>
               </div>
               <div className="flex flex-col items-center gap-1 px-2 py-3 text-center">
                 <Sparkles className="h-4 w-4 text-[#FFB300]" />
-                <span className="text-[10px] font-bold text-[#696969]">Homestyle</span>
+                <span className="text-[10px] font-bold text-[#696969]">
+                  Homestyle
+                </span>
               </div>
             </div>
           </div>
@@ -255,7 +267,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <div className={`mt-5 grid gap-2 ${hasBonelessToggle ? "grid-cols-2" : "grid-cols-1"}`}>
+                      <div
+                        className={`mt-5 grid gap-2 ${hasBonelessToggle ? "grid-cols-2" : "grid-cols-1"}`}
+                      >
                         <button
                           type="button"
                           disabled={kgBonePrice === 0}
@@ -271,7 +285,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                             {hasBonelessToggle ? "With bone" : "1 kg portion"}
                           </span>
                           <span className="mt-2 block text-lg font-black text-[#1C1C1C]">
-                            {kgBonePrice > 0 ? `Rs.${kgBonePrice}` : "Unavailable"}
+                            {kgBonePrice > 0
+                              ? `Rs.${kgBonePrice}`
+                              : "Unavailable"}
                           </span>
                           {kgBonePrice > 0 ? (
                             <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#696969]">
@@ -296,7 +312,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                               Boneless
                             </span>
                             <span className="mt-2 block text-lg font-black text-[#1C1C1C]">
-                              {kgBonelessPrice > 0 ? `Rs.${kgBonelessPrice}` : "Unavailable"}
+                              {kgBonelessPrice > 0
+                                ? `Rs.${kgBonelessPrice}`
+                                : "Unavailable"}
                             </span>
                             {kgBonelessPrice > 0 ? (
                               <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#696969]">
@@ -307,7 +325,8 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                         ) : null}
                       </div>
                       <p className="mt-3 text-xs leading-5 text-[#696969]">
-                        Cart quantity represents kilograms. For example, quantity 2 means 2 kg.
+                        Cart quantity represents kilograms. For example,
+                        quantity 2 means 2 kg.
                       </p>
                     </motion.div>
                   ) : null}
@@ -360,9 +379,13 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                           {variant.label} - {variant.serves}
                         </p>
                         <div className="mt-2 flex items-baseline gap-2">
-                          <span className="text-lg font-black text-[#1C1C1C]">Rs.{variant.price}</span>
+                          <span className="text-lg font-black text-[#1C1C1C]">
+                            Rs.{variant.price}
+                          </span>
                           {originalPrice ? (
-                            <span className="text-xs text-[#8B968F] line-through">Rs.{originalPrice}</span>
+                            <span className="text-xs text-[#8B968F] line-through">
+                              Rs.{originalPrice}
+                            </span>
                           ) : null}
                         </div>
                       </button>
@@ -396,9 +419,13 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                             : "border-[#E9E9EB] hover:border-[#F0B4B9]"
                         }`}
                       >
-                        <p className="text-xs font-bold text-[#1C1C1C]">{label}</p>
+                        <p className="text-xs font-bold text-[#1C1C1C]">
+                          {label}
+                        </p>
                         <p className="mt-1 text-sm font-black text-[#1C1C1C]">
-                          {isBoneless && bonelessPriceTBD ? "Price on request" : `Rs.${price}`}
+                          {isBoneless && bonelessPriceTBD
+                            ? "Price on request"
+                            : `Rs.${price}`}
                         </p>
                       </button>
                     );
@@ -406,7 +433,8 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                 </div>
                 {needsBonelessQuote ? (
                   <p className="mt-2 text-xs leading-5 text-[#D32F2F]">
-                    Please contact us to confirm the boneless price before ordering.
+                    Please contact us to confirm the boneless price before
+                    ordering.
                   </p>
                 ) : null}
               </div>
@@ -419,7 +447,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               >
                 Special instructions
               </label>
-              <p className="mt-1 text-xs text-[#696969]">Spice level, allergies, or preparation requests.</p>
+              <p className="mt-1 text-xs text-[#696969]">
+                Spice level, allergies, or preparation requests.
+              </p>
               <textarea
                 id="special-instructions"
                 value={customization}
@@ -439,16 +469,23 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   <span className="text-3xl font-black text-[#1C1C1C]">
                     Rs.{unitPrice}
                   </span>
-                  {resolvedOriginalPrice && resolvedOriginalPrice > unitPrice ? (
-                    <span className="text-sm text-[#8B968F] line-through">Rs.{resolvedOriginalPrice}</span>
+                  {resolvedOriginalPrice &&
+                  resolvedOriginalPrice > unitPrice ? (
+                    <span className="text-sm text-[#8B968F] line-through">
+                      Rs.{resolvedOriginalPrice}
+                    </span>
                   ) : null}
                 </div>
                 {savings ? (
-                  <p className="mt-1 text-xs font-bold text-[#43A047]">Save Rs.{savings} per serving</p>
+                  <p className="mt-1 text-xs font-bold text-[#43A047]">
+                    Save Rs.{savings} per serving
+                  </p>
                 ) : null}
                 {cartQty > 0 ? (
                   <p className="mt-1 text-xs font-semibold text-[#696969]">
-                    {cartQty} {orderByKg ? `kg${cartQty === 1 ? "" : "s"}` : `in cart`} · Total Rs.{unitPrice * cartQty}
+                    {cartQty}{" "}
+                    {orderByKg ? `kg${cartQty === 1 ? "" : "s"}` : `in cart`} ·
+                    Total Rs.{unitPrice * cartQty}
                   </p>
                 ) : null}
               </div>
@@ -474,7 +511,10 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                     <Minus className="h-4 w-4" />
                   </button>
                   <span className="min-w-14 text-center text-sm font-black text-[#1C1C1C]">
-                    {cartQty}{orderByKg ? <span className="ml-0.5 text-[10px]">kg</span> : null}
+                    {cartQty}
+                    {orderByKg ? (
+                      <span className="ml-0.5 text-[10px]">kg</span>
+                    ) : null}
                   </span>
                   <button
                     type="button"
@@ -493,7 +533,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
         <OfferProgressBar store="food" className="mt-6" />
       </div>
 
-      <FoodProductReviews productId={dish.id} dishName={dish.name} />
+      <ProductReviews productId={dish.id} productName={dish.name} zone="food" />
 
       <div className="site-container py-10 sm:py-14">
         <ProductFaqs faqs={FRESH_FOOD_FAQS} store="food" />

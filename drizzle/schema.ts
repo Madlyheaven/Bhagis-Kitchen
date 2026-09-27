@@ -493,11 +493,14 @@ export const customerStories = sqliteTable(
     createdAt: integer("created_at").notNull().default(nowSql),
     // Added via migration 0004 — 'shelf' = Shelf Collection, 'food' = Ready to Eat
     zone: text("zone", { enum: ["shelf", "food"] }).notNull().default("shelf"),
+    // Optional slug/menu ID. Null keeps homepage testimonials product-agnostic.
+    productId: text("product_id"),
   },
   (t) => [
     index("customer_stories_approved_idx").on(t.isApproved),
     index("customer_stories_created_at_idx").on(t.createdAt),
     index("customer_stories_zone_idx").on(t.zone),
+    index("customer_stories_product_idx").on(t.productId),
   ]
 );
 

@@ -125,6 +125,8 @@ function FoodFooter() {
           </FoodLink>
           <FoodLink href="/contact-us">Contact Us</FoodLink>
           <FoodLink href="/refund-policy">Cancellation Policy</FoodLink>
+          <FoodLink href="/shipping-policy">Shipping Policy</FoodLink>
+          <FoodLink href="/terms-of-service">Terms of Service</FoodLink>
           <FoodLink href="/privacy-policy">Privacy Policy</FoodLink>
         </div>
 
