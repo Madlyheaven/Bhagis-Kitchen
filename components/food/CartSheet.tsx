@@ -33,7 +33,7 @@ export function CartSheet({ isOpen, onClose }: CartSheetProps) {
       <aside
         aria-hidden={!isOpen}
         aria-label="Ready to Eat cart"
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-[440px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out will-change-transform ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-80 flex-col bg-white shadow-2xl transition-transform duration-300 ease-out will-change-transform md:w-96 ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
