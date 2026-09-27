@@ -9,8 +9,19 @@ const TRACK_W = 240;
 const HANDLE_W = 114;
 const PAD = 4;
 const MAX_X = TRACK_W - HANDLE_W - PAD * 2;
+const DRAG_INTENT_THRESHOLD = 3;
 
-export function ZoneToggle() {
+type ZoneToggleProps = {
+  onSwitch?: () => void;
+};
+
+function scrollPageToTop() {
+  const reset = () => window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  reset();
+  requestAnimationFrame(reset);
+}
+
+export function ZoneToggle({ onSwitch }: ZoneToggleProps = {}) {
   const { mode, setMode } = useAppMode();
   const isRed = mode === "red";
   const router = useRouter();
@@ -43,26 +54,29 @@ export function ZoneToggle() {
     didDragRef.current = true;
   };
 
-  const handleDragEnd = (_event: PointerEvent, info: PanInfo) => {
-    // info.offset.x is the total displacement from drag start.
-    // The handle begins at 0 (green) or MAX_X (red) — add the offset to get
-    // the final logical position and decide which side to snap to.
-    const startX = isRed ? MAX_X : 0;
-    const finalX = Math.max(0, Math.min(MAX_X, startX + info.offset.x));
+  const switchStore = (nextIsRed: boolean) => {
+    x.set(nextIsRed ? MAX_X : 0);
+    if (nextIsRed === isRed) return;
 
-    if (finalX > MAX_X / 2) {
-      x.set(MAX_X);
-      if (!isRed) {
-        setMode("red");
-        if (pathname !== "/") router.push("/");
-      }
-    } else {
-      x.set(0);
-      if (isRed) {
-        setMode("green");
-        if (pathname !== "/") router.push("/");
-      }
+    onSwitch?.();
+    setMode(nextIsRed ? "red" : "green");
+
+    if (pathname !== "/") {
+      router.push("/", { scroll: true });
     }
+
+    scrollPageToTop();
+  };
+
+  const handleDragEnd = (_event: PointerEvent, info: PanInfo) => {
+    // Switch on directional intent instead of requiring the current drag
+    // segment to cross the track midpoint. This also makes short drags work.
+    const movedTowardOtherStore = isRed
+      ? info.offset.x <= -DRAG_INTENT_THRESHOLD
+      : info.offset.x >= DRAG_INTENT_THRESHOLD;
+    const nextIsRed = movedTowardOtherStore ? !isRed : isRed;
+
+    switchStore(nextIsRed);
 
     // Clear the flag after the pointer-up click event has fired (~50 ms).
     setTimeout(() => {
@@ -74,9 +88,7 @@ export function ZoneToggle() {
   const handleTrackClick = () => {
     if (didDragRef.current) return; // a drag just ended — don't double-toggle
     const newRed = !isRed;
-    x.set(newRed ? MAX_X : 0);
-    setMode(newRed ? "red" : "green");
-    if (pathname !== "/") router.push("/");
+    switchStore(newRed);
   };
 
   return (

@@ -4,9 +4,9 @@ import { customerStories } from "../../drizzle/schema";
 import { z } from "zod";
 
 const submitSchema = z.object({
-  name: z.string().min(1).max(100),
-  location: z.string().min(1).max(100),
-  text: z.string().min(10).max(2000),
+  name: z.string().trim().min(1).max(100),
+  location: z.string().trim().min(1).max(100),
+  text: z.string().trim().min(10).max(2000),
   rating: z.number().int().min(1).max(5),
   zone: z.enum(["shelf", "food"]),
   productId: z.string().trim().min(1).max(160).optional(),

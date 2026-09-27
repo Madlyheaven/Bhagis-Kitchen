@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { foodMenu } from "@/data/food-menu";
 
-const featured = foodMenu.filter((d) => d.isMustTry || d.isChefSpecial || d.isPopular).slice(0, 8);
+const featured = foodMenu
+  .filter((d) => d.isMustTry || d.isChefSpecial || d.isPopular)
+  .slice(0, 8);
 
 export function FoodBestsellersSection() {
   const router = useRouter();
@@ -19,7 +21,8 @@ export function FoodBestsellersSection() {
               Our Best Sellers ❤️‍🔥
             </h2>
             <p className="mt-2 max-w-md text-xs text-[#696969] sm:text-sm">
-              Most loved dishes — tried, tested and ordered again by our happy customers.
+              Most loved dishes — tried, tested and ordered again by our happy
+              customers.
             </p>
           </div>
           <span className="inline-flex self-start rounded-full bg-[#F3E8DF] px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#9B4B2D] md:self-auto">
@@ -57,7 +60,9 @@ export function FoodBestsellersSection() {
                 )}
               </div>
 
-              <div className={`flex aspect-square items-center justify-center bg-gradient-to-b ${dish.gradient} text-5xl font-black`}>
+              <div
+                className={`flex aspect-square items-center justify-center bg-gradient-to-b ${dish.gradient} text-5xl font-black`}
+              >
                 {dish.emoji}
               </div>
 
@@ -68,7 +73,9 @@ export function FoodBestsellersSection() {
                 <h3 className="text-[13px] font-bold text-[#1C1C1C] transition group-hover:text-[#E23744]">
                   {dish.name}
                 </h3>
-                <p className="text-[11px] text-[#696969] line-clamp-2">{dish.description}</p>
+                <p className="text-[11px] text-[#696969] line-clamp-2">
+                  {dish.description}
+                </p>
               </div>
 
               <div className="px-4 pb-3">
@@ -78,7 +85,10 @@ export function FoodBestsellersSection() {
                   </span>
                   <button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); router.push(`/food/${dish.id}`); }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      router.push(`/food/${dish.id}`);
+                    }}
                     className="rounded-md bg-[#E23744] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white hover:bg-[#C62835] transition-colors"
                   >
                     Order
@@ -91,7 +101,7 @@ export function FoodBestsellersSection() {
 
         <div className="mt-4 text-center">
           <button
-            onClick={() => router.push("/food/category/starters-fry-items")}
+            onClick={() => router.push("/food/all")}
             className="rounded-full border border-[#F0B4B9] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E23744] hover:bg-[#E23744] hover:text-white transition-all"
           >
             View Full Menu →

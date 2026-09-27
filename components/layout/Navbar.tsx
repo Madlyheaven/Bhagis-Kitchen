@@ -499,7 +499,7 @@ export function Navbar() {
             <p className={`text-[10px] font-bold uppercase tracking-widest ${t.drawerToggleText}`}>
               Switch Mode
             </p>
-            <ZoneToggle />
+            <ZoneToggle onSwitch={closeMenu} />
           </div>
 
           <div className="space-y-2">

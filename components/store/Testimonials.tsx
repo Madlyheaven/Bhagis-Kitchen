@@ -4,7 +4,21 @@
 import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import { Send, Heart, Star } from "lucide-react";
+import { Send, Heart, Star, X } from "lucide-react";
+
+const MIN_STORY_LENGTH = 10;
+
+type CustomerStoryRecord = {
+  id: number | string;
+  text: string;
+  name: string;
+  location: string;
+};
+
+type CustomerStoriesResponse = {
+  ok?: boolean;
+  stories?: CustomerStoryRecord[];
+};
 
 const initialTestimonials = [
   {
@@ -105,15 +119,28 @@ export function Testimonials() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const remainingStoryCharacters = Math.max(
+    0,
+    MIN_STORY_LENGTH - newStory.text.trim().length,
+  );
+  const canSubmit =
+    newStory.rating > 0 &&
+    newStory.text.trim().length >= MIN_STORY_LENGTH &&
+    newStory.name.trim().length > 0 &&
+    newStory.location.trim().length > 0;
 
   // Fetch live approved stories from D1
   useEffect(() => {
     fetch("/api/customer-stories?zone=shelf")
       .then((r) => r.json())
-      .then((data) => {
+      .then((data: CustomerStoriesResponse) => {
         if (data.ok && Array.isArray(data.stories) && data.stories.length > 0) {
           setAllTestimonials(
-            data.stories.map((s: any) => ({ text: s.text, name: s.name, location: s.location }))
+            data.stories.map((story) => ({
+              text: story.text,
+              name: story.name,
+              location: story.location,
+            }))
           );
         }
       })
@@ -122,14 +149,20 @@ export function Testimonials() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStory.text || !newStory.name || !newStory.location || newStory.rating === 0) return;
+    if (!canSubmit || isSubmitting) return;
     setIsSubmitting(true);
     setSubmitError("");
     try {
       const res = await fetch("/api/customer-stories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newStory.name, location: newStory.location, text: newStory.text, rating: newStory.rating, zone: "shelf" }),
+        body: JSON.stringify({
+          name: newStory.name.trim(),
+          location: newStory.location.trim(),
+          text: newStory.text.trim(),
+          rating: newStory.rating,
+          zone: "shelf",
+        }),
       });
       if (!res.ok) throw new Error("Failed");
       setNewStory({ text: "", name: "", location: "", rating: 0 });
@@ -210,25 +243,61 @@ export function Testimonials() {
             <div className="md:col-span-2 space-y-4">
               <div>
                 <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Rating</label>
-                <div className="flex gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
-                    <button key={star} type="button" onClick={() => setNewStory({ ...newStory, rating: star })}
-                      className="transition-transform hover:scale-110 focus:outline-none">
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setNewStory({ ...newStory, rating: star })}
+                      aria-label={`${star} star${star === 1 ? "" : "s"}`}
+                      aria-pressed={newStory.rating === star}
+                      className="transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB300]"
+                    >
                       <Star className={`h-7 w-7 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-[#C8D8C8]"}`} />
                     </button>
                   ))}
                   {newStory.rating === 0 && <span className="ml-2 self-center text-xs text-[#A6B8A9]">Tap a star</span>}
+                  {newStory.rating > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNewStory((current) => ({ ...current, rating: 0 }))
+                      }
+                      aria-label="Clear rating"
+                      className="ml-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#5A7059] transition hover:bg-[#EEF7F0] hover:text-[#D32F2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB300]"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      Clear
+                    </button>
+                  ) : null}
                 </div>
               </div>
               <div>
                 <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Experience</label>
-                <textarea
-                  required
-                  value={newStory.text}
-                  onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
-                  placeholder="What did you love about Bhagi's Kitchen?"
-                  className="h-28 w-full rounded-2xl border border-[#EEF4EF] bg-[#F9F5ED] p-4 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10 resize-none"
-                />
+                <div className="relative">
+                  <textarea
+                    required
+                    minLength={MIN_STORY_LENGTH}
+                    maxLength={2000}
+                    aria-describedby="shelf-story-text-count"
+                    value={newStory.text}
+                    onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
+                    placeholder="What did you love about Bhagi's Kitchen?"
+                    className="h-28 w-full resize-none rounded-2xl border border-[#EEF4EF] bg-[#F9F5ED] p-4 pb-9 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                  />
+                  <span
+                    id="shelf-story-text-count"
+                    className={`pointer-events-none absolute bottom-3 right-3 text-[11px] font-semibold ${
+                      remainingStoryCharacters === 0
+                        ? "text-[#2D6A4F]"
+                        : "text-[#7A9580]"
+                    }`}
+                  >
+                    {remainingStoryCharacters > 0
+                      ? `Enter at least ${remainingStoryCharacters} more character${remainingStoryCharacters === 1 ? "" : "s"} to post`
+                      : "Ready to post"}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -260,7 +329,7 @@ export function Testimonials() {
             <div className="flex flex-col justify-end md:col-span-1">
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !canSubmit}
                 className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#1B4332] py-4 text-sm font-bold text-white transition-all hover:bg-[#2D6A4F] disabled:opacity-50"
               >
                 <span className={isSubmitting || submitted ? "opacity-0" : "opacity-100"}>Submit Story</span>

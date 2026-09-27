@@ -286,12 +286,8 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
             className="flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#C62835]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
-            Full Menu
+            Back To Home
           </button>
-          <span className="text-[#E9E9EB]">/</span>
-          <span className="text-xs font-semibold text-[#1C1C1C]">
-            {categoryEmoji[category]} {category}
-          </span>
         </div>
 
         {/* Offer progress bar */}
