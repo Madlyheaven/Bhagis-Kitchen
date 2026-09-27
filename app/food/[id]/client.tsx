@@ -20,6 +20,7 @@ import { ProductFaqs } from "@/components/store/ProductFaqs";
 import { CartSheet } from "@/components/food/CartSheet";
 import { FoodProductReviews } from "@/components/food/FoodProductReviews";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
+import { GooeyFilter, Toggle } from "@/components/ui/liquid-toggle";
 
 const FRESH_FOOD_FAQS = [
   {
@@ -145,8 +146,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
     if (selectedCartItem) removeOne(selectedCartItem.id);
   };
 
-  const handleKgToggle = () => {
-    const nextValue = !orderByKg;
+  const handleKgToggle = (nextValue: boolean) => {
     if (nextValue && kgBonePrice === 0 && kgBonelessPrice > 0) {
       setBonePreference("boneless");
     } else if (
@@ -228,28 +228,22 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                       Turn this on to purchase a full 1 kg portion.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={orderByKg}
-                    onClick={handleKgToggle}
-                    className="flex shrink-0 items-center gap-2"
-                  >
-                    <span className="text-xs font-bold text-[#696969]">
-                      {orderByKg ? "Yes" : "No"}
-                    </span>
+                  <div className="flex shrink-0 items-center gap-2.5">
                     <span
-                      className={`relative h-7 w-12 rounded-full transition-colors ${
-                        orderByKg ? "bg-[#E23744]" : "bg-[#D7D7DA]"
+                      className={`min-w-5 text-right text-xs font-bold transition-colors ${
+                        orderByKg ? "text-[#E23744]" : "text-[#696969]"
                       }`}
                     >
-                      <span
-                        className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
-                          orderByKg ? "translate-x-6" : "translate-x-1"
-                        }`}
-                      />
+                      {orderByKg ? "Yes" : "No"}
                     </span>
-                  </button>
+                    <GooeyFilter />
+                    <Toggle
+                      checked={orderByKg}
+                      onCheckedChange={handleKgToggle}
+                      variant="danger"
+                      ariaLabel="Order this dish by kilogram"
+                    />
+                  </div>
                 </div>
 
                 <AnimatePresence initial={false}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Navbar } from "./Navbar";
@@ -18,14 +18,8 @@ type Props = {
 
 function ShellInner({ children }: Props) {
   const pathname = usePathname();
-  const { isRedZone, setMode } = useAppMode();
+  const { isRedZone } = useAppMode();
   const isAdmin = pathname.startsWith("/(admin") || pathname.startsWith("/admin");
-  const isFoodRoute = pathname.startsWith("/food");
-  const isFoodTheme = isRedZone || isFoodRoute;
-
-  useEffect(() => {
-    if (isFoodRoute && !isRedZone) setMode("red");
-  }, [isFoodRoute, isRedZone, setMode]);
 
   // Admin pages get a clean, distraction-free shell — no announcement bar,
   // nav, footer, or floating buttons. Only the admin layout header is shown.
@@ -37,7 +31,7 @@ function ShellInner({ children }: Props) {
     <div
       className={cn(
         "flex min-h-screen flex-col text-[#1A2614] transition-colors duration-500",
-        isFoodTheme ? "food-theme bg-[#F6F8F5]" : "bg-[#F9F5ED]"
+        isRedZone ? "food-theme bg-[#F6F8F5]" : "bg-[#F9F5ED]"
       )}
     >
       <AnnouncementBar />
