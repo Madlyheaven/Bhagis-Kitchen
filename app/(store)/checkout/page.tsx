@@ -88,6 +88,11 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const { lookup: lookupPincode, loading: pincodeLoading, warning: pincodeWarning, reset: resetPincode } = usePincodeAutofill();
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const activeCoupon =
+    appliedCoupon === "FREESHIPPING" &&
+    subtotal >= FREE_SHIPPING_THRESHOLD
+      ? appliedCoupon
+      : null;
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({
     firstName: "", lastName: "", mobile: "", addressLine1: "", pincode: "", state: "",
@@ -146,8 +151,23 @@ export default function CheckoutPage() {
     return () => { if (shippingDebounce.current) clearTimeout(shippingDebounce.current); };
   }, [formData.pincode, totalWeightKg]);
 
+  useEffect(() => {
+    if (!appliedCoupon || activeCoupon) return;
+
+    const timer = window.setTimeout(() => {
+      setAppliedCoupon(null);
+      setCouponMessage({
+        type: "error",
+        text: `Coupon removed. Add Rs.${Math.ceil(FREE_SHIPPING_THRESHOLD - subtotal)} more to use it again.`,
+      });
+      setShowSuccessOverlay(false);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [activeCoupon, appliedCoupon, subtotal]);
+
   // Shipping is free only when FREESHIPPING coupon is explicitly applied
-  const shippingDisplay = appliedCoupon === "FREESHIPPING" ? 0 : (shippingFee ?? 0);
+  const shippingDisplay = activeCoupon === "FREESHIPPING" ? 0 : (shippingFee ?? 0);
 
   // 10% discount — auto-applied when subtotal ≥ ₹999, capped at ₹100
   const discount10 = subtotal >= DISCOUNT_THRESHOLD
@@ -155,7 +175,7 @@ export default function CheckoutPage() {
     : 0;
 
   // Shipping saving = actual fee saved when FREESHIPPING coupon is applied
-  const shippingSaving = (appliedCoupon === "FREESHIPPING" && shippingFee !== null)
+  const shippingSaving = (activeCoupon === "FREESHIPPING" && shippingFee !== null)
     ? shippingFee
     : 0;
 
@@ -322,7 +342,7 @@ export default function CheckoutPage() {
             slug: i.slug,
           })),
 
-          couponCode: appliedCoupon ?? null,
+          couponCode: activeCoupon ?? null,
           discountAmount: discount10,  // 10% auto-discount (max ₹100)
         }),
       });
@@ -414,7 +434,7 @@ export default function CheckoutPage() {
       setIsProcessing(false);
     }
   }, [
-    isFormValid, items, isProcessing, formData, appliedCoupon, router,
+    isFormValid, items, isProcessing, formData, activeCoupon, discount10, router,
   ]);
 
   // ── Input field helper ────────────────────────────────────────────────────
@@ -632,7 +652,7 @@ export default function CheckoutPage() {
                 <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">
                   Have a Coupon Code?
                 </label>
-                {!appliedCoupon ? (
+                {!activeCoupon ? (
                   <div className="flex flex-col gap-2">
                     <div className="flex gap-2">
                       <input
@@ -671,15 +691,15 @@ export default function CheckoutPage() {
                       <Check className="h-3 w-3 text-white" strokeWidth={3} />
                     </span>
                     <Tag className="h-4 w-4 text-[#1B4332]" />
-                    <span className="font-bold text-[#1B4332]">{appliedCoupon}</span>
+                    <span className="font-bold text-[#1B4332]">{activeCoupon}</span>
                     <span className="text-xs font-semibold text-[#40916C]">Applied!</span>
 
                   </label>
                 )}
                 {/* Eligible for free shipping — shown when qualified but coupon not applied */}
-                {!appliedCoupon && isEligibleForFreeShipping(subtotal) && (
+                {!activeCoupon && isEligibleForFreeShipping(subtotal) && (
                   <p className="mt-2 text-xs font-semibold text-[#40916C]">
-                    ✅ You're eligible for free shipping! Apply coupon <strong>FREESHIPPING</strong>.
+                    ✅ You&apos;re eligible for free shipping! Apply coupon <strong>FREESHIPPING</strong>.
                   </p>
                 )}
                 <button
@@ -721,7 +741,7 @@ export default function CheckoutPage() {
                     {!shippingLoading && (
                       <span className="font-bold text-[#1A2614]">
                         {/* Always show actual fee; never phantom ₹0 */}
-                        {appliedCoupon === "FREESHIPPING" && shippingFee !== null ? (
+                        {activeCoupon === "FREESHIPPING" && shippingFee !== null ? (
                           <span className="line-through text-[#AAAAAA] text-xs mr-1">₹{shippingFee}</span>
                         ) : shippingFee === null ? (
                           <span className="text-[10px] font-semibold text-[#7A9580] italic">Enter pincode ↑</span>
@@ -734,7 +754,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Coupon applied — free shipping savings line */}
-                {appliedCoupon === "FREESHIPPING" && shippingFee !== null && (
+                {activeCoupon === "FREESHIPPING" && shippingFee !== null && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-[#40916C] flex items-center gap-1">
                       🚚 Coupon Applied — Free Shipping
@@ -870,7 +890,7 @@ export default function CheckoutPage() {
                         )}
                       </div>
                       {isApplicable && (
-                        appliedCoupon === coupon.code ? (
+                        activeCoupon === coupon.code ? (
                           <div className="shrink-0 flex items-center gap-1.5 rounded-xl border border-[#83C5BE] bg-[#D8F3DC] px-3 py-2">
                             <Check className="h-3.5 w-3.5 text-[#1B4332]" strokeWidth={3} />
                             <span className="text-xs font-bold text-[#1B4332]">Applied</span>

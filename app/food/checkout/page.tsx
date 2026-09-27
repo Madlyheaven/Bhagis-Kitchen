@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -124,8 +124,12 @@ export default function FoodCheckoutPage() {
 
   const isRapido = deliverySelection.mode === "delivery";
   const couponEligible = totalPrice >= FOOD_COUPON_THRESHOLD;
-  const couponDiscount =
+  const activeCoupon =
     appliedCoupon === FOOD_REWARD_COUPON_CODE && couponEligible
+      ? appliedCoupon
+      : null;
+  const couponDiscount =
+    activeCoupon === FOOD_REWARD_COUPON_CODE
       ? Math.min(FOOD_REWARD_MAX_DISCOUNT, totalPrice * 0.5)
       : 0;
   const discountedSubtotal = totalPrice - couponDiscount;
@@ -156,6 +160,19 @@ export default function FoodCheckoutPage() {
     customerValid &&
     deliveryConfirmed &&
     foodItems.length > 0;
+
+  useEffect(() => {
+    if (!appliedCoupon || couponEligible) return;
+
+    const timer = window.setTimeout(() => {
+      setAppliedCoupon(null);
+      setCouponError(
+        `Coupon removed. Add Rs.${formatPrice(FOOD_COUPON_THRESHOLD - totalPrice)} more to use it again.`,
+      );
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [appliedCoupon, couponEligible, totalPrice]);
 
   const applyCoupon = () => {
     const normalized = couponInput.trim().toUpperCase();
@@ -195,7 +212,7 @@ export default function FoodCheckoutPage() {
       deliverySelection.mode === "pickup"
         ? `Self pickup - ${FOOD_PICKUP_MAPS_URL}`
         : deliverySelection.mode === "delivery"
-          ? `Rapido delivery (${deliverySelection.distanceKm ?? "pending"} km), estimated fee Rs.${formatPrice(deliveryFee)}`
+          ? `Door delivery (${deliverySelection.distanceKm ?? "pending"} km), estimated fee Rs.${formatPrice(deliveryFee)}`
           : "Not selected";
     const customerLines = customerName.trim()
       ? [`Name: ${customerName.trim()}`, customerPhone ? `Phone: ${customerPhone}` : ""]
@@ -262,7 +279,7 @@ export default function FoodCheckoutPage() {
       },
       delivery,
       paymentOption: effectivePaymentOption,
-      couponCode: appliedCoupon ?? undefined,
+      couponCode: activeCoupon ?? undefined,
       onSuccess: (paymentSummary) => {
         const notifyParams: FoodOrderNotifyParams = {
           orderId: paymentSummary.orderId,
@@ -299,7 +316,7 @@ export default function FoodCheckoutPage() {
             ...item,
             addOns: item.addOns ? [...item.addOns] : undefined,
           })),
-          couponCode: appliedCoupon,
+          couponCode: activeCoupon,
           freeLaddu: paymentSummary.subtotal >= FOOD_FREE_LADDU_THRESHOLD,
         });
         clearCart();
@@ -440,7 +457,7 @@ export default function FoodCheckoutPage() {
                   <div className="mt-5 border border-[#E9E9EB] bg-[#F8F8F8] p-4">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-bold text-[#1C1C1C]">Rapido delivery</p>
+                        <p className="text-sm font-bold text-[#1C1C1C]">Door delivery</p>
                         <p className="mt-1 text-xs text-[#696969]">
                           Confirmed distance: {confirmation.distanceKm ?? "-"} km
                         </p>
@@ -500,7 +517,7 @@ export default function FoodCheckoutPage() {
                 <div className="mt-5 border border-[#F2C997] bg-[#FFF8F0] p-4 text-xs leading-5 text-[#7A3500]">
                   <p className="font-bold">Payment due to the rider</p>
                   <p className="mt-1">
-                    Pay the estimated delivery fee of Rs.{formatPrice(confirmation.remainingDue)} directly to the Rapido rider on delivery. The final rider charge may vary.
+                    Pay the estimated delivery fee of Rs.{formatPrice(confirmation.remainingDue)} directly to the delivery rider. The final rider charge may vary.
                   </p>
                 </div>
               ) : confirmation.deliveryMode === "rapido" ? (
@@ -547,15 +564,15 @@ export default function FoodCheckoutPage() {
           Back to menu
         </Link>
 
-        <div className="mb-8 mt-5 border-b border-[#E0E0E0] pb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E23744]">
-            Ready to Eat
+        <div className="mb-10 mt-5 text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E23744]">
+            Secure Checkout
           </p>
-          <h1 className="mt-2 text-3xl font-bold text-[#1C1C1C] sm:text-4xl">
-            Complete your order
+          <h1 className="mt-2 font-serif text-3xl font-bold text-[#1C1C1C] sm:text-4xl">
+            Complete Your Order
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#696969]">
-            Choose when you need your food, confirm pickup or delivery, and securely complete payment.
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-[#696969]">
+            Fill out your delivery details and pay securely via Razorpay.
           </p>
         </div>
 
@@ -587,8 +604,8 @@ export default function FoodCheckoutPage() {
               <section className="border border-[#E9E9EB] bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6">
                 <SectionTitle
                   number="2"
-                  title="Pickup or delivery"
-                  description="Pick up for free or confirm your Rapido delivery location."
+                  title="Pickup or door delivery"
+                  description="Pick up for free or confirm your door delivery location."
                 />
                 <DeliveryPicker onSelectionChange={setDeliverySelection} isOpen />
               </section>
@@ -806,7 +823,7 @@ export default function FoodCheckoutPage() {
                   </div>
                   {couponError ? (
                     <p className="mt-2 text-xs text-[#D32F2F]">{couponError}</p>
-                  ) : appliedCoupon ? (
+                  ) : activeCoupon ? (
                     <div className="mt-2 flex items-center justify-between text-xs font-semibold text-[#18864B]">
                       <span>Coupon applied. You save Rs.{formatPrice(couponDiscount)}.</span>
                       <button
@@ -940,7 +957,7 @@ export default function FoodCheckoutPage() {
                     : !customerValid
                         ? "Enter your name and phone"
                         : deliverySelection.mode === null
-                          ? "Choose pickup or delivery"
+                          ? "Choose pickup or door delivery"
                         : deliverySelection.isTooFar
                           ? "Delivery is unavailable here"
                           : isRapido && !deliverySelection.isConfirmed

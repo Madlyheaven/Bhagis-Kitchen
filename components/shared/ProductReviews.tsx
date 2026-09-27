@@ -67,7 +67,8 @@ export function ProductReviews({
           data.stories
             .filter(
               (review) =>
-                String(review.productId ?? review.product_id ?? "") === productId,
+                String(review.productId ?? review.product_id ?? "") ===
+                productId,
             )
             .filter(
               (review) =>
@@ -100,7 +101,8 @@ export function ProductReviews({
   const averageRating = useMemo(
     () =>
       reviews.length
-        ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
+        ? reviews.reduce((total, review) => total + review.rating, 0) /
+          reviews.length
         : 0,
     [reviews],
   );
@@ -140,7 +142,8 @@ export function ProductReviews({
       const result = (await response.json().catch(() => ({}))) as {
         error?: string;
       };
-      if (!response.ok) throw new Error(result.error || "Unable to submit your review.");
+      if (!response.ok)
+        throw new Error(result.error || "Unable to submit your review.");
 
       setForm(EMPTY_FORM);
       setSubmitMessage("Thank you. Your review will appear after approval.");
@@ -184,7 +187,8 @@ export function ProductReviews({
                 isFood ? "text-[#696969]" : "text-[#5A7059]"
               }`}
             >
-              Every review here belongs to this product and has been approved by our team.
+              Every review here belongs to this product and has been approved by
+              our team.
             </p>
           </div>
 
@@ -220,7 +224,8 @@ export function ProductReviews({
                     isFood ? "text-[#9A9A9A]" : "text-[#7A9580]"
                   }`}
                 >
-                  {reviews.length} approved review{reviews.length === 1 ? "" : "s"}
+                  {reviews.length} approved review
+                  {reviews.length === 1 ? "" : "s"}
                 </p>
               </div>
             </div>
@@ -290,7 +295,9 @@ export function ProductReviews({
                       isFood ? "text-[#9A9A9A]" : "text-[#7A9580]"
                     }`}
                   >
-                    {form.rating ? `${form.rating} out of 5` : "Select a rating"}
+                    {form.rating
+                      ? `${form.rating} out of 5`
+                      : "Select a rating"}
                   </span>
                   {form.rating > 0 ? (
                     <button
@@ -410,7 +417,9 @@ export function ProductReviews({
                   </p>
                 ) : null}
                 {submitError ? (
-                  <p className="text-sm font-semibold text-[#D32F2F]">{submitError}</p>
+                  <p className="text-sm font-semibold text-[#D32F2F]">
+                    {submitError}
+                  </p>
                 ) : null}
               </div>
             </form>
@@ -451,7 +460,9 @@ export function ProductReviews({
                           <Star
                             key={star}
                             className={`h-4 w-4 ${
-                              star <= review.rating ? "fill-current" : "text-[#D7D7DA]"
+                              star <= review.rating
+                                ? "fill-current"
+                                : "text-[#D7D7DA]"
                             }`}
                           />
                         ))}
@@ -510,7 +521,7 @@ export function ProductReviews({
                       : "mt-4 font-serif text-lg font-bold text-[#1A2614]"
                   }
                 >
-                  No approved reviews yet
+                  No reviews yet
                 </p>
                 <p
                   className={`mt-1 max-w-sm text-sm leading-6 ${

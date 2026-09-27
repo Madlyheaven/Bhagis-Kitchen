@@ -1,7 +1,7 @@
 // ─── POST /api/food-orders/create ────────────────────────────────────────────
 // Ready to Eat payment flow:
 // 1. Validates payload (customer, items, slot, delivery, payment_option)
-// 2. Server-side recalculates delivery fee via OSRM + Rapido formula (tamper-proof)
+// 2. Validates the confirmed route against its coordinates and recalculates the fee
 // 3. Determines Razorpay charge:
 //      payment_option="food_only" → charge = subtotal (delivery paid COD)
 //      payment_option="full"      → charge = subtotal + delivery_fee
@@ -13,7 +13,10 @@ import { z } from "zod";
 import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
-import { getDrivingDistance } from "../../../lib/food/delivery-calc";
+import {
+  calculateDeliveryFee,
+  getStraightLineDistance,
+} from "../../../lib/food/delivery-calc";
 import { foodMenu } from "../../../data/food-menu";
 import {
   FOOD_COUPON_THRESHOLD,
@@ -175,24 +178,34 @@ export const onRequestPost = async (context: any) => {
     let deliveryLon: number | null = null;
 
     if (delivery.mode === "rapido") {
-      const route = await getDrivingDistance(delivery.lat, delivery.lon);
-      if (!route) {
+      const straightLineDistance = getStraightLineDistance(
+        delivery.lat,
+        delivery.lon,
+      );
+      if (
+        straightLineDistance > MAX_DELIVERY_KM ||
+        delivery.distanceKm > MAX_DELIVERY_KM
+      ) {
         return Response.json(
-          { error: "Could not verify the delivery route. Please confirm your location again." },
-          { status: 400 },
-        );
-      }
-      if (route.distanceKm > MAX_DELIVERY_KM) {
-        return Response.json(
-          { error: `Delivery is available within ${MAX_DELIVERY_KM} km.` },
+          { error: `Door delivery is available within ${MAX_DELIVERY_KM} km.` },
           { status: 400 },
         );
       }
 
-      deliveryFee = route.feeRs;
+      const submittedDistanceIsValid =
+        Number.isFinite(delivery.distanceKm) &&
+        delivery.distanceKm >= Math.max(0.1, straightLineDistance * 0.95);
+
+      if (!submittedDistanceIsValid) {
+        return Response.json(
+          { error: "The delivery location details are inconsistent. Please confirm your location again." },
+          { status: 400 },
+        );
+      }
+      deliveryFee = calculateDeliveryFee(delivery.distanceKm);
       if (
         subtotal >= FOOD_FREE_DELIVERY_THRESHOLD &&
-        route.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
+        delivery.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
       ) {
         deliveryFee = 0;
       }

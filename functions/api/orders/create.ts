@@ -11,8 +11,9 @@ import { z } from "zod";
 import { getDb } from "../../../lib/db";
 import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
-import { getDelhiveryRate, FREE_SHIPPING_THRESHOLD } from "../../../lib/delhivery";
+import { getDelhiveryRate } from "../../../lib/delhivery";
 import { calculateTotalWeightKg } from "../../../lib/product-weights";
+import { FREE_SHIPPING_THRESHOLD } from "../../../lib/services/shipping-fees";
 
 const cartItemSchema = z.object({
   id: z.string(),
@@ -44,6 +45,8 @@ const createOrderSchema = z.object({
   userId: z.number().int().optional().nullable(),
 });
 
+// Cloudflare Pages injects this runtime context.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestPost = async (context: any) => {
   const req = context.request;
 
@@ -69,10 +72,15 @@ export const onRequestPost = async (context: any) => {
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const activeCoupon =
+      couponCode?.trim().toUpperCase() === "FREESHIPPING" &&
+      subtotal >= FREE_SHIPPING_THRESHOLD
+        ? "FREESHIPPING"
+        : null;
 
     // ── Shipping fee (Delhivery, server-side, tamper-proof) ─────────────────
     let shippingFee = 0;
-    const isFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD || couponCode === "FREESHIPPING";
+    const isFreeShipping = activeCoupon === "FREESHIPPING";
 
     if (!isFreeShipping) {
       const totalWeightKg = calculateTotalWeightKg(
@@ -110,7 +118,7 @@ export const onRequestPost = async (context: any) => {
       item_names: items.map((i) => `${i.name} ×${i.quantity}`).join(", ").slice(0, 255),
       subtotal_rs: String(subtotal),
       shipping_fee_rs: String(shippingFee),
-      coupon_code: couponCode ?? "none",
+      coupon_code: activeCoupon ?? "none",
       grand_total_rs: String(grandTotal),
       source: "bhagis-kitchen-web",
     };
@@ -140,7 +148,7 @@ export const onRequestPost = async (context: any) => {
         shippingCountry: "India",
         subtotal,
         shippingFee,
-        couponCode: couponCode ?? null,
+        couponCode: activeCoupon,
         couponDiscount: 0,
         total: grandTotal,
         razorpayOrderId: rzpOrder.id,

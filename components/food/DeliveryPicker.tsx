@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getDrivingDistance, DeliveryResult, BASE_LAT, BASE_LON } from "@/lib/food/delivery-calc";
-import { Store, MapPin, Loader2, CheckCircle2, AlertTriangle, XCircle, Navigation } from "lucide-react";
+import { Store, MapPin, Loader2, CheckCircle2, AlertTriangle, XCircle, Navigation, LocateFixed } from "lucide-react";
 import dynamic from "next/dynamic";
 import {
   FOOD_DELIVERY_ESTIMATE_NOTICE,
@@ -94,6 +94,7 @@ interface DeliveryPickerProps {
 export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProps) {
   const [mode, setMode] = useState<DeliveryMode | null>(null);
   const [isLoadingDistance, setIsLoadingDistance] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
 
   // Pin starts near the restaurant so user just drags to their location
@@ -139,6 +140,32 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
   const handleConfirmLocation = () => {
     if (!userCoords || !deliveryResult || isTooFar) return;
     setIsConfirmed(true);
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationError("Current location is not supported by this browser. Please place the pin manually.");
+      return;
+    }
+
+    setIsLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        void handlePinMove(coords.latitude, coords.longitude).finally(() => {
+          setIsLocating(false);
+        });
+      },
+      (error) => {
+        const message =
+          error.code === error.PERMISSION_DENIED
+            ? "Location access was denied. Allow location access or place the pin manually."
+            : "We could not find your current location. Please try again or place the pin manually.";
+        setLocationError(message);
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    );
   };
 
   const handleChangeLocation = () => {
@@ -188,7 +215,7 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
           }`}
         >
           <MapPin className={`h-6 w-6 mb-1 ${mode === "delivery" ? "text-[#E23744]" : "text-[#696969]"}`} />
-          <span className="text-sm font-bold">Rapido Delivery</span>
+          <span className="text-sm font-bold">Door Delivery</span>
         </button>
       </div>
 
@@ -264,7 +291,7 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
               {/* Map */}
               <div className="h-52 w-full rounded-xl overflow-hidden border border-[#E9E9EB] z-0 relative">
                 <MapContainer
-                  key={isOpen ? "open" : "closed"}
+                  key={`${isOpen ? "open" : "closed"}-${pinCoords[0]}-${pinCoords[1]}`}
                   center={pinCoords}
                   zoom={13}
                   scrollWheelZoom={false}
@@ -279,6 +306,20 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                   <DraggableMarker position={pinCoords} onDragEnd={handlePinMove} />
                 </MapContainer>
               </div>
+
+              <button
+                type="button"
+                onClick={handleUseCurrentLocation}
+                disabled={isLocating || isLoadingDistance}
+                className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#E23744] bg-white px-4 py-2.5 text-xs font-bold text-[#E23744] transition hover:bg-[#FFF1F2] disabled:cursor-wait disabled:border-[#D5D5D5] disabled:text-[#9A9A9A]"
+              >
+                {isLocating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LocateFixed className="h-4 w-4" />
+                )}
+                {isLocating ? "Finding your location..." : "Use My Current Location"}
+              </button>
 
               {/* Distance loading */}
               {isLoadingDistance && (
