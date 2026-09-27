@@ -19,7 +19,7 @@ const foodMessages = [
 export function AnnouncementBar() {
   const { isRedZone } = useAppMode();
   const messages = isRedZone ? foodMessages : storeMessages;
-  const bg = isRedZone ? "bg-[#1A0000] border-b border-[#3A0008]" : "bg-[#1B4332]";
+  const bg = isRedZone ? "border-b border-[#C62835] bg-[#E23744]" : "bg-[#1B4332]";
 
   return (
     <div className={`w-full text-white ${bg}`}>
@@ -31,7 +31,7 @@ export function AnnouncementBar() {
               className="inline-flex items-center gap-2 px-6"
             >
               {msg}
-              <span className={isRedZone ? "text-[#FF9999]" : "text-[#74C69D]"}>•</span>
+              <span className={isRedZone ? "text-[#FFB300]" : "text-[#74C69D]"}>•</span>
             </span>
           ))}
         </div>

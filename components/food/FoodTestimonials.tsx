@@ -153,77 +153,77 @@ export function FoodTestimonials() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#080000]">
+    <section id="food-reviews" className="relative overflow-hidden bg-[#F8F8F8]">
       {/* Community testimonials scroller */}
       <TestimonialsSection data={liveData} />
 
       {/* Share your story form */}
-      <div className="site-container pb-14">
+      <div className="site-container pb-8 sm:pb-10">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="mx-auto max-w-4xl overflow-hidden rounded-[2.5rem] border border-white/10 bg-[#1A0000] p-6 shadow-[0_20px_60px_rgba(226,55,68,0.08)] sm:p-10"
+          className="mx-auto max-w-4xl overflow-hidden rounded-lg border border-[#E9E9EB] bg-white p-6 shadow-[0_14px_36px_rgba(28,54,40,0.07)] sm:p-8"
         >
-          <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E23744]/10 text-[#E23744]">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF1F2] text-[#E23744]">
               <Heart className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-white">Share your food story</h3>
-              <p className="text-sm text-white/50">Your feedback keeps us cooking with love!</p>
+              <h3 className="text-xl font-bold text-[#1C1C1C]">Share your food story</h3>
+              <p className="text-sm text-[#696969]">Your feedback helps us keep every order at its best.</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-4">
             <div className="md:col-span-2 space-y-4">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">Your Rating</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Your Rating</label>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button key={star} type="button" onClick={() => setNewStory({ ...newStory, rating: star })}
                       className="transition-transform hover:scale-110 focus:outline-none">
-                      <Star className={`h-7 w-7 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-white/20"}`} />
+                      <Star className={`h-7 w-7 ${newStory.rating >= star ? "fill-[#FFB300] text-[#FFB300]" : "text-[#E9E9EB]"}`} />
                     </button>
                   ))}
-                  {newStory.rating === 0 && <span className="ml-2 self-center text-xs text-white/30">Tap a star</span>}
+                  {newStory.rating === 0 && <span className="ml-2 self-center text-xs text-[#8A968E]">Tap a star</span>}
                 </div>
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">Your Experience</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Your Experience</label>
                 <textarea
                   required
                   value={newStory.text}
                   onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
                   placeholder="What did you love about Bhagi's Ready to Eat food?"
-                  className="h-28 w-full rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-[#E23744]/50 focus:ring-4 focus:ring-[#E23744]/10 resize-none"
+                  className="h-28 w-full resize-none rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] p-4 text-sm text-[#1C1C1C] outline-none transition-all placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-4 focus:ring-[#E23744]/10"
                 />
               </div>
             </div>
 
             <div className="space-y-6 md:col-span-1">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">Name</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Name</label>
                 <input required type="text" value={newStory.name}
                   onChange={(e) => setNewStory({ ...newStory, name: e.target.value })}
                   placeholder="Your Name"
-                  className="w-full rounded-full border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-[#E23744]/50 focus:ring-4 focus:ring-[#E23744]/10"
+                  className="w-full rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] px-4 py-3 text-sm text-[#1C1C1C] outline-none transition-all placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-4 focus:ring-[#E23744]/10"
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#E23744]">Area / Location</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Area / Location</label>
                 <input required type="text" value={newStory.location}
                   onChange={(e) => setNewStory({ ...newStory, location: e.target.value })}
                   placeholder="e.g. Madhapur, Hyderabad"
-                  className="w-full rounded-full border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none transition-all placeholder:text-white/30 focus:border-[#E23744]/50 focus:ring-4 focus:ring-[#E23744]/10"
+                  className="w-full rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] px-4 py-3 text-sm text-[#1C1C1C] outline-none transition-all placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-4 focus:ring-[#E23744]/10"
                 />
               </div>
             </div>
 
             <div className="flex flex-col justify-end md:col-span-1">
               <button type="submit" disabled={isSubmitting}
-                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#E23744] py-4 text-sm font-bold text-white transition-all hover:bg-[#C41E2E] disabled:opacity-50">
+                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#E23744] py-4 text-sm font-bold text-white transition-all hover:bg-[#C62835] disabled:opacity-50">
                 <span className={isSubmitting || submitted ? "opacity-0" : "opacity-100"}>Submit Story</span>
                 <Send className={`h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 ${isSubmitting || submitted ? "hidden" : "block"}`} />
                 {isSubmitting && (
@@ -232,7 +232,7 @@ export function FoodTestimonials() {
                   </div>
                 )}
                 {submitted && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-[#40916C] animate-in fade-in zoom-in duration-300">
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#43A047] animate-in fade-in zoom-in duration-300">
                     <Heart className="h-5 w-5 animate-pulse" />
                   </div>
                 )}

@@ -112,8 +112,8 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
           <Calendar className="h-4 w-4 text-white" />
         </div>
         <div>
-          <p className="text-sm font-bold text-[#282C3F]">Choose Your Delivery Slot</p>
-          <p className="text-[10px] text-[#93959F]">Pre-book up to 30 days in advance</p>
+          <p className="text-sm font-bold text-[#1C1C1C]">Choose Your Delivery Slot</p>
+          <p className="text-[10px] text-[#9A9A9A]">Pre-book up to 30 days in advance</p>
         </div>
       </div>
 
@@ -122,19 +122,19 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
         <button
           type="button"
           onClick={() => setIsDropdownOpen((v) => !v)}
-          className="flex w-full items-center justify-between rounded-xl border border-[#E0E0E0] bg-white px-4 py-3 text-sm font-semibold text-[#282C3F] shadow-sm transition hover:border-[#E23744]"
+          className="flex w-full items-center justify-between rounded-lg border border-[#E9E9EB] bg-white px-4 py-3 text-sm font-semibold text-[#1C1C1C] shadow-sm transition hover:border-[#E23744]"
         >
           <span className="flex items-center gap-2">
             <span className="text-base">📅</span>
             {selectedDate.label}
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-[#686B78] transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
+            className={`h-4 w-4 text-[#696969] transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
           />
         </button>
 
         {isDropdownOpen && (
-          <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[#E0E0E0] bg-white shadow-xl">
+          <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[#E9E9EB] bg-white shadow-xl">
             {dates.map((d) => (
               <button
                 key={d.dateStr}
@@ -145,8 +145,8 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
                 }}
                 className={`flex w-full items-center px-4 py-2.5 text-left text-sm transition hover:bg-[#FFF5F6] ${
                   d.dateStr === dateStr
-                    ? "bg-[#FFF0F1] font-bold text-[#E23744]"
-                    : "text-[#282C3F]"
+                    ? "bg-[#FFF1F2] font-bold text-[#E23744]"
+                    : "text-[#1C1C1C]"
                 }`}
               >
                 {d.label}
@@ -174,13 +174,13 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
                 isActive
                   ? "border-[#E23744] bg-[#E23744] text-white shadow-md shadow-[#E23744]/20"
                   : isClosedToday
-                  ? "border-[#E8E8E8] bg-[#F8F8F8] text-[#BBBBBB] cursor-not-allowed opacity-60"
-                  : "border-[#E0E0E0] bg-white text-[#282C3F] hover:border-[#E23744]"
+                  ? "border-[#E9E9EB] bg-[#F8F8F8] text-[#BBBBBB] cursor-not-allowed opacity-60"
+                  : "border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744]"
               }`}
             >
               <span className="text-xl mb-1">{m === "lunch" ? "🌞" : "🌙"}</span>
               <span className="text-sm font-bold capitalize">{m}</span>
-              <span className={`text-[10px] mt-0.5 ${isActive ? "text-white/80" : "text-[#93959F]"}`}>
+              <span className={`text-[10px] mt-0.5 ${isActive ? "text-white/80" : "text-[#9A9A9A]"}`}>
                 {m === "lunch" ? "Order by 11 AM" : "Order by 6 PM"}
               </span>
               {isClosedToday ? (
@@ -188,7 +188,7 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
                   Closed today
                 </span>
               ) : (
-                <span className={`mt-1 text-[10px] font-semibold ${isActive ? "text-white/90" : "text-[#40916C]"}`}>
+                <span className={`mt-1 text-[10px] font-semibold ${isActive ? "text-white/90" : "text-[#43A047]"}`}>
                   Available
                 </span>
               )}
@@ -199,7 +199,7 @@ export function SlotPicker({ whatsappNumber, onSelectionChange }: SlotPickerProp
 
       {/* ── Countdown timer (only for today) ── */}
       {isToday && currentMealOpen && !countdownToday.closed && (
-        <div className="flex items-center gap-2 rounded-xl bg-[#282C3F] px-4 py-2.5">
+        <div className="flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5">
           <Clock className="h-4 w-4 shrink-0 text-[#E23744]" />
           <p className="text-xs text-white">
             <span className="font-semibold text-[#FFB3B8]">Order window closes in</span>{" "}

@@ -22,16 +22,17 @@ export function Footer() {
 // ----------------------------------------------------------------------------------------------------
 function FoodFooter() {
   return (
-    <footer className="bg-[#0D0000] text-[13px] text-white/80">
+    <footer className="bg-[#F8F8F8] text-[13px] text-[#1C1C1C]">
       {/* Top CTA strip */}
-      <div className="bg-[#1A0000] border-t border-[#3A0008]">
+      <div className="border-t border-[#F06570] bg-[#E23744]">
         <div className="site-container flex flex-col items-start justify-between gap-4 py-8 md:flex-row md:items-center">
           <div>
             <h3 className="font-serif text-2xl font-semibold text-white">
               Order via WhatsApp
             </h3>
             <p className="mt-1 text-xs text-white/60">
-              Same-day delivery · Fresh made to order · Just send us a message and we'll handle the rest.
+              Same-day delivery · Fresh made to order · Just send us a message
+              and we&apos;ll handle the rest.
             </p>
           </div>
           <a
@@ -53,82 +54,113 @@ function FoodFooter() {
       <div className="site-container footer-grid py-10">
         <div>
           <div className="mb-3 flex items-center gap-2 text-xl font-semibold">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F2] text-xl">
               🥘
             </span>
             <span>
-              Bhagi&apos;s{" "}
-              <span className="italic text-[#FF9999]">Kitchen</span>
+              Bhagi&apos;s <span className="text-[#E23744]">Kitchen</span>
             </span>
           </div>
-          <p className="mb-5 max-w-xs text-xs text-white/60">
+          <p className="mb-5 max-w-xs text-xs text-[#696969]">
             Fresh, hot meals made daily — Pulavs, Curries, Starters & Combos.
             Same-day delivery within our service area. Order before 12 PM for
             lunch delivery, before 5 PM for dinner.
           </p>
           <div className="mb-4 flex flex-wrap gap-2">
-            <FoodPill href={foodWhatsappHref} external>WhatsApp Order</FoodPill>
+            <FoodPill href={foodWhatsappHref} external>
+              WhatsApp Order
+            </FoodPill>
             <FoodPill href="/contact-us">Contact</FoodPill>
-            <FoodPill href="/downloads/Final-Menu.pdf" external>Download Menu</FoodPill>
+            <FoodPill href="/downloads/Final-Menu.pdf" external>
+              Download Menu
+            </FoodPill>
           </div>
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF9999]">
+          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Our Menu
           </h4>
-          <FoodLink href="#" cat="Starters &amp; Fry Items">Starters &amp; Fry Items</FoodLink>
-          <FoodLink href="#" cat="Pulavs">Pulavs</FoodLink>
-          <FoodLink href="#" cat="Curries &amp; Gravies">Curries &amp; Gravies</FoodLink>
-          <FoodLink href="#" cat="Combos">Combo Meals</FoodLink>
+          <FoodLink href="#" cat="Starters &amp; Fry Items">
+            Starters &amp; Fry Items
+          </FoodLink>
+          <FoodLink href="#" cat="Pulavs">
+            Pulavs
+          </FoodLink>
+          <FoodLink href="#" cat="Curries &amp; Gravies">
+            Curries &amp; Gravies
+          </FoodLink>
+          <FoodLink href="#" cat="Combos">
+            Combo Cravings
+          </FoodLink>
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF9999]">
+          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Ordering Info
           </h4>
-          <p className="mb-1.5 text-xs text-white/60">🕛 Order by 11 AM → Lunch delivery</p>
-          <p className="mb-1.5 text-xs text-white/60">🕔 Order by 5 PM → Dinner delivery</p>
-          <p className="mb-1.5 text-xs text-white/60">📅 Same-day delivery only</p>
-          <p className="mb-1.5 text-xs text-white/60">🔥 Made fresh, never frozen</p>
-          <p className="mb-1.5 text-xs text-white/60">🛵 Hot & packed for delivery</p>
+          <p className="mb-1.5 text-xs text-[#696969]">
+            🕛 Order by 11 AM → Lunch delivery
+          </p>
+          <p className="mb-1.5 text-xs text-[#696969]">
+            🕔 Order by 5 PM → Dinner delivery
+          </p>
+          <p className="mb-1.5 text-xs text-[#696969]">
+            📅 Same-day delivery only
+          </p>
+          <p className="mb-1.5 text-xs text-[#696969]">
+            🔥 Made fresh, never frozen
+          </p>
+          <p className="mb-1.5 text-xs text-[#696969]">
+            🛵 Hot &amp; packed for delivery
+          </p>
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF9999]">
+          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Need Help?
           </h4>
-          <FoodLink href={foodWhatsappHref} external>WhatsApp Us</FoodLink>
+          <FoodLink href={foodWhatsappHref} external>
+            WhatsApp Us
+          </FoodLink>
           <FoodLink href="/contact-us">Contact Us</FoodLink>
           <FoodLink href="/refund-policy">Cancellation Policy</FoodLink>
           <FoodLink href="/privacy-policy">Privacy Policy</FoodLink>
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF9999]">
+          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Certified
           </h4>
           <div className="flex flex-col items-start gap-1.5">
             <div className="rounded-md bg-white p-1.5 shadow-sm">
-              <img src="/fssai-seeklogo.png" alt="FSSAI" className="h-8 w-auto object-contain" />
+              <img
+                src="/fssai-seeklogo.png"
+                alt="FSSAI"
+                className="h-8 w-auto object-contain"
+              />
             </div>
-            <span className="text-[11px] italic text-white/70">23625028005990</span>
+            <span className="text-[11px] italic text-[#696969]">
+              23625028005990
+            </span>
           </div>
         </div>
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-white/10">
-        <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-white/50 md:flex-row md:justify-between">
-          <p>All Rights Reserved Â© 2026, Bhagi&apos;s Kitchen Â· Ready to Eat</p>
+      <div className="border-t border-[#E9E9EB] bg-[#F5F5F6]">
+        <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-[#696969] md:flex-row md:justify-between">
+          <p>
+            All Rights Reserved Â© 2026, Bhagi&apos;s Kitchen Â· Ready to Eat
+          </p>
           <div className="flex items-center gap-2">
-            <span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-semibold">
+            <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
               ðŸ”´ SAME DAY
             </span>
-            <span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-semibold">
+            <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
               UPI
             </span>
-            <span className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-semibold">
+            <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
               CASH
             </span>
           </div>
@@ -203,7 +235,9 @@ function StoreFooter() {
           <FooterLink href="/products">All Products</FooterLink>
           <FooterLink href="/products?q=kids">Kids Special</FooterLink>
           <FooterLink href="/products?q=Sugar%20Free">Sugar Free</FooterLink>
-          <FooterLink href="/products?q=Non%20Veg%20Pickles">Non Veg Pickles</FooterLink>
+          <FooterLink href="/products?q=Non%20Veg%20Pickles">
+            Non Veg Pickles
+          </FooterLink>
         </div>
 
         <div>
@@ -238,9 +272,15 @@ function StoreFooter() {
           </h4>
           <div className="flex flex-col items-start gap-1.5">
             <div className="rounded-md bg-white p-1.5 shadow-sm">
-              <img src="/fssai-seeklogo.png" alt="FSSAI" className="h-8 w-auto object-contain" />
+              <img
+                src="/fssai-seeklogo.png"
+                alt="FSSAI"
+                className="h-8 w-auto object-contain"
+              />
             </div>
-            <span className="text-[11px] italic text-white/70">23625028005990</span>
+            <span className="text-[11px] italic text-white/70">
+              23625028005990
+            </span>
           </div>
         </div>
       </div>
@@ -313,7 +353,11 @@ function FooterPill({
       </a>
     );
   }
-  return <Link href={href} className={cls}>{children}</Link>;
+  return (
+    <Link href={href} className={cls}>
+      {children}
+    </Link>
+  );
 }
 
 function FoodLink({
@@ -333,7 +377,7 @@ function FoodLink({
         href={href}
         target="_blank"
         rel="noreferrer"
-        className="mb-1.5 block text-xs text-white/60 transition hover:text-[#FF9999]"
+        className="mb-1.5 block text-xs text-[#696969] transition hover:text-[#E23744]"
       >
         {children}
       </a>
@@ -344,7 +388,7 @@ function FoodLink({
   return (
     <Link
       href={targetHref}
-      className="mb-1.5 block text-xs text-white/60 transition hover:text-[#FF9999]"
+      className="mb-1.5 block text-xs text-[#696969] transition hover:text-[#E23744]"
     >
       {children}
     </Link>
@@ -361,7 +405,7 @@ function FoodPill({
   external?: boolean;
 }) {
   const cls =
-    "inline-flex h-9 items-center justify-center rounded-full border border-[#4A0010] bg-white/5 px-3 text-xs font-semibold text-white/80 transition hover:bg-[#E23744]/20 hover:text-white";
+    "inline-flex h-9 items-center justify-center rounded-full border border-[#F0B4B9] bg-white px-3 text-xs font-semibold text-[#E23744] transition hover:border-[#E23744] hover:bg-[#FFF1F2]";
   if (external) {
     return (
       <a href={href} target="_blank" rel="noreferrer" className={cls}>
@@ -369,6 +413,9 @@ function FoodPill({
       </a>
     );
   }
-  return <Link href={href} className={cls}>{children}</Link>;
+  return (
+    <Link href={href} className={cls}>
+      {children}
+    </Link>
+  );
 }
-

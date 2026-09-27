@@ -66,8 +66,8 @@ function FilterDropdown<T extends string>({
         onClick={() => setOpen((o) => !o)}
         className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
           activeCount > 0
-            ? "border-[#E23744] bg-[#FFF0F1] text-[#E23744]"
-            : "border-[#E0E0E0] bg-white text-[#282C3F] hover:border-[#E23744] hover:text-[#E23744]"
+            ? "border-[#E23744] bg-[#FFF1F2] text-[#E23744]"
+            : "border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744] hover:text-[#E23744]"
         }`}
       >
         {label}
@@ -80,18 +80,18 @@ function FilterDropdown<T extends string>({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 min-w-[180px] rounded-2xl border border-[#F0F0F0] bg-white py-2 shadow-lg">
+        <div className="absolute left-0 top-full z-50 mt-2 min-w-[180px] rounded-2xl border border-[#F5F5F6] bg-white py-2 shadow-lg">
           {options.map((opt) => {
             const checked = selected.has(opt);
             return (
               <button
                 key={opt}
                 onClick={() => onToggle(opt)}
-                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-xs font-medium text-[#282C3F] transition hover:bg-[#FFF5F5]"
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-xs font-medium text-[#1C1C1C] transition hover:bg-[#FFF5F5]"
               >
                 <span
                   className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition ${
-                    checked ? "border-[#E23744] bg-[#E23744]" : "border-[#CCCCCC]"
+                    checked ? "border-[#E23744] bg-[#E23744]" : "border-[#E9E9EB]"
                   }`}
                 >
                   {checked && <Check className="h-2.5 w-2.5 text-white" />}
@@ -161,10 +161,10 @@ export default function AllFoodItemsPage() {
     <div className="min-h-screen bg-[#F8F8F8] pb-32 font-sans">
 
       {/* ── Hero ── */}
-      <div className="bg-[#1A0A0A] px-4 py-8 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E23744]">Ready to Eat</p>
-        <h1 className="mt-1 font-serif text-2xl font-bold text-white">All Items 🍽️</h1>
-        <p className="mt-1 text-xs text-[#AAAAAA]">
+      <div className="border-b border-[#E9E9EB] bg-white px-4 py-8 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E23744]">Ready to Eat</p>
+        <h1 className="mt-1 text-2xl font-bold text-[#1C1C1C]">All Items 🍽️</h1>
+        <p className="mt-1 text-xs text-[#696969]">
           {foodMenu.length} dishes — order before 11 AM for lunch · 6 PM for dinner
         </p>
       </div>
@@ -175,16 +175,16 @@ export default function AllFoodItemsPage() {
         <div className="mb-5 flex items-center gap-2">
           <button
             onClick={() => router.push("/")}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#c41e2e]"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#C62835]"
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Full Menu
           </button>
-          <span className="text-[#CCCCCC]">/</span>
-          <span className="text-xs font-semibold text-[#282C3F]">All Items</span>
+          <span className="text-[#E9E9EB]">/</span>
+          <span className="text-xs font-semibold text-[#1C1C1C]">All Items</span>
         </div>
 
         {/* ── Offer progress bar ── */}
-        <OfferProgressBar className="mb-5" />
+        <OfferProgressBar store="food" className="mb-5" />
 
         {/* ── Filter bar ── */}
         <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -203,7 +203,7 @@ export default function AllFoodItemsPage() {
           {hasFilters && (
             <button
               onClick={clearAll}
-              className="text-xs font-semibold text-[#93959F] underline underline-offset-2 transition hover:text-[#E23744]"
+              className="text-xs font-semibold text-[#696969] underline underline-offset-2 transition hover:text-[#E23744]"
             >
               Clear all
             </button>
@@ -211,7 +211,7 @@ export default function AllFoodItemsPage() {
         </div>
 
         {/* ── Result count ── */}
-        <p className="mb-3 text-xs text-[#93959F]">
+        <p className="mb-3 text-xs text-[#9A9A9A]">
           {filtered.length === 0
             ? "No dishes match your filters"
             : `Showing ${(page - 1) * ITEMS_PER_PAGE + 1}–${Math.min(page * ITEMS_PER_PAGE, filtered.length)} of ${filtered.length} item${filtered.length !== 1 ? "s" : ""}`}
@@ -227,8 +227,8 @@ export default function AllFoodItemsPage() {
         ) : (
           <div className="mt-4 rounded-2xl bg-white py-12 text-center shadow-sm">
             <p className="text-4xl">🍽️</p>
-            <p className="mt-3 text-sm font-semibold text-[#282C3F]">No dishes found</p>
-            <p className="mt-1 text-xs text-[#93959F]">Try a different filter combination</p>
+            <p className="mt-3 text-sm font-semibold text-[#1C1C1C]">No dishes found</p>
+            <p className="mt-1 text-xs text-[#9A9A9A]">Try a different filter combination</p>
           </div>
         )}
 
@@ -238,7 +238,7 @@ export default function AllFoodItemsPage() {
             <button
               onClick={() => { setPage((p) => p - 1); scrollTop(); }}
               disabled={page === 1}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8E8E8] bg-white text-[#282C3F] transition hover:border-[#E23744] hover:text-[#E23744] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -250,7 +250,7 @@ export default function AllFoodItemsPage() {
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition ${
                   n === page
                     ? "bg-[#E23744] text-white shadow"
-                    : "border border-[#E8E8E8] bg-white text-[#282C3F] hover:border-[#E23744] hover:text-[#E23744]"
+                    : "border border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744] hover:text-[#E23744]"
                 }`}
               >
                 {n}
@@ -260,7 +260,7 @@ export default function AllFoodItemsPage() {
             <button
               onClick={() => { setPage((p) => p + 1); scrollTop(); }}
               disabled={page === totalPages}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E8E8E8] bg-white text-[#282C3F] transition hover:border-[#E23744] hover:text-[#E23744] disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

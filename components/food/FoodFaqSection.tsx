@@ -33,11 +33,11 @@ export function FoodFaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="bg-[#0A0000] py-12">
+    <section id="faq" className="bg-[#F8F8F8] py-8 sm:py-10">
       <div className="site-container">
         <div className="grid gap-8 md:grid-cols-2 md:items-start">
           {/* Left panel */}
-          <div className="flex h-80 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E23744] via-[#C41E2E] to-[#8B0000] text-center text-white">
+          <div className="flex h-80 items-center justify-center rounded-lg bg-[#1C1C1C] text-center text-white">
             <div>
               <div className="mb-4 text-6xl">🍽️</div>
               <h3 className="font-serif text-2xl font-semibold">
@@ -54,12 +54,12 @@ export function FoodFaqSection() {
           {/* Right: accordion */}
           <div>
             <header className="mb-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E23744]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
                 FAQ
               </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-white sm:text-3xl">
+              <h2 className="mt-1 text-2xl font-bold text-[#1C1C1C] sm:text-3xl">
                 Frequently Asked{" "}
-                <span className="italic text-[#E23744]">Questions</span>
+                <span className="text-[#E23744]">Questions</span>
               </h2>
             </header>
 
@@ -69,24 +69,24 @@ export function FoodFaqSection() {
                 return (
                   <div
                     key={item.q}
-                    className={`overflow-hidden rounded-xl border text-sm transition ${open ? "border-[#E23744]" : "border-white/10"
+                    className={`overflow-hidden rounded-lg border bg-white text-sm transition ${open ? "border-[#E23744]" : "border-[#E9E9EB]"
                       }`}
                   >
                     <button
                       type="button"
                       onClick={() => setOpenIndex(open ? -1 : idx)}
-                      className="flex w-full items-center justify-between px-4 py-3 text-left font-semibold text-white bg-[#1A0000] hover:bg-[#220000] transition-colors"
+                      className="flex w-full items-center justify-between bg-white px-4 py-3 text-left font-semibold text-[#1C1C1C] transition-colors hover:bg-[#FFF1F2]"
                     >
                       <span>{item.q}</span>
                       <span
-                        className={`ml-3 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${open ? "bg-[#E23744] text-white" : "bg-white/10 text-white/60"
+                        className={`ml-3 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${open ? "bg-[#E23744] text-white" : "bg-[#F5F5F6] text-[#696969]"
                           }`}
                       >
                         {open ? "−" : "+"}
                       </span>
                     </button>
                     {open && (
-                      <p className="border-t border-white/10 bg-[#1A0000] px-4 py-3 text-xs text-white/60">
+                      <p className="border-t border-[#E9E9EB] bg-[#F8F8F8] px-4 py-3 text-xs leading-5 text-[#696969]">
                         {item.a}
                       </p>
                     )}

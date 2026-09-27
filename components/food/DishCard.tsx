@@ -50,7 +50,7 @@ export function DishCard({ dish }: { dish: Dish }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       onClick={() => router.push(`/food/${dish.id}`)}
-      className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-sm border border-[#F0F0F0] hover:shadow-md transition-shadow cursor-pointer"
+      className="flex cursor-pointer flex-col gap-3 rounded-lg border border-[#E9E9EB] bg-white p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#F0B4B9] hover:shadow-md"
     >
       <div className="relative w-full aspect-square overflow-hidden rounded-xl">
         <div
@@ -79,10 +79,10 @@ export function DishCard({ dish }: { dish: Dish }) {
           )}
         </div>
 
-        <h3 className="text-sm font-bold leading-tight text-[#282C3F] line-clamp-2">
+        <h3 className="text-sm font-bold leading-tight text-[#1C1C1C] line-clamp-2">
           {dish.name}
         </h3>
-        <p className="text-[11px] text-[#93959F] line-clamp-2 mb-1 min-h-[32px]">
+        <p className="text-[11px] text-[#9A9A9A] line-clamp-2 mb-1 min-h-[32px]">
           {dish.description}
         </p>
 
@@ -90,10 +90,10 @@ export function DishCard({ dish }: { dish: Dish }) {
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
               {dish.originalPrice && dish.originalPrice > dish.price && (
-                <span className="text-[10px] text-[#93959F] line-through">₹ {dish.originalPrice}</span>
+                <span className="text-[10px] text-[#9A9A9A] line-through">₹ {dish.originalPrice}</span>
               )}
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold text-[#282C3F]">₹ {dish.price}</span>
+                <span className="text-sm font-bold text-[#1C1C1C]">₹ {dish.price}</span>
                 {dish.originalPrice && dish.originalPrice > dish.price && (
                   <span className="rounded-full bg-[#E8F5E9] px-1.5 py-0.5 text-[9px] font-bold text-[#2E7D32]">
                     Save ₹{dish.originalPrice - dish.price}
@@ -102,11 +102,11 @@ export function DishCard({ dish }: { dish: Dish }) {
               </div>
             </div>
             {qty > 0 ? (
-              <div className="flex h-8 w-[72px] items-center justify-between overflow-hidden rounded-lg border-2 border-[#E23744] bg-[#E23744] shadow-sm">
+              <div className="flex h-8 w-[72px] items-center justify-between overflow-hidden rounded-md border-2 border-[#E23744] bg-[#E23744] shadow-sm">
                 <button
                   type="button"
                   onClick={handleRemove}
-                  className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#c41e2e] text-[12px] font-bold active:bg-[#a31926]"
+                  className="flex h-full w-6 items-center justify-center text-[12px] font-bold text-white transition-colors hover:bg-[#C62835]"
                 >
                   −
                 </button>
@@ -116,7 +116,7 @@ export function DishCard({ dish }: { dish: Dish }) {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#c41e2e] text-[12px] font-bold active:bg-[#a31926]"
+                  className="flex h-full w-6 items-center justify-center text-[12px] font-bold text-white transition-colors hover:bg-[#C62835]"
                 >
                   +
                 </button>
@@ -125,14 +125,14 @@ export function DishCard({ dish }: { dish: Dish }) {
               <button
                 type="button"
                 onClick={handleAdd}
-                className="flex h-8 w-[72px] items-center justify-center rounded-lg border-2 border-[#E23744] bg-white text-[#E23744] shadow-sm transition-all hover:bg-[#E23744] hover:text-white active:scale-95"
+                className="flex h-8 w-[72px] items-center justify-center rounded-md border-2 border-[#E23744] bg-white text-[#E23744] shadow-sm transition-all hover:bg-[#E23744] hover:text-white active:scale-95"
               >
                 <span className="text-[10px] font-bold">ADD</span>
               </button>
             )}
           </div>
           {qty > 0 && (
-            <p className="text-[10px] text-[#E23744] font-semibold text-right">
+            <p className="text-right text-[10px] font-semibold text-[#E23744]">
               Tap to customise
             </p>
           )}

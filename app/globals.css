@@ -12,6 +12,25 @@ body {
     "Segoe UI", sans-serif;
 }
 
+/* Ready-to-eat has its own identity; shelf-store tokens remain untouched. */
+.food-theme {
+  --info: #1976D2;
+  --error: #D32F2F;
+  --accent: #FFB300;
+  --border: #E9E9EB;
+  --primary: #E23744;
+  --success: #43A047;
+  --surface: #F8F8F8;
+  --warning: #FF9800;
+  --secondary: #F5F5F6;
+  --text-muted: #9A9A9A;
+  --background: #FFFFFF;
+  --text-primary: #1C1C1C;
+  --text-secondary: #696969;
+  color: var(--text-primary);
+  background: var(--surface);
+}
+
 /* Simple marquee animation used in top bars */
 @keyframes marquee {
   0% {

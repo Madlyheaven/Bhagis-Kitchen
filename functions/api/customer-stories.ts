@@ -20,6 +20,7 @@ export const onRequestGet = async (context: any) => {
     const db = getDb(d1);
     const { searchParams } = new URL(context.request.url);
     const isAdminRequest = searchParams.get("admin") === "1";
+    const productId = searchParams.get("productId");
 
     // Admin mode: return ALL stories if token is valid
     if (isAdminRequest) {
@@ -49,7 +50,14 @@ export const onRequestGet = async (context: any) => {
       .orderBy(desc(customerStories.createdAt))
       .limit(100);
 
-    return Response.json({ ok: true, stories });
+    const productStories = productId
+      ? stories.filter((story) => {
+          const record = story as unknown as Record<string, unknown>;
+          return String(record.productId ?? record.product_id ?? "") === productId;
+        })
+      : stories;
+
+    return Response.json({ ok: true, stories: productStories });
   } catch (err) {
     console.error("[GET /api/customer-stories] Error:", err);
     return Response.json({ error: "Failed to fetch stories." }, { status: 500 });

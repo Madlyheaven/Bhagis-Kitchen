@@ -16,16 +16,23 @@ export interface FoodOrderCheckoutParams {
     | { mode: "pickup" }
     | { mode: "rapido"; lat: number; lon: number; distanceKm: number };
   paymentOption: "food_only" | "full";
-  subtotal: number;
-  deliveryFee: number;
+  couponCode?: string;
   onSuccess: (orderId: number) => void;
   onError: (message: string) => void;
   onDismiss?: () => void;
 }
 
+type RazorpayConstructor = new (options: Record<string, unknown>) => {
+  open: () => void;
+};
+
+function getRazorpayConstructor() {
+  return (window as Window & { Razorpay?: RazorpayConstructor }).Razorpay;
+}
+
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
-    if ((window as any).Razorpay) return resolve(true);
+    if (getRazorpayConstructor()) return resolve(true);
     const script = document.createElement("script");
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
     script.onload = () => resolve(true);
@@ -43,8 +50,7 @@ export async function openFoodOrderCheckout(
     slot,
     delivery,
     paymentOption,
-    subtotal,
-    deliveryFee,
+    couponCode,
     onSuccess,
     onError,
     onDismiss,
@@ -78,6 +84,7 @@ export async function openFoodOrderCheckout(
         slot,
         delivery,
         paymentOption,
+        couponCode,
       }),
     });
     createResponse = await res.json();
@@ -90,14 +97,19 @@ export async function openFoodOrderCheckout(
     return;
   }
 
-  const chargeAmount = paymentOption === "food_only" ? subtotal : subtotal + deliveryFee;
   const description =
     delivery.mode === "pickup"
       ? `Ready to Eat — Self Pickup — ${slot.meal} ${slot.dateLabel}`
       : `Ready to Eat — Rapido Delivery — ${slot.meal} ${slot.dateLabel}`;
 
   // 3. Open Razorpay modal
-  const rzp = new (window as any).Razorpay({
+  const Razorpay = getRazorpayConstructor();
+  if (!Razorpay) {
+    onError("Payment gateway is unavailable. Please try again.");
+    return;
+  }
+
+  const rzp = new Razorpay({
     key: createResponse.keyId,
     amount: createResponse.amount,
     currency: createResponse.currency,

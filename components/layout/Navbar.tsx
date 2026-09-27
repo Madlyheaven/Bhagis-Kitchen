@@ -163,43 +163,43 @@ export function Navbar() {
     overlay: "bg-black/35",
   };
 
-  // Red (food) theme
+  // Ready-to-eat theme
   const r = {
-    headerBg: "bg-[#1A0000]",
-    headerShadow: "shadow-[0_2px_24px_rgba(226,55,68,0.25)]",
-    logoBg: "from-[#C41E2E] to-[#FF6B35]",
-    logoText: "text-white",
-    logoSub: "text-[#FF9999]",
-    menuBtn: "border-[#4A0010] bg-[#2A0008] text-white",
-    navText: "text-white/90",
-    navHover: "hover:bg-white/10 hover:text-white",
-    navActive: "bg-white/10 text-white",
-    chevron: "text-[#FF9999]",
-    dropdownBg: "border-[#4A0010] bg-[#1A0000] text-white/80",
-    dropdownHover: "hover:bg-white/10 hover:text-white",
-    searchBorder: "border-[#4A0010] bg-[#2A0008] text-[#FF9999]",
-    searchInput: "text-white placeholder:text-[#FF9999]/60",
-    searchGo: "text-[#FF6B35]",
-    searchIcon: "text-[#FF9999]",
-    downloadBtn: "border-[#4A0010] text-white/80",
-    cartBtn: "bg-[#C41E2E]",
-    cartBadge: "bg-[#FF6B35]",
+    headerBg: "border-b border-[#E9E9EB] bg-white",
+    headerShadow: "shadow-[0_3px_18px_rgba(28,28,28,0.07)]",
+    logoBg: "from-[#E23744] to-[#FF9800]",
+    logoText: "text-[#1C1C1C]",
+    logoSub: "text-[#E23744]",
+    menuBtn: "border-[#E9E9EB] bg-[#F8F8F8] text-[#1C1C1C]",
+    navText: "text-[#696969]",
+    navHover: "hover:bg-[#FFF1F2] hover:text-[#E23744]",
+    navActive: "bg-[#FFF1F2] text-[#E23744]",
+    chevron: "text-[#9A9A9A]",
+    dropdownBg: "border-[#E9E9EB] bg-white text-[#1C1C1C]",
+    dropdownHover: "hover:bg-[#FFF1F2] hover:text-[#E23744]",
+    searchBorder: "border-[#E9E9EB] bg-[#F8F8F8] text-[#9A9A9A]",
+    searchInput: "text-[#1C1C1C] placeholder:text-[#9A9A9A]",
+    searchGo: "text-[#E23744]",
+    searchIcon: "text-[#E23744]",
+    downloadBtn: "border-[#E23744] text-[#E23744]",
+    cartBtn: "bg-[#E23744]",
+    cartBadge: "bg-[#FFB300]",
     // mobile drawer
-    drawerBg: "bg-[#120000]",
-    drawerBorder: "border-[#3A0008]",
-    drawerItemBg: "border-[#3A0008] bg-[#1A0000]",
-    drawerItemText: "text-white/90",
-    drawerItemHover: "hover:border-[#E23744] hover:text-white",
-    drawerSubText: "text-[#FF9999]",
-    drawerSubHover: "hover:bg-white/10 hover:text-white",
-    drawerToggleText: "text-[#FF9999]",
-    drawerCloseBtn: "border-[#4A0010] text-white",
-    searchBarBg: "border-[#4A0010] bg-[#2A0008]",
-    searchBarInput: "text-white placeholder:text-[#FF9999]/60",
-    searchBarBtn: "bg-[#C41E2E]",
-    mobileSearchIcon: "border-[#4A0010] bg-[#2A0008] text-white",
-    mobileDownloadIcon: "border-[#4A0010] bg-[#1A0000] text-white",
-    overlay: "bg-black/60",
+    drawerBg: "bg-white",
+    drawerBorder: "border-[#E9E9EB]",
+    drawerItemBg: "border-[#E9E9EB] bg-[#F8F8F8]",
+    drawerItemText: "text-[#1C1C1C]",
+    drawerItemHover: "hover:border-[#E23744] hover:text-[#E23744]",
+    drawerSubText: "text-[#696969]",
+    drawerSubHover: "hover:bg-[#FFF1F2] hover:text-[#E23744]",
+    drawerToggleText: "text-[#9A9A9A]",
+    drawerCloseBtn: "border-[#E9E9EB] text-[#1C1C1C]",
+    searchBarBg: "border-[#E9E9EB] bg-[#F8F8F8]",
+    searchBarInput: "text-[#1C1C1C] placeholder:text-[#9A9A9A]",
+    searchBarBtn: "bg-[#E23744]",
+    mobileSearchIcon: "border-[#E9E9EB] bg-[#F8F8F8] text-[#E23744]",
+    mobileDownloadIcon: "border-[#E9E9EB] bg-white text-[#E23744]",
+    overlay: "bg-black/35",
   };
 
   const t = isRedZone ? r : g;
@@ -339,12 +339,12 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent("foodzone-open-cart"))}
-                  className="relative inline-flex items-center gap-1 rounded-full bg-[#C41E2E] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#a31524]"
+                  className="relative inline-flex items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]"
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
                   <span>Cart</span>
                   {foodCartCount > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF6B35] px-1 text-[9px] font-extrabold text-white">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FFB300] px-1 text-[9px] font-extrabold text-[#1C1C1C]">
                       {foodCartCount}
                     </span>
                   )}
@@ -398,11 +398,11 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent("foodzone-open-cart"))}
-                  className="relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#C41E2E] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#a31524]"
+                  className="relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]"
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
                   <span>Cart</span>
-                  <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF6B35] px-1 text-[9px] font-extrabold text-white">
+                  <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FFB300] px-1 text-[9px] font-extrabold text-[#1C1C1C]">
                     {foodCartCount}
                   </span>
                 </button>

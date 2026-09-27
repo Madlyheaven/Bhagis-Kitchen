@@ -158,10 +158,10 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
     : null;
 
   return (
-    <div className="rounded-2xl border border-[#E0E0E0] bg-white p-4 space-y-4 shadow-sm">
+    <div className="rounded-2xl border border-[#E9E9EB] bg-white p-4 space-y-4 shadow-sm">
       <div className="flex items-center gap-2 mb-2">
         <MapPin className="h-5 w-5 text-[#E23744]" />
-        <p className="text-sm font-bold text-[#282C3F]">Delivery or Pickup?</p>
+        <p className="text-sm font-bold text-[#1C1C1C]">Delivery or Pickup?</p>
       </div>
 
       {/* Mode Tabs */}
@@ -171,11 +171,11 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
           onClick={() => setMode("pickup")}
           className={`relative flex flex-col items-center justify-center rounded-xl border-2 py-3 px-2 text-center transition ${
             mode === "pickup"
-              ? "border-[#E23744] bg-[#FFF0F1] text-[#E23744]"
-              : "border-[#E0E0E0] bg-white text-[#282C3F] hover:border-[#E23744]"
+              ? "border-[#E23744] bg-[#FFF1F2] text-[#E23744]"
+              : "border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744]"
           }`}
         >
-          <Store className={`h-6 w-6 mb-1 ${mode === "pickup" ? "text-[#E23744]" : "text-[#686B78]"}`} />
+          <Store className={`h-6 w-6 mb-1 ${mode === "pickup" ? "text-[#E23744]" : "text-[#696969]"}`} />
           <span className="text-sm font-bold">Pick Up Myself</span>
           <span className="text-[10px] text-green-600 font-semibold mt-0.5">Free</span>
         </button>
@@ -185,11 +185,11 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
           onClick={() => setMode("delivery")}
           className={`relative flex flex-col items-center justify-center rounded-xl border-2 py-3 px-2 text-center transition ${
             mode === "delivery"
-              ? "border-[#E23744] bg-[#FFF0F1] text-[#E23744]"
-              : "border-[#E0E0E0] bg-white text-[#282C3F] hover:border-[#E23744]"
+              ? "border-[#E23744] bg-[#FFF1F2] text-[#E23744]"
+              : "border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744]"
           }`}
         >
-          <MapPin className={`h-6 w-6 mb-1 ${mode === "delivery" ? "text-[#E23744]" : "text-[#686B78]"}`} />
+          <MapPin className={`h-6 w-6 mb-1 ${mode === "delivery" ? "text-[#E23744]" : "text-[#696969]"}`} />
           <span className="text-sm font-bold">Rapido Delivery</span>
         </button>
       </div>
@@ -206,11 +206,11 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                 <span className="text-xs font-bold text-green-700">Location confirmed</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#686B78]">Distance</span>
-                <span className="font-bold text-[#282C3F]">{deliveryResult.distanceKm} km</span>
+                <span className="text-[#696969]">Distance</span>
+                <span className="font-bold text-[#1C1C1C]">{deliveryResult.distanceKm} km</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[#686B78]">Delivery Fee</span>
+                <span className="text-[#696969]">Delivery Fee</span>
                 <span className="font-bold text-[#E23744]">₹{deliveryResult.feeRs}</span>
               </div>
               {googleMapsLink && (
@@ -227,7 +227,7 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
               <button
                 type="button"
                 onClick={handleChangeLocation}
-                className="text-xs text-[#E23744] font-bold hover:underline w-full text-left"
+                className="w-full text-left text-xs font-bold text-[#E23744] hover:underline"
               >
                 Change location
               </button>
@@ -236,14 +236,14 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
 
           {/* Map + pin flow */}
           {!isConfirmed && (
-            <div className="space-y-3 rounded-xl bg-[#F8F8F8] p-3 border border-[#E8E8E8]">
+            <div className="space-y-3 rounded-xl bg-[#F8F8F8] p-3 border border-[#E9E9EB]">
               {/* Instruction */}
-              <p className="text-xs text-[#686B78] text-center font-medium">
+              <p className="text-xs text-[#696969] text-center font-medium">
                 📍 Drag the pin or tap the map to set your delivery location
               </p>
 
               {/* Map */}
-              <div className="h-52 w-full rounded-xl overflow-hidden border border-[#E0E0E0] z-0 relative">
+              <div className="h-52 w-full rounded-xl overflow-hidden border border-[#E9E9EB] z-0 relative">
                 <MapContainer
                   key={mapKey}
                   center={pinCoords}
@@ -263,7 +263,7 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
 
               {/* Distance loading */}
               {isLoadingDistance && (
-                <div className="flex items-center justify-center gap-2 text-xs text-[#686B78]">
+                <div className="flex items-center justify-center gap-2 text-xs text-[#696969]">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   Calculating distance…
                 </div>
@@ -271,7 +271,7 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
 
               {/* Location error */}
               {locationError && (
-                <p className="text-xs text-[#E23744] font-medium p-2 bg-[#FFF0F1] rounded-lg">
+                <p className="rounded-lg bg-[#FFF1F2] p-2 text-xs font-medium text-[#E23744]">
                   {locationError}
                 </p>
               )}
@@ -292,13 +292,13 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
               {/* Distance + fee preview (in range) */}
               {userCoords && deliveryResult && !isTooFar && (
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center bg-white p-3 rounded-lg border border-[#E0E0E0]">
+                  <div className="flex justify-between items-center bg-white p-3 rounded-lg border border-[#E9E9EB]">
                     <div className="flex flex-col">
-                      <span className="text-xs text-[#686B78]">Driving Distance</span>
-                      <span className="text-sm font-bold text-[#282C3F]">{deliveryResult.distanceKm} km</span>
+                      <span className="text-xs text-[#696969]">Driving Distance</span>
+                      <span className="text-sm font-bold text-[#1C1C1C]">{deliveryResult.distanceKm} km</span>
                     </div>
                     <div className="flex flex-col text-right">
-                      <span className="text-xs text-[#686B78]">Delivery Fee</span>
+                      <span className="text-xs text-[#696969]">Delivery Fee</span>
                       <span className="text-sm font-bold text-[#E23744]">₹{deliveryResult.feeRs}</span>
                     </div>
                   </div>
@@ -319,7 +319,7 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                 <button
                   type="button"
                   onClick={handleConfirmLocation}
-                  className="w-full rounded-xl bg-[#E23744] py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#c41e2e] active:scale-95"
+                  className="w-full rounded-lg bg-[#E23744] py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95"
                 >
                   ✓ Confirm This Location
                 </button>

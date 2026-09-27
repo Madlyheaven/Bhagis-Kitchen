@@ -252,9 +252,27 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E07B00] to-[#8B4500]",
     isPopular: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 299, servingQty: "650ml of Pulav Rice + Boneless Chicken Gravy", rawMeatQty: "250-300 gms of Boneless-Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 419, servingQty: "1100 ml of Pulav Rice + Boneless Chicken Gravy", rawMeatQty: "350-400 gms of Boneless-Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 859, servingQty: "2500 ml of Pulav Rice + Boneless Chicken Gravy ", rawMeatQty: "800-850 gms of Boneless-Chicken" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 299,
+        servingQty: "650ml of Pulav Rice + Boneless Chicken Gravy",
+        rawMeatQty: "250-300 gms of Boneless-Chicken",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 419,
+        servingQty: "1100 ml of Pulav Rice + Boneless Chicken Gravy",
+        rawMeatQty: "350-400 gms of Boneless-Chicken",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 859,
+        servingQty: "2500 ml of Pulav Rice + Boneless Chicken Gravy ",
+        rawMeatQty: "800-850 gms of Boneless-Chicken",
+      },
     ],
   },
   {
@@ -269,9 +287,27 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#FF6B35] to-[#C41E2E]",
     isChefSpecial: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 299, servingQty: "650ml of Pulav Rice + Chicken Fry", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 399, servingQty: "1100 ml of Pulav Rice + Chicken Fry", rawMeatQty: "350-400 gms of Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 799, servingQty: "2500 ml of Pulav Rice + Chicken Fry ", rawMeatQty: "800-850 gms of Chicken" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 299,
+        servingQty: "650ml of Pulav Rice + Chicken Fry",
+        rawMeatQty: "250-300 gms of Chicken",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 399,
+        servingQty: "1100 ml of Pulav Rice + Chicken Fry",
+        rawMeatQty: "350-400 gms of Chicken",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 799,
+        servingQty: "2500 ml of Pulav Rice + Chicken Fry ",
+        rawMeatQty: "800-850 gms of Chicken",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 329,
@@ -290,9 +326,27 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#D4A017] to-[#E07B00]",
     isPremium: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 329, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 449, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 999, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "800-850 gms of Chicken" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 329,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "250-300 gms of Chicken",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 449,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "350-400 gms of Chicken",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 999,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "800-850 gms of Chicken",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 369,
@@ -311,8 +365,20 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E07B00] to-[#8B4500]",
     sizeNote: "1 Piece / 2 Piece",
     variants: [
-      { label: "1 Piece", serves: "Serves - 1 Piece", price: 299, servingQty: "1100ml of Pulav Rice", rawMeatQty: "1 Chicken Joint" },
-      { label: "2 Piece", serves: "Serves - 2 Pieces", price: 589, servingQty: "2 x 1100 ml of Pulav Rice", rawMeatQty: "2 Chicken Joints" },
+      {
+        label: "1 Piece",
+        serves: "Serves - 1 Piece",
+        price: 299,
+        servingQty: "1100ml of Pulav Rice",
+        rawMeatQty: "1 Chicken Joint",
+      },
+      {
+        label: "2 Piece",
+        serves: "Serves - 2 Pieces",
+        price: 589,
+        servingQty: "2 x 1100 ml of Pulav Rice",
+        rawMeatQty: "2 Chicken Joints",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 0,
@@ -331,9 +397,27 @@ export const foodMenu: Dish[] = [
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 399, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 699, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 1299, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "750-800 gms of Chicken" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 399,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "250-300 gms of Chicken",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 699,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "350-400 gms of Chicken",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1299,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "750-800 gms of Chicken",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 0,
@@ -351,9 +435,27 @@ export const foodMenu: Dish[] = [
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 399, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 699, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 1299, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "750-800 gms of Chicken" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 399,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "250-300 gms of Chicken",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 699,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "350-400 gms of Chicken",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1299,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "750-800 gms of Chicken",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 0,
@@ -371,9 +473,27 @@ export const foodMenu: Dish[] = [
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 399, servingQty: "650ml of Pulav Rice", rawMeatQty: "250-300 gms of Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 699, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "350-400 gms of Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 1299, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "750-800 gms of Chicken" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 399,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "250-300 gms of Chicken",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 699,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "350-400 gms of Chicken",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1299,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "750-800 gms of Chicken",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 0,
@@ -393,9 +513,27 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#D4A017] to-[#8B1A1A]",
     isPremium: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 359, servingQty: "650ml of Pulav Rice", rawMeatQty: "150 gms of De-shelled & De-veined Prawns" },
-      { label: "Regular", serves: "Serves - 2", price: 599, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "250 gms of De-shelled & De-veined Prawns " },
-      { label: "Family", serves: "Serves - 3-4", price: 1299, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "500 gms of De-shelled & De-veined Prawns" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 359,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "150 gms of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 599,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "250 gms of De-shelled & De-veined Prawns ",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1299,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "500 gms of De-shelled & De-veined Prawns",
+      },
     ],
   },
   {
@@ -409,9 +547,27 @@ export const foodMenu: Dish[] = [
     emoji: "🦐",
     gradient: "from-[#E05A00] to-[#7A2D00]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 319, servingQty: "650ml of Pulav Rice", rawMeatQty: "150 gms Of De-shelled & De-veined Prawns" },
-      { label: "Regular", serves: "Serves - 2", price: 529, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "250 gms Of De-shelled & De-veined Prawns" },
-      { label: "Family", serves: "Serves - 3-4", price: 1049, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "500 gms of De-shelled & De-veined Prawns" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 319,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "150 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 529,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1049,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "500 gms of De-shelled & De-veined Prawns",
+      },
     ],
   },
   {
@@ -426,9 +582,27 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E23744] to-[#7A0000]",
     isMustTry: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 329, servingQty: "650ml of Pulav Rice", rawMeatQty: "150 gms Of De-shelled & De-veined Prawns" },
-      { label: "Regular", serves: "Serves - 2", price: 579, servingQty: "1100 ml of Pulav Rice", rawMeatQty: "250 gms Of De-shelled & De-veined Prawns" },
-      { label: "Family", serves: "Serves - 3-4", price: 1119, servingQty: "2500 ml of Pulav Rice", rawMeatQty: "500 gms Of De-shelled & De-veined Prawns" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 329,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "150 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 579,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1119,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "500 gms Of De-shelled & De-veined Prawns",
+      },
     ],
   },
   {
@@ -442,9 +616,24 @@ export const foodMenu: Dish[] = [
     emoji: "🌾",
     gradient: "from-[#C8A200] to-[#6B5600]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 1, servingQty: "650ml of Pulav Rice" },
-      { label: "Regular", serves: "Serves - 2", price: 199, servingQty: "1100 ml of Pulav Rice" },
-      { label: "Family", serves: "Serves - 3-4", price: 389, servingQty: "2500 ml of Pulav Rice" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 1,
+        servingQty: "650ml of Pulav Rice",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 199,
+        servingQty: "1100 ml of Pulav Rice",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 389,
+        servingQty: "2500 ml of Pulav Rice",
+      },
     ],
   },
   {
@@ -619,9 +808,27 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#E07B00] to-[#6B3800]",
     isMustTry: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 269, servingQty: "650 ml", rawMeatQty: "300-350 gms Chicken" },
-      { label: "Regular", serves: "Serves - 2", price: 399, servingQty: "1100 ml", rawMeatQty: "450-500 gms Chicken" },
-      { label: "Family", serves: "Serves - 3-4", price: 849, servingQty: "2500 ml", rawMeatQty: "850-900 gms Chicken" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 269,
+        servingQty: "650 ml",
+        rawMeatQty: "300-350 gms Chicken",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 399,
+        servingQty: "1100 ml",
+        rawMeatQty: "450-500 gms Chicken",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 849,
+        servingQty: "2500 ml",
+        rawMeatQty: "850-900 gms Chicken",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 0,
@@ -640,9 +847,27 @@ export const foodMenu: Dish[] = [
     gradient: "from-[#7A0000] to-[#3D0000]",
     isPremium: true,
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 349, servingQty: "650 ml", rawMeatQty: "200-250 gms Mutton" },
-      { label: "Regular", serves: "Serves - 2", price: 589, servingQty: "1100 ml", rawMeatQty: "300-350 gms Mutton" },
-      { label: "Family", serves: "Serves - 3-4", price: 1099, servingQty: "2500 ml", rawMeatQty: "750-800 gms Mutton" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 349,
+        servingQty: "650 ml",
+        rawMeatQty: "200-250 gms Mutton",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 589,
+        servingQty: "1100 ml",
+        rawMeatQty: "300-350 gms Mutton",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1099,
+        servingQty: "2500 ml",
+        rawMeatQty: "750-800 gms Mutton",
+      },
     ],
     bonelessPricing: {
       bonelessPrice: 419,
@@ -660,9 +885,27 @@ export const foodMenu: Dish[] = [
     emoji: "🦐",
     gradient: "from-[#E05A00] to-[#5A2000]",
     variants: [
-      { label: "Mini", serves: "Serves - 1", price: 319, servingQty: "650 ml", rawMeatQty: "200-250 gms De-shelled & De-veined Prawns" },
-      { label: "Regular", serves: "Serves - 2", price: 519, servingQty: "1100 ml", rawMeatQty: "350-400 gms De-shelled & De-veined Prawns" },
-      { label: "Family", serves: "Serves - 3-4", price: 989, servingQty: "2500 ml", rawMeatQty: "750-800 gms De-shelled & De-veined Prawns" },
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 319,
+        servingQty: "650 ml",
+        rawMeatQty: "200-250 gms De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 519,
+        servingQty: "1100 ml",
+        rawMeatQty: "350-400 gms De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 989,
+        servingQty: "2500 ml",
+        rawMeatQty: "750-800 gms De-shelled & De-veined Prawns",
+      },
     ],
   },
 
@@ -736,11 +979,17 @@ export const categoryEmoji: Record<DishCategory, string> = {
 };
 
 export function categoryToSlug(cat: string): string {
-  if (cat === "Starters & Fry Items" || cat === "Starters &amp; Fry Items") return "starters-fry-items";
+  if (cat === "Starters & Fry Items" || cat === "Starters &amp; Fry Items")
+    return "starters-fry-items";
   if (cat === "Pulavs") return "pulavs";
-  if (cat === "Curries & Gravies" || cat === "Curries &amp; Gravies") return "curries-gravies";
-  if (cat === "Combo Meals" || cat === "Combos") return "combos";
+  if (cat === "Curries & Gravies" || cat === "Curries &amp; Gravies")
+    return "curries-gravies";
+  if (cat === "Combo Cravings" || cat === "Combos") return "combos";
 
   // Fallback
-  return cat.toLowerCase().replace(/\s*&\s*/g, '-').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+  return cat
+    .toLowerCase()
+    .replace(/\s*&\s*/g, "-")
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
 }

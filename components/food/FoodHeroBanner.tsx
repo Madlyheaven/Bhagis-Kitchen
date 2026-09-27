@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { DishCategory } from "@/data/food-menu";
 import { heroSlides } from "@/data/food-hero";
 
@@ -12,6 +13,7 @@ export function FoodHeroBanner({
 }) {
   const [index, setIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const showPrev = () =>
     setIndex((p) => (p - 1 + heroSlides.length) % heroSlides.length);
@@ -27,7 +29,7 @@ export function FoodHeroBanner({
   return (
     <div className="bg-white">
       <section
-        className="relative overflow-hidden bg-[#1A0000] text-white"
+        className="relative overflow-hidden bg-[#1C1C1C] text-white"
         onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
         onTouchEnd={(e) => {
           if (touchStartX === null) return;
@@ -42,20 +44,44 @@ export function FoodHeroBanner({
       >
         <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
           {/* Full-bleed background */}
-          <div
-            className={`absolute inset-0 bg-gradient-to-br ${slide.gradient}`}
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(255,100,100,0.15),transparent_60%)]" />
-          </div>
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={slide.gradient}
+              initial={reduceMotion ? false : { opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className={`absolute inset-0 bg-gradient-to-br ${slide.gradient}`}
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(255,231,185,0.16),transparent_60%)]" />
+            </motion.div>
+          </AnimatePresence>
 
           {/* Constrained content container */}
           <div className="site-container relative h-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
-            <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-5xl opacity-20 sm:right-8 sm:text-6xl md:right-12 md:text-7xl lg:right-16 lg:text-8xl xl:right-20 xl:text-9xl select-none">
-              {slide.emoji}
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`emoji-${index}`}
+                initial={reduceMotion ? false : { opacity: 0, x: 52, scale: 0.72, rotate: 8 }}
+                animate={{ opacity: 0.2, x: 0, scale: 1, rotate: 0 }}
+                exit={{ opacity: 0, x: -28, scale: 0.86 }}
+                transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 select-none text-5xl sm:right-8 sm:text-6xl md:right-12 md:text-7xl lg:right-16 lg:text-8xl xl:right-20 xl:text-9xl"
+              >
+                {slide.emoji}
+              </motion.div>
+            </AnimatePresence>
 
-            <div className="absolute left-4 top-1/2 z-10 -translate-y-1/2 max-w-[18rem] space-y-3 sm:left-8 sm:max-w-sm sm:space-y-4 md:left-12 md:max-w-md lg:left-16 lg:max-w-lg lg:space-y-5 xl:left-20 xl:max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#FFBBBB] sm:text-sm">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`copy-${index}`}
+                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-4 top-1/2 z-10 max-w-[18rem] -translate-y-1/2 space-y-3 sm:left-8 sm:max-w-sm sm:space-y-4 md:left-12 md:max-w-md lg:left-16 lg:max-w-lg lg:space-y-5 xl:left-20 xl:max-w-xl"
+              >
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFB300] sm:text-sm">
                 {slide.badge}
               </p>
               <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
@@ -67,19 +93,20 @@ export function FoodHeroBanner({
               {slide.category ? (
                 <button
                   onClick={() => onCategoryClick(slide.category!)}
-                  className="mt-2 inline-flex h-11 items-center rounded-full bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#c41e2e] active:scale-95 sm:px-6 sm:text-sm"
+                  className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
                 >
                   {slide.cta} →
                 </button>
               ) : (
                 <button
                   onClick={() => onCategoryClick("Starters & Fry Items")}
-                  className="mt-2 inline-flex h-11 items-center rounded-full bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#c41e2e] active:scale-95 sm:px-6 sm:text-sm"
+                  className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
                 >
                   {slide.cta} →
                 </button>
               )}
-            </div>
+              </motion.div>
+            </AnimatePresence>
 
             <button
               type="button"

@@ -10,19 +10,19 @@ export function FoodBestsellersSection() {
   const router = useRouter();
 
   return (
-    <section className="bg-[#0D0000] py-12">
+    <section className="bg-white py-8 sm:py-10">
       <div className="site-container">
         {/* Header */}
-        <div className="mb-8 flex flex-col justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#E23744] via-[#C41E2E] to-[#8B0000] px-5 py-6 text-white sm:px-6 sm:py-8 md:flex-row md:items-center">
+        <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[#E9E9EB] pb-4 md:flex-row md:items-end">
           <div>
-            <h2 className="font-serif text-2xl font-semibold sm:text-3xl">
+            <h2 className="text-2xl font-bold text-[#1C1C1C] sm:text-3xl">
               Our Best Sellers ❤️‍🔥
             </h2>
-            <p className="mt-2 max-w-md text-xs text-white/75 sm:text-sm">
+            <p className="mt-2 max-w-md text-xs text-[#696969] sm:text-sm">
               Most loved dishes — tried, tested and ordered again by our happy customers.
             </p>
           </div>
-          <span className="inline-flex self-start rounded-full bg-white/20 px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] md:self-auto">
+          <span className="inline-flex self-start rounded-full bg-[#F3E8DF] px-4 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#9B4B2D] md:self-auto">
             Fan Favourites
           </span>
         </div>
@@ -37,7 +37,7 @@ export function FoodBestsellersSection() {
               transition={{ delay: idx * 0.05, duration: 0.35 }}
               viewport={{ once: true }}
               onClick={() => router.push(`/food/${dish.id}`)}
-              className="group relative flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#1A0000] text-xs shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-[#E23744]/50 hover:shadow-[0_12px_40px_rgba(226,55,68,0.2)] w-[calc(100%-2rem)] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] cursor-pointer"
+              className="group relative flex-shrink-0 snap-start overflow-hidden rounded-lg border border-[#E9E9EB] bg-white text-xs shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F0B4B9] hover:shadow-[0_12px_30px_rgba(28,54,40,0.1)] w-[calc(100%-2rem)] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] cursor-pointer"
             >
               <div className="absolute left-3 top-3 z-10 space-y-1 text-[9px] font-extrabold uppercase">
                 {dish.isChefSpecial && (
@@ -62,24 +62,24 @@ export function FoodBestsellersSection() {
               </div>
 
               <div className="space-y-1.5 px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FF9999]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D32F2F]">
                   {dish.category}
                 </p>
-                <h3 className="text-[13px] font-bold text-white transition group-hover:text-[#FF9999]">
+                <h3 className="text-[13px] font-bold text-[#1C1C1C] transition group-hover:text-[#E23744]">
                   {dish.name}
                 </h3>
-                <p className="text-[11px] text-white/50 line-clamp-2">{dish.description}</p>
+                <p className="text-[11px] text-[#696969] line-clamp-2">{dish.description}</p>
               </div>
 
               <div className="px-4 pb-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[15px] font-extrabold text-white">
+                  <span className="text-[15px] font-extrabold text-[#1C1C1C]">
                     ₹ {dish.price}
                   </span>
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); router.push(`/food/${dish.id}`); }}
-                    className="rounded-lg bg-[#E23744] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white hover:bg-[#C41E2E] transition-colors"
+                    className="rounded-md bg-[#E23744] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white hover:bg-[#C62835] transition-colors"
                   >
                     Order
                   </button>
@@ -89,10 +89,10 @@ export function FoodBestsellersSection() {
           ))}
         </div>
 
-        <div className="mt-6 text-center">
+        <div className="mt-4 text-center">
           <button
             onClick={() => router.push("/food/category/starters-fry-items")}
-            className="rounded-full border border-[#E23744]/50 px-6 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#E23744] hover:bg-[#E23744] hover:text-white transition-all"
+            className="rounded-full border border-[#F0B4B9] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E23744] hover:bg-[#E23744] hover:text-white transition-all"
           >
             View Full Menu →
           </button>

@@ -56,8 +56,8 @@ export function FloatingCartBar() {
                 transition={{ type: "spring", stiffness: 380, damping: 28 }}
                 className="mb-2 overflow-hidden rounded-2xl bg-white shadow-[0_8px_40px_rgba(0,0,0,0.18)]"
               >
-                <div className="border-b border-[#F0F0F0] px-4 py-3">
-                  <p className="text-xs font-extrabold uppercase tracking-widest text-[#282C3F]">
+                <div className="border-b border-[#F5F5F6] px-4 py-3">
+                  <p className="text-xs font-extrabold uppercase tracking-widest text-[#1C1C1C]">
                     Your Order
                   </p>
                 </div>
@@ -75,42 +75,42 @@ export function FloatingCartBar() {
                         }`}
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-[#282C3F]">
+                        <p className="truncate text-xs font-semibold text-[#1C1C1C]">
                           {item.dish.name}
                           {item.variantLabel && (
-                            <span className="ml-1 font-normal text-[#93959F]">
+                            <span className="ml-1 font-normal text-[#9A9A9A]">
                               ({item.variantLabel})
                             </span>
                           )}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#686B78]">₹{item.itemPrice} each</p>
+                        <p className="mt-0.5 text-[11px] text-[#696969]">₹{item.itemPrice} each</p>
                       </div>
                       <div className="flex items-center gap-1.5 rounded-lg border border-[#E23744] bg-white">
                         <button
                           type="button"
                           onClick={() => removeOne(item.id)}
-                          className="flex h-7 w-7 items-center justify-center text-[#E23744] text-lg font-bold transition hover:bg-[#FFF0F1]"
+                          className="flex h-7 w-7 items-center justify-center text-lg font-bold text-[#E23744] transition hover:bg-[#FFF1F2]"
                         >
                           −
                         </button>
-                        <span className="min-w-[1rem] text-center text-xs font-bold text-[#282C3F]">
+                        <span className="min-w-[1rem] text-center text-xs font-bold text-[#1C1C1C]">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => incrementQuantity(item.id)}
-                          className="flex h-7 w-7 items-center justify-center text-[#E23744] text-lg font-bold transition hover:bg-[#FFF0F1]"
+                          className="flex h-7 w-7 items-center justify-center text-lg font-bold text-[#E23744] transition hover:bg-[#FFF1F2]"
                         >
                           +
                         </button>
                       </div>
-                      <p className="w-14 text-right text-xs font-bold text-[#282C3F]">
+                      <p className="w-14 text-right text-xs font-bold text-[#1C1C1C]">
                         ₹{item.itemPrice * item.quantity}
                       </p>
                     </div>
                   ))}
                 </div>
-                <div className="border-t border-[#F0F0F0] px-4 py-3">
+                <div className="border-t border-[#F5F5F6] px-4 py-3">
                   <a
                     href={buildWhatsAppMessage()}
                     target="_blank"
@@ -127,7 +127,7 @@ export function FloatingCartBar() {
 
           <button
             onClick={() => setIsExpanded((p) => !p)}
-            className="flex w-full items-center justify-between rounded-2xl bg-gradient-to-r from-[#E23744] to-[#FF6B35] px-5 py-4 shadow-[0_8px_30px_rgba(226,55,68,0.45)] transition hover:brightness-105 active:scale-[0.98]"
+            className="flex w-full items-center justify-between rounded-lg bg-[#E23744] px-5 py-4 shadow-[0_8px_24px_rgba(40,106,74,0.28)] transition hover:bg-[#C62835] active:scale-[0.98]"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-sm font-bold text-white">

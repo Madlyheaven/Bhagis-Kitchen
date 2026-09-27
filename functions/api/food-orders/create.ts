@@ -14,6 +14,14 @@ import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
 import { calculateDeliveryFee } from "../../../lib/food/delivery-calc";
+import {
+  FOOD_COUPON_THRESHOLD,
+  FOOD_FREE_DELIVERY_RADIUS_KM,
+  FOOD_FREE_DELIVERY_THRESHOLD,
+  FOOD_FREE_LADDU_THRESHOLD,
+  FOOD_REWARD_COUPON_CODE,
+  FOOD_REWARD_MAX_DISCOUNT,
+} from "../../../lib/food/rewards";
 
 const cartItemSchema = z.object({
   id: z.string(),
@@ -47,6 +55,7 @@ const createFoodOrderSchema = z.object({
   // "food_only" = pay food now, delivery fee on arrival (only valid for rapido)
   // "full"      = pay food + delivery together now
   paymentOption: z.enum(["food_only", "full"]),
+  couponCode: z.string().optional(),
 });
 
 export const onRequestPost = async (context: any) => {
@@ -68,10 +77,17 @@ export const onRequestPost = async (context: any) => {
       );
     }
 
-    const { customer, items, slot, delivery, paymentOption } = parsed.data;
+    const { customer, items, slot, delivery, paymentOption, couponCode } = parsed.data;
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const normalizedCoupon = couponCode?.trim().toUpperCase();
+    const discount =
+      normalizedCoupon === FOOD_REWARD_COUPON_CODE &&
+      subtotal >= FOOD_COUPON_THRESHOLD
+        ? Math.min(FOOD_REWARD_MAX_DISCOUNT, subtotal * 0.5)
+        : 0;
+    const discountedSubtotal = subtotal - discount;
 
     // ── Server-side delivery fee (tamper-proof) ──────────────────────────────
     let deliveryFee = 0;
@@ -83,13 +99,21 @@ export const onRequestPost = async (context: any) => {
       // The distance itself comes from OSRM (public API) so we trust it, but we
       // always recalculate the rupee fee ourselves to prevent tampering.
       deliveryFee = calculateDeliveryFee(delivery.distanceKm);
+      if (
+        subtotal >= FOOD_FREE_DELIVERY_THRESHOLD &&
+        delivery.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
+      ) {
+        deliveryFee = 0;
+      }
       deliveryLat = delivery.lat;
       deliveryLon = delivery.lon;
     }
 
     // ── Amount to charge via Razorpay ────────────────────────────────────────
     const chargeAmount =
-      paymentOption === "food_only" ? subtotal : subtotal + deliveryFee;
+      paymentOption === "food_only"
+        ? discountedSubtotal
+        : discountedSubtotal + deliveryFee;
 
     const grandTotal = Math.ceil(chargeAmount);
 
@@ -107,9 +131,16 @@ export const onRequestPost = async (context: any) => {
         .join(", ")
         .slice(0, 255),
       subtotal_rs: String(subtotal),
+      discount_rs: String(discount),
       delivery_fee_rs: String(deliveryFee),
       grand_total_rs: String(grandTotal),
     };
+    if (subtotal >= FOOD_FREE_LADDU_THRESHOLD) {
+      notes.free_reward = "Dry Fruit Laddu";
+    }
+    if (discount > 0) {
+      notes.coupon_code = FOOD_REWARD_COUPON_CODE;
+    }
 
     const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env, notes);
 

@@ -3,21 +3,24 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Star, Clock, Flame, X, Leaf } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Clock,
+  Flame,
+  X,
+  Leaf,
+} from "lucide-react";
 import {
   foodMenu,
   categoryEmoji,
   type DishCategory,
   type Dish,
 } from "@/data/food-menu";
-import {
-  FOOD_ADD_ONS,
-  getAddOnCartItem,
-  useFoodCart,
-} from "@/lib/food/cart";
+import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart } from "@/lib/food/cart";
 import { CartSheet } from "@/components/food/CartSheet";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
-
 
 // ─── Category metadata ────────────────────────────────────────────────────────
 const categoryMeta: Record<
@@ -38,7 +41,7 @@ const categoryMeta: Record<
     description:
       "Ghee Roast Chicken Fry, Kaju Prawns Fry, Mutton Fry & more crispy delights. Starting ₹99.",
     cta: "Browse All Starters",
-    gradient: "from-[#FF6B35] via-[#E07B00] to-[#C41E2E]",
+    gradient: "from-[#B71C2A] via-[#E23744] to-[#FFB300]",
     emoji: "🍗",
     tagline: "Crispy. Spicy. Irresistible.",
   },
@@ -48,7 +51,7 @@ const categoryMeta: Record<
     description:
       "Special Chicken Pulav, Kaju Prawns Pulav, Mutton Pulav — served Mini, Regular & Family.",
     cta: "Browse All Pulavs",
-    gradient: "from-[#8B1A1A] via-[#C41E2E] to-[#E07B00]",
+    gradient: "from-[#C62835] via-[#FF6F3C] to-[#FFB300]",
     emoji: "🍚",
     tagline: "Fluffy. Fragrant. Full of flavour.",
   },
@@ -58,17 +61,17 @@ const categoryMeta: Record<
     description:
       "Green Chicken, Guntur Chicken, Gongura Chicken & Mutton Curry — single serving, big flavours.",
     cta: "Browse All Curries",
-    gradient: "from-[#7A0000] via-[#A30000] to-[#E23744]",
+    gradient: "from-[#7F1420] via-[#D32F2F] to-[#FF9800]",
     emoji: "🍛",
     tagline: "Bold spices, slow-cooked to perfection.",
   },
   Combos: {
     badge: "🎁 Best Value",
-    title: "Combo Meals",
+    title: "Combo Cravings",
     description:
       "Bagara Rice + Chicken Curry from ₹359.Bagara Rice + Mutton Curry from ₹549. Save more, eat more!",
     cta: "Browse All Combos",
-    gradient: "from-[#5C0A0A] via-[#8B1A1A] to-[#C41E2E]",
+    gradient: "from-[#1C1C1C] via-[#9D1723] to-[#E23744]",
     emoji: "🎁",
     tagline: "More food. More savings.",
   },
@@ -76,11 +79,11 @@ const categoryMeta: Record<
 
 // ─── Veg / Non-veg indicator ──────────────────────────────────────────────────
 
-
 function getProteinTag(name: string) {
   const lowerName = name.toLowerCase();
   if (lowerName.includes("chicken")) return "🐔 Chicken";
-  if (lowerName.includes("mutton") || lowerName.includes("lamb")) return "🐐 Mutton";
+  if (lowerName.includes("mutton") || lowerName.includes("lamb"))
+    return "🐐 Mutton";
   if (lowerName.includes("prawn")) return "🦐 Prawns";
   if (lowerName.includes("fish")) return "🐟 Fish";
   if (lowerName.includes("egg")) return "🥚 Egg";
@@ -121,7 +124,7 @@ function DishCard({ dish }: { dish: Dish }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       onClick={() => router.push(`/food/${dish.id}`)}
-      className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-sm border border-[#F0F0F0] hover:shadow-md transition-shadow cursor-pointer"
+      className="flex cursor-pointer flex-col gap-3 rounded-lg border border-[#E9E9EB] bg-white p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#F0B4B9] hover:shadow-md"
     >
       <div className="relative w-full aspect-square overflow-hidden rounded-xl">
         <div
@@ -150,20 +153,20 @@ function DishCard({ dish }: { dish: Dish }) {
           )}
         </div>
 
-        <h3 className="text-sm font-bold leading-tight text-[#282C3F] line-clamp-2">
+        <h3 className="text-sm font-bold leading-tight text-[#1C1C1C] line-clamp-2">
           {dish.name}
         </h3>
-        <p className="text-[11px] text-[#93959F] line-clamp-2 mb-1 min-h-[32px]">
+        <p className="text-[11px] text-[#9A9A9A] line-clamp-2 mb-1 min-h-[32px]">
           {dish.description}
         </p>
 
         <div className="mt-auto pt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-[#282C3F]">
+            <span className="text-sm font-bold text-[#1C1C1C]">
               ₹ {dish.price}
             </span>
             {qty > 0 ? (
-              <div className="flex h-8 w-[72px] items-center justify-between overflow-hidden rounded-lg border-2 border-[#E23744] bg-[#E23744] shadow-sm">
+              <div className="flex h-8 w-[72px] items-center justify-between overflow-hidden rounded-md border-2 border-[#E23744] bg-[#E23744] shadow-sm">
                 <button
                   type="button"
                   onClick={handleRemoveClick}
@@ -186,14 +189,14 @@ function DishCard({ dish }: { dish: Dish }) {
               <button
                 type="button"
                 onClick={handleAddClick}
-                className="flex h-8 w-[72px] items-center justify-center rounded-lg border-2 border-[#E23744] bg-white text-[#E23744] shadow-sm transition-all hover:bg-[#E23744] hover:text-white active:scale-95"
+                className="flex h-8 w-[72px] items-center justify-center rounded-md border-2 border-[#E23744] bg-white text-[#E23744] shadow-sm transition-all hover:bg-[#E23744] hover:text-white active:scale-95"
               >
                 <span className="text-[10px] font-bold">ADD</span>
               </button>
             )}
           </div>
           {qty > 0 && (
-            <p className="text-[10px] text-[#E23744] font-semibold text-right">
+            <p className="text-right text-[10px] font-semibold text-[#E23744]">
               Tap to customise
             </p>
           )}
@@ -210,7 +213,7 @@ function CategoryHero({ category }: { category: DishCategory }) {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#1A0000] text-white"
+      className="relative overflow-hidden bg-[#1C1C1C] text-white"
       onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
       onTouchEnd={(e) => {
         setTouchStartX(null);
@@ -218,14 +221,14 @@ function CategoryHero({ category }: { category: DishCategory }) {
     >
       <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
         <div className={`absolute inset-0 bg-gradient-to-br ${meta.gradient}`}>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(255,100,100,0.15),transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(255,231,185,0.16),transparent_60%)]" />
           <div className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-5xl opacity-20 sm:right-12 sm:text-6xl md:right-16 md:text-7xl lg:right-24 lg:text-8xl xl:right-28 xl:text-9xl select-none">
             {meta.emoji}
           </div>
         </div>
 
         <div className="absolute left-16 top-1/2 z-10 -translate-y-1/2 max-w-[18rem] space-y-3 sm:left-20 sm:max-w-sm sm:space-y-4 md:left-24 md:max-w-md lg:left-28 lg:max-w-lg lg:space-y-5 xl:left-32 xl:max-w-xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#FFBBBB] sm:text-sm">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFB300] sm:text-sm">
             {meta.badge}
           </p>
           <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
@@ -269,26 +272,26 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
         <div className="mb-4 flex items-center gap-2">
           <button
             onClick={() => router.push("/")}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#c41e2e]"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#C62835]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Full Menu
           </button>
-          <span className="text-[#CCCCCC]">/</span>
-          <span className="text-xs font-semibold text-[#282C3F]">
+          <span className="text-[#E9E9EB]">/</span>
+          <span className="text-xs font-semibold text-[#1C1C1C]">
             {categoryEmoji[category]} {category}
           </span>
         </div>
 
         {/* Offer progress bar */}
-        <OfferProgressBar className="mb-4" />
+        <OfferProgressBar store="food" className="mb-4" />
 
         {/* Category heading */}
         <div className="mb-4 flex items-center gap-2">
           <span className="text-2xl">{categoryEmoji[category]}</span>
           <div>
-            <h2 className="text-lg font-bold text-[#282C3F]">{category}</h2>
-            <p className="text-xs text-[#93959F]">
+            <h2 className="text-lg font-bold text-[#1C1C1C]">{category}</h2>
+            <p className="text-xs text-[#9A9A9A]">
               {dishes.length} item{dishes.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -304,22 +307,24 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
         ) : (
           <div className="mt-4 rounded-2xl bg-white py-12 text-center shadow-sm">
             <p className="text-4xl">🍽️</p>
-            <p className="mt-3 text-sm font-semibold text-[#282C3F]">
+            <p className="mt-3 text-sm font-semibold text-[#1C1C1C]">
               No dishes in this category yet
             </p>
-            <p className="mt-1 text-xs text-[#93959F]">Check back soon!</p>
+            <p className="mt-1 text-xs text-[#9A9A9A]">Check back soon!</p>
           </div>
         )}
 
         {/* Footer note */}
         <div className="mt-6 rounded-2xl bg-white p-5 text-center shadow-sm">
-          <div className="flex items-center justify-center gap-2 text-sm text-[#686B78]">
+          <div className="flex items-center justify-center gap-2 text-sm text-[#696969]">
             <Leaf className="h-4 w-4 text-green-500" />
-            <span>All curries served with rice or roti. Call us to customise your order!</span>
+            <span>
+              All curries served with pure love and utmost care. Call us to
+              customise your order!
+            </span>
           </div>
         </div>
       </div>
-
 
       {/* ── Cart sheet ── */}
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
