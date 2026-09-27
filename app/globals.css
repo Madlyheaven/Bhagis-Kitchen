@@ -2,30 +2,35 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  --color-background: #F9F5ED;
-  --color-foreground: #1A2614;
+  --color-background: #f9f5ed;
+  --color-foreground: #1a2614;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
-    "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Segoe UI",
+    sans-serif;
 }
 
 /* Ready-to-eat has its own identity; shelf-store tokens remain untouched. */
 .food-theme {
-  --info: #1976D2;
-  --error: #D32F2F;
-  --accent: #FFB300;
-  --border: #E9E9EB;
-  --primary: #E23744;
-  --success: #43A047;
-  --surface: #F8F8F8;
-  --warning: #FF9800;
-  --secondary: #F5F5F6;
-  --text-muted: #9A9A9A;
-  --background: #FFFFFF;
-  --text-primary: #1C1C1C;
+  --info: #1976d2;
+  --error: #d32f2f;
+  --accent: #ffb300;
+  --border: #e9e9eb;
+  --primary: #e23744;
+  --success: #43a047;
+  --surface: #f8f8f8;
+  --warning: #ff9800;
+  --secondary: #f5f5f6;
+  --text-muted: #9a9a9a;
+  --background: #ffffff;
+  --text-primary: #1c1c1c;
   --text-secondary: #696969;
   color: var(--text-primary);
   background: var(--surface);
@@ -57,8 +62,6 @@ body {
 .animate-loading-bar {
   animation: loading-bar 1.4s ease-in-out infinite;
 }
-
-
 
 /* Footer responsive grid */
 .footer-grid {
@@ -94,7 +97,6 @@ body {
   }
 }
 
-
 /* Hide scrollbar for carousels */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -116,14 +118,30 @@ body {
 
 /* Cart shake — triggered when an item is added to cart */
 @keyframes cart-shake {
-  0%   { transform: rotate(0deg) scale(1); }
-  15%  { transform: rotate(-18deg) scale(1.15); }
-  30%  { transform: rotate(14deg) scale(1.1); }
-  45%  { transform: rotate(-10deg) scale(1.08); }
-  60%  { transform: rotate(8deg) scale(1.05); }
-  75%  { transform: rotate(-4deg) scale(1.02); }
-  90%  { transform: rotate(2deg) scale(1); }
-  100% { transform: rotate(0deg) scale(1); }
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  15% {
+    transform: rotate(-18deg) scale(1.15);
+  }
+  30% {
+    transform: rotate(14deg) scale(1.1);
+  }
+  45% {
+    transform: rotate(-10deg) scale(1.08);
+  }
+  60% {
+    transform: rotate(8deg) scale(1.05);
+  }
+  75% {
+    transform: rotate(-4deg) scale(1.02);
+  }
+  90% {
+    transform: rotate(2deg) scale(1);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
 }
 
 .animate-cart-shake {
@@ -132,9 +150,18 @@ body {
 
 /* Pop-in for quantity stepper appearing on a product card */
 @keyframes stepper-pop {
-  0%   { transform: scale(0.7); opacity: 0; }
-  70%  { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .animate-stepper-pop {
@@ -143,13 +170,21 @@ body {
 
 /* Horizontal infinite scroll for community testimonials */
 @keyframes scroll-horizontal {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes scroll-horizontal-reverse {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
 .animate-scroll-horizontal {
@@ -157,25 +192,81 @@ body {
 }
 
 .animate-scroll-horizontal-reverse {
-  animation: scroll-horizontal-reverse var(--scroll-duration, 40s) linear infinite;
+  animation: scroll-horizontal-reverse var(--scroll-duration, 40s) linear
+    infinite;
 }
 
 /* Faster scroll on small screens */
 @media (max-width: 639px) {
   .animate-scroll-horizontal {
-    animation-duration: var(--scroll-duration-mobile, var(--scroll-duration, 40s));
+    animation-duration: var(
+      --scroll-duration-mobile,
+      var(--scroll-duration, 40s)
+    );
   }
   .animate-scroll-horizontal-reverse {
-    animation-duration: var(--scroll-duration-mobile, var(--scroll-duration, 40s));
+    animation-duration: var(
+      --scroll-duration-mobile,
+      var(--scroll-duration, 40s)
+    );
   }
 }
 
 .mask-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
 }
 
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Gentle bobbing for the cart-rewards expand/collapse chevron */
+@keyframes offer-bob {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-5px);
+  }
+}
+
+.animate-offer-bob {
+  animation: offer-bob 1.8s ease-in-out infinite;
+}
+
+/* Slide-up reveal for the expanded cart-rewards panel */
+@keyframes offer-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-offer-slide-up {
+  animation: offer-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
