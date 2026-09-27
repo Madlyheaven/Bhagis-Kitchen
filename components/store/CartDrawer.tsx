@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { Dispatch, SetStateAction } from "react";
@@ -28,11 +27,17 @@ export function CartDrawer({
   return (
     <>
       <div
-        className={"fixed inset-0 z-40 bg-black/40 transition-opacity " + (open ? "opacity-100" : "pointer-events-none opacity-0")}
+        className={
+          "fixed inset-0 z-40 bg-black/40 transition-opacity " +
+          (open ? "opacity-100" : "pointer-events-none opacity-0")
+        }
         onClick={() => onOpenChange(false)}
       />
       <aside
-        className={"fixed right-0 top-0 z-50 flex h-full w-80 flex-col bg-white shadow-2xl transition-transform duration-300 md:w-96 " + (open ? "translate-x-0" : "translate-x-full")}
+        className={
+          "fixed right-0 top-0 z-50 flex h-full w-80 flex-col bg-white shadow-2xl transition-transform duration-300 md:w-96 " +
+          (open ? "translate-x-0" : "translate-x-full")
+        }
       >
         <header className="flex items-center justify-between border-b px-5 py-4">
           <h2 className="text-base font-semibold">Shopping Cart</h2>
@@ -56,21 +61,59 @@ export function CartDrawer({
                 fill="none"
               >
                 {/* Cart body */}
-                <rect x="28" y="52" width="64" height="38" rx="8" fill="#D8F3DC" stroke="#1B4332" strokeWidth="3"/>
+                <rect
+                  x="28"
+                  y="52"
+                  width="64"
+                  height="38"
+                  rx="8"
+                  fill="#D8F3DC"
+                  stroke="#1B4332"
+                  strokeWidth="3"
+                />
                 {/* Cart front face detail */}
-                <rect x="34" y="60" width="52" height="22" rx="4" fill="#B7E4C7"/>
+                <rect
+                  x="34"
+                  y="60"
+                  width="52"
+                  height="22"
+                  rx="4"
+                  fill="#B7E4C7"
+                />
                 {/* Handle */}
-                <path d="M14 28h8l12 36h52l8-28H36" stroke="#1B4332" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                <path
+                  d="M14 28h8l12 36h52l8-28H36"
+                  stroke="#1B4332"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
                 {/* Wheels */}
-                <circle cx="46" cy="96" r="6" fill="#1B4332"/>
-                <circle cx="46" cy="96" r="3" fill="#D8F3DC"/>
-                <circle cx="74" cy="96" r="6" fill="#1B4332"/>
-                <circle cx="74" cy="96" r="3" fill="#D8F3DC"/>
+                <circle cx="46" cy="96" r="6" fill="#1B4332" />
+                <circle cx="46" cy="96" r="3" fill="#D8F3DC" />
+                <circle cx="74" cy="96" r="6" fill="#1B4332" />
+                <circle cx="74" cy="96" r="3" fill="#D8F3DC" />
                 {/* Empty dashes inside cart */}
-                <line x1="44" y1="68" x2="56" y2="68" stroke="#40916C" strokeWidth="2.5" strokeLinecap="round"/>
-                <line x1="44" y1="74" x2="64" y2="74" stroke="#40916C" strokeWidth="2.5" strokeLinecap="round"/>
+                <line
+                  x1="44"
+                  y1="68"
+                  x2="56"
+                  y2="68"
+                  stroke="#40916C"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="44"
+                  y1="74"
+                  x2="64"
+                  y2="74"
+                  stroke="#40916C"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
                 {/* Sad face dot */}
-                <circle cx="60" cy="38" r="3" fill="#40916C" opacity="0.5"/>
+                <circle cx="60" cy="38" r="3" fill="#40916C" opacity="0.5" />
               </svg>
               <div className="text-4xl font-black text-[#1B4332]">Cart</div>
               <p>Your cart is empty</p>
@@ -85,14 +128,21 @@ export function CartDrawer({
           ) : (
             <div className="space-y-3">
               {items.map((item) => (
-                <article key={item.id} className="rounded-2xl border border-[#D4E8DA] bg-[#F9F5ED] p-4">
+                <article
+                  key={item.id}
+                  className="rounded-2xl border border-[#D4E8DA] bg-[#F9F5ED] p-4"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7A9580]">
                         {item.category ?? "Product"}
                       </p>
-                      <h3 className="mt-1 text-sm font-bold text-[#1A2614]">{item.name}</h3>
-                      <p className="mt-1 text-sm font-semibold text-[#1B4332]">Rs. {item.price}</p>
+                      <h3 className="mt-1 text-sm font-bold text-[#1A2614]">
+                        {item.name}
+                      </h3>
+                      <p className="mt-1 text-sm font-semibold text-[#1B4332]">
+                        Rs. {item.price}
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -107,7 +157,9 @@ export function CartDrawer({
                     <div className="inline-flex items-center rounded-full border border-[#D4E8DA] bg-white">
                       <button
                         type="button"
-                        onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                        onClick={() =>
+                          onUpdateQuantity(item.id, item.quantity - 1)
+                        }
                         className="px-3 py-1 text-sm font-bold text-[#1B4332]"
                       >
                         -
@@ -117,7 +169,9 @@ export function CartDrawer({
                       </span>
                       <button
                         type="button"
-                        onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                        onClick={() =>
+                          onUpdateQuantity(item.id, item.quantity + 1)
+                        }
                         className="px-3 py-1 text-sm font-bold text-[#1B4332]"
                       >
                         +
@@ -135,7 +189,7 @@ export function CartDrawer({
 
         <footer className="border-t px-4 py-3">
           {/* Offer progress bar — always visible */}
-          <OfferProgressBar className="mb-3" />
+          <OfferProgressBar className="mb-3" collapsible />
 
           <div className="mb-3 flex items-center justify-between text-sm font-semibold">
             <span>Subtotal</span>

@@ -6,6 +6,13 @@
 //   TELEGRAM_BOT_TOKEN  — from BotFather
 //   TELEGRAM_CHAT_ID    — your personal Telegram chat ID
 
+import { FOOD_PICKUP_MAPS_URL } from "./food/order-config";
+import {
+  FOOD_COUPON_THRESHOLD,
+  FOOD_FREE_LADDU_THRESHOLD,
+  FOOD_REWARD_MAX_DISCOUNT,
+} from "./food/rewards";
+
 export async function notifyOwnerTelegram(
   message: string,
   env: Record<string, string | undefined>
@@ -132,19 +139,27 @@ export interface ReadyToEatNotification {
   items: { name: string; quantity: number; price: number; variantLabel?: string }[];
 }
 
+function escapeTelegramHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
   const locationLine =
-    o.deliveryMode === "rapido" && o.deliveryLat && o.deliveryLon
-      ? `\u{1F4CD} <a href="https://www.google.com/maps?q=${o.deliveryLat},${o.deliveryLon}">View Delivery Location</a> (Rapido)`
-      : `\u{1F3E0} Self Pickup`;
+    o.deliveryMode === "rapido" && o.deliveryLat != null && o.deliveryLon != null
+      ? `\u{1F4CD} <a href="https://www.google.com/maps?q=${o.deliveryLat},${o.deliveryLon}">Open confirmed delivery pin</a>`
+      : `\u{1F3E0} Self pickup: <a href="${FOOD_PICKUP_MAPS_URL}">Open kitchen pickup point</a>`;
 
   const mealEmoji = o.slotMeal === "dinner" ? "\u{1F319}" : "\u2600\uFE0F";
   const mealLabel = o.slotMeal.charAt(0).toUpperCase() + o.slotMeal.slice(1);
 
   const itemLines = o.items
     .map((i) => {
-      const variant = i.variantLabel ? ` (${i.variantLabel})` : "";
-      return `    \u{1F37D} ${i.name}${variant} x${i.quantity}  \u2014  Rs.${Math.round(i.price * i.quantity)}`;
+      const variant = i.variantLabel ? ` (${escapeTelegramHtml(i.variantLabel)})` : "";
+      return `    \u{1F37D} ${escapeTelegramHtml(i.name)}${variant} x${i.quantity}  \u2014  Rs.${Math.round(i.price * i.quantity)}`;
     })
     .join("\n");
 
@@ -154,7 +169,7 @@ export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
     ``,
     `\u{1F4E6} <b>Order #BKF-${o.orderId}</b>`,
     ``,
-    `\u{1F464} <b>${o.customerName}</b>`,
+    `\u{1F464} <b>${escapeTelegramHtml(o.customerName)}</b>`,
     `\u{1F4F1} +91 ${o.customerPhone}`,
     `${mealEmoji} <b>${mealLabel}</b> on ${o.slotDate}`,
     locationLine,
@@ -163,20 +178,46 @@ export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
     itemLines,
     `<code>\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</code>`,
     ``,
-    `\u{1F4B0} Subtotal   : <b>Rs.${Math.round(o.subtotal)}</b>`,
+    `\u{1F4B0} Item subtotal     : <b>Rs.${Math.round(o.subtotal)}</b>`,
   ];
 
+  const paidFoodAmount =
+    o.paymentOption === "full" ? o.total - o.deliveryFee : o.total;
+  const discount =
+    o.subtotal >= FOOD_COUPON_THRESHOLD && paidFoodAmount < o.subtotal
+      ? Math.min(FOOD_REWARD_MAX_DISCOUNT, o.subtotal * 0.5)
+      : 0;
+  const remainingDue =
+    o.deliveryMode === "rapido" && o.paymentOption === "food_only"
+      ? o.deliveryFee
+      : 0;
+  const estimatedOrderTotal = o.total + remainingDue;
+
+  if (discount > 0) {
+    lines.push(`\u{1F3F7}\uFE0F Offer discount    : <b>-Rs.${Math.round(discount)}</b>`);
+  }
+
+  if (o.subtotal >= FOOD_FREE_LADDU_THRESHOLD) {
+    lines.push(`\u{1F381} Reward             : <b>Free Dry Fruit Laddu</b>`);
+  }
+
   if (o.deliveryMode === "rapido") {
+    lines.push(`\u{1F6F5} Est. delivery fee  : <b>Rs.${Math.round(o.deliveryFee)}</b>`);
     if (o.paymentOption === "full") {
-      lines.push(`\u{1F6F5} Rapido     : <b>Rs.${Math.round(o.deliveryFee)}</b>`);
-      lines.push(`\u2705 <b>Total Paid  : Rs.${Math.round(o.total)}</b>`);
+      lines.push(`\u2705 Paid online         : <b>Rs.${Math.round(o.total)}</b>`);
+      lines.push(`\u{1F4B3} Remaining to collect: <b>Rs.0</b>`);
+      lines.push(`\u2139\uFE0F Refund any difference if the rider fee is lower than the prepaid estimate.`);
     } else {
-      lines.push(`\u2705 <b>Food Paid   : Rs.${Math.round(o.total)}</b>`);
-      lines.push(`\u26A0\uFE0F Delivery Rs.${Math.round(o.deliveryFee)} \u2014 collected by Rapido on arrival`);
+      lines.push(`\u2705 Food paid online    : <b>Rs.${Math.round(o.total)}</b>`);
+      lines.push(`\u26A0\uFE0F Est. rider collection: <b>Rs.${Math.round(remainingDue)}</b>`);
     }
   } else {
-    lines.push(`\u2705 <b>Total Paid  : Rs.${Math.round(o.total)}</b>`);
+    lines.push(`\u2705 Paid online         : <b>Rs.${Math.round(o.total)}</b>`);
+    lines.push(`\u{1F4B3} Remaining to collect: <b>Rs.0</b>`);
+    lines.push(`\u{1F514} Notify the customer about 5 minutes before pickup readiness.`);
   }
+
+  lines.push(`\u{1F9FE} Est. order total    : <b>Rs.${Math.round(estimatedOrderTotal)}</b>`);
 
   lines.push(``);
   lines.push(`<code>\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501</code>`);

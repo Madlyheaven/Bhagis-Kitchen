@@ -39,7 +39,9 @@ export function CartSheet({ isOpen, onClose }: CartSheetProps) {
       >
         <header className="flex min-h-20 items-center justify-between border-b border-[#E9E9EB] px-5 py-4">
           <div>
-            <h2 className="text-xl font-bold text-[#1C1C1C]">Today&apos;s Order</h2>
+            <h2 className="text-xl font-bold text-[#1C1C1C]">
+              Today&apos;s Order
+            </h2>
             <p className="mt-1 text-xs font-medium text-[#696969]">
               {totalCount} item{totalCount !== 1 ? "s" : ""}
             </p>
@@ -60,7 +62,9 @@ export function CartSheet({ isOpen, onClose }: CartSheetProps) {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF1F2] text-[#E23744]">
                 <ShoppingBag className="h-8 w-8" />
               </div>
-              <h3 className="mt-5 text-lg font-bold text-[#1C1C1C]">Your plate is empty</h3>
+              <h3 className="mt-5 text-lg font-bold text-[#1C1C1C]">
+                Your plate is empty
+              </h3>
               <p className="mt-2 max-w-64 text-sm leading-6 text-[#696969]">
                 Add a dish from the menu to start your order.
               </p>
@@ -76,7 +80,15 @@ export function CartSheet({ isOpen, onClose }: CartSheetProps) {
           ) : (
             <div className="space-y-3">
               {items.map(
-                ({ id, dish, variantLabel, addOns, customization, quantity, itemPrice }) => (
+                ({
+                  id,
+                  dish,
+                  variantLabel,
+                  addOns,
+                  customization,
+                  quantity,
+                  itemPrice,
+                }) => (
                   <article
                     key={id}
                     className="border border-[#E9E9EB] bg-white p-4 shadow-[0_4px_16px_rgba(28,28,28,0.04)]"
@@ -102,7 +114,8 @@ export function CartSheet({ isOpen, onClose }: CartSheetProps) {
                         </h3>
                         {addOns?.length ? (
                           <p className="mt-1 text-xs leading-5 text-[#696969]">
-                            Add-ons: {addOns.map((addOn) => addOn.name).join(", ")}
+                            Add-ons:{" "}
+                            {addOns.map((addOn) => addOn.name).join(", ")}
                           </p>
                         ) : null}
                         {customization ? (
@@ -154,7 +167,7 @@ export function CartSheet({ isOpen, onClose }: CartSheetProps) {
         </div>
 
         <footer className="border-t border-[#E9E9EB] bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-5">
-          <OfferProgressBar store="food" className="mb-4" />
+          <OfferProgressBar store="food" className="mb-4" collapsible />
           {items.length > 0 ? (
             <Link
               href="/food/checkout"

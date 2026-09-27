@@ -1,7 +1,16 @@
 "use client";
 
-import { useMemo } from "react";
-import { Check, Gift, Sparkles, Tag, TicketPercent, Truck } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Gift,
+  Sparkles,
+  Tag,
+  TicketPercent,
+  Truck,
+} from "lucide-react";
 import { useCart } from "@/components/store/CartProvider";
 import { useFoodCart } from "@/lib/food/cart";
 import {
@@ -85,12 +94,16 @@ function getNextReward(subtotal: number, rewards: readonly Reward[]) {
 interface OfferProgressBarProps {
   className?: string;
   store?: "shelf" | "food";
+  /** When true the bar starts collapsed — only subtotal + mini progress bar visible */
+  collapsible?: boolean;
 }
 
 export function OfferProgressBar({
   className = "",
   store = "shelf",
+  collapsible = false,
 }: OfferProgressBarProps) {
+  const [expanded, setExpanded] = useState(false);
   const shelfCart = useCart();
   const foodCart = useFoodCart();
   const isFood = store === "food";
@@ -146,23 +159,127 @@ export function OfferProgressBar({
 
   if (!isHydrated) return null;
 
-  return (
+  /* ── Collapsed view (only for collapsible mode) ── */
+  if (collapsible && !expanded) {
+    return (
+      <section
+        className={`overflow-hidden rounded-lg border bg-white ${theme.border} ${className}`}
+        aria-label="Offer rewards progress"
+      >
+        <div className="px-4 py-3">
+          {/* Subtotal row + toggle */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${theme.icon}`}
+              >
+                <Sparkles className="h-3 w-3" />
+              </span>
+              <span
+                className={`text-[10px] font-bold uppercase tracking-[0.16em] ${theme.muted}`}
+              >
+                Subtotal
+              </span>
+              <span className={`text-sm font-black ${theme.strong}`}>
+                Rs.{Math.ceil(subtotal)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className={`flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${theme.border} hover:bg-gray-50`}
+              aria-label="Show full cart rewards"
+            >
+              <ChevronUp className={`h-4 w-4 ${theme.muted}`} />
+            </button>
+          </div>
+
+          {/* Compact progress bar with milestone icons only */}
+          <div className="mt-2.5 px-4">
+            <div
+              className="relative h-8"
+              role="progressbar"
+              aria-label="Cart rewards progress"
+              aria-valuemin={0}
+              aria-valuemax={finalThreshold}
+              aria-valuenow={Math.min(Math.ceil(subtotal), finalThreshold)}
+            >
+              {/* Track */}
+              <div
+                className={`absolute left-0 right-0 top-3 h-2 -translate-y-1/2 overflow-hidden rounded-full ${theme.track}`}
+              >
+                <div
+                  className={`h-full rounded-full transition-[width] duration-500 ease-out ${theme.fill}`}
+                  style={{ width: `${fill}%` }}
+                />
+              </div>
+
+              {/* Milestone icon markers */}
+              {rewards.map((reward, index) => {
+                const Icon = reward.icon;
+                const unlocked = subtotal >= reward.threshold;
+                const active = nextReward?.threshold === reward.threshold;
+                const position = ((index + 1) / rewards.length) * 100;
+
+                return (
+                  <div
+                    key={reward.threshold}
+                    className="absolute top-0 z-10 -translate-x-1/2"
+                    style={{ left: `${position}%` }}
+                  >
+                    <span
+                      className={`flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-[0_2px_6px_rgba(27,67,50,0.1)] transition-colors ${
+                        unlocked
+                          ? theme.unlocked
+                          : active
+                            ? "border-[#E6B656] bg-[#FFF8E7] text-[#946200]"
+                            : theme.locked
+                      }`}
+                    >
+                      {unlocked ? (
+                        <Check className="h-3 w-3" />
+                      ) : (
+                        <Icon className="h-3 w-3" />
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  /* ── Expanded / full view ── */
+  const sectionEl = (
     <section
-      className={`overflow-hidden rounded-lg border bg-white ${theme.border} ${theme.shadow} ${className}`}
+      className={
+        collapsible
+          ? `overflow-hidden rounded-xl border bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.12)] ${theme.border}`
+          : `overflow-hidden rounded-lg border bg-white ${theme.border} ${theme.shadow} ${className}`
+      }
       aria-label="Offer rewards progress"
     >
       <div className={`border-b px-4 py-4 sm:px-5 ${theme.header}`}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${theme.icon}`}>
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${theme.icon}`}
+              >
                 <Sparkles className="h-4 w-4" />
               </span>
               <div>
-                <p className={`text-[10px] font-bold uppercase tracking-[0.18em] ${theme.eyebrow}`}>
+                <p
+                  className={`text-[10px] font-bold uppercase tracking-[0.18em] ${theme.eyebrow}`}
+                >
                   Cart rewards
                 </p>
-                <p className={`text-sm font-bold leading-snug sm:text-base ${theme.title}`}>
+                <p
+                  className={`text-sm font-bold leading-snug sm:text-base ${theme.title}`}
+                >
                   {nextReward
                     ? `Add Rs.${amountToNext} more to unlock ${nextReward.label}`
                     : "All rewards unlocked for this order"}
@@ -171,16 +288,38 @@ export function OfferProgressBar({
             </div>
           </div>
 
-          <div className={`flex shrink-0 items-center justify-between gap-3 rounded-full border bg-white px-3 py-2 sm:justify-start ${theme.subtotal}`}>
-            <span className={`text-[10px] font-bold uppercase tracking-[0.16em] ${theme.muted}`}>
-              Subtotal
-            </span>
-            <span className={`text-sm font-black ${theme.strong}`}>Rs.{Math.ceil(subtotal)}</span>
+          <div className="flex items-center gap-2">
+            <div
+              className={`flex shrink-0 items-center justify-between gap-3 rounded-full border bg-white px-3 py-2 sm:justify-start ${theme.subtotal}`}
+            >
+              <span
+                className={`text-[10px] font-bold uppercase tracking-[0.16em] ${theme.muted}`}
+              >
+                Subtotal
+              </span>
+              <span className={`text-sm font-black ${theme.strong}`}>
+                Rs.{Math.ceil(subtotal)}
+              </span>
+            </div>
+
+            {/* Collapse button — only shown in collapsible mode */}
+            {collapsible && (
+              <button
+                type="button"
+                onClick={() => setExpanded(false)}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${theme.border} hover:bg-gray-50`}
+                aria-label="Collapse cart rewards"
+              >
+                <ChevronDown className={`h-4 w-4 ${theme.muted}`} />
+              </button>
+            )}
           </div>
         </div>
 
         <div className="mt-4">
-          <div className={`flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.14em] ${theme.muted}`}>
+          <div
+            className={`flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.14em] ${theme.muted}`}
+          >
             <span>
               {unlockedCount} of {rewards.length} rewards unlocked
             </span>
@@ -207,7 +346,9 @@ export function OfferProgressBar({
               : "All cart rewards unlocked"
           }
         >
-          <div className={`absolute left-0 right-0 top-4 h-2 -translate-y-1/2 overflow-hidden rounded-full ${theme.track}`}>
+          <div
+            className={`absolute left-0 right-0 top-4 h-2 -translate-y-1/2 overflow-hidden rounded-full ${theme.track}`}
+          >
             <div
               className={`h-full rounded-full transition-[width] duration-500 ease-out ${theme.fill}`}
               style={{ width: `${fill}%` }}
@@ -244,7 +385,9 @@ export function OfferProgressBar({
 
                 <div className="mt-2 w-20 text-center sm:w-36">
                   <div className="flex min-h-8 flex-col items-center justify-start gap-1 sm:min-h-0 sm:flex-row sm:justify-center">
-                    <p className={`text-xs font-bold leading-tight sm:text-sm ${theme.title}`}>
+                    <p
+                      className={`text-xs font-bold leading-tight sm:text-sm ${theme.title}`}
+                    >
                       {reward.label}
                     </p>
                     {active ? (
@@ -253,10 +396,14 @@ export function OfferProgressBar({
                       </span>
                     ) : null}
                   </div>
-                  <p className={`mt-1 hidden text-xs leading-snug sm:block ${theme.muted}`}>
+                  <p
+                    className={`mt-1 hidden text-xs leading-snug sm:block ${theme.muted}`}
+                  >
                     {reward.detail}
                   </p>
-                  <p className={`mt-1 text-[10px] font-bold sm:text-[11px] ${theme.threshold}`}>
+                  <p
+                    className={`mt-1 text-[10px] font-bold sm:text-[11px] ${theme.threshold}`}
+                  >
                     Rs.{reward.threshold}+
                   </p>
                 </div>
@@ -266,5 +413,15 @@ export function OfferProgressBar({
         </div>
       </div>
     </section>
+  );
+
+  /* When NOT collapsible, return the section directly */
+  if (!collapsible) return sectionEl;
+
+  /* When collapsible + expanded, float upward from the footer */
+  return (
+    <div className={`relative ${className}`}>
+      <div className="absolute bottom-0 left-0 right-0 z-20">{sectionEl}</div>
+    </div>
   );
 }

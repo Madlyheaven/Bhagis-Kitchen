@@ -4,12 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  CalendarDays,
   CheckCircle2,
   ChevronRight,
+  Clock3,
+  MapPin,
   MessageCircle,
   Minus,
   Phone,
   Plus,
+  ReceiptText,
+  ShieldCheck,
   ShoppingBag,
   User,
   X,
@@ -17,8 +22,16 @@ import {
 import { DeliveryPicker, type DeliverySelection } from "@/components/food/DeliveryPicker";
 import { SlotPicker, type SlotSelection } from "@/components/food/SlotPicker";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
-import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart } from "@/lib/food/cart";
-import { openFoodOrderCheckout } from "@/lib/food/razorpay-checkout";
+import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart, type FoodCartItem } from "@/lib/food/cart";
+import {
+  openFoodOrderCheckout,
+  type FoodOrderPaymentSummary,
+} from "@/lib/food/razorpay-checkout";
+import {
+  FOOD_DELIVERY_ESTIMATE_NOTICE,
+  FOOD_PICKUP_MAPS_URL,
+  FOOD_PICKUP_READY_NOTICE,
+} from "@/lib/food/order-config";
 import {
   FOOD_COUPON_THRESHOLD,
   FOOD_FREE_DELIVERY_RADIUS_KM,
@@ -37,12 +50,18 @@ const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392
 
 type PaymentOption = "food_only" | "full";
 
-type Confirmation = {
-  orderId: number;
+type Confirmation = FoodOrderPaymentSummary & {
   ownerWhatsAppUrl: string;
-  deliveryFee: number;
+  customerName: string;
+  customerPhone: string;
+  confirmedAt: string;
+  slot: SlotSelection;
   deliveryMode: "pickup" | "rapido";
-  paymentOption: PaymentOption;
+  deliveryCoordinates: { lat: number; lon: number } | null;
+  distanceKm: number | null;
+  items: FoodCartItem[];
+  couponCode: string | null;
+  freeLaddu: boolean;
 };
 
 function formatPrice(value: number) {
@@ -77,11 +96,11 @@ export default function FoodCheckoutPage() {
 
   const [selectedSlot, setSelectedSlot] = useState<SlotSelection | null>(null);
   const [deliverySelection, setDeliverySelection] = useState<DeliverySelection>({
-    mode: "pickup",
+    mode: null,
     fee: 0,
     distanceKm: null,
     coordinates: null,
-    isConfirmed: true,
+    isConfirmed: false,
     isTooFar: false,
   });
   const [customerName, setCustomerName] = useState("");
@@ -112,21 +131,28 @@ export default function FoodCheckoutPage() {
   const discountedSubtotal = totalPrice - couponDiscount;
   const freeDeliveryUnlocked =
     isRapido &&
+    deliverySelection.isConfirmed &&
     totalPrice >= FOOD_FREE_DELIVERY_THRESHOLD &&
     deliverySelection.distanceKm !== null &&
     deliverySelection.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM;
   const deliveryFee = freeDeliveryUnlocked ? 0 : deliverySelection.fee;
-  const chargeNow =
+  const chargeNow = Math.ceil(
     isRapido && paymentOption === "food_only"
       ? discountedSubtotal
-      : discountedSubtotal + deliveryFee;
-  const finalTotal = discountedSubtotal + deliveryFee;
+      : discountedSubtotal + deliveryFee,
+  );
+  const finalTotal =
+    chargeNow + (isRapido && paymentOption === "food_only" ? deliveryFee : 0);
 
   const phoneValid = /^\d{10}$/.test(customerPhone);
   const customerValid = customerName.trim().length > 0 && phoneValid;
-  const deliveryConfirmed = deliverySelection.isConfirmed && !deliverySelection.isTooFar;
+  const deliveryConfirmed =
+    deliverySelection.mode !== null &&
+    deliverySelection.isConfirmed &&
+    !deliverySelection.isTooFar;
   const canPay =
     selectedSlot !== null &&
+    deliverySelection.mode !== null &&
     customerValid &&
     deliveryConfirmed &&
     foodItems.length > 0;
@@ -167,8 +193,10 @@ export default function FoodCheckoutPage() {
       : "Not selected - please confirm via chat";
     const deliveryText =
       deliverySelection.mode === "pickup"
-        ? "Self pickup"
-        : `Rapido delivery (${deliverySelection.distanceKm ?? "pending"} km), fee Rs.${formatPrice(deliveryFee)}`;
+        ? `Self pickup - ${FOOD_PICKUP_MAPS_URL}`
+        : deliverySelection.mode === "delivery"
+          ? `Rapido delivery (${deliverySelection.distanceKm ?? "pending"} km), estimated fee Rs.${formatPrice(deliveryFee)}`
+          : "Not selected";
     const customerLines = customerName.trim()
       ? [`Name: ${customerName.trim()}`, customerPhone ? `Phone: ${customerPhone}` : ""]
       : [];
@@ -188,7 +216,10 @@ export default function FoodCheckoutPage() {
       ...(totalPrice >= FOOD_FREE_LADDU_THRESHOLD ? ["Reward: Free Dry Fruit Laddu"] : []),
       ...(freeDeliveryUnlocked ? ["Reward: Free delivery within 5 km"] : []),
       "",
-      `Total: Rs.${formatPrice(finalTotal)}`,
+      `Estimated order total: Rs.${formatPrice(finalTotal)}`,
+      ...(isRapido && paymentOption === "food_only"
+        ? [`Estimated amount payable to rider: Rs.${formatPrice(deliveryFee)}`]
+        : []),
       "Please confirm availability and delivery time. Thank you!",
     ]
       .filter(Boolean)
@@ -198,7 +229,7 @@ export default function FoodCheckoutPage() {
   };
 
   const handlePayNow = async () => {
-    if (!selectedSlot || !canPay) return;
+    if (!selectedSlot || !canPay || deliverySelection.mode === null) return;
     setIsPaymentLoading(true);
     setPaymentError(null);
 
@@ -232,9 +263,9 @@ export default function FoodCheckoutPage() {
       delivery,
       paymentOption: effectivePaymentOption,
       couponCode: appliedCoupon ?? undefined,
-      onSuccess: (orderId) => {
+      onSuccess: (paymentSummary) => {
         const notifyParams: FoodOrderNotifyParams = {
-          orderId,
+          orderId: paymentSummary.orderId,
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           slot: { meal: selectedSlot.meal, dateLabel: selectedSlot.dateLabel },
@@ -246,19 +277,30 @@ export default function FoodCheckoutPage() {
             quantity: item.quantity,
             itemPrice: item.itemPrice,
           })),
-          subtotal: discountedSubtotal,
-          deliveryFee,
+          subtotal: paymentSummary.subtotal - paymentSummary.discount,
+          deliveryFee: paymentSummary.estimatedDeliveryFee,
           paymentOption: effectivePaymentOption,
-          amountPaid: chargeNow,
+          amountPaid: paymentSummary.amountPaid,
         };
 
         bookSlot(selectedSlot.dateStr, selectedSlot.meal);
         setConfirmation({
-          orderId,
+          ...paymentSummary,
           ownerWhatsAppUrl: buildFoodOrderWhatsAppUrl(notifyParams),
-          deliveryFee,
+          customerName: customerName.trim(),
+          customerPhone: customerPhone.trim(),
+          confirmedAt: new Date().toISOString(),
+          slot: selectedSlot,
           deliveryMode: delivery.mode,
-          paymentOption: effectivePaymentOption,
+          deliveryCoordinates:
+            delivery.mode === "rapido" ? { lat: delivery.lat, lon: delivery.lon } : null,
+          distanceKm: delivery.mode === "rapido" ? delivery.distanceKm : null,
+          items: items.map((item) => ({
+            ...item,
+            addOns: item.addOns ? [...item.addOns] : undefined,
+          })),
+          couponCode: appliedCoupon,
+          freeLaddu: paymentSummary.subtotal >= FOOD_FREE_LADDU_THRESHOLD,
         });
         clearCart();
         setIsPaymentLoading(false);
@@ -273,43 +315,223 @@ export default function FoodCheckoutPage() {
 
   if (confirmation) {
     return (
-      <main className="bg-[#F8F8F8] px-4 py-12 sm:py-20">
-        <section className="mx-auto max-w-xl border border-[#E9E9EB] bg-white px-5 py-10 text-center shadow-[0_16px_40px_rgba(28,28,28,0.07)] sm:px-10">
-          <CheckCircle2 className="mx-auto h-16 w-16 text-[#25A65A]" />
-          <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#E23744]">
-            Order confirmed
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-[#1C1C1C]">
-            Thank you, {customerName.trim()}
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-[#696969]">
-            Order #{confirmation.orderId} has been placed. Notify Bhagi&apos;s Kitchen on WhatsApp so the kitchen can acknowledge it quickly.
-          </p>
+      <main className="bg-[#F8F8F8] px-4 py-8 sm:py-12">
+        <div className="mx-auto max-w-4xl space-y-5">
+          <section className="border border-[#DCE9E0] bg-white px-5 py-8 text-center shadow-[0_12px_32px_rgba(28,28,28,0.05)] sm:px-10">
+            <CheckCircle2 className="mx-auto h-16 w-16 text-[#25A65A]" />
+            <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-[#E23744]">
+              Payment verified and order confirmed
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl">
+              Thank you, {confirmation.customerName}
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#696969]">
+              Your order has been recorded and Bhagi&apos;s Kitchen has been notified automatically. Keep this page as your order receipt.
+            </p>
 
-          {confirmation.deliveryMode === "rapido" &&
-          confirmation.paymentOption === "food_only" &&
-          confirmation.deliveryFee > 0 ? (
-            <div className="mt-6 border border-[#F5D6B8] bg-[#FFF8F0] px-4 py-3 text-sm text-[#7A3500]">
-              Pay the Rapido delivery fee of Rs.{formatPrice(confirmation.deliveryFee)} directly to the rider.
+            <div className="mx-auto mt-6 grid max-w-2xl gap-3 border-y border-[#EFEFEF] py-4 text-left sm:grid-cols-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">Order ID</p>
+                <p className="mt-1 text-sm font-bold text-[#1C1C1C]">BKF-{confirmation.orderId}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">Placed on</p>
+                <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
+                  {new Date(confirmation.confirmedAt).toLocaleString("en-IN", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">Status</p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#18864B]">
+                  <ShieldCheck className="h-4 w-4" /> Payment verified
+                </p>
+              </div>
             </div>
-          ) : null}
+          </section>
 
-          <a
-            href={confirmation.ownerWhatsAppUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1EBE5D]"
-          >
-            <MessageCircle className="h-5 w-5" />
-            Notify on WhatsApp
-          </a>
-          <Link
-            href="/food/all"
-            className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#E9E9EB] px-5 py-3 text-sm font-bold text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744]"
-          >
-            Back to menu
-          </Link>
-        </section>
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="space-y-5">
+              <section className="border border-[#E9E9EB] bg-white p-5 sm:p-6">
+                <div className="flex items-center gap-2">
+                  <ReceiptText className="h-5 w-5 text-[#E23744]" />
+                  <h2 className="text-lg font-bold text-[#1C1C1C]">Items ordered</h2>
+                </div>
+                <div className="mt-4 divide-y divide-[#EFEFEF] border-y border-[#EFEFEF]">
+                  {confirmation.items.map((item) => (
+                    <div key={item.id} className="flex items-start justify-between gap-4 py-4">
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#1C1C1C]">
+                          {item.dish.name}
+                          {item.variantLabel ? ` (${item.variantLabel})` : ""}
+                        </p>
+                        <p className="mt-1 text-xs text-[#696969]">
+                          Qty {item.quantity} x Rs.{formatPrice(item.itemPrice)}
+                        </p>
+                        {item.addOns?.length ? (
+                          <p className="mt-1 text-xs leading-5 text-[#696969]">
+                            Add-ons: {item.addOns.map((addOn) => addOn.name).join(", ")}
+                          </p>
+                        ) : null}
+                        {item.customization ? (
+                          <p className="mt-1 text-xs italic leading-5 text-[#696969]">
+                            Instruction: {item.customization}
+                          </p>
+                        ) : null}
+                      </div>
+                      <p className="shrink-0 text-sm font-bold text-[#1C1C1C]">
+                        Rs.{formatPrice(item.itemPrice * item.quantity)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                {confirmation.freeLaddu ? (
+                  <div className="mt-4 flex items-center justify-between bg-[#FFF8F0] px-4 py-3 text-sm font-semibold text-[#7A3500]">
+                    <span>Reward: Dry Fruit Laddu</span>
+                    <span>FREE</span>
+                  </div>
+                ) : null}
+              </section>
+
+              <section className="border border-[#E9E9EB] bg-white p-5 sm:p-6">
+                <h2 className="text-lg font-bold text-[#1C1C1C]">Fulfilment details</h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div className="flex items-start gap-3">
+                    <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-[#E23744]" />
+                    <div>
+                      <p className="text-xs font-semibold text-[#696969]">Meal slot</p>
+                      <p className="mt-1 text-sm font-bold capitalize text-[#1C1C1C]">
+                        {confirmation.slot.meal} - {confirmation.slot.dateLabel}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-[#E23744]" />
+                    <div>
+                      <p className="text-xs font-semibold text-[#696969]">Customer contact</p>
+                      <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
+                        {confirmation.customerName} - +91 {confirmation.customerPhone}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {confirmation.deliveryMode === "pickup" ? (
+                  <div className="mt-5 border border-[#F1D2D5] bg-[#FFF8F8] p-4">
+                    <div className="flex items-start gap-3">
+                      <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#E23744]" />
+                      <div>
+                        <p className="text-sm font-bold text-[#1C1C1C]">Self pickup from Bhagi&apos;s Kitchen</p>
+                        <p className="mt-1 text-xs leading-5 text-[#696969]">{FOOD_PICKUP_READY_NOTICE}</p>
+                        <a
+                          href={FOOD_PICKUP_MAPS_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#E23744] underline underline-offset-4"
+                        >
+                          <MapPin className="h-3.5 w-3.5" /> Open pickup point in Google Maps
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-5 border border-[#E9E9EB] bg-[#F8F8F8] p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-sm font-bold text-[#1C1C1C]">Rapido delivery</p>
+                        <p className="mt-1 text-xs text-[#696969]">
+                          Confirmed distance: {confirmation.distanceKm ?? "-"} km
+                        </p>
+                      </div>
+                      {confirmation.deliveryCoordinates ? (
+                        <a
+                          href={`https://www.google.com/maps?q=${confirmation.deliveryCoordinates.lat},${confirmation.deliveryCoordinates.lon}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="shrink-0 text-xs font-bold text-[#E23744] underline underline-offset-4"
+                        >
+                          View delivery pin
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                )}
+              </section>
+            </div>
+
+            <aside className="border border-[#E9E9EB] bg-white p-5 lg:sticky lg:top-24">
+              <h2 className="text-lg font-bold text-[#1C1C1C]">Payment summary</h2>
+              <div className="mt-4 space-y-3 text-sm">
+                <div className="flex justify-between text-[#696969]">
+                  <span>Item subtotal</span>
+                  <span className="font-semibold text-[#1C1C1C]">Rs.{formatPrice(confirmation.subtotal)}</span>
+                </div>
+                {confirmation.discount > 0 ? (
+                  <div className="flex justify-between font-semibold text-[#18864B]">
+                    <span>{confirmation.couponCode ?? "Offer discount"}</span>
+                    <span>-Rs.{formatPrice(confirmation.discount)}</span>
+                  </div>
+                ) : null}
+                <div className="flex justify-between text-[#696969]">
+                  <span>Est. Delivery Fee</span>
+                  <span className="font-semibold text-[#1C1C1C]">
+                    {confirmation.deliveryMode === "pickup"
+                      ? "FREE"
+                      : `Rs.${formatPrice(confirmation.estimatedDeliveryFee)}`}
+                  </span>
+                </div>
+                <div className="flex justify-between border-t border-dashed border-[#DADADA] pt-3 font-bold text-[#1C1C1C]">
+                  <span>Estimated order total</span>
+                  <span>Rs.{formatPrice(confirmation.orderTotal)}</span>
+                </div>
+                <div className="flex justify-between border-t border-[#EFEFEF] pt-3 text-[#18864B]">
+                  <span className="font-semibold">Paid online</span>
+                  <span className="font-bold">Rs.{formatPrice(confirmation.amountPaid)}</span>
+                </div>
+                <div className={`flex justify-between border-t pt-3 ${confirmation.remainingDue > 0 ? "border-[#F2C997] text-[#9A4C00]" : "border-[#EFEFEF] text-[#18864B]"}`}>
+                  <span className="font-semibold">Remaining to pay</span>
+                  <span className="font-bold">Rs.{formatPrice(confirmation.remainingDue)}</span>
+                </div>
+              </div>
+
+              {confirmation.remainingDue > 0 ? (
+                <div className="mt-5 border border-[#F2C997] bg-[#FFF8F0] p-4 text-xs leading-5 text-[#7A3500]">
+                  <p className="font-bold">Payment due to the rider</p>
+                  <p className="mt-1">
+                    Pay the estimated delivery fee of Rs.{formatPrice(confirmation.remainingDue)} directly to the Rapido rider on delivery. The final rider charge may vary.
+                  </p>
+                </div>
+              ) : confirmation.deliveryMode === "rapido" ? (
+                <div className="mt-5 border border-[#D8E9DE] bg-[#F4FBF6] p-4 text-xs leading-5 text-[#315E3F]">
+                  <p className="font-bold">No payment due on delivery</p>
+                  <p className="mt-1">{FOOD_DELIVERY_ESTIMATE_NOTICE}</p>
+                </div>
+              ) : (
+                <div className="mt-5 border border-[#D8E9DE] bg-[#F4FBF6] p-4 text-xs leading-5 text-[#315E3F]">
+                  Your order is fully paid. No amount remains to be collected at pickup.
+                </div>
+              )}
+
+              <a
+                href={confirmation.ownerWhatsAppUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-[#25D366] px-5 py-3 text-sm font-bold text-[#1A9D4C] transition hover:bg-[#F0FFF5]"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Send order copy on WhatsApp
+              </a>
+              <Link
+                href="/food/all"
+                className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#E23744] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#C62835]"
+              >
+                Back to menu
+              </Link>
+            </aside>
+          </div>
+        </div>
       </main>
     );
   }
@@ -601,7 +823,7 @@ export default function FoodCheckoutPage() {
                   ) : null}
                 </div>
 
-                {isRapido && deliverySelection.distanceKm !== null ? (
+                {isRapido && deliverySelection.isConfirmed && deliverySelection.distanceKm !== null ? (
                   <fieldset className="mt-5 border-t border-[#EFEFEF] pt-5">
                     <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[#696969]">
                       Payment option
@@ -622,7 +844,7 @@ export default function FoodCheckoutPage() {
                           <span className="mt-1 block text-xs leading-5 text-[#696969]">
                             {freeDeliveryUnlocked
                               ? "Free delivery unlocked."
-                              : `Pay Rs.${formatPrice(deliveryFee)} to the rider.`}
+                              : `Pay the estimated delivery fee of Rs.${formatPrice(deliveryFee)} to the rider. The final rider charge may vary.`}
                           </span>
                         </span>
                       </label>
@@ -639,11 +861,16 @@ export default function FoodCheckoutPage() {
                             Pay everything now - Rs.{formatPrice(finalTotal)}
                           </span>
                           <span className="mt-1 block text-xs leading-5 text-[#696969]">
-                            Includes food and delivery.
+                            Includes food and the estimated delivery fee.
                           </span>
                         </span>
                       </label>
                     </div>
+                    {!freeDeliveryUnlocked ? (
+                      <p className="mt-3 text-xs leading-5 text-[#696969]">
+                        {FOOD_DELIVERY_ESTIMATE_NOTICE}
+                      </p>
+                    ) : null}
                   </fieldset>
                 ) : null}
 
@@ -665,15 +892,21 @@ export default function FoodCheckoutPage() {
                     </div>
                   ) : null}
                   <div className="flex justify-between text-[#696969]">
-                    <span>Delivery</span>
+                    <span>Est. Delivery Fee</span>
                     <span className={`font-semibold ${deliverySelection.mode === "pickup" || freeDeliveryUnlocked ? "text-[#18864B]" : "text-[#1C1C1C]"}`}>
-                      {deliverySelection.mode === "pickup" || freeDeliveryUnlocked
-                        ? "FREE"
-                        : `Rs.${formatPrice(deliveryFee)}`}
+                      {deliverySelection.mode === null
+                        ? "Select mode"
+                        : deliverySelection.mode === "pickup"
+                          ? "FREE"
+                          : !deliverySelection.isConfirmed
+                            ? "Confirm location"
+                            : freeDeliveryUnlocked
+                              ? "FREE"
+                              : `Rs.${formatPrice(deliveryFee)}`}
                     </span>
                   </div>
                   <div className="flex justify-between border-t border-[#EFEFEF] pt-3 text-base font-bold text-[#1C1C1C]">
-                    <span>Total</span>
+                    <span>{deliverySelection.mode === "delivery" ? "Estimated total" : "Total"}</span>
                     <span>Rs.{formatPrice(finalTotal)}</span>
                   </div>
                 </div>
@@ -704,8 +937,10 @@ export default function FoodCheckoutPage() {
                     ? "Opening secure payment..."
                     : !selectedSlot
                       ? "Select a meal slot"
-                      : !customerValid
+                    : !customerValid
                         ? "Enter your name and phone"
+                        : deliverySelection.mode === null
+                          ? "Choose pickup or delivery"
                         : deliverySelection.isTooFar
                           ? "Delivery is unavailable here"
                           : isRapido && !deliverySelection.isConfirmed

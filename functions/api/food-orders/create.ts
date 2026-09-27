@@ -13,7 +13,8 @@ import { z } from "zod";
 import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
-import { calculateDeliveryFee } from "../../../lib/food/delivery-calc";
+import { getDrivingDistance } from "../../../lib/food/delivery-calc";
+import { foodMenu } from "../../../data/food-menu";
 import {
   FOOD_COUPON_THRESHOLD,
   FOOD_FREE_DELIVERY_RADIUS_KM,
@@ -27,7 +28,7 @@ const cartItemSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
   price: z.number().positive(),
-  quantity: z.number().int().positive(),
+  quantity: z.number().int().positive().max(15),
   variantLabel: z.string().optional(),
   category: z.string().optional(),
 });
@@ -37,7 +38,7 @@ const createFoodOrderSchema = z.object({
     name: z.string().min(1),
     phone: z.string().regex(/^\d{10}$/, "Phone must be 10 digits"),
   }),
-  items: z.array(cartItemSchema).min(1),
+  items: z.array(cartItemSchema).min(1).max(12),
   slot: z.object({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     meal: z.enum(["lunch", "dinner"]),
@@ -47,8 +48,8 @@ const createFoodOrderSchema = z.object({
     z.object({ mode: z.literal("pickup") }),
     z.object({
       mode: z.literal("rapido"),
-      lat: z.number(),
-      lon: z.number(),
+      lat: z.number().min(-90).max(90),
+      lon: z.number().min(-180).max(180),
       distanceKm: z.number().positive(),
     }),
   ]),
@@ -58,6 +59,54 @@ const createFoodOrderSchema = z.object({
   couponCode: z.string().optional(),
 });
 
+const MAX_DELIVERY_KM = 35;
+const ADD_ON_PRICES: Record<string, { name: string; price: number }> = {
+  "addon--extra-raita": { name: "Extra Raita", price: 20 },
+  "addon--extra-gongura": { name: "Extra Gongura", price: 20 },
+};
+
+function resolveCatalogPrice(
+  item: z.infer<typeof cartItemSchema>,
+): { name: string; price: number; category?: string } | null {
+  const addOn = ADD_ON_PRICES[item.id];
+  if (addOn) return addOn;
+
+  const dishId = item.id.split("--", 1)[0];
+  const dish = foodMenu.find((candidate) => candidate.id === dishId);
+  if (!dish) return null;
+
+  const isOneKg = item.id.includes("--1kg") || item.variantLabel?.startsWith("1 kg");
+  const isBoneless =
+    item.id.includes("[Boneless]") || item.variantLabel?.includes("Boneless");
+  let price: number | undefined;
+
+  if (isOneKg) {
+    price = isBoneless
+      ? dish.bonelessPricing?.bonelessPricePerKg
+      : dish.pricePerKg;
+  } else {
+    const variant = item.variantLabel
+      ? dish.variants?.find((candidate) => candidate.label === item.variantLabel)
+      : undefined;
+
+    if (dish.variants?.length && !variant) return null;
+
+    if (isBoneless) {
+      price = variant
+        ? dish.bonelessPricing?.variantBonelessPrices?.[variant.label] ??
+          dish.bonelessPricing?.bonelessPrice
+        : dish.bonelessPricing?.bonelessPrice;
+    } else {
+      price = variant?.price ?? dish.price;
+    }
+  }
+
+  if (!price || price <= 0) return null;
+  return { name: dish.name, price, category: dish.category };
+}
+
+// Cloudflare Pages injects this runtime context.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestPost = async (context: any) => {
   try {
     const d1 = context.env.DB;
@@ -77,7 +126,38 @@ export const onRequestPost = async (context: any) => {
       );
     }
 
-    const { customer, items, slot, delivery, paymentOption, couponCode } = parsed.data;
+    const {
+      customer,
+      items: requestedItems,
+      slot,
+      delivery,
+      paymentOption,
+      couponCode,
+    } = parsed.data;
+
+    if (delivery.mode === "pickup" && paymentOption !== "full") {
+      return Response.json(
+        { error: "Self-pickup orders must be paid in full." },
+        { status: 400 },
+      );
+    }
+
+    const items: typeof requestedItems = [];
+    for (const item of requestedItems) {
+      const catalogItem = resolveCatalogPrice(item);
+      if (!catalogItem) {
+        return Response.json(
+          { error: "One or more menu items or options are no longer available." },
+          { status: 400 },
+        );
+      }
+      items.push({
+        ...item,
+        name: catalogItem.name,
+        price: catalogItem.price,
+        category: catalogItem.category ?? item.category,
+      });
+    }
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -95,13 +175,24 @@ export const onRequestPost = async (context: any) => {
     let deliveryLon: number | null = null;
 
     if (delivery.mode === "rapido") {
-      // Re-compute the fee server-side using the client-supplied distance.
-      // The distance itself comes from OSRM (public API) so we trust it, but we
-      // always recalculate the rupee fee ourselves to prevent tampering.
-      deliveryFee = calculateDeliveryFee(delivery.distanceKm);
+      const route = await getDrivingDistance(delivery.lat, delivery.lon);
+      if (!route) {
+        return Response.json(
+          { error: "Could not verify the delivery route. Please confirm your location again." },
+          { status: 400 },
+        );
+      }
+      if (route.distanceKm > MAX_DELIVERY_KM) {
+        return Response.json(
+          { error: `Delivery is available within ${MAX_DELIVERY_KM} km.` },
+          { status: 400 },
+        );
+      }
+
+      deliveryFee = route.feeRs;
       if (
         subtotal >= FOOD_FREE_DELIVERY_THRESHOLD &&
-        delivery.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
+        route.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
       ) {
         deliveryFee = 0;
       }
@@ -116,6 +207,8 @@ export const onRequestPost = async (context: any) => {
         : discountedSubtotal + deliveryFee;
 
     const grandTotal = Math.ceil(chargeAmount);
+    const remainingDue = paymentOption === "food_only" ? deliveryFee : 0;
+    const orderTotal = grandTotal + remainingDue;
 
     // ── Create Razorpay order ────────────────────────────────────────────────
     const receipt = `BKF-${Date.now()}`.slice(0, 40);
@@ -176,6 +269,15 @@ export const onRequestPost = async (context: any) => {
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,
       keyId: context.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      summary: {
+        subtotal,
+        discount,
+        estimatedDeliveryFee: deliveryFee,
+        orderTotal,
+        amountPaid: grandTotal,
+        remainingDue,
+        paymentOption,
+      },
     });
   } catch (err) {
     console.error("[/api/food-orders/create] Error:", err);

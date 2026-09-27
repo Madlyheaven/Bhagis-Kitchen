@@ -1,6 +1,17 @@
 // ─── Bhagi's Kitchen — Food Order Razorpay Checkout ──────────────────────────
 // Loads the Razorpay script, opens the payment modal, calls verify on success.
 
+export interface FoodOrderPaymentSummary {
+  orderId: number;
+  subtotal: number;
+  discount: number;
+  estimatedDeliveryFee: number;
+  orderTotal: number;
+  amountPaid: number;
+  remainingDue: number;
+  paymentOption: "food_only" | "full";
+}
+
 export interface FoodOrderCheckoutParams {
   customer: { name: string; phone: string };
   items: Array<{
@@ -17,7 +28,7 @@ export interface FoodOrderCheckoutParams {
     | { mode: "rapido"; lat: number; lon: number; distanceKm: number };
   paymentOption: "food_only" | "full";
   couponCode?: string;
-  onSuccess: (orderId: number) => void;
+  onSuccess: (summary: FoodOrderPaymentSummary) => void;
   onError: (message: string) => void;
   onDismiss?: () => void;
 }
@@ -71,6 +82,7 @@ export async function openFoodOrderCheckout(
     amount: number;
     currency: string;
     keyId: string;
+    summary: Omit<FoodOrderPaymentSummary, "orderId">;
     error?: string;
   };
 
@@ -155,7 +167,7 @@ export async function openFoodOrderCheckout(
           );
           return;
         }
-        onSuccess(createResponse.orderId);
+        onSuccess({ orderId: createResponse.orderId, ...createResponse.summary });
       } catch {
         onError(
           "Payment received but verification failed. Please contact us on WhatsApp with your order details."

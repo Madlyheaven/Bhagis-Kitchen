@@ -19,6 +19,8 @@ const verifySchema = z.object({
   orderId: z.number().int().positive(),
 });
 
+// Cloudflare Pages injects this runtime context.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestPost = async (context: any) => {
   try {
     const d1 = context.env.DB;
@@ -66,6 +68,18 @@ export const onRequestPost = async (context: any) => {
       return Response.json({ error: "Order not found." }, { status: 404 });
     }
 
+    if (order.razorpayOrderId !== razorpayOrderId) {
+      console.error("[/api/food-orders/verify] Razorpay order mismatch", {
+        orderId,
+        expected: order.razorpayOrderId,
+        received: razorpayOrderId,
+      });
+      return Response.json(
+        { error: "Payment does not match this order." },
+        { status: 400 },
+      );
+    }
+
     // ── 3. Idempotency — already paid ─────────────────────────────────────────
     if (order.paymentStatus === "paid") {
       return Response.json({ ok: true, orderId: order.id });
@@ -82,7 +96,7 @@ export const onRequestPost = async (context: any) => {
       .where(eq(foodOrders.id, orderId));
 
     // ── 5. Telegram owner notification (non-blocking) ───────────────────────────
-    void (async () => {
+    const notificationTask = (async () => {
       try {
         // itemsJson is a JSON string stored at order creation time
         const items = JSON.parse(order.itemsJson ?? "[]") as {
@@ -114,6 +128,12 @@ export const onRequestPost = async (context: any) => {
         console.error("[food-orders/verify] Telegram notification error:", err);
       }
     })();
+
+    if (typeof context.waitUntil === "function") {
+      context.waitUntil(notificationTask);
+    } else {
+      await notificationTask;
+    }
 
     return Response.json({ ok: true, orderId });
   } catch (err) {
