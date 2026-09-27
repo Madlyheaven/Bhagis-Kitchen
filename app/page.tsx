@@ -23,7 +23,7 @@ const SocialProofSection = dynamic(
     import("../components/store/SocialProofSection").then((m) => ({
       default: m.SocialProofSection,
     })),
-  { ssr: false, loading: () => <ReelsSkeleton dark={false} /> }
+  { ssr: false, loading: () => <ReelsSkeleton dark={false} /> },
 );
 
 export default function HomePage() {
@@ -52,16 +52,16 @@ export default function HomePage() {
             <SectionReveal name="shelf-perks">
               <PerksBar />
             </SectionReveal>
-            <SectionReveal name="shelf-rewards">
-              <div className="site-container py-4">
-                <OfferProgressBar />
-              </div>
-            </SectionReveal>
             <SectionReveal name="shelf-categories">
               <CategoryCircles />
             </SectionReveal>
             <SectionReveal name="shelf-bestsellers">
               <BestsellersSection />
+            </SectionReveal>
+            <SectionReveal name="shelf-rewards">
+              <div className="site-container py-4">
+                <OfferProgressBar />
+              </div>
             </SectionReveal>
             {SHOW_REELS && (
               <SectionReveal name="shelf-reels">

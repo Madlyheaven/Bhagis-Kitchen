@@ -72,10 +72,13 @@ export function Navbar() {
   const shakeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (cartShakeTick === 0) return; // skip initial mount
-    setIsCartShaking(true);
-    if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
-    shakeTimeoutRef.current = setTimeout(() => setIsCartShaking(false), 600);
+    const startTimeout = setTimeout(() => {
+      setIsCartShaking(true);
+      if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
+      shakeTimeoutRef.current = setTimeout(() => setIsCartShaking(false), 600);
+    }, 0);
     return () => {
+      clearTimeout(startTimeout);
       if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
     };
   }, [cartShakeTick]);
@@ -203,6 +206,10 @@ export function Navbar() {
   };
 
   const t = isRedZone ? r : g;
+  const hideCart =
+    pathname === "/checkout" ||
+    pathname === "/order-confirmation" ||
+    pathname === "/food/checkout";
   const menuPdfHref = isRedZone
     ? "/downloads/Pulavs-and-Curries.pdf"
     : "/downloads/Ghee-Sweets-Chocolates.pdf";
@@ -339,7 +346,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent("foodzone-open-cart"))}
-                  className="relative inline-flex items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]"
+                  className={`${hideCart ? "hidden" : "inline-flex"} relative items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
                   <span>Cart</span>
@@ -350,7 +357,7 @@ export function Navbar() {
                   )}
                 </button>
               ) : (
-                pathname !== "/checkout" && (
+                !hideCart && (
                   <button
                     type="button"
                     onClick={() => openCart()}
@@ -398,7 +405,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent("foodzone-open-cart"))}
-                  className="relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]"
+                  className={`${hideCart ? "hidden" : "inline-flex"} relative h-9 shrink-0 items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
                   <span>Cart</span>
@@ -407,7 +414,7 @@ export function Navbar() {
                   </span>
                 </button>
               ) : (
-                pathname !== "/checkout" && (
+                !hideCart && (
                   <button
                     type="button"
                     onClick={() => openCart()}
@@ -572,7 +579,7 @@ export function Navbar() {
       </aside>
 
       <CartDrawer
-        open={isCartOpen}
+        open={!hideCart && isCartOpen}
         onOpenChange={(open) => (open ? openCart() : closeCart())}
         items={items}
         subtotal={subtotal}

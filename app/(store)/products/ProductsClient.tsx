@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -147,6 +147,7 @@ function CategoryDropdown({
 }
 
 export function ProductsClient() {
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
@@ -155,6 +156,7 @@ export function ProductsClient() {
   const rawQuery = searchParams.get("q")?.trim() ?? "";
   const query = rawQuery.toLowerCase();
   const hasInvalidCharacters = rawQuery.length > 0 && !validQueryPattern.test(rawQuery);
+  const isAllProductsPage = pathname === "/products";
 
   // When query changes, always reset to page 1
   const currentPage = hasInvalidCharacters
@@ -263,6 +265,12 @@ export function ProductsClient() {
             <span className="rounded-full bg-white/15 px-4 py-2">
               {filteredProducts.length} product{filteredProducts.length === 1 ? "" : "s"}
             </span>
+            {isAllProductsPage ? (
+              <CategoryDropdown
+                selected={selectedCategories}
+                onToggle={toggleCategory}
+              />
+            ) : null}
             {rawQuery ? (
               <>
                 <span className="rounded-full bg-white/15 px-4 py-2">
@@ -276,33 +284,29 @@ export function ProductsClient() {
                 </Link>
               </>
             ) : null}
+            {selectedCategories.size > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategories(new Set());
+                  if (currentPage !== 1) {
+                    router.replace(buildHref(rawQuery, 1), { scroll: false });
+                  }
+                }}
+                className="rounded-full border border-white/30 px-4 py-2 text-white transition hover:bg-white/10"
+              >
+                Clear categories
+              </button>
+            ) : null}
           </div>
         </div>
 
         {/* Offer progress bar */}
         <OfferProgressBar className="mt-5" />
 
-        {/* Catalog filters */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <CategoryDropdown
-            selected={selectedCategories}
-            onToggle={toggleCategory}
-          />
-          {selectedCategories.size > 0 ? (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategories(new Set());
-                if (currentPage !== 1) {
-                  router.replace(buildHref(rawQuery, 1), { scroll: false });
-                }
-              }}
-              className="text-xs font-semibold text-[#5A7059] underline underline-offset-4 transition hover:text-[#1B4332]"
-            >
-              Clear categories
-            </button>
-          ) : null}
-          <p className="w-full text-xs text-[#7A9580] sm:ml-auto sm:w-auto">
+        {/* Catalog status */}
+        <div className="mt-5 flex justify-end">
+          <p className="text-xs text-[#7A9580]">
             {filteredProducts.length === 0
               ? "No products match your filters"
               : `${filteredProducts.length} product${filteredProducts.length === 1 ? "" : "s"} found`}

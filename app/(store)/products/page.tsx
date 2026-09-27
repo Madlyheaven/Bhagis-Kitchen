@@ -23,7 +23,10 @@ function ProductsLoadingSkeleton() {
           <div className="mt-3 h-8 w-64 rounded-full bg-white/20" />
           <div className="mt-4 h-4 w-full max-w-lg rounded-full bg-white/15" />
           <div className="mt-2 h-4 w-3/4 max-w-md rounded-full bg-white/10" />
-          <div className="mt-5 h-7 w-24 rounded-full bg-white/15" />
+          <div className="mt-5 flex gap-3">
+            <div className="h-8 w-24 rounded-full bg-white/15" />
+            <div className="h-8 w-28 rounded-full bg-white/15" />
+          </div>
         </div>
 
         {/* Card grid skeleton — 9 cards matching the 3-column layout */}
