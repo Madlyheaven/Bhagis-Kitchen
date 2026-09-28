@@ -28,7 +28,7 @@ const CATEGORY_OPTIONS = Array.from(
   new Set(allProducts.map((product) => product.category)),
 ).sort((a, b) => a.localeCompare(b));
 
-const PRODUCTS_PER_PAGE = 9;
+const PRODUCTS_PER_PAGE = 12;
 
 const validQueryPattern = /^[A-Za-z0-9\s]+$/;
 

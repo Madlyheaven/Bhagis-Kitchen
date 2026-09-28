@@ -22,7 +22,7 @@ import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart } from "@/lib/food/cart";
 import { CartSheet } from "@/components/food/CartSheet";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
-const ITEMS_PER_PAGE = 7;
+const ITEMS_PER_PAGE = 12;
 
 function scrollTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });

@@ -101,11 +101,14 @@ export function StoreSwitch({
       button.style.background = "linear-gradient(to bottom,white,#F1F2EF)";
       button.style.transform = `translateY(${source ? -2 * level : -2 * state.destination}px)`;
       el.liquids[index].style.opacity = "1";
-      el.liquids[index].style.transform = `translate3d(0,${translate.toFixed(2)}%,0)`;
+      el.liquids[index].style.transform =
+        `translate3d(0,${translate.toFixed(2)}%,0)`;
       el.labels[index].style.clipPath = `inset(${translate.toFixed(2)}% 0 0)`;
       el.surfaces[index].style.transform = `translate3d(0,${(
         Math.sin(p * Math.PI * 5 + index) * state.wave
-      ).toFixed(2)}px,0) rotate(${(direction * state.wave * 0.35).toFixed(2)}deg)`;
+      ).toFixed(
+        2,
+      )}px,0) rotate(${(direction * state.wave * 0.35).toFixed(2)}deg)`;
     });
 
     el.drops.forEach((drop, index) => {
@@ -118,7 +121,8 @@ export function StoreSwitch({
         p < 0.5 ? COLORS[current.from] : COLORS[current.to];
       drop.style.opacity = String(Math.max(0, visible));
       drop.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(
-        0.72 + state.stream * 0.32
+        0.72 +
+        state.stream * 0.32
       ).toFixed(2)})`;
     });
   }, !preview);
@@ -159,14 +163,18 @@ export function StoreSwitch({
   return (
     <div
       data-store-switch-slot={preview ? "preview" : "live"}
-      className="h-[69px]"
+      className="relative h-[69px]"
     >
       <div className="relative border-b border-black/[0.06] bg-gradient-to-b from-white via-[#FAFAF8] to-[#F3F2EE] px-3 py-2">
         <nav
           ref={nav}
           aria-label="Choose a Bhagi's Kitchen store"
           aria-busy={!preview && Boolean(transition)}
-          className="relative mx-auto grid h-[52px] w-full max-w-[28rem] grid-cols-[minmax(0,1fr)_14px_minmax(0,1fr)] rounded-[18px] border border-white/90 bg-[#E7E8E5] p-1 shadow-[0_8px_18px_rgba(31,39,33,0.18),0_2px_4px_rgba(31,39,33,0.14),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(28,34,29,0.10)]"
+          className={`relative mx-auto grid h-[52px] w-full grid-cols-[minmax(0,1fr)_14px_minmax(0,1fr)] rounded-[18px] border p-1 ${
+            !preview && transition
+              ? "z-50 border-transparent bg-transparent shadow-none"
+              : "border-white/90 bg-[#E7E8E5] shadow-[0_8px_18px_rgba(31,39,33,0.18),0_2px_4px_rgba(31,39,33,0.14),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(28,34,29,0.10)]"
+          }`}
         >
           {MODES.map((storeMode, index) => {
             const active = finalMode === storeMode;

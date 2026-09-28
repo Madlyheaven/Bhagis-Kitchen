@@ -8,7 +8,7 @@ import { DishCard } from "@/components/food/DishCard";
 import { CartSheet } from "@/components/food/CartSheet";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
-const ITEMS_PER_PAGE = 7;
+const ITEMS_PER_PAGE = 12;
 
 // ── Meat type derivation ────────────────────────────────────────────────────
 type MeatType = "Chicken" | "Mutton" | "Prawns" | "Egg" | "Veg";

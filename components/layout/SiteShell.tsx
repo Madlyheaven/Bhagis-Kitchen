@@ -10,8 +10,12 @@ import { BackToTopButton } from "./BackToTopButton";
 import { CartProvider } from "@/components/store/CartProvider";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode";
 import { FoodCartProvider } from "@/lib/food/cart";
-import { StoreTransitionProvider, useStoreTransition } from "@/lib/store-transition";
+import {
+  StoreTransitionProvider,
+  useStoreTransition,
+} from "@/lib/store-transition";
 import { StoreReveal } from "./StoreReveal";
+import { StoreSwitch } from "./StoreSwitch";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -22,7 +26,8 @@ function ShellInner({ children }: Props) {
   const pathname = usePathname();
   const { isRedZone } = useAppMode();
   const { transition } = useStoreTransition();
-  const isAdmin = pathname.startsWith("/(admin") || pathname.startsWith("/admin");
+  const isAdmin =
+    pathname.startsWith("/(admin") || pathname.startsWith("/admin");
 
   // Admin pages get a clean, distraction-free shell — no announcement bar,
   // nav, footer, or floating buttons. Only the admin layout header is shown.
@@ -37,12 +42,15 @@ function ShellInner({ children }: Props) {
         aria-busy={Boolean(transition)}
         className={cn(
           "flex min-h-screen flex-col text-[#1A2614] transition-colors duration-500",
-          isRedZone ? "food-theme bg-[#F6F8F5]" : "bg-[#F9F5ED]"
+          isRedZone ? "food-theme bg-[#F6F8F5]" : "bg-[#F9F5ED]",
         )}
       >
+        <StoreSwitch />
         <AnnouncementBar />
         <Navbar />
-        <main className="flex-1"><StoreReveal>{children}</StoreReveal></main>
+        <main className="flex-1">
+          <StoreReveal>{children}</StoreReveal>
+        </main>
         <Footer />
         <WhatsAppButton />
         <BackToTopButton />

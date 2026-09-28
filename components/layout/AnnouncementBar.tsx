@@ -3,14 +3,14 @@
 import { useAppMode } from "@/lib/app-mode";
 
 const storeMessages = [
-  "🎁 Pick a freebie on Rs.1999/-",
+  "🎁 Pick a freebie on Rs.1499/-",
   "🌿 100% Natural & Homestyle",
   "🌍 PAN India Delivery",
   "🤗 Guilt Free Snacking",
 ];
 
 const foodMessages = [
-  "🔥 Fresh made daily — order by 11 AM for lunch & 5 PM for dinner",
+  "🔥 Fresh made daily — order by 11 AM for lunch & 6 PM for dinner",
   "🛵 Same-day delivery within service area",
   "🍜 Pulavs · Curries · Starters · Combos",
   "📲 Order via WhatsApp - 8978298392 · No minimum order",
@@ -19,10 +19,15 @@ const foodMessages = [
 export function AnnouncementBar({ preview = false }: { preview?: boolean }) {
   const { isRedZone } = useAppMode();
   const messages = isRedZone ? foodMessages : storeMessages;
-  const bg = isRedZone ? "border-b border-[#C62835] bg-[#E23744]" : "bg-[#1B4332]";
+  const bg = isRedZone
+    ? "border-b border-[#C62835] bg-[#E23744]"
+    : "bg-[#1B4332]";
 
   return (
-    <div data-store-announcement={preview ? "preview" : "live"} className={`w-full text-white ${bg}`}>
+    <div
+      data-store-announcement={preview ? "preview" : "live"}
+      className={`w-full text-white ${bg}`}
+    >
       <div className="site-container relative flex h-9 items-center overflow-hidden">
         <div className="animate-marquee flex gap-8 whitespace-nowrap text-[11px] font-semibold tracking-wide sm:text-xs">
           {messages.concat(messages).map((msg, idx) => (
@@ -31,7 +36,9 @@ export function AnnouncementBar({ preview = false }: { preview?: boolean }) {
               className="inline-flex items-center gap-2 px-6"
             >
               {msg}
-              <span className={isRedZone ? "text-[#FFB300]" : "text-[#74C69D]"}>•</span>
+              <span className={isRedZone ? "text-[#FFB300]" : "text-[#74C69D]"}>
+                •
+              </span>
             </span>
           ))}
         </div>

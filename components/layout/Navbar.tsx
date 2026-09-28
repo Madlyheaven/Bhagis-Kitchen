@@ -31,7 +31,9 @@ const ALL_CATEGORY_ITEMS = [
 const storeNavLinks = [
   { label: "All Products", href: "/products" },
   { label: "Chocolates", href: "/products?q=Chocolates" },
-  ...(SHOW_NON_VEG_PICKLES ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }] : []),
+  ...(SHOW_NON_VEG_PICKLES
+    ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }]
+    : []),
   { label: "Kids Special", href: "/products?q=kids" },
   {
     label: "Shop by Category",
@@ -48,7 +50,6 @@ const foodNavLinks = [
   { label: "Curries & Gravies", href: "/food/category/curries-gravies" },
   { label: "Combos", href: "/food/category/combos" },
 ];
-
 
 export function Navbar({ preview = false }: { preview?: boolean }) {
   const router = useRouter();
@@ -96,16 +97,22 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     if (!menuOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
+    return () => {
+      document.body.style.overflow = previous;
+    };
   }, [menuOpen]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (categoryRef.current && !categoryRef.current.contains(event.target as Node)) {
+      if (
+        categoryRef.current &&
+        !categoryRef.current.contains(event.target as Node)
+      ) {
         setCategoryOpen(false);
       }
     }
-    if (categoryOpen) document.addEventListener("mousedown", handleClickOutside);
+    if (categoryOpen)
+      document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [categoryOpen]);
 
@@ -128,7 +135,9 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     if (!trimmed) return;
 
     if (isRedZone && pathname === "/") {
-      window.dispatchEvent(new CustomEvent("foodzone-search", { detail: trimmed }));
+      window.dispatchEvent(
+        new CustomEvent("foodzone-search", { detail: trimmed }),
+      );
       window.scrollTo({ top: 400, behavior: "smooth" });
     } else {
       router.push(`/products?q=${encodeURIComponent(trimmed)}`);
@@ -223,9 +232,9 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
 
   return (
     <>
-      <header className={`sticky top-0 z-40 transition-colors duration-300 ${t.headerBg} ${t.headerShadow}`}>
-        <StoreSwitch preview={preview} onSwitch={handleStoreSwitch} />
-
+      <header
+        className={`sticky top-0 z-40 transition-colors duration-300 ${t.headerBg} ${t.headerShadow}`}
+      >
         <div className="site-container">
           <div className="flex h-16 items-center gap-3 lg:gap-4">
             {/* Mobile hamburger */}
@@ -241,77 +250,99 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
             </div>
 
             {/* Logo */}
-            <Link href="/" className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${t.logoBg} text-xl text-white transition-all duration-300`}>
+            <Link
+              href="/"
+              className="flex min-w-0 items-center gap-2 whitespace-nowrap"
+            >
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${t.logoBg} text-xl text-white transition-all duration-300`}
+              >
                 {isRedZone ? "🍜" : "BK"}
               </div>
               <div className="min-w-0 leading-tight">
-                <span className={`block truncate font-serif text-[15px] font-semibold tracking-[0.3px] transition-colors duration-300 lg:text-[17px] ${t.logoText}`}>
+                <span
+                  className={`block truncate font-serif text-[15px] font-semibold tracking-[0.3px] transition-colors duration-300 lg:text-[17px] ${t.logoText}`}
+                >
                   Bhagi&apos;s Kitchen
                 </span>
-                <span className={`block truncate text-[9px] uppercase tracking-[0.16em] transition-colors duration-300 ${t.logoSub}`}>
-                  {isRedZone ? "Ready to Eat · Order Now" : "Shelf Collection · Shop Now"}
+                <span
+                  className={`block truncate text-[9px] uppercase tracking-[0.16em] transition-colors duration-300 ${t.logoSub}`}
+                >
+                  {isRedZone
+                    ? "Ready to Eat · Order Now"
+                    : "Shelf Collection · Shop Now"}
                 </span>
               </div>
             </Link>
 
             {/* Desktop nav */}
             <nav className="hidden flex-1 items-center xl:flex">
-              <ul className={`flex flex-1 items-center gap-1 text-xs font-semibold ${t.navText}`}>
-                {isRedZone ? (
-                  // Food zone: category page links (work from any page)
-                  foodNavLinks.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover} ${pathname === item.href ? t.navActive : ""
-                          }`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))
-                ) : (
-                  storeNavLinks.map((item) => (
-                    <li key={item.label} className="relative" ref={item.items ? categoryRef : undefined}>
-                      {item.items ? (
-                        <div className="inline-flex h-9 items-center rounded-md">
-                          <button
-                            type="button"
-                            onClick={() => setCategoryOpen((open) => !open)}
-                            className={`flex h-9 items-center gap-1 rounded-md px-2.5 text-xs font-semibold transition ${t.navHover} ${categoryOpen ? t.navActive : ""}`}
-                            aria-expanded={categoryOpen}
-                            aria-haspopup="true"
-                          >
-                            <span>{item.label}</span>
-                            <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${t.chevron} ${categoryOpen ? "rotate-180" : ""}`} />
-                          </button>
-                          {categoryOpen && (
-                            <div className={`absolute left-0 top-full z-30 mt-1 w-56 rounded-xl border p-1 text-xs shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 ${t.dropdownBg}`}>
-                              {item.items.map((child) => (
-                                <Link
-                                  key={child}
-                                  href={"/products?q=" + encodeURIComponent(child)}
-                                  onClick={() => setCategoryOpen(false)}
-                                  className={`block w-full rounded-md px-3 py-2 text-left ${t.dropdownHover}`}
-                                >
-                                  {child}
-                                </Link>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      ) : (
+              <ul
+                className={`flex flex-1 items-center gap-1 text-xs font-semibold ${t.navText}`}
+              >
+                {isRedZone
+                  ? // Food zone: category page links (work from any page)
+                    foodNavLinks.map((item) => (
+                      <li key={item.label}>
                         <Link
-                          href={item.href ?? "/products"}
-                          className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover}`}
+                          href={item.href}
+                          className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover} ${
+                            pathname === item.href ? t.navActive : ""
+                          }`}
                         >
                           {item.label}
                         </Link>
-                      )}
-                    </li>
-                  ))
-                )}
+                      </li>
+                    ))
+                  : storeNavLinks.map((item) => (
+                      <li
+                        key={item.label}
+                        className="relative"
+                        ref={item.items ? categoryRef : undefined}
+                      >
+                        {item.items ? (
+                          <div className="inline-flex h-9 items-center rounded-md">
+                            <button
+                              type="button"
+                              onClick={() => setCategoryOpen((open) => !open)}
+                              className={`flex h-9 items-center gap-1 rounded-md px-2.5 text-xs font-semibold transition ${t.navHover} ${categoryOpen ? t.navActive : ""}`}
+                              aria-expanded={categoryOpen}
+                              aria-haspopup="true"
+                            >
+                              <span>{item.label}</span>
+                              <ChevronDown
+                                className={`h-3 w-3 transition-transform duration-200 ${t.chevron} ${categoryOpen ? "rotate-180" : ""}`}
+                              />
+                            </button>
+                            {categoryOpen && (
+                              <div
+                                className={`absolute left-0 top-full z-30 mt-1 w-56 rounded-xl border p-1 text-xs shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 ${t.dropdownBg}`}
+                              >
+                                {item.items.map((child) => (
+                                  <Link
+                                    key={child}
+                                    href={
+                                      "/products?q=" + encodeURIComponent(child)
+                                    }
+                                    onClick={() => setCategoryOpen(false)}
+                                    className={`block w-full rounded-md px-3 py-2 text-left ${t.dropdownHover}`}
+                                  >
+                                    {child}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <Link
+                            href={item.href ?? "/products"}
+                            className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover}`}
+                          >
+                            {item.label}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
               </ul>
             </nav>
 
@@ -352,7 +383,9 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
               {isRedZone ? (
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent("foodzone-open-cart"))}
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent("foodzone-open-cart"))
+                  }
                   className={`${hideCart ? "hidden" : "inline-flex"} relative items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
@@ -371,12 +404,15 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                     className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold text-white transition-colors ${t.cartBtn}`}
                   >
                     <ShoppingBag
-                      className={`h-3.5 w-3.5 transition-transform ${isCartShaking ? "animate-cart-shake" : ""
-                        }`}
+                      className={`h-3.5 w-3.5 transition-transform ${
+                        isCartShaking ? "animate-cart-shake" : ""
+                      }`}
                     />
                     <span>Cart</span>
                     {isHydrated && cartCount > 0 && (
-                      <span className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}>
+                      <span
+                        className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}
+                      >
                         {cartCount}
                       </span>
                     )}
@@ -411,7 +447,9 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
               {isRedZone ? (
                 <button
                   type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent("foodzone-open-cart"))}
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent("foodzone-open-cart"))
+                  }
                   className={`${hideCart ? "hidden" : "inline-flex"} relative h-9 shrink-0 items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
@@ -428,12 +466,15 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                     className={`relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold text-white transition-colors ${t.cartBtn}`}
                   >
                     <ShoppingBag
-                      className={`h-3.5 w-3.5 transition-transform ${isCartShaking ? "animate-cart-shake" : ""
-                        }`}
+                      className={`h-3.5 w-3.5 transition-transform ${
+                        isCartShaking ? "animate-cart-shake" : ""
+                      }`}
                     />
                     <span>Cart</span>
                     {isHydrated && cartCount > 0 && (
-                      <span className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}>
+                      <span
+                        className={`absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[9px] font-extrabold text-white ${t.cartBadge}`}
+                      >
                         {cartCount}
                       </span>
                     )}
@@ -483,17 +524,27 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
       <aside
         className={`fixed left-0 top-0 z-[60] flex h-full w-[22rem] max-w-[88vw] flex-col shadow-2xl transition-transform duration-300 xl:hidden ${t.drawerBg} ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <div className={`flex items-center justify-between border-b px-5 py-4 ${t.drawerBorder}`}>
+        <div
+          className={`flex items-center justify-between border-b px-5 py-4 ${t.drawerBorder}`}
+        >
           <div className="flex items-center gap-2">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${t.logoBg} text-xl text-white`}>
+            <div
+              className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${t.logoBg} text-xl text-white`}
+            >
               {isRedZone ? "🍜" : "BK"}
             </div>
             <div className="leading-tight">
-              <span className={`block font-serif text-[16px] font-semibold ${t.logoText}`}>
+              <span
+                className={`block font-serif text-[16px] font-semibold ${t.logoText}`}
+              >
                 Bhagi&apos;s Kitchen
               </span>
-              <span className={`text-[9px] uppercase tracking-[0.16em] ${t.logoSub}`}>
-                {isRedZone ? "Ready to Eat · Order Now" : "Shelf Collection · Shop Now"}
+              <span
+                className={`text-[9px] uppercase tracking-[0.16em] ${t.logoSub}`}
+              >
+                {isRedZone
+                  ? "Ready to Eat · Order Now"
+                  : "Shelf Collection · Shop Now"}
               </span>
             </div>
           </div>
@@ -509,61 +560,63 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           <div className="space-y-2">
-            {isRedZone ? (
-              // Food zone: category page links (work from any page)
-              foodNavLinks.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onClick={closeMenu}
-                  className={`block rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
-                >
-                  {item.label}
-                </Link>
-              ))
-            ) : (
-              storeNavLinks.map((item) =>
-                item.items ? (
-                  <div key={item.label} className={`rounded-2xl border ${t.drawerItemBg}`}>
-                    <button
-                      type="button"
-                      onClick={() => setMobileCategoryOpen((open) => !open)}
-                      className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold ${t.drawerItemText}`}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown className={`h-4 w-4 transition-transform ${t.logoText} ${mobileCategoryOpen ? "rotate-180" : ""}`} />
-                    </button>
-                    {mobileCategoryOpen && (
-                      <div className={`border-t px-2 py-2 ${t.drawerBorder}`}>
-                        {item.items.map((child) => (
-                          <Link
-                            key={child}
-                            href={"/products?q=" + encodeURIComponent(child)}
-                            onClick={closeMenu}
-                            className={`block rounded-xl px-3 py-2 text-sm transition-colors ${t.drawerSubText} ${t.drawerSubHover}`}
-                          >
-                            {child}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : (
+            {isRedZone
+              ? // Food zone: category page links (work from any page)
+                foodNavLinks.map((item) => (
                   <Link
                     key={item.label}
-                    href={item.href ?? "/products"}
+                    href={item.href}
                     onClick={closeMenu}
                     className={`block rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
                   >
                     {item.label}
                   </Link>
-                )
-              )
-            )}
+                ))
+              : storeNavLinks.map((item) =>
+                  item.items ? (
+                    <div
+                      key={item.label}
+                      className={`rounded-2xl border ${t.drawerItemBg}`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setMobileCategoryOpen((open) => !open)}
+                        className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold ${t.drawerItemText}`}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${t.logoText} ${mobileCategoryOpen ? "rotate-180" : ""}`}
+                        />
+                      </button>
+                      {mobileCategoryOpen && (
+                        <div className={`border-t px-2 py-2 ${t.drawerBorder}`}>
+                          {item.items.map((child) => (
+                            <Link
+                              key={child}
+                              href={"/products?q=" + encodeURIComponent(child)}
+                              onClick={closeMenu}
+                              className={`block rounded-xl px-3 py-2 text-sm transition-colors ${t.drawerSubText} ${t.drawerSubHover}`}
+                            >
+                              {child}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      href={item.href ?? "/products"}
+                      onClick={closeMenu}
+                      className={`block rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
+                    >
+                      {item.label}
+                    </Link>
+                  ),
+                )}
           </div>
 
           <div className={`mt-6 space-y-3 border-t pt-5 ${t.drawerBorder}`}>
-
             <a
               href={menuPdfHref}
               download
@@ -577,14 +630,16 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
         </div>
       </aside>
 
-      {!preview && <CartDrawer
-        open={!hideCart && isCartOpen}
-        onOpenChange={(open) => (open ? openCart() : closeCart())}
-        items={items}
-        subtotal={subtotal}
-        onRemoveItem={removeItem}
-        onUpdateQuantity={updateQuantity}
-      />}
+      {!preview && (
+        <CartDrawer
+          open={!hideCart && isCartOpen}
+          onOpenChange={(open) => (open ? openCart() : closeCart())}
+          items={items}
+          subtotal={subtotal}
+          onRemoveItem={removeItem}
+          onUpdateQuantity={updateQuantity}
+        />
+      )}
     </>
   );
 }
