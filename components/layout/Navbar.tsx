@@ -14,9 +14,9 @@ import {
   X,
 } from "lucide-react";
 import { CartDrawer } from "../store/CartDrawer";
-import { ZoneToggle } from "@/components/ui/zone-toggle";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food/cart";
+import { StoreSwitch } from "./StoreSwitch";
 
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
@@ -50,9 +50,10 @@ const foodNavLinks = [
 ];
 
 
-export function Navbar() {
+export function Navbar({ preview = false }: { preview?: boolean }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  const pathname = preview ? "/" : currentPathname;
   const { isRedZone } = useAppMode();
   const {
     items,
@@ -113,6 +114,14 @@ export function Navbar() {
     setMobileCategoryOpen(false);
   };
 
+  const handleStoreSwitch = () => {
+    setMenuOpen(false);
+    setMobileCategoryOpen(false);
+    setCategoryOpen(false);
+    setSearchOpen(false);
+    closeCart();
+  };
+
   const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = query.trim();
@@ -156,7 +165,6 @@ export function Navbar() {
     drawerItemHover: "hover:border-[#74C69D] hover:text-[#1B4332]",
     drawerSubText: "text-[#35533B]",
     drawerSubHover: "hover:bg-[#F0FAF3] hover:text-[#1B4332]",
-    drawerToggleText: "text-[#7A9580]",
     drawerCloseBtn: "border-[#D4E8DA] text-[#1B4332]",
     searchBarBg: "border-[#D4E8DA] bg-[#F9F5ED]",
     searchBarInput: "text-[#1A2614] placeholder:text-[#7A9580]",
@@ -195,7 +203,6 @@ export function Navbar() {
     drawerItemHover: "hover:border-[#E23744] hover:text-[#E23744]",
     drawerSubText: "text-[#696969]",
     drawerSubHover: "hover:bg-[#FFF1F2] hover:text-[#E23744]",
-    drawerToggleText: "text-[#9A9A9A]",
     drawerCloseBtn: "border-[#E9E9EB] text-[#1C1C1C]",
     searchBarBg: "border-[#E9E9EB] bg-[#F8F8F8]",
     searchBarInput: "text-[#1C1C1C] placeholder:text-[#9A9A9A]",
@@ -217,6 +224,8 @@ export function Navbar() {
   return (
     <>
       <header className={`sticky top-0 z-40 transition-colors duration-300 ${t.headerBg} ${t.headerShadow}`}>
+        <StoreSwitch preview={preview} onSwitch={handleStoreSwitch} />
+
         <div className="site-container">
           <div className="flex h-16 items-center gap-3 lg:gap-4">
             {/* Mobile hamburger */}
@@ -308,8 +317,6 @@ export function Navbar() {
 
             {/* Desktop right actions */}
             <div className="ml-auto hidden items-center gap-4 xl:flex">
-              <ZoneToggle />
-
               {/* Search */}
               <form
                 onSubmit={handleSearchSubmit}
@@ -501,14 +508,6 @@ export function Navbar() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
-          {/* Zone toggle */}
-          <div className="mb-4 flex flex-col gap-1.5">
-            <p className={`text-[10px] font-bold uppercase tracking-widest ${t.drawerToggleText}`}>
-              Switch Mode
-            </p>
-            <ZoneToggle onSwitch={closeMenu} />
-          </div>
-
           <div className="space-y-2">
             {isRedZone ? (
               // Food zone: category page links (work from any page)
@@ -578,14 +577,14 @@ export function Navbar() {
         </div>
       </aside>
 
-      <CartDrawer
+      {!preview && <CartDrawer
         open={!hideCart && isCartOpen}
         onOpenChange={(open) => (open ? openCart() : closeCart())}
         items={items}
         subtotal={subtotal}
         onRemoveItem={removeItem}
         onUpdateQuantity={updateQuantity}
-      />
+      />}
     </>
   );
 }

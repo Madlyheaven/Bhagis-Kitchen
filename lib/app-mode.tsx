@@ -4,6 +4,7 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -88,3 +89,12 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
 }
 
 export const useAppMode = () => useContext(AppModeContext);
+
+export function AppModeScope({ mode, children }: { mode: AppMode; children: ReactNode }) {
+  const value = useMemo(() => ({ mode, isRedZone: mode === "red", setMode: () => {} }), [mode]);
+  return (
+    <AppModeContext.Provider value={value}>
+      {children}
+    </AppModeContext.Provider>
+  );
+}

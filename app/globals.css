@@ -270,3 +270,29 @@ body {
 .animate-offer-slide-up {
   animation: offer-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+.store-transition-preview [data-scroll-section] {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+
+.store-transition-preview [data-store-switch-slot="preview"] {
+  visibility: hidden;
+}
+
+html[data-store-transition-active] .animate-marquee {
+  animation: none;
+}
+
+html[data-store-transition-active] [data-store-shell],
+html[data-store-transition-active] header,
+html[data-store-transition-active] header * {
+  transition: none !important;
+}
+
+html[data-store-transition-active] [aria-label="Chat on WhatsApp"] {
+  z-index: 130;
+  pointer-events: none;
+}

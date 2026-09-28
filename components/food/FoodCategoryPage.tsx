@@ -308,7 +308,7 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
 
         {/* Dish grid */}
         {dishes.length > 0 ? (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5 xl:grid-cols-5">
             {paginatedDishes.map((dish) => (
               <DishCard key={dish.id} dish={dish} />
             ))}

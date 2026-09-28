@@ -10,6 +10,8 @@ import { BackToTopButton } from "./BackToTopButton";
 import { CartProvider } from "@/components/store/CartProvider";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode";
 import { FoodCartProvider } from "@/lib/food/cart";
+import { StoreTransitionProvider, useStoreTransition } from "@/lib/store-transition";
+import { StoreReveal } from "./StoreReveal";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -19,6 +21,7 @@ type Props = {
 function ShellInner({ children }: Props) {
   const pathname = usePathname();
   const { isRedZone } = useAppMode();
+  const { transition } = useStoreTransition();
   const isAdmin = pathname.startsWith("/(admin") || pathname.startsWith("/admin");
 
   // Admin pages get a clean, distraction-free shell — no announcement bar,
@@ -28,19 +31,23 @@ function ShellInner({ children }: Props) {
   }
 
   return (
-    <div
-      className={cn(
-        "flex min-h-screen flex-col text-[#1A2614] transition-colors duration-500",
-        isRedZone ? "food-theme bg-[#F6F8F5]" : "bg-[#F9F5ED]"
-      )}
-    >
-      <AnnouncementBar />
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <Footer />
-      <WhatsAppButton />
-      <BackToTopButton />
-    </div>
+    <>
+      <div
+        data-store-shell
+        aria-busy={Boolean(transition)}
+        className={cn(
+          "flex min-h-screen flex-col text-[#1A2614] transition-colors duration-500",
+          isRedZone ? "food-theme bg-[#F6F8F5]" : "bg-[#F9F5ED]"
+        )}
+      >
+        <AnnouncementBar />
+        <Navbar />
+        <main className="flex-1"><StoreReveal>{children}</StoreReveal></main>
+        <Footer />
+        <WhatsAppButton />
+        <BackToTopButton />
+      </div>
+    </>
   );
 }
 
@@ -49,7 +56,9 @@ export function SiteShell({ children }: Props) {
     <AppModeProvider>
       <FoodCartProvider>
         <CartProvider>
-          <ShellInner>{children}</ShellInner>
+          <StoreTransitionProvider>
+            <ShellInner>{children}</ShellInner>
+          </StoreTransitionProvider>
         </CartProvider>
       </FoodCartProvider>
     </AppModeProvider>

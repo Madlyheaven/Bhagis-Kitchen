@@ -15,7 +15,10 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButton";
-import { getChocolateSalePrice, CHOCOLATE_SALE_BADGE } from "@/lib/chocolate-sale";
+import {
+  getChocolateSalePrice,
+  CHOCOLATE_SALE_BADGE,
+} from "@/lib/chocolate-sale";
 import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
@@ -30,13 +33,21 @@ const PRODUCTS_PER_PAGE = 9;
 const validQueryPattern = /^[A-Za-z0-9\s]+$/;
 
 const normalizeSearchValue = (value: string) =>
-  value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 const matchesQuery = (searchableText: string, query: string) => {
   const normalizedText = normalizeSearchValue(searchableText);
   const normalizedQuery = normalizeSearchValue(query);
-  
-  if ((normalizedQuery === "hair care" || normalizedQuery === "hair oils" || normalizedQuery === "hair") && normalizedText.includes("radiance skin glow oil")) {
+
+  if (
+    (normalizedQuery === "hair care" ||
+      normalizedQuery === "hair oils" ||
+      normalizedQuery === "hair") &&
+    normalizedText.includes("radiance skin glow oil")
+  ) {
     return false;
   }
 
@@ -134,7 +145,9 @@ function CategoryDropdown({
                       : "border-[#BFD8C7] bg-white"
                   }`}
                 >
-                  {checked ? <Check className="h-2.5 w-2.5 text-white" /> : null}
+                  {checked ? (
+                    <Check className="h-2.5 w-2.5 text-white" />
+                  ) : null}
                 </span>
                 {category}
               </button>
@@ -155,7 +168,8 @@ export function ProductsClient() {
   );
   const rawQuery = searchParams.get("q")?.trim() ?? "";
   const query = rawQuery.toLowerCase();
-  const hasInvalidCharacters = rawQuery.length > 0 && !validQueryPattern.test(rawQuery);
+  const hasInvalidCharacters =
+    rawQuery.length > 0 && !validQueryPattern.test(rawQuery);
   const isAllProductsPage = pathname === "/products";
 
   // When query changes, always reset to page 1
@@ -165,7 +179,7 @@ export function ProductsClient() {
 
   const filteredProducts = useMemo(() => {
     if (hasInvalidCharacters) return [];
-    
+
     let filtered = [...allProducts];
 
     if (query) {
@@ -211,17 +225,30 @@ export function ProductsClient() {
     return filtered;
   }, [hasInvalidCharacters, query, selectedCategories]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE),
+  );
   const safePage = Math.min(currentPage, totalPages);
   const pageStart = (safePage - 1) * PRODUCTS_PER_PAGE;
-  const pageProducts = filteredProducts.slice(pageStart, pageStart + PRODUCTS_PER_PAGE);
+  const pageProducts = filteredProducts.slice(
+    pageStart,
+    pageStart + PRODUCTS_PER_PAGE,
+  );
 
   // Build a smart page number array with ellipsis: [1, ..., 4, 5, 6, ..., 12]
-  function getPageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  function getPageNumbers(
+    current: number,
+    total: number,
+  ): (number | "ellipsis")[] {
     if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
     const pages: (number | "ellipsis")[] = [1];
     if (current > 3) pages.push("ellipsis");
-    for (let i = Math.max(2, current - 1); i <= Math.min(total - 1, current + 1); i++) {
+    for (
+      let i = Math.max(2, current - 1);
+      i <= Math.min(total - 1, current + 1);
+      i++
+    ) {
       pages.push(i);
     }
     if (current < total - 2) pages.push("ellipsis");
@@ -259,11 +286,14 @@ export function ProductsClient() {
             Explore Bhagi&apos;s Kitchen
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-white/80">
-            Browse all the products currently added to your catalog. Use the home page shortcuts or search terms like pickle, hair, sweet, chocolate, or slim to narrow things down.
+            Browse all the products currently added to your catalog. Use the
+            home page shortcuts or search terms like pickle, hair, sweet,
+            chocolate, or slim to narrow things down.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-semibold">
             <span className="rounded-full bg-white/15 px-4 py-2">
-              {filteredProducts.length} product{filteredProducts.length === 1 ? "" : "s"}
+              {filteredProducts.length} product
+              {filteredProducts.length === 1 ? "" : "s"}
             </span>
             {isAllProductsPage ? (
               <CategoryDropdown
@@ -314,7 +344,7 @@ export function ProductsClient() {
         </div>
 
         {/* Product grid */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5 xl:grid-cols-5">
           {pageProducts.map((product) => {
             const startingPrice = Math.min(
               ...product.priceOptions.map((option) => option.price),
@@ -332,7 +362,10 @@ export function ProductsClient() {
                     <span>🔥 Trending</span>
                   </div>
                 )}
-                <Link href={getProductHref(product.name)} className="flex flex-1 flex-col">
+                <Link
+                  href={getProductHref(product.name)}
+                  className="flex flex-1 flex-col"
+                >
                   <div className="mb-4 flex aspect-square items-center justify-center rounded-[22px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] via-[#FFFDF7] to-[#D8F3DC] text-4xl font-black tracking-[0.12em] text-[#1B4332]">
                     {monogram || "BK"}
                   </div>
@@ -356,16 +389,21 @@ export function ProductsClient() {
 
                   <div className="mt-4 flex flex-wrap gap-2">
                     {product.priceOptions.map((option) => {
-                      const saleInfo = getChocolateSalePrice(option.price, product.name);
+                      const saleInfo = getChocolateSalePrice(
+                        option.price,
+                        product.name,
+                      );
                       return (
                         <span
                           key={option.quantity}
                           className="rounded-full bg-[#F0FAF3] px-3 py-1.5 text-xs font-semibold text-[#1B4332]"
                         >
-                          {option.quantity}: 
+                          {option.quantity}:
                           {saleInfo.isOnSale ? (
                             <>
-                              <span className="line-through text-red-500 mr-1 opacity-70">Rs. {saleInfo.originalPrice}</span>
+                              <span className="line-through text-red-500 mr-1 opacity-70">
+                                Rs. {saleInfo.originalPrice}
+                              </span>
                               Rs. {saleInfo.price}
                             </>
                           ) : (
@@ -395,11 +433,16 @@ export function ProductsClient() {
                     </p>
                     <p className="text-2xl font-extrabold text-[#1A2614]">
                       {(() => {
-                        const saleInfo = getChocolateSalePrice(startingPrice, product.name);
+                        const saleInfo = getChocolateSalePrice(
+                          startingPrice,
+                          product.name,
+                        );
                         if (saleInfo.isOnSale) {
                           return (
                             <>
-                              <span className="text-sm line-through text-red-500 mr-2 opacity-70">Rs. {saleInfo.originalPrice}</span>
+                              <span className="text-sm line-through text-red-500 mr-2 opacity-70">
+                                Rs. {saleInfo.originalPrice}
+                              </span>
                               Rs. {saleInfo.price}
                             </>
                           );
@@ -407,21 +450,34 @@ export function ProductsClient() {
                         return <>Rs. {startingPrice}</>;
                       })()}
                     </p>
-                    {getChocolateSalePrice(startingPrice, product.name).isOnSale && (
+                    {getChocolateSalePrice(startingPrice, product.name)
+                      .isOnSale && (
                       <div className="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">
                         {CHOCOLATE_SALE_BADGE}
                       </div>
                     )}
                   </div>
                   {(() => {
-                    const defaultOption = product.priceOptions.find(o => o.price === startingPrice) ?? product.priceOptions[0];
-                    const variantSlug = defaultOption.quantity.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-                    const productSlug = product.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+                    const defaultOption =
+                      product.priceOptions.find(
+                        (o) => o.price === startingPrice,
+                      ) ?? product.priceOptions[0];
+                    const variantSlug = defaultOption.quantity
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, "-");
+                    const productSlug = product.name
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, "-");
                     return (
                       <ProductAddToCartButton
                         id={`${productSlug}-${variantSlug}`}
                         name={`${product.name} - ${defaultOption.quantity}`}
-                        price={getChocolateSalePrice(defaultOption.price, product.name).price}
+                        price={
+                          getChocolateSalePrice(
+                            defaultOption.price,
+                            product.name,
+                          ).price
+                        }
                         category={product.category}
                         quantityLabel={defaultOption.quantity}
                         weightGrams={defaultOption.weightGrams}
@@ -442,11 +498,17 @@ export function ProductsClient() {
             <div className="mb-6">
               <NotFoundIllustration />
             </div>
-            <h2 className="text-xl font-bold text-[#1B4332]">Bhagi could not find the item you have searched for</h2>
+            <h2 className="text-xl font-bold text-[#1B4332]">
+              Bhagi could not find the item you have searched for
+            </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#7A9580]">
-              It seems like it&apos;s not ready yet. Would you like to search our catalogue quick?
+              It seems like it&apos;s not ready yet. Would you like to search
+              our catalogue quick?
             </p>
-            <Button asChild className="mt-8 rounded-full bg-[#E07B00] px-8 py-6 text-sm font-bold text-white hover:bg-[#c96f00]">
+            <Button
+              asChild
+              className="mt-8 rounded-full bg-[#E07B00] px-8 py-6 text-sm font-bold text-white hover:bg-[#c96f00]"
+            >
               <Link href="/products">Explore Full Catalogue</Link>
             </Button>
           </div>
@@ -462,7 +524,9 @@ export function ProductsClient() {
                   <PaginationPrevious
                     href={buildHref(rawQuery, safePage - 1)}
                     aria-disabled={safePage === 1}
-                    className={safePage === 1 ? "pointer-events-none opacity-40" : ""}
+                    className={
+                      safePage === 1 ? "pointer-events-none opacity-40" : ""
+                    }
                   />
                 </PaginationItem>
 
@@ -486,7 +550,7 @@ export function ProductsClient() {
                         {page}
                       </PaginationLink>
                     </PaginationItem>
-                  )
+                  ),
                 )}
 
                 {/* Next */}
@@ -494,14 +558,19 @@ export function ProductsClient() {
                   <PaginationNext
                     href={buildHref(rawQuery, safePage + 1)}
                     aria-disabled={safePage === totalPages}
-                    className={safePage === totalPages ? "pointer-events-none opacity-40" : ""}
+                    className={
+                      safePage === totalPages
+                        ? "pointer-events-none opacity-40"
+                        : ""
+                    }
                   />
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
 
             <p className="mt-3 text-center text-xs text-[#7A9580]">
-              Page {safePage} of {totalPages} &middot; {filteredProducts.length} products total
+              Page {safePage} of {totalPages} &middot; {filteredProducts.length}{" "}
+              products total
             </p>
           </div>
         )}

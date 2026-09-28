@@ -16,13 +16,13 @@ const foodMessages = [
   "📲 Order via WhatsApp - 8978298392 · No minimum order",
 ];
 
-export function AnnouncementBar() {
+export function AnnouncementBar({ preview = false }: { preview?: boolean }) {
   const { isRedZone } = useAppMode();
   const messages = isRedZone ? foodMessages : storeMessages;
   const bg = isRedZone ? "border-b border-[#C62835] bg-[#E23744]" : "bg-[#1B4332]";
 
   return (
-    <div className={`w-full text-white ${bg}`}>
+    <div data-store-announcement={preview ? "preview" : "live"} className={`w-full text-white ${bg}`}>
       <div className="site-container relative flex h-9 items-center overflow-hidden">
         <div className="animate-marquee flex gap-8 whitespace-nowrap text-[11px] font-semibold tracking-wide sm:text-xs">
           {messages.concat(messages).map((msg, idx) => (
