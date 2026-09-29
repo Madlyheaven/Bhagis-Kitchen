@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   getAllProductContent,
   getProductHref,
@@ -158,7 +159,7 @@ export function BestsellersSection() {
             href="/products"
             className="inline-flex items-center rounded-full border border-[#2D6A4F] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[#2D6A4F] transition hover:bg-[#2D6A4F] hover:text-white"
           >
-            View All Products →
+            View All Products <ChevronRight className="ml-1 h-3.5 w-3.5" />
           </Link>
         </div>
       </div>

@@ -355,138 +355,93 @@ export function ProductsClient() {
             return (
               <article
                 key={product.name}
-                className="group relative flex h-full flex-col rounded-[26px] border border-[#D4E8DA] bg-white p-5 shadow-[0_10px_40px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_60px_rgba(27,67,50,0.20)]"
+                className="group relative flex flex-col rounded-lg border border-[#D4E8DA] bg-white p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#74C69D] hover:shadow-md"
               >
                 {product.isTrending && (
-                  <div className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-red-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md animate-pulse">
-                    <span>🔥 Trending</span>
+                  <div className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-full bg-gradient-to-r from-orange-500 to-red-500 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-md animate-pulse">
+                    🔥 Trending
                   </div>
                 )}
+
                 <Link
                   href={getProductHref(product.name)}
-                  className="flex flex-1 flex-col"
+                  className="flex flex-1 flex-col gap-2"
                 >
-                  <div className="mb-4 flex aspect-square items-center justify-center rounded-[22px] border border-[#D4E8DA] bg-gradient-to-br from-[#F0FAF3] via-[#FFFDF7] to-[#D8F3DC] text-4xl font-black tracking-[0.12em] text-[#1B4332]">
-                    {monogram || "BK"}
-                  </div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#40916C]">
-                    {product.category}
-                  </p>
-                  <h2 className="mt-2 font-serif text-2xl font-semibold text-[#1A2614] transition hover:text-[#1B4332]">
-                    {product.name}
-                  </h2>
-                  <p
-                    className="mt-3 min-h-[3.5rem] text-sm leading-7 text-[#5A7059]"
-                    style={{
-                      display: "-webkit-box",
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {preview}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {product.priceOptions.map((option) => {
-                      const saleInfo = getChocolateSalePrice(
-                        option.price,
-                        product.name,
-                      );
-                      return (
-                        <span
-                          key={option.quantity}
-                          className="rounded-full bg-[#F0FAF3] px-3 py-1.5 text-xs font-semibold text-[#1B4332]"
-                        >
-                          {option.quantity}:
-                          {saleInfo.isOnSale ? (
-                            <>
-                              <span className="line-through text-red-500 mr-1 opacity-70">
-                                Rs. {saleInfo.originalPrice}
-                              </span>
-                              Rs. {saleInfo.price}
-                            </>
-                          ) : (
-                            <>Rs. {option.price}</>
-                          )}
-                        </span>
-                      );
-                    })}
+                  {/* Monogram image */}
+                  <div className="relative w-full aspect-square overflow-hidden rounded-xl">
+                    <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-gradient-to-br from-[#F0FAF3] via-[#FFFDF7] to-[#D8F3DC] text-3xl font-black tracking-[0.12em] text-[#1B4332]">
+                      {monogram || "BK"}
+                    </div>
                   </div>
 
-                  <div className="mt-4 flex min-h-[2.75rem] flex-wrap content-center items-center gap-2">
-                    {product.ingredients.slice(0, 3).map((ingredient) => (
-                      <span
-                        key={ingredient}
-                        className="rounded-full border border-[#D4E8DA] px-3 py-1.5 text-xs text-[#51674F]"
-                      >
-                        {ingredient}
-                      </span>
-                    ))}
-                  </div>
-                </Link>
-
-                <div className="mt-5 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-[#7A9580]">
-                      Starting at
+                  {/* Category + name + description */}
+                  <div className="flex flex-col flex-1 gap-1.5">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#40916C]">
+                      {product.category}
                     </p>
-                    <p className="text-2xl font-extrabold text-[#1A2614]">
+                    <h2 className="text-sm font-bold leading-tight text-[#1A2614] line-clamp-2">
+                      {product.name}
+                    </h2>
+                    <p className="text-[11px] leading-snug text-[#7A9580] line-clamp-2 min-h-[32px]">
+                      {preview}
+                    </p>
+                  </div>
+
+                  {/* Price + Add to Cart */}
+                  <div className="mt-auto pt-2 flex items-center justify-between gap-2">
+                    <div className="flex flex-col">
                       {(() => {
                         const saleInfo = getChocolateSalePrice(
                           startingPrice,
                           product.name,
                         );
-                        if (saleInfo.isOnSale) {
-                          return (
-                            <>
-                              <span className="text-sm line-through text-red-500 mr-2 opacity-70">
-                                Rs. {saleInfo.originalPrice}
-                              </span>
+                        return saleInfo.isOnSale ? (
+                          <>
+                            <span className="text-[10px] text-[#9A9A9A] line-through">
+                              Rs. {saleInfo.originalPrice}
+                            </span>
+                            <span className="text-sm font-bold text-[#1A2614]">
                               Rs. {saleInfo.price}
-                            </>
-                          );
-                        }
-                        return <>Rs. {startingPrice}</>;
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-sm font-bold text-[#1A2614]">
+                            Rs. {startingPrice}
+                          </span>
+                        );
                       })()}
-                    </p>
-                    {getChocolateSalePrice(startingPrice, product.name)
-                      .isOnSale && (
-                      <div className="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">
-                        {CHOCOLATE_SALE_BADGE}
-                      </div>
-                    )}
+                    </div>
+                    {(() => {
+                      const defaultOption =
+                        product.priceOptions.find(
+                          (o) => o.price === startingPrice,
+                        ) ?? product.priceOptions[0];
+                      const variantSlug = defaultOption.quantity
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-");
+                      const productSlug = product.name
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-");
+                      return (
+                        <ProductAddToCartButton
+                          id={`${productSlug}-${variantSlug}`}
+                          name={`${product.name} - ${defaultOption.quantity}`}
+                          price={
+                            getChocolateSalePrice(
+                              defaultOption.price,
+                              product.name,
+                            ).price
+                          }
+                          category={product.category}
+                          quantityLabel={defaultOption.quantity}
+                          weightGrams={defaultOption.weightGrams}
+                          slug={productSlug}
+                          className="flex h-8 min-w-[72px] items-center justify-center rounded-full border-2 border-[#1B4332] bg-white text-[10px] font-bold text-[#1B4332] transition-all hover:bg-[#1B4332] hover:text-white active:scale-95"
+                        />
+                      );
+                    })()}
                   </div>
-                  {(() => {
-                    const defaultOption =
-                      product.priceOptions.find(
-                        (o) => o.price === startingPrice,
-                      ) ?? product.priceOptions[0];
-                    const variantSlug = defaultOption.quantity
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-");
-                    const productSlug = product.name
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-");
-                    return (
-                      <ProductAddToCartButton
-                        id={`${productSlug}-${variantSlug}`}
-                        name={`${product.name} - ${defaultOption.quantity}`}
-                        price={
-                          getChocolateSalePrice(
-                            defaultOption.price,
-                            product.name,
-                          ).price
-                        }
-                        category={product.category}
-                        quantityLabel={defaultOption.quantity}
-                        weightGrams={defaultOption.weightGrams}
-                        slug={productSlug}
-                        className="rounded-full bg-[#1B4332] px-5 py-2 min-w-[120px] text-xs font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
-                      />
-                    );
-                  })()}
-                </div>
+                </Link>
               </article>
             );
           })}

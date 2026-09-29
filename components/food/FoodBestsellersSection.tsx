@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { foodMenu } from "@/data/food-menu";
 
@@ -105,7 +106,7 @@ export function FoodBestsellersSection() {
         <div className="mt-4 text-center">
           <button
             onClick={() => router.push("/food/all")}
-            className="rounded-full border border-[#F0B4B9] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E23744] hover:bg-[#E23744] hover:text-white transition-all"
+            className="inline-flex items-center rounded-full border border-[#F0B4B9] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E23744] hover:bg-[#E23744] hover:text-white transition-all"
           >
             View Full Menu →
           </button>

@@ -34,7 +34,7 @@ export function ProductAddToCartButton({
     // ── Quantity stepper: shown when the product is already in the cart ──────
     return (
       <div
-        className="animate-stepper-pop inline-flex items-center justify-between overflow-hidden rounded-full border border-[#1B4332] bg-[#1B4332] shadow-md min-w-[120px] h-[34px]"
+        className="animate-stepper-pop inline-flex items-center justify-between overflow-hidden rounded-full border-2 border-[#1B4332] bg-[#1B4332] h-8 min-w-[72px]"
         onClick={(e) => e.preventDefault()}
       >
         <button
@@ -45,11 +45,11 @@ export function ProductAddToCartButton({
             e.stopPropagation();
             updateQuantity(id, quantity - 1);
           }}
-          className="flex h-8 w-8 items-center justify-center text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d] text-sm font-bold"
+          className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d] text-sm font-bold"
         >
           −
         </button>
-        <span className="min-w-[1.5rem] text-center text-[12px] font-extrabold text-white">
+        <span className="flex-1 text-center text-[11px] font-extrabold text-white">
           {quantity}
         </span>
         <button
@@ -60,7 +60,7 @@ export function ProductAddToCartButton({
             e.stopPropagation();
             updateQuantity(id, quantity + 1);
           }}
-          className="flex h-8 w-8 items-center justify-center text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d] text-sm font-bold"
+          className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#2D6A4F] active:bg-[#0d2b1d] text-sm font-bold"
         >
           +
         </button>
@@ -75,11 +75,19 @@ export function ProductAddToCartButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        addItem({ id, name, price, category, quantityLabel, weightGrams, slug });
+        addItem({
+          id,
+          name,
+          price,
+          category,
+          quantityLabel,
+          weightGrams,
+          slug,
+        });
       }}
       className={className}
     >
-      Add to Cart
+      Add
     </button>
   );
 }

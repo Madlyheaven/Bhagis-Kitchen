@@ -62,7 +62,11 @@ export function FoodHeroBanner({
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`emoji-${index}`}
-                initial={reduceMotion ? false : { opacity: 0, x: 52, scale: 0.72, rotate: 8 }}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, x: 52, scale: 0.72, rotate: 8 }
+                }
                 animate={{ opacity: 0.2, x: 0, scale: 1, rotate: 0 }}
                 exit={{ opacity: 0, x: -28, scale: 0.86 }}
                 transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
@@ -81,30 +85,30 @@ export function FoodHeroBanner({
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute left-4 top-1/2 z-10 max-w-[18rem] -translate-y-1/2 space-y-3 sm:left-8 sm:max-w-sm sm:space-y-4 md:left-12 md:max-w-md lg:left-16 lg:max-w-lg lg:space-y-5 xl:left-20 xl:max-w-xl"
               >
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFB300] sm:text-sm">
-                {slide.badge}
-              </p>
-              <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
-                {slide.title}
-              </h2>
-              <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
-                {slide.description}
-              </p>
-              {slide.category ? (
-                <button
-                  onClick={() => onCategoryClick(slide.category!)}
-                  className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
-                >
-                  {slide.cta} →
-                </button>
-              ) : (
-                <button
-                  onClick={() => onCategoryClick("Starters & Fry Items")}
-                  className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
-                >
-                  {slide.cta} →
-                </button>
-              )}
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFB300] sm:text-sm">
+                  {slide.badge}
+                </p>
+                <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
+                  {slide.title}
+                </h2>
+                <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
+                  {slide.description}
+                </p>
+                {slide.category ? (
+                  <button
+                    onClick={() => onCategoryClick(slide.category!)}
+                    className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
+                  >
+                    {slide.cta} <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => onCategoryClick("Starters & Fry Items")}
+                    className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
+                  >
+                    {slide.cta} <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                  </button>
+                )}
               </motion.div>
             </AnimatePresence>
 
