@@ -427,7 +427,7 @@ export const couponUsages = sqliteTable(
 
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 19. food_orders  (Ready to Eat section — Razorpay payments)
+// 19. food_orders  (Pulavs & Curries section — Razorpay payments)
 // Kept separate from `orders` which is Delhivery/pickle-focused.
 // ─────────────────────────────────────────────────────────────────────────────
 export const foodOrders = sqliteTable(
@@ -491,7 +491,7 @@ export const customerStories = sqliteTable(
     rating: integer("rating").notNull(), // 1–5, explicitly chosen by submitter
     isApproved: integer("is_approved", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull().default(nowSql),
-    // Added via migration 0004 — 'shelf' = Shelf Collection, 'food' = Ready to Eat
+    // Added via migration 0004 — 'shelf' = Shelf Collection, 'food' = Pulavs & Curries
     zone: text("zone", { enum: ["shelf", "food"] }).notNull().default("shelf"),
     // Optional slug/menu ID. Null keeps homepage testimonials product-agnostic.
     productId: text("product_id"),

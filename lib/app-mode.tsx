@@ -19,15 +19,15 @@ interface AppModeContextType {
 }
 
 const AppModeContext = createContext<AppModeContextType>({
-  mode: "green",
+  mode: "red",
   setMode: () => {},
-  isRedZone: false,
+  isRedZone: true,
 });
 
 const MODE_STORAGE_KEY = "bhagi-app-mode";
 const SHELF_ROUTES = ["/products", "/cart", "/checkout", "/order-confirmation"];
 const modeListeners = new Set<() => void>();
-let memoryMode: AppMode = "green";
+let memoryMode: AppMode = "red";
 
 function matchesRoute(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`);
@@ -35,7 +35,7 @@ function matchesRoute(pathname: string, route: string) {
 
 export function getRouteAppMode(pathname: string): AppMode | null {
   if (matchesRoute(pathname, "/food")) return "red";
-  if (SHELF_ROUTES.some((route) => matchesRoute(pathname, route))) return "green";
+  if (SHELF_ROUTES.some((route) => matchesRoute(pathname, route))) return "red";
   return null;
 }
 
@@ -50,7 +50,7 @@ function getStoredMode(): AppMode {
 }
 
 function getServerMode(): AppMode {
-  return "green";
+  return "red";
 }
 
 function subscribeToMode(listener: () => void) {

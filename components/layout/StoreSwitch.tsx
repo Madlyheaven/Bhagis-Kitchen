@@ -21,8 +21,8 @@ const GRADIENTS = {
   red: "linear-gradient(to bottom,#F5535B,#d32f2f,#A82020)",
 };
 const COLORS = { green: "#40916c", red: "#d32f2f" };
-const MODES = ["green", "red"] as const;
-const LABELS = { green: "Shelf Collection", red: "Ready to Eat" };
+const MODES = ["red", "green"] as const;
+const LABELS = { green: "Shelf Collection", red: "Pulavs & Curries" };
 
 type MotionElements = {
   buttons: HTMLButtonElement[];

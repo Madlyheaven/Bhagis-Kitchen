@@ -219,7 +219,7 @@ export default function FoodCheckoutPage() {
       : [];
 
     const message = [
-      "Hi! I would like to place a Ready to Eat order.",
+      "Hi! I would like to place a Pulavs & Curries order.",
       "",
       ...customerLines,
       `Slot: ${slotLine}`,

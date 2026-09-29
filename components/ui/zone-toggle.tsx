@@ -95,7 +95,7 @@ export function ZoneToggle({ onSwitch }: ZoneToggleProps = {}) {
     <div
       role="switch"
       aria-checked={isRed}
-      aria-label={isRed ? "Switch to Shelf Collection" : "Switch to Ready to Eat"}
+      aria-label={isRed ? "Switch to Shelf Collection" : "Switch to Pulavs & Curries"}
       onClick={handleTrackClick}
       className="relative flex cursor-pointer select-none items-center rounded-full p-1 transition-colors duration-300"
       style={{
@@ -119,7 +119,7 @@ export function ZoneToggle({ onSwitch }: ZoneToggleProps = {}) {
           isRed ? "opacity-0" : "opacity-60"
         }`}
       >
-        🍜 Ready to Eat
+        🍜 Pulavs & Curries
       </span>
 
       {/* Sliding handle */}
@@ -139,7 +139,7 @@ export function ZoneToggle({ onSwitch }: ZoneToggleProps = {}) {
           className="text-[10px] font-black transition-colors duration-200"
           style={{ color: isRed ? "#E23744" : "#1B4332" }}
         >
-          {isRed ? "🍜 Ready to Eat" : "🌿 Shelf Collection"}
+          {isRed ? "🍜 Pulavs & Curries" : "🌿 Shelf Collection"}
         </span>
       </motion.div>
     </div>

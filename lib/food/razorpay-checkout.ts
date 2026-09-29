@@ -111,8 +111,8 @@ export async function openFoodOrderCheckout(
 
   const description =
     delivery.mode === "pickup"
-      ? `Ready to Eat — Self Pickup — ${slot.meal} ${slot.dateLabel}`
-      : `Ready to Eat — Door Delivery — ${slot.meal} ${slot.dateLabel}`;
+      ? `Pulavs & Curries — Self Pickup — ${slot.meal} ${slot.dateLabel}`
+      : `Pulavs & Curries — Door Delivery — ${slot.meal} ${slot.dateLabel}`;
 
   // 3. Open Razorpay modal
   const Razorpay = getRazorpayConstructor();

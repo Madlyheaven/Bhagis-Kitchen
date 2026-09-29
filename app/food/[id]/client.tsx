@@ -481,13 +481,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                     Save Rs.{savings} per serving
                   </p>
                 ) : null}
-                {cartQty > 0 ? (
-                  <p className="mt-1 text-xs font-semibold text-[#696969]">
-                    {cartQty}{" "}
-                    {orderByKg ? `kg${cartQty === 1 ? "" : "s"}` : `in cart`} ·
-                    Total Rs.{unitPrice * cartQty}
-                  </p>
-                ) : null}
               </div>
 
               {cartQty === 0 ? (

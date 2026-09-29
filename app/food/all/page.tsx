@@ -178,7 +178,7 @@ export default function AllFoodItemsPage() {
       {/* ── Hero ── */}
       <div className="border-b border-[#E9E9EB] bg-white px-4 py-8 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E23744]">
-          Ready to Eat
+          Pulavs & Curries
         </p>
         <h1 className="mt-1 text-2xl font-bold text-[#1C1C1C]">All Items 🍽️</h1>
         <p className="mt-1 text-xs text-[#696969]">

@@ -33,28 +33,32 @@ const testimonialsData = {
       testimonials: [
         {
           id: "t1",
-          quote: "The Ghee Roast Chicken Fry is absolutely divine! Ordered for lunch and it arrived piping hot. The portions are incredibly generous.",
+          quote:
+            "The Ghee Roast Chicken Fry is absolutely divine! Ordered for lunch and it arrived piping hot. The portions are incredibly generous.",
           authorName: "Priya S.",
           authorTitle: "Adibatla, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=PS",
         },
         {
           id: "t2",
-          quote: "Special Chicken Pulav is my family's weekly staple. The rice is always perfectly cooked and the flavours remind me of home.",
+          quote:
+            "Special Chicken Pulav is my family's weekly staple. The rice is always perfectly cooked and the flavours remind me of home.",
           authorName: "Ravi K.",
           authorTitle: "Nagole, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=RK",
         },
         {
           id: "t3",
-          quote: "Karivepaku Chicken Fry is the best thing I've tasted in Hyderabad. Ordered it 6 times already and never disappointed.",
+          quote:
+            "Karivepaku Chicken Fry is the best thing I've tasted in Hyderabad. Ordered it 6 times already and never disappointed.",
           authorName: "Arjun M.",
           authorTitle: "Balapur, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=AM",
         },
         {
           id: "t4",
-          quote: "Ordered the Mutton Combo for a family dinner. Everyone loved it! Delivery was on time and food was piping hot.",
+          quote:
+            "Ordered the Mutton Combo for a family dinner. Everyone loved it! Delivery was on time and food was piping hot.",
           authorName: "Sunita R.",
           authorTitle: "Dilsukhnagar, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=SR",
@@ -69,28 +73,32 @@ const testimonialsData = {
       testimonials: [
         {
           id: "t5",
-          quote: "Gongura Chicken Curry is out of this world. The tanginess of gongura with the spice level is just perfect. 10/10!",
+          quote:
+            "Gongura Chicken Curry is out of this world. The tanginess of gongura with the spice level is just perfect. 10/10!",
           authorName: "Deepika V.",
           authorTitle: "Badangpet, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=DV",
         },
         {
           id: "t6",
-          quote: "I ordered the Kaju Prawns Fry for a get-together and it was the star of the evening. Everyone kept asking where I ordered from!",
+          quote:
+            "I ordered the Kaju Prawns Fry for a get-together and it was the star of the evening. Everyone kept asking where I ordered from!",
           authorName: "Kiran B.",
           authorTitle: "Champapet, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=KB",
         },
         {
           id: "t7",
-          quote: "The Bagara Rice + Chicken Curry combo is the best value meal I've found. Huge portions, great taste, prompt delivery.",
+          quote:
+            "The Bagara Rice + Chicken Curry combo is the best value meal I've found. Huge portions, great taste, prompt delivery.",
           authorName: "Naveen T.",
           authorTitle: "Adibatla, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=NT",
         },
         {
           id: "t8",
-          quote: "Fresh, hot, and tastes just like home cooking. The packaging is great too — everything arrived perfectly.",
+          quote:
+            "Fresh, hot, and tastes just like home cooking. The packaging is great too — everything arrived perfectly.",
           authorName: "Lakshmi P.",
           authorTitle: "Koti, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=LP",
@@ -102,7 +110,12 @@ const testimonialsData = {
 
 export function FoodTestimonials() {
   const [liveData, setLiveData] = useState(testimonialsData);
-  const [newStory, setNewStory] = useState({ text: "", name: "", location: "", rating: 0 });
+  const [newStory, setNewStory] = useState({
+    text: "",
+    name: "",
+    location: "",
+    rating: 0,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -121,7 +134,11 @@ export function FoodTestimonials() {
     fetch("/api/customer-stories?zone=food")
       .then((r) => r.json())
       .then((data: CustomerStoriesResponse) => {
-        if (data.ok && Array.isArray(data.stories) && data.stories.length >= 4) {
+        if (
+          data.ok &&
+          Array.isArray(data.stories) &&
+          data.stories.length >= 4
+        ) {
           const stories = data.stories;
           const half = Math.ceil(stories.length / 2);
           setLiveData({
@@ -151,7 +168,9 @@ export function FoodTestimonials() {
           });
         }
       })
-      .catch(() => { /* silently keep hardcoded fallback */ });
+      .catch(() => {
+        /* silently keep hardcoded fallback */
+      });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -183,12 +202,15 @@ export function FoodTestimonials() {
   };
 
   return (
-    <section id="food-reviews" className="relative overflow-hidden bg-[#F8F8F8]">
+    <section
+      id="food-reviews"
+      className="relative overflow-hidden bg-[#F8F8F8]"
+    >
       {/* Community testimonials scroller */}
       <TestimonialsSection data={liveData} />
 
       {/* Share your story form */}
-      <div className="site-container pb-8 sm:pb-10">
+      <div className="site-container pb-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -201,15 +223,24 @@ export function FoodTestimonials() {
               <Heart className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-[#1C1C1C]">Share your food story</h3>
-              <p className="text-sm text-[#696969]">Your feedback helps us keep every order at its best.</p>
+              <h3 className="text-xl font-bold text-[#1C1C1C]">
+                Share your food story
+              </h3>
+              <p className="text-sm text-[#696969]">
+                Your feedback helps us keep every order at its best.
+              </p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-4">
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 gap-6 md:grid-cols-4"
+          >
             <div className="md:col-span-2 space-y-4">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Your Rating</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">
+                  Your Rating
+                </label>
                 <div className="flex flex-wrap items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -220,10 +251,16 @@ export function FoodTestimonials() {
                       aria-pressed={newStory.rating === star}
                       className="transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB300]"
                     >
-                      <Star className={`h-7 w-7 ${newStory.rating >= star ? "fill-[#FFB300] text-[#FFB300]" : "text-[#E9E9EB]"}`} />
+                      <Star
+                        className={`h-7 w-7 ${newStory.rating >= star ? "fill-[#FFB300] text-[#FFB300]" : "text-[#E9E9EB]"}`}
+                      />
                     </button>
                   ))}
-                  {newStory.rating === 0 && <span className="ml-2 self-center text-xs text-[#8A968E]">Tap a star</span>}
+                  {newStory.rating === 0 && (
+                    <span className="ml-2 self-center text-xs text-[#8A968E]">
+                      Tap a star
+                    </span>
+                  )}
                   {newStory.rating > 0 ? (
                     <button
                       type="button"
@@ -240,7 +277,9 @@ export function FoodTestimonials() {
                 </div>
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Your Experience</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">
+                  Your Experience
+                </label>
                 <div className="relative">
                   <textarea
                     required
@@ -248,8 +287,10 @@ export function FoodTestimonials() {
                     maxLength={2000}
                     aria-describedby="food-story-text-count"
                     value={newStory.text}
-                    onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
-                    placeholder="What did you love about Bhagi's Ready to Eat food?"
+                    onChange={(e) =>
+                      setNewStory({ ...newStory, text: e.target.value })
+                    }
+                    placeholder="What did you love about Bhagi's Pulavs & Curries food?"
                     className="h-28 w-full resize-none rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] p-4 pb-9 text-sm text-[#1C1C1C] outline-none transition-all placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-4 focus:ring-[#E23744]/10"
                   />
                   <span
@@ -270,17 +311,31 @@ export function FoodTestimonials() {
 
             <div className="space-y-6 md:col-span-1">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Name</label>
-                <input required type="text" value={newStory.name}
-                  onChange={(e) => setNewStory({ ...newStory, name: e.target.value })}
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">
+                  Name
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={newStory.name}
+                  onChange={(e) =>
+                    setNewStory({ ...newStory, name: e.target.value })
+                  }
                   placeholder="Your Name"
                   className="w-full rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] px-4 py-3 text-sm text-[#1C1C1C] outline-none transition-all placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-4 focus:ring-[#E23744]/10"
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">Area / Location</label>
-                <input required type="text" value={newStory.location}
-                  onChange={(e) => setNewStory({ ...newStory, location: e.target.value })}
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#D32F2F]">
+                  Area / Location
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={newStory.location}
+                  onChange={(e) =>
+                    setNewStory({ ...newStory, location: e.target.value })
+                  }
                   placeholder="e.g. Madhapur, Hyderabad"
                   className="w-full rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] px-4 py-3 text-sm text-[#1C1C1C] outline-none transition-all placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-4 focus:ring-[#E23744]/10"
                 />
@@ -288,10 +343,21 @@ export function FoodTestimonials() {
             </div>
 
             <div className="flex flex-col justify-end md:col-span-1">
-              <button type="submit" disabled={isSubmitting || !canSubmit}
-                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#E23744] py-4 text-sm font-bold text-white transition-all hover:bg-[#C62835] disabled:opacity-50">
-                <span className={isSubmitting || submitted ? "opacity-0" : "opacity-100"}>Submit Story</span>
-                <Send className={`h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 ${isSubmitting || submitted ? "hidden" : "block"}`} />
+              <button
+                type="submit"
+                disabled={isSubmitting || !canSubmit}
+                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#E23744] py-4 text-sm font-bold text-white transition-all hover:bg-[#C62835] disabled:opacity-50"
+              >
+                <span
+                  className={
+                    isSubmitting || submitted ? "opacity-0" : "opacity-100"
+                  }
+                >
+                  Submit Story
+                </span>
+                <Send
+                  className={`h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 ${isSubmitting || submitted ? "hidden" : "block"}`}
+                />
                 {isSubmitting && (
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -305,14 +371,22 @@ export function FoodTestimonials() {
               </button>
               <AnimatePresence>
                 {submitted && (
-                  <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#E23744]">
+                  <motion.p
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#E23744]"
+                  >
                     Submitted! Appears after review 🙏
                   </motion.p>
                 )}
                 {submitError && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-red-400">
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-red-400"
+                  >
                     {submitError}
                   </motion.p>
                 )}

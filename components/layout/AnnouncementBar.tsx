@@ -12,6 +12,7 @@ const storeMessages = [
 const foodMessages = [
   "🔥 Fresh made daily — order by 11 AM for lunch & 6 PM for dinner",
   "🛵 Same-day delivery within service area",
+  "🎉 Free delivery on orders above ₹1299 · within 5 km only",
   "🍜 Pulavs · Curries · Starters · Combos",
   "📲 Order via WhatsApp - 8978298392 · No minimum order",
 ];

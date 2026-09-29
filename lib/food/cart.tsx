@@ -50,7 +50,7 @@ export type FoodCartContextValue = {
 const FoodCartContext = createContext<FoodCartContextValue | null>(null);
 
 const WHATSAPP_BULK_ORDER_TEXT =
-  "Hi! I want to place a larger Ready to Eat order beyond the cart limit. Can you help me?";
+  "Hi! I want to place a larger Pulavs & Curries order beyond the cart limit. Can you help me?";
 
 function isAddOnCartItem(item: Pick<FoodCartItem, "id">) {
   return item.id.startsWith("addon--");
@@ -68,7 +68,7 @@ function getAddOnDish(addOn: FoodAddOn): Dish {
     name: addOn.name,
     category: "Combos",
     price: addOn.price,
-    description: "Ready to Eat add-on",
+    description: "Pulavs & Curries add-on",
     dietType: "veg",
     emoji: "+",
     gradient: "from-[#FFF7ED] to-[#FFE0B2]",

@@ -24,7 +24,7 @@ export function FloatingCartBar() {
       return `• ${name} × ${quantity} = ₹${itemPrice * quantity}`;
     });
     const msg = [
-      "Hi! I'd like to place a Ready to Eat order 🍛",
+      "Hi! I'd like to place a Pulavs & Curries order 🍛",
       "",
       "*My Order:*",
       ...lines,

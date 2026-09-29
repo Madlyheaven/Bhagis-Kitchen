@@ -277,7 +277,7 @@ export function StoreTransitionProvider({
           delete document.documentElement.dataset
             .storeTransitionActive;
           setAnnouncement(
-            `Switched to ${current.to === "red" ? "Ready to Eat" : "Shelf Collection"}`,
+            `Switched to ${current.to === "red" ? "Pulavs & Curries" : "Shelf Collection"}`,
           );
           setTransition(null);
         }, RIPPLE_FADE_MS);

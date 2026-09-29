@@ -44,7 +44,7 @@ export default {
     if (orderId) return call(ordersId, request, env, ctx, { id: orderId[1] });
     if (path === "/api/orders") return call(ordersIndex, request, env, ctx, {});
 
-    // ── Food Orders (Ready to Eat) ────────────────────────────────────────────
+    // ── Food Orders (Pulavs & Curries) ────────────────────────────────────────────
     if (path === "/api/food-orders/create") return call(foodOrdersCreate, request, env, ctx, {});
     if (path === "/api/food-orders/verify") return call(foodOrdersVerify, request, env, ctx, {});
 

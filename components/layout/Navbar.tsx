@@ -233,7 +233,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 transition-colors duration-300 ${t.headerBg} ${t.headerShadow}`}
+        className={`transition-colors duration-300 ${t.headerBg} ${t.headerShadow}`}
       >
         <div className="site-container">
           <div className="flex h-16 items-center gap-3 lg:gap-4">
@@ -269,7 +269,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                   className={`block truncate text-[9px] uppercase tracking-[0.16em] transition-colors duration-300 ${t.logoSub}`}
                 >
                   {isRedZone
-                    ? "Ready to Eat · Order Now"
+                    ? "Pulavs & Curries · Order Now"
                     : "Shelf Collection · Shop Now"}
                 </span>
               </div>
@@ -543,7 +543,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                 className={`text-[9px] uppercase tracking-[0.16em] ${t.logoSub}`}
               >
                 {isRedZone
-                  ? "Ready to Eat · Order Now"
+                  ? "Pulavs & Curries · Order Now"
                   : "Shelf Collection · Shop Now"}
               </span>
             </div>

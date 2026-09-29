@@ -7,7 +7,7 @@ import { categoryToSlug } from "@/data/food-menu";
 const whatsappNumber =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I need help with my order")}`;
-const foodWhatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to place a Ready to Eat order 🍛")}`;
+const foodWhatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to place a Pulavs & Curries order 🍛")}`;
 
 export function Footer() {
   const { isRedZone } = useAppMode();
@@ -153,7 +153,7 @@ function FoodFooter() {
       <div className="border-t border-[#E9E9EB] bg-[#F5F5F6]">
         <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-[#696969] md:flex-row md:justify-between">
           <p>
-            All Rights Reserved Â© 2026, Bhagi&apos;s Kitchen Â· Ready to Eat
+            All Rights Reserved Â© 2026, Bhagi&apos;s Kitchen Â· Pulavs & Curries
           </p>
           <div className="flex items-center gap-2">
             <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">

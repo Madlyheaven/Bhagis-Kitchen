@@ -45,9 +45,10 @@ function ShellInner({ children }: Props) {
           isRedZone ? "food-theme bg-[#F6F8F5]" : "bg-[#F9F5ED]",
         )}
       >
-        <StoreSwitch />
-        <AnnouncementBar />
-        <Navbar />
+        <div className="sticky top-0 z-50">
+          <StoreSwitch />
+          <Navbar />
+        </div>
         <main className="flex-1">
           <StoreReveal>{children}</StoreReveal>
         </main>

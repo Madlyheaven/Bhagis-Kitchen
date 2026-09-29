@@ -67,7 +67,7 @@ function ZoneBadge({ zone }: { zone: Zone | null }) {
       }}
     >
       <span style={{ fontSize: "8px" }}>●</span>
-      {isShelf ? "Shelf Collection" : "Ready to Eat"}
+      {isShelf ? "Shelf Collection" : "Pulavs & Curries"}
     </span>
   );
 }
@@ -349,7 +349,7 @@ export default function AdminStoriesPage() {
             >
               {z === "all" && "All"}
               {z === "shelf" && "🏪 Shelf Collection"}
-              {z === "food" && "🍜 Ready to Eat"}
+              {z === "food" && "🍜 Pulavs & Curries"}
               <span style={styles.zoneCount}>
                 {z === "all"
                   ? displayList.length

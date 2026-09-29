@@ -6,7 +6,7 @@ import { useAppMode } from "@/lib/app-mode";
 import { FoodZone } from "@/components/food/FoodZone";
 import { SectionReveal } from "@/components/shared/SectionReveal";
 import { HeroSlider } from "@/components/store/HeroSlider";
-import { PerksBar } from "@/components/store/PerksBar";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { CategoryCircles } from "@/components/store/CategoryCircles";
 import { BestsellersSection } from "@/components/store/BestsellersSection";
 import { Testimonials } from "@/components/store/Testimonials";
@@ -40,9 +40,7 @@ export const StoreHome = memo(function StoreHome() {
             <SectionReveal name="shelf-hero">
               <HeroSlider />
             </SectionReveal>
-            <SectionReveal name="shelf-perks">
-              <PerksBar />
-            </SectionReveal>
+            <AnnouncementBar />
             <SectionReveal name="shelf-categories">
               <CategoryCircles />
             </SectionReveal>
@@ -75,7 +73,7 @@ export const StoreHome = memo(function StoreHome() {
         </div>
       )}
 
-      {/* ── Ready to Eat ── rendered only after first visit; hidden when in shelf mode */}
+      {/* ── Pulavs & Curries ── rendered only after first visit; hidden when in shelf mode */}
       {hasVisitedFood && (
         <div className={isRedZone ? "block" : "hidden"}>
           <FoodZone />

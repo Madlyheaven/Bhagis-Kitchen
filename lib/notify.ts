@@ -121,7 +121,7 @@ export function buildShelfLifeMessage(o: ShelfLifeNotification): string {
   return lines.join("\n");
 }
 
-// ─── Ready to Eat (food) order message ───────────────────────────────────────
+// ─── Pulavs & Curries (food) order message ───────────────────────────────────────
 
 export interface ReadyToEatNotification {
   orderId: number;
@@ -164,7 +164,7 @@ export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
     .join("\n");
 
   const lines = [
-    `\u{1F372} <b>New Ready to Eat Order!</b>`,
+    `\u{1F372} <b>New Pulavs & Curries Order!</b>`,
     `<code>\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501</code>`,
     ``,
     `\u{1F4E6} <b>Order #BKF-${o.orderId}</b>`,

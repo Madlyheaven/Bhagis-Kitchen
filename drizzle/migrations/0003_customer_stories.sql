@@ -36,7 +36,7 @@ INSERT INTO customer_stories (name, location, text, rating, is_approved) VALUES
   ('Keertahana', 'Hyderabad', 'Very professional and high quality. They delivered 10kgs of Dry Fruit laddu for my engagement party in my office in just 1 day notice. Everyone loved it.', 5, 1),
   ('Priya', 'Bangalore', 'Price-quantity ratio is very good. I ordered dry fruit snacks for my kids and they loved it. Will order again.', 5, 1);
 
--- ── Seed: Ready to Eat stories (from FoodTestimonials.tsx) ───────────────────
+-- ── Seed: Pulavs & Curries stories (from FoodTestimonials.tsx) ───────────────────
 INSERT INTO customer_stories (name, location, text, rating, is_approved) VALUES
   ('Priya S.', 'Adibatla, Hyderabad', 'The Ghee Roast Chicken Fry is absolutely divine! Ordered for lunch and it arrived piping hot. The portions are incredibly generous.', 5, 1),
   ('Ravi K.', 'Nagole, Hyderabad', 'Special Chicken Pulav is my family''s weekly staple. The rice is always perfectly cooked and the flavours remind me of home.', 5, 1),

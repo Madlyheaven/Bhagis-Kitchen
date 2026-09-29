@@ -46,17 +46,17 @@ const categoryItem = {
 
 export function FoodCategoryCircles() {
   return (
-    <section className="bg-[#F8F8F8] pb-8 pt-12 sm:pb-10 sm:pt-14">
+    <section className="bg-[#F8F8F8] py-6">
       <div className="site-container">
-        <header className="mb-6 text-center">
+        <header className="mb-4 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
             Browse by Category
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl">
+          <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-3xl">
             What&apos;s on your{" "}
             <span className="italic text-[#E23744]">mind?</span>
           </h2>
-          <p className="mt-2 text-xs text-[#696969] sm:text-sm">
+          <p className="mt-1 text-xs text-[#696969]">
             Order before 11 AM for lunch · 6 PM for dinner delivery.
           </p>
         </header>
@@ -66,7 +66,7 @@ export function FoodCategoryCircles() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.25 }}
-          className="grid grid-cols-2 gap-4 sm:grid-cols-4"
+          className="grid grid-cols-4 gap-2 sm:gap-4"
         >
           {foodCategories.map((cat) => {
             const meta = categoryLinks[cat];
@@ -79,18 +79,18 @@ export function FoodCategoryCircles() {
               >
                 <Link
                   href={meta.href}
-                  className="group flex h-full flex-col items-center gap-3 rounded-lg border border-[#E9E9EB] bg-white p-5 text-center transition-all hover:border-[#F0B4B9] hover:shadow-[0_10px_26px_rgba(226,55,68,0.1)]"
+                  className="group flex h-full flex-col items-center gap-2 rounded-lg border border-[#E9E9EB] bg-white p-3 text-center transition-all hover:border-[#F0B4B9] hover:shadow-[0_10px_26px_rgba(226,55,68,0.1)]"
                 >
                   <motion.span
                     whileHover={{ scale: 1.12, rotate: 4 }}
                     transition={{ type: "spring", stiffness: 320, damping: 18 }}
-                    className={`flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br ${meta.color} text-3xl shadow-lg`}
+                    className={`flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br ${meta.color} text-2xl shadow-lg`}
                   >
                     {categoryEmoji[cat]}
                   </motion.span>
                   <div>
-                    <p className="text-sm font-bold text-[#1C1C1C]">{cat}</p>
-                    <p className="mt-0.5 text-[10px] text-[#696969]">{meta.desc}</p>
+                    <p className="text-[10px] font-bold leading-tight text-[#1C1C1C] sm:text-xs">{cat}</p>
+                    <p className="mt-0.5 text-[9px] text-[#696969] sm:text-[10px]">{meta.desc}</p>
                   </div>
                 </Link>
               </motion.div>

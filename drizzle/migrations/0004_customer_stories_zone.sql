@@ -1,6 +1,6 @@
 -- Migration 0004: Add zone column to customer_stories
 -- zone = 'shelf' for Shelf Collection reviews
--- zone = 'food'  for Ready to Eat reviews
+-- zone = 'food'  for Pulavs & Curries reviews
 
 ALTER TABLE customer_stories ADD COLUMN zone TEXT NOT NULL DEFAULT 'shelf';
 

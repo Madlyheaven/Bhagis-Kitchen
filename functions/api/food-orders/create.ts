@@ -1,5 +1,5 @@
 // ─── POST /api/food-orders/create ────────────────────────────────────────────
-// Ready to Eat payment flow:
+// Pulavs & Curries payment flow:
 // 1. Validates payload (customer, items, slot, delivery, payment_option)
 // 2. Validates the confirmed route against its coordinates and recalculates the fee
 // 3. Determines Razorpay charge:

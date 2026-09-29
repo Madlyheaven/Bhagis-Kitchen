@@ -26,7 +26,7 @@ export async function generateMetadata({
   const category = slugToCategory[cat];
   if (!category) return {};
   return {
-    title: `${category} | Bhagi's Kitchen - Ready to Eat`,
+    title: `${category} | Bhagi's Kitchen - Pulavs & Curries`,
     description: `Order fresh ${category} from Bhagi's Kitchen. Made daily, delivered hot. Order before 11 AM for lunch, 6 PM for dinner.`,
   };
 }

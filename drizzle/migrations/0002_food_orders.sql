@@ -1,4 +1,4 @@
--- Migration: Add food_orders table for Ready to Eat Razorpay payments
+-- Migration: Add food_orders table for Pulavs & Curries Razorpay payments
 -- Run: wrangler d1 execute bhagis-kitchen-db --remote --file=drizzle/migrations/0002_food_orders.sql
 
 CREATE TABLE IF NOT EXISTS food_orders (
