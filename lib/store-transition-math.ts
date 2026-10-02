@@ -11,55 +11,50 @@ export const cubic = (value: number) => {
 export const phase = (progress: number, start: number, end: number) =>
   clamp((progress - start) / (end - start));
 
-// Closed-form response of an underdamped mass-spring system after a unit step.
-// It gives the fill a small, natural overshoot without frame-by-frame simulation.
-function springStep(time: number, frequency = 5, dampingRatio = 0.78) {
-  const t = clamp(time);
-  const dampedFrequency = frequency * Math.sqrt(1 - dampingRatio ** 2);
-  const decay = Math.exp(-dampingRatio * frequency * t);
-  const phaseShift = (dampingRatio * frequency) / dampedFrequency;
-
-  return (
-    1 -
-    decay *
-      (Math.cos(dampedFrequency * t) +
-        phaseShift * Math.sin(dampedFrequency * t))
-  );
-}
-
 export function liquidState(progress: number) {
-  const drainTime = phase(progress, 0.03, 0.74);
-  const fillTime = phase(progress, 0.11, 0.9);
-  const flow = phase(progress, 0.08, 0.86);
-  const stream = Math.sin(Math.PI * flow);
-  const settle = 1 - cubic(phase(progress, 0.74, 0.98));
-  const destination = springStep(fillTime);
-  const impact = phase(fillTime, 0.58, 0.9);
+  const drainTime = phase(progress, 0.02, 0.46);
+  const flight = phase(progress, 0.08, 0.5);
+  const fillTime = phase(progress, 0.45, 0.92);
+  const impactTime = phase(progress, 0.47, 0.98);
+  const impactEnergy = impactTime > 0 ? Math.exp(-3.8 * impactTime) : 0;
+  const slosh =
+    impactTime > 0
+      ? Math.sin(impactTime * Math.PI * 5) * impactEnergy
+      : 0;
+  const hydraulicSurge =
+    impactTime > 0
+      ? Math.sin(impactTime * Math.PI) * impactEnergy * 0.045
+      : 0;
+  const destination = fillTime + hydraulicSurge;
+  const compression =
+    impactTime > 0
+      ? Math.cos(impactTime * Math.PI * 4) *
+        Math.exp(-5 * impactTime)
+      : 0;
 
-  // Torricelli-style drain, followed by damped surface oscillation in each tank.
+  // Torricelli-style drain followed by an impact-driven damped oscillation.
   const source = Math.pow(1 - drainTime, 2);
   const sourceWave =
     Math.sin(drainTime * Math.PI * 3) *
     Math.exp(-1.8 * drainTime) *
-    2.2 *
-    settle;
-  const destinationWave =
-    (Math.sin(fillTime * Math.PI * 4.5) *
-      Math.exp(-1.55 * fillTime) *
-      2.8 +
-      (destination - 1) * 8 * impact) *
-    settle;
-  const destinationScale =
-    1 +
-    clamp((destination - 1) * -0.22, -0.018, 0.012) * impact * settle;
+    2.6;
+  const destinationWave = slosh * 5.8;
+  const destinationTilt = impactEnergy * 6 + slosh * 6.5;
+  const destinationScaleX = 1 + compression * 0.022;
+  const destinationScaleY = 1 - compression * 0.04;
+  const destinationKick = -slosh * 1.6;
 
   return {
     source,
-    destination: clamp(destination, 0, 1.04),
-    destinationScale,
-    flow,
-    stream: Math.max(0, stream),
+    destination: clamp(destination, 0, 1.03),
+    destinationKick,
+    destinationScaleX,
+    destinationScaleY,
     sourceWave,
     destinationWave,
+    destinationTilt,
+    flight,
+    impactTime,
+    impactEnergy,
   };
 }

@@ -289,12 +289,12 @@ export function OfferProgressBar({
                       ) : null}
                     </div>
                     <p
-                      className={`mt-1 hidden text-xs leading-snug sm:block ${theme.muted}`}
+                      className={`mt-1 text-[10px] leading-snug ${theme.muted}`}
                     >
                       {reward.detail}
                     </p>
                     <p
-                      className={`mt-1 text-[10px] font-bold sm:text-[11px] ${theme.threshold}`}
+                      className={`text-[10px] font-bold sm:text-[11px] ${theme.threshold}`}
                     >
                       Rs.{reward.threshold}+
                     </p>
@@ -560,6 +560,9 @@ export function OfferProgressBar({
                           </span>
                         ) : null}
                       </div>
+                      <p className={`text-[9px] leading-tight ${theme.muted}`}>
+                        {reward.detail}
+                      </p>
                       <p
                         className={`mt-0.5 text-[9px] font-bold sm:text-[10px] ${theme.threshold}`}
                       >

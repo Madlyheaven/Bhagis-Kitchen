@@ -21,8 +21,58 @@ const GRADIENTS = {
   red: "linear-gradient(to bottom,#F5535B,#d32f2f,#A82020)",
 };
 const COLORS = { green: "#40916c", red: "#d32f2f" };
+const SPLASH_COLORS = { green: "#B7E4C7", red: "#FFB300" };
 const MODES = ["red", "green"] as const;
 const LABELS = { green: "Shelf Collection", red: "Pulavs & Curries" };
+const SURFACE_POINTS = [0, 8, 16, 25, 33, 42, 50, 58, 67, 75, 84, 92, 100];
+
+function getLiquidSurface(
+  level: number,
+  source: boolean,
+  progress: number,
+  direction: number,
+  state: ReturnType<typeof liquidState>,
+) {
+  const baseline = (1 - level) * 100;
+  const impactX = direction > 0 ? 12 : 88;
+  const points = SURFACE_POINTS.map((x) => {
+    const normalizedX = (x - 50) / 50;
+    let offset: number;
+
+    if (source) {
+      const ripple =
+        Math.sin((x / 100) * Math.PI * 2 + progress * Math.PI * 5) *
+        state.sourceWave *
+        1.25;
+      const tilt = direction * state.sourceWave * 0.8 * normalizedX;
+      offset = ripple + tilt;
+    } else {
+      const distance = Math.abs(x - impactX) / 100;
+      const localTime = state.impactTime - distance * 0.24;
+      const travellingWave =
+        localTime > 0
+          ? Math.sin(localTime * Math.PI * 6 - distance * Math.PI * 2.5) *
+            Math.exp(-3.4 * localTime) *
+            8.5
+          : 0;
+      const impactMound =
+        -state.impactEnergy *
+        15 *
+        Math.exp(-Math.pow((x - impactX) / 18, 2));
+      const tilt =
+        direction * state.destinationTilt * 0.7 * normalizedX;
+      offset = travellingWave + impactMound + tilt;
+    }
+
+    const y = Math.min(104, Math.max(-6, baseline + offset));
+    return `${x}% ${y.toFixed(2)}%`;
+  });
+
+  return {
+    baseline: Math.min(100, Math.max(0, baseline)),
+    clipPath: `polygon(${points.join(",")},100% 100%,0 100%)`,
+  };
+}
 
 type MotionElements = {
   buttons: HTMLButtonElement[];
@@ -30,6 +80,7 @@ type MotionElements = {
   labels: HTMLSpanElement[];
   surfaces: HTMLSpanElement[];
   drops: HTMLSpanElement[];
+  splashes: HTMLSpanElement[][];
 };
 
 export function StoreSwitch({
@@ -60,6 +111,13 @@ export function StoreSwitch({
       labels: Array.from(root.querySelectorAll("[data-white-label]")),
       surfaces: Array.from(root.querySelectorAll("[data-liquid-surface]")),
       drops: Array.from(root.querySelectorAll("[data-transfer-drop]")),
+      splashes: MODES.map((storeMode) =>
+        Array.from(
+          root.querySelectorAll<HTMLSpanElement>(
+            `[data-impact-splash="${storeMode}"]`,
+          ),
+        ),
+      ),
     };
     return () => {
       elements.current = null;
@@ -79,12 +137,19 @@ export function StoreSwitch({
           : "linear-gradient(to bottom,white,#F1F2EF)";
         button.style.transform = active ? "translateY(-2px)" : "none";
         el.liquids[index].style.opacity = "0";
+        el.liquids[index].style.removeProperty("clip-path");
         el.labels[index].style.clipPath = active
           ? "inset(0)"
           : "inset(100% 0 0)";
+        el.surfaces[index].style.removeProperty("top");
+        el.surfaces[index].style.removeProperty("left");
+        el.surfaces[index].style.removeProperty("transform");
       });
       el.drops.forEach((drop) => {
         drop.style.opacity = "0";
+      });
+      el.splashes.flat().forEach((splash) => {
+        splash.style.opacity = "0";
       });
       markEnd("liquid", frame.now);
       return;
@@ -99,36 +164,79 @@ export function StoreSwitch({
       const source = MODES[index] === current.from;
       const level = source ? state.source : state.destination;
       const visibleLevel = Math.min(1, Math.max(0, level));
-      const translate = (1 - visibleLevel) * 108;
       const surfaceWave = source
         ? state.sourceWave
         : state.destinationWave;
       const scaleY = source
         ? 1 - Math.abs(surfaceWave) * 0.002
-        : state.destinationScale;
+        : state.destinationScaleY;
+      const scaleX = source ? 1 : state.destinationScaleX;
+      const kick = source ? 0 : state.destinationKick;
+      const surface = getLiquidSurface(
+        visibleLevel,
+        source,
+        p,
+        direction,
+        state,
+      );
 
       button.style.background = "linear-gradient(to bottom,white,#F1F2EF)";
-      button.style.transform = `translateY(${-2 * visibleLevel}px) scaleY(${scaleY.toFixed(4)})`;
+      button.style.transform = `translateY(${(-2 * visibleLevel + kick).toFixed(2)}px) scale(${scaleX.toFixed(4)},${scaleY.toFixed(4)})`;
       el.liquids[index].style.opacity = "1";
-      el.liquids[index].style.transform =
-        `translate3d(0,${translate.toFixed(2)}%,0)`;
-      el.labels[index].style.clipPath = `inset(${translate.toFixed(2)}% 0 0)`;
-      el.surfaces[index].style.transform = `translate3d(0,${surfaceWave.toFixed(2)}px,0) rotate(${(direction * surfaceWave * 0.55).toFixed(2)}deg)`;
+      el.liquids[index].style.transform = "translate3d(0,0,0)";
+      el.liquids[index].style.clipPath = surface.clipPath;
+      el.labels[index].style.clipPath = surface.clipPath;
+      const surfaceTilt = source
+        ? direction * surfaceWave * 0.7
+        : direction * state.destinationTilt;
+      el.surfaces[index].style.left = source
+        ? direction > 0
+          ? "38%"
+          : "-2%"
+        : direction > 0
+          ? "-2%"
+          : "38%";
+      el.surfaces[index].style.top = `${Math.min(100, Math.max(0, surface.baseline - 1.5)).toFixed(2)}%`;
+      el.surfaces[index].style.transform = `translate3d(0,${surfaceWave.toFixed(2)}px,0) rotate(${surfaceTilt.toFixed(2)}deg) scaleX(${(1 + state.impactEnergy * (source ? 0 : 0.12)).toFixed(3)})`;
+
+      el.splashes[index].forEach((splash, splashIndex) => {
+        if (source) {
+          splash.style.opacity = "0";
+          return;
+        }
+        const delay = splashIndex * 0.045;
+        const splashTime = Math.min(
+          1,
+          Math.max(0, (state.impactTime - delay) / 0.54),
+        );
+        const splashArc = 4 * splashTime * (1 - splashTime);
+        const spread =
+          (splashIndex - 1) * (2 + splashTime * 9) -
+          direction * (1 - splashTime) * 2;
+        splash.style.left = direction > 0 ? "22%" : "78%";
+        splash.style.top = `${surface.baseline.toFixed(2)}%`;
+        splash.style.background = SPLASH_COLORS[current.to];
+        splash.style.opacity = String(
+          Math.sin(Math.PI * splashTime) * (0.9 - splashIndex * 0.12),
+        );
+        splash.style.transform = `translate3d(${spread.toFixed(2)}px,${(-splashArc * (11 + splashIndex * 2.2)).toFixed(2)}px,0) scale(${(0.75 + splashArc * 0.55).toFixed(2)})`;
+      });
     });
 
     el.drops.forEach((drop, index) => {
       const stagger = index * 0.07;
-      const travel = Math.min(1, Math.max(0, (state.flow - stagger) / 0.72));
+      const travel = Math.min(
+        1,
+        Math.max(0, (state.flight - stagger) / (1 - stagger)),
+      );
       const flight = 4 * travel * (1 - travel);
-      const visible = state.stream * flight;
-      const x = direction * (-10 + travel * 20);
-      const y = -flight * (3.5 + index * 1.2);
-      drop.style.background =
-        travel < 0.7 ? COLORS[current.from] : COLORS[current.to];
+      const visible = Math.sin(Math.PI * travel);
+      const x = direction * (-12 + travel * 24);
+      const y = -flight * (7.5 + index * 1.8);
+      const rotation = direction * (18 - travel * 36);
+      drop.style.background = COLORS[current.from];
       drop.style.opacity = String(Math.max(0, visible));
-      drop.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(
-        0.72 + flight * 0.3
-      ).toFixed(2)})`;
+      drop.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${rotation.toFixed(2)}deg) scale(${(0.76 + flight * 0.38).toFixed(2)},${(1.08 - flight * 0.2).toFixed(2)})`;
     });
   }, !preview);
 
@@ -140,10 +248,17 @@ export function StoreSwitch({
       button.style.removeProperty("background");
       button.style.removeProperty("transform");
       el.liquids[index].style.opacity = "0";
-      el.liquids[index].style.transform = "translate3d(0,108%,0)";
+      el.liquids[index].style.transform = "translate3d(0,0,0)";
+      el.liquids[index].style.removeProperty("clip-path");
       el.labels[index].style.clipPath =
         MODES[index] === mode ? "inset(0)" : "inset(100% 0 0)";
+      el.surfaces[index].style.removeProperty("top");
+      el.surfaces[index].style.removeProperty("left");
       el.surfaces[index].style.removeProperty("transform");
+      el.splashes[index].forEach((splash) => {
+        splash.style.opacity = "0";
+        splash.style.removeProperty("transform");
+      });
     });
     el.drops.forEach((drop) => {
       drop.style.opacity = "0";
@@ -233,15 +348,24 @@ export function StoreSwitch({
                   aria-hidden="true"
                   style={{
                     background: GRADIENTS[storeMode],
-                    transform: "translate3d(0,108%,0)",
+                    clipPath:
+                      "polygon(0 100%,100% 100%,100% 100%,0 100%)",
                   }}
-                  className="pointer-events-none absolute -inset-x-px -top-px h-[108%] rounded-[14px] opacity-0 will-change-transform"
+                  className="pointer-events-none absolute -inset-px rounded-[14px] opacity-0 [will-change:clip-path]"
                 >
                   <span
                     data-liquid-surface
-                    className="absolute -top-1 left-[-8%] h-3 w-[116%] rounded-[50%] border-t border-white/55 bg-white/10"
+                    className="absolute left-0 top-full z-10 h-3 w-[64%] rounded-[50%] border-t border-white/75 bg-white/15 will-change-transform"
                   />
                 </span>
+                {[0, 1, 2].map((splashIndex) => (
+                  <span
+                    key={splashIndex}
+                    data-impact-splash={storeMode}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-full z-20 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/50 opacity-0 shadow-[inset_1px_1px_1px_rgba(255,255,255,0.75),0_1px_2px_rgba(0,0,0,0.16)] will-change-transform"
+                  />
+                ))}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-1.5 top-1 h-[42%] rounded-[10px] bg-gradient-to-b from-white/55 to-white/5 opacity-60"
@@ -269,7 +393,7 @@ export function StoreSwitch({
               <span
                 key={index}
                 data-transfer-drop
-                className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-[55%_45%_60%_40%] opacity-0 shadow-[inset_1px_1px_1px_rgba(255,255,255,0.55)] will-change-transform"
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[58%_42%_62%_38%] opacity-0 shadow-[inset_1px_1px_1px_rgba(255,255,255,0.7),0_1px_2px_rgba(0,0,0,0.18)] will-change-transform ${index === 0 ? "h-3 w-2.5" : "h-1.5 w-1.5"}`}
               />
             ))}
           </span>

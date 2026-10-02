@@ -184,7 +184,7 @@ export function Testimonials() {
   const thirdColumn = allTestimonials.slice(Math.ceil((2 * allTestimonials.length) / 3));
 
   return (
-    <section className="relative overflow-hidden bg-[#F9F5ED] pt-10 pb-0">
+    <section className="relative overflow-hidden bg-[#F9F5ED] pt-5 pb-0">
       <div className="site-container relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -202,13 +202,13 @@ export function Testimonials() {
           <h2 className="mt-6 font-serif text-3xl font-bold tracking-tight text-[#1B4332] sm:text-4xl lg:text-5xl">
             Loved by our <span className="italic text-[#40916C]">Community</span>
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-[#7A9580]">
+          <p className="mt-2 text-xs leading-relaxed text-[#7A9580]">
             Join hundreds of happy families who have made Bhagi&apos;s wholesome, hand-crafted food a heartful part of their daily life.
           </p>
         </motion.div>
 
         {/* Testimonials columns */}
-        <div className="mt-20 flex max-h-[640px] justify-center gap-6 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]">
+        <div className="mt-8 flex max-h-[640px] justify-center gap-6 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]">
           <TestimonialsColumn testimonials={firstColumn} duration={25} />
           <TestimonialsColumn
             testimonials={secondColumn}

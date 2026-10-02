@@ -12,7 +12,7 @@ interface TestimonialCardProps {
 export const TestimonialCard = ({ quote, authorName, authorTitle, avatarUrl }: TestimonialCardProps) => {
   return (
     <div className="flex w-80 flex-shrink-0 flex-col items-start gap-4 rounded-lg border border-[#E9E9EB] bg-white p-6 shadow-sm">
-      <p className="text-sm leading-relaxed text-[#696969]">&ldquo;{quote}&rdquo;</p>
+      <p className="text-[11px] leading-relaxed text-[#696969]">&ldquo;{quote}&rdquo;</p>
       <div className="flex items-center gap-3 mt-2">
         <img
           src={avatarUrl}
@@ -94,8 +94,8 @@ interface TestimonialsSectionProps {
 
 export default function TestimonialsSection({ data }: TestimonialsSectionProps) {
   return (
-    <section className="relative flex w-full flex-col items-center gap-6 overflow-hidden bg-[#F8F8F8] py-8 sm:py-10">
-      <div className="flex flex-col items-center gap-4 text-center z-10 max-w-2xl px-4">
+    <section className="relative flex w-full flex-col items-center gap-4 overflow-hidden bg-[#F8F8F8] py-4 sm:py-5">
+      <div className="flex flex-col items-center gap-3 text-center z-10 max-w-2xl px-4">
         <div className="rounded-full border border-[#E7D8CE] bg-[#F7ECE5] px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#D32F2F]">
           Customer Stories
         </div>
@@ -109,7 +109,7 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
           ) : null}
         </h2>
         <p
-          className="text-sm leading-relaxed text-[#696969]"
+          className="text-[11px] leading-relaxed text-[#696969]"
           style={{ opacity: 0, animation: "fadeInUp 0.7s ease-out 0.4s forwards" }}
         >
           {data.subtitle}
