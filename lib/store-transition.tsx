@@ -29,7 +29,6 @@ export type StoreTransition = {
   to: AppMode;
   x: number;
   y: number;
-  direction: "left" | "right";
   phase: TransitionPhase;
   reducedMotion: boolean;
 };
@@ -180,7 +179,6 @@ export function StoreTransitionProvider({
         to,
         x: Math.max(0, Math.min(window.innerWidth, point.x)),
         y: Math.max(0, Math.min(window.innerHeight, point.y)),
-        direction: to === "red" ? "right" : "left",
         phase: "arming",
         reducedMotion,
       };

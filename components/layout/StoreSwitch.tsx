@@ -91,7 +91,9 @@ export function StoreSwitch({
     }
 
     const state = liquidState(p);
-    const direction = current.direction === "right" ? 1 : -1;
+    const sourceIndex = MODES.indexOf(current.from);
+    const destinationIndex = MODES.indexOf(current.to);
+    const direction = destinationIndex > sourceIndex ? 1 : -1;
 
     el.buttons.forEach((button, index) => {
       const source = MODES[index] === current.from;

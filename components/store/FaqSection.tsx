@@ -29,57 +29,63 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="bg-[#F9F5ED] py-12">
+    <section id="faq" className="bg-[#F9F5ED] py-4">
       <div className="site-container">
-        <div className="grid gap-8 md:grid-cols-2 md:items-start">
-          <div className="flex h-80 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1B4332] via-[#2D6A4F] to-[#40916C] text-center text-white">
+        <div className="grid gap-4 md:grid-cols-2 md:items-start">
+          <div className="flex h-44 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1B4332] via-[#2D6A4F] to-[#40916C] text-center text-white">
             <div>
-              <div className="mb-4 text-6xl">🌿</div>
-              <h3 className="font-serif text-2xl font-semibold">
+              <div className="mb-2 text-3xl">🌿</div>
+              <h3 className="font-serif text-base font-semibold">
                 Questions?
                 <br />
                 We&apos;ve Got Answers.
               </h3>
-              <p className="mt-2 text-xs text-white/75">
-                Everything you need to know about our food, ingredients and process.
+              <p className="mt-1 text-[10px] text-white/75">
+                Everything you need to know about our food, ingredients and
+                process.
               </p>
             </div>
           </div>
 
           <div>
-            <header className="mb-4">
+            <header className="mb-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#40916C]">
                 FAQ
               </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1A2614] sm:text-3xl">
-                Frequently Asked <span className="italic text-[#2D6A4F]">Questions</span>
+              <h2 className="mt-0.5 font-serif text-base font-semibold text-[#1A2614]">
+                Frequently Asked{" "}
+                <span className="italic text-[#2D6A4F]">Questions</span>
               </h2>
             </header>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {faqs.map((item, idx) => {
                 const open = idx === openIndex;
                 return (
                   <div
                     key={item.q}
-                    className={`overflow-hidden rounded-xl border text-sm transition ${open ? "border-[#2D6A4F]" : "border-[#D4E8DA]"
-                      }`}
+                    className={`overflow-hidden rounded-xl border transition ${
+                      open ? "border-[#2D6A4F]" : "border-[#D4E8DA]"
+                    }`}
                   >
                     <button
                       type="button"
                       onClick={() => setOpenIndex(open ? -1 : idx)}
-                      className="flex w-full items-center justify-between px-4 py-3 text-left font-semibold text-[#1A2614]"
+                      className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-[#1A2614]"
                     >
                       <span>{item.q}</span>
                       <span
-                        className={`ml-3 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${open ? "bg-[#1B4332] text-white" : "bg-[#D8F3DC] text-[#1B4332]"
-                          }`}
+                        className={`ml-3 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                          open
+                            ? "bg-[#1B4332] text-white"
+                            : "bg-[#D8F3DC] text-[#1B4332]"
+                        }`}
                       >
                         {open ? "−" : "+"}
                       </span>
                     </button>
                     {open && (
-                      <p className="border-t border-[#D4E8DA] px-4 py-3 text-xs text-[#7A9580]">
+                      <p className="border-t border-[#D4E8DA] px-3 py-2 text-[11px] text-[#7A9580]">
                         {item.a}
                       </p>
                     )}
@@ -93,4 +99,3 @@ export function FaqSection() {
     </section>
   );
 }
-

@@ -17,12 +17,30 @@ const foodMessages = [
   "📲 Order via WhatsApp - 8978298392 · No minimum order",
 ];
 
-export function AnnouncementBar({ preview = false }: { preview?: boolean }) {
+export function AnnouncementBar({
+  preview = false,
+  belowHero = false,
+}: {
+  preview?: boolean;
+  belowHero?: boolean;
+}) {
   const { isRedZone } = useAppMode();
   const messages = isRedZone ? foodMessages : storeMessages;
-  const bg = isRedZone
-    ? "border-b border-[#C62835] bg-[#E23744]"
-    : "bg-[#1B4332]";
+
+  // Below the red hero: use dark charcoal so the bar is clearly separate
+  const bg =
+    isRedZone && belowHero
+      ? "bg-[#1C1C1C]"
+      : isRedZone
+        ? "border-b border-[#C62835] bg-[#E23744]"
+        : "bg-[#1B4332]";
+
+  const bulletColor =
+    isRedZone && belowHero
+      ? "text-[#E23744]"
+      : isRedZone
+        ? "text-[#FFB300]"
+        : "text-[#74C69D]";
 
   return (
     <div
@@ -37,9 +55,7 @@ export function AnnouncementBar({ preview = false }: { preview?: boolean }) {
               className="inline-flex items-center gap-2 px-6"
             >
               {msg}
-              <span className={isRedZone ? "text-[#FFB300]" : "text-[#74C69D]"}>
-                •
-              </span>
+              <span className={bulletColor}>•</span>
             </span>
           ))}
         </div>

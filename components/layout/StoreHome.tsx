@@ -63,11 +63,11 @@ export const StoreHome = memo(function StoreHome() {
             <SectionReveal name="shelf-founder">
               <AboutMeSection />
             </SectionReveal>
-            <SectionReveal name="shelf-faq">
-              <FaqSection />
-            </SectionReveal>
             <SectionReveal name="shelf-pillars">
               <PillarsSection />
+            </SectionReveal>
+            <SectionReveal name="shelf-faq">
+              <FaqSection />
             </SectionReveal>
           </div>
         </div>

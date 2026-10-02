@@ -46,7 +46,7 @@ export function FoodZone() {
       <SectionReveal name="hero">
         <FoodHeroBanner onCategoryClick={handleCategoryClick} />
       </SectionReveal>
-      <AnnouncementBar />
+      <AnnouncementBar belowHero />
       <SectionReveal name="rewards">
         <div className="site-container py-6">
           <OfferProgressBar store="food" />
@@ -66,11 +66,11 @@ export function FoodZone() {
       <SectionReveal name="community">
         <FoodTestimonials />
       </SectionReveal>
-      <SectionReveal name="faq">
-        <FoodFaqSection />
-      </SectionReveal>
       <SectionReveal name="founder">
         <FoodAboutSection />
+      </SectionReveal>
+      <SectionReveal name="faq">
+        <FoodFaqSection />
       </SectionReveal>
 
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />

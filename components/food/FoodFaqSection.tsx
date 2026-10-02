@@ -24,7 +24,7 @@ const faqs = [
     a: "Absolutely. We handle office lunch orders, party catering, and bulk orders. Contact us at least 24 hours in advance for bulk orders.",
   },
   {
-    q: "Can our curries  paired with roti / chapati?",
+    q: "Can our curries be paired with roti / chapati?",
     a: "Yes — absolutely they are even flavourful when paired with Chapathi or Roti.",
   },
 ];
@@ -33,60 +33,66 @@ export function FoodFaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="bg-[#F8F8F8] py-8 sm:py-10">
+    <section id="faq" className="bg-[#F8F8F8] py-4">
       <div className="site-container">
-        <div className="grid gap-8 md:grid-cols-2 md:items-start">
+        <div className="grid gap-4 md:grid-cols-2 md:items-start">
           {/* Left panel */}
-          <div className="flex h-80 items-center justify-center rounded-lg bg-[#1C1C1C] text-center text-white">
+          <div className="flex h-44 items-center justify-center rounded-lg bg-[#1C1C1C] text-center text-white">
             <div>
-              <div className="mb-4 text-6xl">🍽️</div>
-              <h3 className="font-serif text-2xl font-semibold">
+              <div className="mb-2 text-3xl">🍽️</div>
+              <h3 className="font-serif text-base font-semibold">
                 Questions?
                 <br />
-                We&apos;ve Got <span className="italic text-[#FFB3B8]">Answers.</span>
+                We&apos;ve Got{" "}
+                <span className="italic text-[#FFB3B8]">Answers.</span>
               </h3>
-              <p className="mt-2 text-xs text-white/75">
-                Everything you need to know about ordering, delivery and our food.
+              <p className="mt-1 text-[10px] text-white/75">
+                Everything you need to know about ordering, delivery and our
+                food.
               </p>
             </div>
           </div>
 
           {/* Right: accordion */}
           <div>
-            <header className="mb-4">
+            <header className="mb-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
                 FAQ
               </p>
-              <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-3xl">
+              <h2 className="mt-0.5 font-serif text-base font-semibold text-[#1C1C1C]">
                 Frequently Asked{" "}
                 <span className="italic text-[#E23744]">Questions</span>
               </h2>
             </header>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               {faqs.map((item, idx) => {
                 const open = idx === openIndex;
                 return (
                   <div
                     key={item.q}
-                    className={`overflow-hidden rounded-lg border bg-white text-sm transition ${open ? "border-[#E23744]" : "border-[#E9E9EB]"
-                      }`}
+                    className={`overflow-hidden rounded-lg border bg-white transition ${
+                      open ? "border-[#E23744]" : "border-[#E9E9EB]"
+                    }`}
                   >
                     <button
                       type="button"
                       onClick={() => setOpenIndex(open ? -1 : idx)}
-                      className="flex w-full items-center justify-between bg-white px-4 py-3 text-left font-semibold text-[#1C1C1C] transition-colors hover:bg-[#FFF1F2]"
+                      className="flex w-full items-center justify-between bg-white px-3 py-2 text-left text-xs font-semibold text-[#1C1C1C] transition-colors hover:bg-[#FFF1F2]"
                     >
                       <span>{item.q}</span>
                       <span
-                        className={`ml-3 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${open ? "bg-[#E23744] text-white" : "bg-[#F5F5F6] text-[#696969]"
-                          }`}
+                        className={`ml-3 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                          open
+                            ? "bg-[#E23744] text-white"
+                            : "bg-[#F5F5F6] text-[#696969]"
+                        }`}
                       >
                         {open ? "−" : "+"}
                       </span>
                     </button>
                     {open && (
-                      <p className="border-t border-[#E9E9EB] bg-[#F8F8F8] px-4 py-3 text-xs leading-5 text-[#696969]">
+                      <p className="border-t border-[#E9E9EB] bg-[#F8F8F8] px-3 py-2 text-[11px] leading-5 text-[#696969]">
                         {item.a}
                       </p>
                     )}

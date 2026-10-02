@@ -44,7 +44,7 @@ export function FoodBestsellersSection() {
               transition={{ delay: idx * 0.05, duration: 0.35 }}
               viewport={{ once: true }}
               onClick={() => router.push(`/food/${dish.id}`)}
-              className="group relative flex-shrink-0 snap-start overflow-hidden rounded-lg border border-[#E9E9EB] bg-white text-xs shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F0B4B9] hover:shadow-[0_12px_30px_rgba(28,54,40,0.1)] w-[calc(100%-2rem)] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] cursor-pointer"
+              className="group relative flex-shrink-0 snap-start overflow-hidden rounded-lg border border-[#E9E9EB] bg-white text-xs shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F0B4B9] hover:shadow-[0_12px_30px_rgba(28,54,40,0.1)] w-[65%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] cursor-pointer"
             >
               <div className="absolute left-3 top-3 z-10 space-y-1 text-[9px] font-extrabold uppercase">
                 {dish.isChefSpecial && (
@@ -65,7 +65,7 @@ export function FoodBestsellersSection() {
               </div>
 
               <div
-                className={`flex aspect-square items-center justify-center bg-gradient-to-b ${dish.gradient} text-5xl font-black`}
+                className={`flex aspect-[4/3] items-center justify-center bg-gradient-to-b ${dish.gradient} text-5xl font-black`}
               >
                 {dish.emoji}
               </div>

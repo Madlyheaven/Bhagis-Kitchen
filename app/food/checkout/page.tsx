@@ -19,10 +19,18 @@ import {
   User,
   X,
 } from "lucide-react";
-import { DeliveryPicker, type DeliverySelection } from "@/components/food/DeliveryPicker";
+import {
+  DeliveryPicker,
+  type DeliverySelection,
+} from "@/components/food/DeliveryPicker";
 import { SlotPicker, type SlotSelection } from "@/components/food/SlotPicker";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
-import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart, type FoodCartItem } from "@/lib/food/cart";
+import {
+  FOOD_ADD_ONS,
+  getAddOnCartItem,
+  useFoodCart,
+  type FoodCartItem,
+} from "@/lib/food/cart";
 import {
   openFoodOrderCheckout,
   type FoodOrderPaymentSummary,
@@ -46,7 +54,8 @@ import {
   type FoodOrderNotifyParams,
 } from "@/lib/food/whatsapp-notify";
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
+const WHATSAPP_NUMBER =
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 
 type PaymentOption = "food_only" | "full";
 
@@ -65,10 +74,20 @@ type Confirmation = FoodOrderPaymentSummary & {
 };
 
 function formatPrice(value: number) {
-  return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(
+    value,
+  );
 }
 
-function SectionTitle({ number, title, description }: { number: string; title: string; description: string }) {
+function SectionTitle({
+  number,
+  title,
+  description,
+}: {
+  number: string;
+  title: string;
+  description: string;
+}) {
   return (
     <div className="mb-5 flex gap-3">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E23744] text-xs font-bold text-white">
@@ -95,23 +114,33 @@ export default function FoodCheckoutPage() {
   } = useFoodCart();
 
   const [selectedSlot, setSelectedSlot] = useState<SlotSelection | null>(null);
-  const [deliverySelection, setDeliverySelection] = useState<DeliverySelection>({
-    mode: null,
-    fee: 0,
-    distanceKm: null,
-    coordinates: null,
-    isConfirmed: false,
-    isTooFar: false,
-  });
+  const [deliverySelection, setDeliverySelection] = useState<DeliverySelection>(
+    {
+      mode: null,
+      fee: 0,
+      distanceKm: null,
+      coordinates: null,
+      isConfirmed: false,
+      isTooFar: false,
+    },
+  );
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [paymentOption, setPaymentOption] = useState<PaymentOption>("food_only");
+  const [paymentOption, setPaymentOption] =
+    useState<PaymentOption>("food_only");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponError, setCouponError] = useState("");
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+
+  // Scroll to top when order is confirmed so the user sees the success message
+  useEffect(() => {
+    if (confirmation) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [confirmation]);
 
   const foodItems = items.filter((item) => !item.id.startsWith("addon--"));
   const addOnItems = items.filter((item) => item.id.startsWith("addon--"));
@@ -195,9 +224,13 @@ export default function FoodCheckoutPage() {
   const buildWhatsAppMessage = () => {
     const itemLines = items.map(
       ({ dish, variantLabel, addOns, customization, quantity, itemPrice }) => {
-        const name = variantLabel ? `${dish.name} (${variantLabel})` : dish.name;
+        const name = variantLabel
+          ? `${dish.name} (${variantLabel})`
+          : dish.name;
         const details = [
-          addOns?.length ? `Add-ons: ${addOns.map((addOn) => addOn.name).join(", ")}` : "",
+          addOns?.length
+            ? `Add-ons: ${addOns.map((addOn) => addOn.name).join(", ")}`
+            : "",
           customization ? `Note: ${customization}` : "",
         ].filter(Boolean);
         return `- ${name} x ${quantity} = Rs.${formatPrice(itemPrice * quantity)}${
@@ -215,7 +248,10 @@ export default function FoodCheckoutPage() {
           ? `Door delivery (${deliverySelection.distanceKm ?? "pending"} km), estimated fee Rs.${formatPrice(deliveryFee)}`
           : "Not selected";
     const customerLines = customerName.trim()
-      ? [`Name: ${customerName.trim()}`, customerPhone ? `Phone: ${customerPhone}` : ""]
+      ? [
+          `Name: ${customerName.trim()}`,
+          customerPhone ? `Phone: ${customerPhone}` : "",
+        ]
       : [];
 
     const message = [
@@ -228,9 +264,13 @@ export default function FoodCheckoutPage() {
       "My order:",
       ...itemLines,
       ...(couponDiscount > 0
-        ? [`Coupon ${FOOD_REWARD_COUPON_CODE}: -Rs.${formatPrice(couponDiscount)}`]
+        ? [
+            `Coupon ${FOOD_REWARD_COUPON_CODE}: -Rs.${formatPrice(couponDiscount)}`,
+          ]
         : []),
-      ...(totalPrice >= FOOD_FREE_LADDU_THRESHOLD ? ["Reward: Free Dry Fruit Laddu"] : []),
+      ...(totalPrice >= FOOD_FREE_LADDU_THRESHOLD
+        ? ["Reward: Free Dry Fruit Laddu"]
+        : []),
       ...(freeDeliveryUnlocked ? ["Reward: Free delivery within 5 km"] : []),
       "",
       `Estimated order total: Rs.${formatPrice(finalTotal)}`,
@@ -288,7 +328,9 @@ export default function FoodCheckoutPage() {
           slot: { meal: selectedSlot.meal, dateLabel: selectedSlot.dateLabel },
           deliveryMode: delivery.mode,
           coordinates:
-            delivery.mode === "rapido" ? { lat: delivery.lat, lon: delivery.lon } : null,
+            delivery.mode === "rapido"
+              ? { lat: delivery.lat, lon: delivery.lon }
+              : null,
           items: items.map((item) => ({
             name: item.dish.name,
             quantity: item.quantity,
@@ -310,7 +352,9 @@ export default function FoodCheckoutPage() {
           slot: selectedSlot,
           deliveryMode: delivery.mode,
           deliveryCoordinates:
-            delivery.mode === "rapido" ? { lat: delivery.lat, lon: delivery.lon } : null,
+            delivery.mode === "rapido"
+              ? { lat: delivery.lat, lon: delivery.lon }
+              : null,
           distanceKm: delivery.mode === "rapido" ? delivery.distanceKm : null,
           items: items.map((item) => ({
             ...item,
@@ -343,16 +387,23 @@ export default function FoodCheckoutPage() {
               Thank you, {confirmation.customerName}
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#696969]">
-              Your order has been recorded and Bhagi&apos;s Kitchen has been notified automatically. Keep this page as your order receipt.
+              Your order has been recorded and Bhagi&apos;s Kitchen has been
+              notified automatically. Keep this page as your order receipt.
             </p>
 
             <div className="mx-auto mt-6 grid max-w-2xl gap-3 border-y border-[#EFEFEF] py-4 text-left sm:grid-cols-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">Order ID</p>
-                <p className="mt-1 text-sm font-bold text-[#1C1C1C]">BKF-{confirmation.orderId}</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">
+                  Order ID
+                </p>
+                <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
+                  BKF-{confirmation.orderId}
+                </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">Placed on</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">
+                  Placed on
+                </p>
                 <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
                   {new Date(confirmation.confirmedAt).toLocaleString("en-IN", {
                     dateStyle: "medium",
@@ -361,7 +412,9 @@ export default function FoodCheckoutPage() {
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">Status</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#9A9A9A]">
+                  Status
+                </p>
                 <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-[#18864B]">
                   <ShieldCheck className="h-4 w-4" /> Payment verified
                 </p>
@@ -374,11 +427,16 @@ export default function FoodCheckoutPage() {
               <section className="border border-[#E9E9EB] bg-white p-5 sm:p-6">
                 <div className="flex items-center gap-2">
                   <ReceiptText className="h-5 w-5 text-[#E23744]" />
-                  <h2 className="text-lg font-bold text-[#1C1C1C]">Items ordered</h2>
+                  <h2 className="text-lg font-bold text-[#1C1C1C]">
+                    Items ordered
+                  </h2>
                 </div>
                 <div className="mt-4 divide-y divide-[#EFEFEF] border-y border-[#EFEFEF]">
                   {confirmation.items.map((item) => (
-                    <div key={item.id} className="flex items-start justify-between gap-4 py-4">
+                    <div
+                      key={item.id}
+                      className="flex items-start justify-between gap-4 py-4"
+                    >
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-[#1C1C1C]">
                           {item.dish.name}
@@ -389,7 +447,8 @@ export default function FoodCheckoutPage() {
                         </p>
                         {item.addOns?.length ? (
                           <p className="mt-1 text-xs leading-5 text-[#696969]">
-                            Add-ons: {item.addOns.map((addOn) => addOn.name).join(", ")}
+                            Add-ons:{" "}
+                            {item.addOns.map((addOn) => addOn.name).join(", ")}
                           </p>
                         ) : null}
                         {item.customization ? (
@@ -413,12 +472,16 @@ export default function FoodCheckoutPage() {
               </section>
 
               <section className="border border-[#E9E9EB] bg-white p-5 sm:p-6">
-                <h2 className="text-lg font-bold text-[#1C1C1C]">Fulfilment details</h2>
+                <h2 className="text-lg font-bold text-[#1C1C1C]">
+                  Fulfilment details
+                </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div className="flex items-start gap-3">
                     <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-[#E23744]" />
                     <div>
-                      <p className="text-xs font-semibold text-[#696969]">Meal slot</p>
+                      <p className="text-xs font-semibold text-[#696969]">
+                        Meal slot
+                      </p>
                       <p className="mt-1 text-sm font-bold capitalize text-[#1C1C1C]">
                         {confirmation.slot.meal} - {confirmation.slot.dateLabel}
                       </p>
@@ -427,9 +490,12 @@ export default function FoodCheckoutPage() {
                   <div className="flex items-start gap-3">
                     <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-[#E23744]" />
                     <div>
-                      <p className="text-xs font-semibold text-[#696969]">Customer contact</p>
+                      <p className="text-xs font-semibold text-[#696969]">
+                        Customer contact
+                      </p>
                       <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
-                        {confirmation.customerName} - +91 {confirmation.customerPhone}
+                        {confirmation.customerName} - +91{" "}
+                        {confirmation.customerPhone}
                       </p>
                     </div>
                   </div>
@@ -440,15 +506,20 @@ export default function FoodCheckoutPage() {
                     <div className="flex items-start gap-3">
                       <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#E23744]" />
                       <div>
-                        <p className="text-sm font-bold text-[#1C1C1C]">Self pickup from Bhagi&apos;s Kitchen</p>
-                        <p className="mt-1 text-xs leading-5 text-[#696969]">{FOOD_PICKUP_READY_NOTICE}</p>
+                        <p className="text-sm font-bold text-[#1C1C1C]">
+                          Self pickup from Bhagi&apos;s Kitchen
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-[#696969]">
+                          {FOOD_PICKUP_READY_NOTICE}
+                        </p>
                         <a
                           href={FOOD_PICKUP_MAPS_URL}
                           target="_blank"
                           rel="noreferrer"
                           className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#E23744] underline underline-offset-4"
                         >
-                          <MapPin className="h-3.5 w-3.5" /> Open pickup point in Google Maps
+                          <MapPin className="h-3.5 w-3.5" /> Open pickup point
+                          in Google Maps
                         </a>
                       </div>
                     </div>
@@ -457,9 +528,12 @@ export default function FoodCheckoutPage() {
                   <div className="mt-5 border border-[#E9E9EB] bg-[#F8F8F8] p-4">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-bold text-[#1C1C1C]">Door delivery</p>
+                        <p className="text-sm font-bold text-[#1C1C1C]">
+                          Door delivery
+                        </p>
                         <p className="mt-1 text-xs text-[#696969]">
-                          Confirmed distance: {confirmation.distanceKm ?? "-"} km
+                          Confirmed distance: {confirmation.distanceKm ?? "-"}{" "}
+                          km
                         </p>
                       </div>
                       {confirmation.deliveryCoordinates ? (
@@ -479,11 +553,15 @@ export default function FoodCheckoutPage() {
             </div>
 
             <aside className="border border-[#E9E9EB] bg-white p-5 lg:sticky lg:top-24">
-              <h2 className="text-lg font-bold text-[#1C1C1C]">Payment summary</h2>
+              <h2 className="text-lg font-bold text-[#1C1C1C]">
+                Payment summary
+              </h2>
               <div className="mt-4 space-y-3 text-sm">
                 <div className="flex justify-between text-[#696969]">
                   <span>Item subtotal</span>
-                  <span className="font-semibold text-[#1C1C1C]">Rs.{formatPrice(confirmation.subtotal)}</span>
+                  <span className="font-semibold text-[#1C1C1C]">
+                    Rs.{formatPrice(confirmation.subtotal)}
+                  </span>
                 </div>
                 {confirmation.discount > 0 ? (
                   <div className="flex justify-between font-semibold text-[#18864B]">
@@ -505,11 +583,17 @@ export default function FoodCheckoutPage() {
                 </div>
                 <div className="flex justify-between border-t border-[#EFEFEF] pt-3 text-[#18864B]">
                   <span className="font-semibold">Paid online</span>
-                  <span className="font-bold">Rs.{formatPrice(confirmation.amountPaid)}</span>
+                  <span className="font-bold">
+                    Rs.{formatPrice(confirmation.amountPaid)}
+                  </span>
                 </div>
-                <div className={`flex justify-between border-t pt-3 ${confirmation.remainingDue > 0 ? "border-[#F2C997] text-[#9A4C00]" : "border-[#EFEFEF] text-[#18864B]"}`}>
+                <div
+                  className={`flex justify-between border-t pt-3 ${confirmation.remainingDue > 0 ? "border-[#F2C997] text-[#9A4C00]" : "border-[#EFEFEF] text-[#18864B]"}`}
+                >
                   <span className="font-semibold">Remaining to pay</span>
-                  <span className="font-bold">Rs.{formatPrice(confirmation.remainingDue)}</span>
+                  <span className="font-bold">
+                    Rs.{formatPrice(confirmation.remainingDue)}
+                  </span>
                 </div>
               </div>
 
@@ -517,7 +601,9 @@ export default function FoodCheckoutPage() {
                 <div className="mt-5 border border-[#F2C997] bg-[#FFF8F0] p-4 text-xs leading-5 text-[#7A3500]">
                   <p className="font-bold">Payment due to the rider</p>
                   <p className="mt-1">
-                    Pay the estimated delivery fee of Rs.{formatPrice(confirmation.remainingDue)} directly to the delivery rider. The final rider charge may vary.
+                    Pay the estimated delivery fee of Rs.
+                    {formatPrice(confirmation.remainingDue)} directly to the
+                    delivery rider. The final rider charge may vary.
                   </p>
                 </div>
               ) : confirmation.deliveryMode === "rapido" ? (
@@ -527,7 +613,8 @@ export default function FoodCheckoutPage() {
                 </div>
               ) : (
                 <div className="mt-5 border border-[#D8E9DE] bg-[#F4FBF6] p-4 text-xs leading-5 text-[#315E3F]">
-                  Your order is fully paid. No amount remains to be collected at pickup.
+                  Your order is fully paid. No amount remains to be collected at
+                  pickup.
                 </div>
               )}
 
@@ -579,8 +666,12 @@ export default function FoodCheckoutPage() {
         {items.length === 0 ? (
           <section className="mx-auto max-w-lg border border-dashed border-[#D8D8D8] bg-white px-6 py-12 text-center">
             <ShoppingBag className="mx-auto h-12 w-12 text-[#E23744]" />
-            <h2 className="mt-5 text-xl font-bold text-[#1C1C1C]">Your cart is empty</h2>
-            <p className="mt-2 text-sm text-[#696969]">Add dishes before starting checkout.</p>
+            <h2 className="mt-5 text-xl font-bold text-[#1C1C1C]">
+              Your cart is empty
+            </h2>
+            <p className="mt-2 text-sm text-[#696969]">
+              Add dishes before starting checkout.
+            </p>
             <Link
               href="/food/all"
               className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#E23744] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#C62835]"
@@ -598,7 +689,10 @@ export default function FoodCheckoutPage() {
                   title="Choose your meal time"
                   description="Reserve an available lunch or dinner slot."
                 />
-                <SlotPicker whatsappNumber={WHATSAPP_NUMBER} onSelectionChange={setSelectedSlot} />
+                <SlotPicker
+                  whatsappNumber={WHATSAPP_NUMBER}
+                  onSelectionChange={setSelectedSlot}
+                />
               </section>
 
               <section className="border border-[#E9E9EB] bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6">
@@ -607,7 +701,10 @@ export default function FoodCheckoutPage() {
                   title="Pickup or door delivery"
                   description="Pick up for free or confirm your door delivery location."
                 />
-                <DeliveryPicker onSelectionChange={setDeliverySelection} isOpen />
+                <DeliveryPicker
+                  onSelectionChange={setDeliverySelection}
+                  isOpen
+                />
               </section>
 
               <section className="border border-[#E9E9EB] bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6">
@@ -621,10 +718,17 @@ export default function FoodCheckoutPage() {
                     const quantity = getAddOnQuantity(addOn.id);
                     const cartId = `addon--${addOn.id}`;
                     return (
-                      <div key={addOn.id} className="flex items-center justify-between gap-4 py-4">
+                      <div
+                        key={addOn.id}
+                        className="flex items-center justify-between gap-4 py-4"
+                      >
                         <div>
-                          <h3 className="text-sm font-bold text-[#1C1C1C]">{addOn.name}</h3>
-                          <p className="mt-1 text-xs text-[#696969]">Rs.{addOn.price} each</p>
+                          <h3 className="text-sm font-bold text-[#1C1C1C]">
+                            {addOn.name}
+                          </h3>
+                          <p className="mt-1 text-xs text-[#696969]">
+                            Rs.{addOn.price} each
+                          </p>
                         </div>
                         {quantity > 0 ? (
                           <div className="flex items-center gap-3">
@@ -640,7 +744,9 @@ export default function FoodCheckoutPage() {
                               >
                                 <Minus className="h-4 w-4" />
                               </button>
-                              <span className="w-8 text-center text-sm font-bold">{quantity}</span>
+                              <span className="w-8 text-center text-sm font-bold">
+                                {quantity}
+                              </span>
                               <button
                                 type="button"
                                 onClick={() => incrementQuantity(cartId)}
@@ -687,7 +793,10 @@ export default function FoodCheckoutPage() {
                 />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="food-checkout-name" className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-[#696969]">
+                    <label
+                      htmlFor="food-checkout-name"
+                      className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-[#696969]"
+                    >
                       Name
                     </label>
                     <div className="relative">
@@ -697,14 +806,19 @@ export default function FoodCheckoutPage() {
                         type="text"
                         autoComplete="name"
                         value={customerName}
-                        onChange={(event) => setCustomerName(event.target.value)}
+                        onChange={(event) =>
+                          setCustomerName(event.target.value)
+                        }
                         placeholder="Your name"
                         className="w-full rounded-lg border border-[#DADADA] bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2]"
                       />
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="food-checkout-phone" className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-[#696969]">
+                    <label
+                      htmlFor="food-checkout-phone"
+                      className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-[#696969]"
+                    >
                       Mobile number
                     </label>
                     <div className="relative">
@@ -716,7 +830,11 @@ export default function FoodCheckoutPage() {
                         autoComplete="tel"
                         maxLength={10}
                         value={customerPhone}
-                        onChange={(event) => setCustomerPhone(event.target.value.replace(/\D/g, ""))}
+                        onChange={(event) =>
+                          setCustomerPhone(
+                            event.target.value.replace(/\D/g, ""),
+                          )
+                        }
                         placeholder="10-digit number"
                         className="w-full rounded-lg border border-[#DADADA] bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2]"
                       />
@@ -735,8 +853,12 @@ export default function FoodCheckoutPage() {
               <div className="border-b border-[#E9E9EB] p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#E23744]">Your order</p>
-                    <h2 className="mt-1 text-xl font-bold text-[#1C1C1C]">Order summary</h2>
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#E23744]">
+                      Your order
+                    </p>
+                    <h2 className="mt-1 text-xl font-bold text-[#1C1C1C]">
+                      Order summary
+                    </h2>
                   </div>
                   <span className="text-sm font-semibold text-[#696969]">
                     {totalCount} item{totalCount !== 1 ? "s" : ""}
@@ -753,7 +875,9 @@ export default function FoodCheckoutPage() {
                           {item.dish.name}
                         </h3>
                         {item.variantLabel ? (
-                          <p className="mt-1 text-xs text-[#E23744]">{item.variantLabel}</p>
+                          <p className="mt-1 text-xs text-[#E23744]">
+                            {item.variantLabel}
+                          </p>
                         ) : null}
                         {item.addOns?.length ? (
                           <p className="mt-1 text-xs leading-5 text-[#696969]">
@@ -779,7 +903,9 @@ export default function FoodCheckoutPage() {
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-8 text-center text-xs font-bold">{item.quantity}</span>
+                        <span className="w-8 text-center text-xs font-bold">
+                          {item.quantity}
+                        </span>
                         <button
                           type="button"
                           onClick={() => incrementQuantity(item.id)}
@@ -801,15 +927,22 @@ export default function FoodCheckoutPage() {
                 <OfferProgressBar store="food" />
 
                 <div className="mt-5">
-                  <label htmlFor="food-checkout-coupon" className="text-xs font-bold uppercase tracking-[0.12em] text-[#696969]">
+                  <label
+                    htmlFor="food-checkout-coupon"
+                    className="text-xs font-bold uppercase tracking-[0.12em] text-[#696969]"
+                  >
                     Coupon code
                   </label>
                   <div className="mt-2 flex gap-2">
                     <input
                       id="food-checkout-coupon"
                       value={couponInput}
-                      onChange={(event) => setCouponInput(event.target.value.toUpperCase())}
-                      onKeyDown={(event) => event.key === "Enter" && applyCoupon()}
+                      onChange={(event) =>
+                        setCouponInput(event.target.value.toUpperCase())
+                      }
+                      onKeyDown={(event) =>
+                        event.key === "Enter" && applyCoupon()
+                      }
                       placeholder={FOOD_REWARD_COUPON_CODE}
                       className="min-w-0 flex-1 rounded-lg border border-[#DADADA] bg-[#F8F8F8] px-3 py-2.5 text-sm font-semibold uppercase outline-none focus:border-[#E23744]"
                     />
@@ -825,7 +958,10 @@ export default function FoodCheckoutPage() {
                     <p className="mt-2 text-xs text-[#D32F2F]">{couponError}</p>
                   ) : activeCoupon ? (
                     <div className="mt-2 flex items-center justify-between text-xs font-semibold text-[#18864B]">
-                      <span>Coupon applied. You save Rs.{formatPrice(couponDiscount)}.</span>
+                      <span>
+                        Coupon applied. You save Rs.
+                        {formatPrice(couponDiscount)}.
+                      </span>
                       <button
                         type="button"
                         onClick={() => {
@@ -840,13 +976,17 @@ export default function FoodCheckoutPage() {
                   ) : null}
                 </div>
 
-                {isRapido && deliverySelection.isConfirmed && deliverySelection.distanceKm !== null ? (
+                {isRapido &&
+                deliverySelection.isConfirmed &&
+                deliverySelection.distanceKm !== null ? (
                   <fieldset className="mt-5 border-t border-[#EFEFEF] pt-5">
                     <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[#696969]">
                       Payment option
                     </legend>
                     <div className="mt-3 space-y-2">
-                      <label className={`flex cursor-pointer gap-3 border p-3 ${paymentOption === "food_only" ? "border-[#E23744] bg-[#FFF1F2]" : "border-[#E9E9EB]"}`}>
+                      <label
+                        className={`flex cursor-pointer gap-3 border p-3 ${paymentOption === "food_only" ? "border-[#E23744] bg-[#FFF1F2]" : "border-[#E9E9EB]"}`}
+                      >
                         <input
                           type="radio"
                           name="food-payment-option"
@@ -865,7 +1005,9 @@ export default function FoodCheckoutPage() {
                           </span>
                         </span>
                       </label>
-                      <label className={`flex cursor-pointer gap-3 border p-3 ${paymentOption === "full" ? "border-[#E23744] bg-[#FFF1F2]" : "border-[#E9E9EB]"}`}>
+                      <label
+                        className={`flex cursor-pointer gap-3 border p-3 ${paymentOption === "full" ? "border-[#E23744] bg-[#FFF1F2]" : "border-[#E9E9EB]"}`}
+                      >
                         <input
                           type="radio"
                           name="food-payment-option"
@@ -894,7 +1036,9 @@ export default function FoodCheckoutPage() {
                 <div className="mt-5 space-y-2 border-t border-dashed border-[#DADADA] pt-5 text-sm">
                   <div className="flex justify-between text-[#696969]">
                     <span>Item total</span>
-                    <span className="font-semibold text-[#1C1C1C]">Rs.{formatPrice(totalPrice)}</span>
+                    <span className="font-semibold text-[#1C1C1C]">
+                      Rs.{formatPrice(totalPrice)}
+                    </span>
                   </div>
                   {couponDiscount > 0 ? (
                     <div className="flex justify-between font-semibold text-[#18864B]">
@@ -910,7 +1054,9 @@ export default function FoodCheckoutPage() {
                   ) : null}
                   <div className="flex justify-between text-[#696969]">
                     <span>Est. Delivery Fee</span>
-                    <span className={`font-semibold ${deliverySelection.mode === "pickup" || freeDeliveryUnlocked ? "text-[#18864B]" : "text-[#1C1C1C]"}`}>
+                    <span
+                      className={`font-semibold ${deliverySelection.mode === "pickup" || freeDeliveryUnlocked ? "text-[#18864B]" : "text-[#1C1C1C]"}`}
+                    >
                       {deliverySelection.mode === null
                         ? "Select mode"
                         : deliverySelection.mode === "pickup"
@@ -923,7 +1069,11 @@ export default function FoodCheckoutPage() {
                     </span>
                   </div>
                   <div className="flex justify-between border-t border-[#EFEFEF] pt-3 text-base font-bold text-[#1C1C1C]">
-                    <span>{deliverySelection.mode === "delivery" ? "Estimated total" : "Total"}</span>
+                    <span>
+                      {deliverySelection.mode === "delivery"
+                        ? "Estimated total"
+                        : "Total"}
+                    </span>
                     <span>Rs.{formatPrice(finalTotal)}</span>
                   </div>
                 </div>
@@ -954,15 +1104,15 @@ export default function FoodCheckoutPage() {
                     ? "Opening secure payment..."
                     : !selectedSlot
                       ? "Select a meal slot"
-                    : !customerValid
+                      : !customerValid
                         ? "Enter your name and phone"
                         : deliverySelection.mode === null
                           ? "Choose pickup or door delivery"
-                        : deliverySelection.isTooFar
-                          ? "Delivery is unavailable here"
-                          : isRapido && !deliverySelection.isConfirmed
-                            ? "Confirm your location"
-                            : `Pay Rs.${formatPrice(chargeNow)} and place order`}
+                          : deliverySelection.isTooFar
+                            ? "Delivery is unavailable here"
+                            : isRapido && !deliverySelection.isConfirmed
+                              ? "Confirm your location"
+                              : `Pay Rs.${formatPrice(chargeNow)} and place order`}
                 </button>
 
                 <a
