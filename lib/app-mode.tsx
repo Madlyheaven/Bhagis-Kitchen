@@ -35,7 +35,8 @@ function matchesRoute(pathname: string, route: string) {
 
 export function getRouteAppMode(pathname: string): AppMode | null {
   if (matchesRoute(pathname, "/food")) return "red";
-  if (SHELF_ROUTES.some((route) => matchesRoute(pathname, route))) return "red";
+  if (SHELF_ROUTES.some((route) => matchesRoute(pathname, route)))
+    return "green";
   return null;
 }
 
@@ -71,7 +72,11 @@ function storeMode(newMode: AppMode) {
 export function AppModeProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const routeMode = getRouteAppMode(pathname);
-  const selectedMode = useSyncExternalStore(subscribeToMode, getStoredMode, getServerMode);
+  const selectedMode = useSyncExternalStore(
+    subscribeToMode,
+    getStoredMode,
+    getServerMode,
+  );
 
   useEffect(() => {
     if (routeMode) storeMode(routeMode);
@@ -82,7 +87,9 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
   const mode = routeMode ?? selectedMode;
 
   return (
-    <AppModeContext.Provider value={{ mode, setMode: storeMode, isRedZone: mode === "red" }}>
+    <AppModeContext.Provider
+      value={{ mode, setMode: storeMode, isRedZone: mode === "red" }}
+    >
       {children}
     </AppModeContext.Provider>
   );
@@ -90,11 +97,18 @@ export function AppModeProvider({ children }: { children: ReactNode }) {
 
 export const useAppMode = () => useContext(AppModeContext);
 
-export function AppModeScope({ mode, children }: { mode: AppMode; children: ReactNode }) {
-  const value = useMemo(() => ({ mode, isRedZone: mode === "red", setMode: () => {} }), [mode]);
+export function AppModeScope({
+  mode,
+  children,
+}: {
+  mode: AppMode;
+  children: ReactNode;
+}) {
+  const value = useMemo(
+    () => ({ mode, isRedZone: mode === "red", setMode: () => {} }),
+    [mode],
+  );
   return (
-    <AppModeContext.Provider value={value}>
-      {children}
-    </AppModeContext.Provider>
+    <AppModeContext.Provider value={value}>{children}</AppModeContext.Provider>
   );
 }

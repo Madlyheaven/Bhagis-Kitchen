@@ -98,33 +98,36 @@ export function StoreSwitch({
     el.buttons.forEach((button, index) => {
       const source = MODES[index] === current.from;
       const level = source ? state.source : state.destination;
-      const translate = (1 - level) * 108;
+      const visibleLevel = Math.min(1, Math.max(0, level));
+      const translate = (1 - visibleLevel) * 108;
+      const surfaceWave = source
+        ? state.sourceWave
+        : state.destinationWave;
+      const scaleY = source
+        ? 1 - Math.abs(surfaceWave) * 0.002
+        : state.destinationScale;
 
       button.style.background = "linear-gradient(to bottom,white,#F1F2EF)";
-      button.style.transform = `translateY(${source ? -2 * level : -2 * state.destination}px)`;
+      button.style.transform = `translateY(${-2 * visibleLevel}px) scaleY(${scaleY.toFixed(4)})`;
       el.liquids[index].style.opacity = "1";
       el.liquids[index].style.transform =
         `translate3d(0,${translate.toFixed(2)}%,0)`;
       el.labels[index].style.clipPath = `inset(${translate.toFixed(2)}% 0 0)`;
-      el.surfaces[index].style.transform = `translate3d(0,${(
-        Math.sin(p * Math.PI * 5 + index) * state.wave
-      ).toFixed(
-        2,
-      )}px,0) rotate(${(direction * state.wave * 0.35).toFixed(2)}deg)`;
+      el.surfaces[index].style.transform = `translate3d(0,${surfaceWave.toFixed(2)}px,0) rotate(${(direction * surfaceWave * 0.55).toFixed(2)}deg)`;
     });
 
     el.drops.forEach((drop, index) => {
       const stagger = index * 0.07;
       const travel = Math.min(1, Math.max(0, (state.flow - stagger) / 0.72));
-      const visible = state.stream * Math.sin(Math.PI * Math.min(1, travel));
+      const flight = 4 * travel * (1 - travel);
+      const visible = state.stream * flight;
       const x = direction * (-10 + travel * 20);
-      const y = -Math.sin(travel * Math.PI) * (3 + index * 1.2);
+      const y = -flight * (3.5 + index * 1.2);
       drop.style.background =
-        p < 0.5 ? COLORS[current.from] : COLORS[current.to];
+        travel < 0.7 ? COLORS[current.from] : COLORS[current.to];
       drop.style.opacity = String(Math.max(0, visible));
       drop.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(
-        0.72 +
-        state.stream * 0.32
+        0.72 + flight * 0.3
       ).toFixed(2)})`;
     });
   }, !preview);

@@ -105,7 +105,7 @@ export function BestsellersSection() {
           {bestsellers.map((product) => (
             <article
               key={product.slug}
-              className="group relative flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white text-xs shadow-[0_8px_30px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_50px_rgba(27,67,50,0.18)] w-[calc(100%-2rem)] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]"
+              className="group relative flex-shrink-0 snap-start overflow-hidden rounded-2xl border border-[#D4E8DA] bg-white text-xs shadow-[0_8px_30px_rgba(27,67,50,0.10)] transition-all duration-300 hover:-translate-y-2 hover:border-[#74C69D] hover:shadow-[0_20px_50px_rgba(27,67,50,0.18)] w-[65%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)]"
             >
               <div className="absolute left-3 top-3 space-y-1 text-[9px] font-extrabold uppercase">
                 <span className="inline-flex rounded-full bg-[#E07B00] px-2 py-0.5 text-white">
@@ -113,7 +113,7 @@ export function BestsellersSection() {
                 </span>
               </div>
               <Link href={getProductHref(product.name)} className="block">
-                <div className="flex aspect-square items-center justify-center bg-gradient-to-b from-[#F0FAF3] to-[#D8F3DC] text-5xl font-black text-[#1B4332]">
+                <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-b from-[#F0FAF3] to-[#D8F3DC] text-5xl font-black text-[#1B4332]">
                   {product.emoji}
                 </div>
                 <div className="space-y-2 px-4 py-3">
