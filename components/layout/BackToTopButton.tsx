@@ -22,7 +22,7 @@ export function BackToTopButton() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed bottom-20 right-4 z-40 flex h-9 w-9 items-center justify-center rounded-full text-white shadow-lg transition-colors duration-300 sm:bottom-24 sm:right-6 ${
+      className={`fixed bottom-36 right-4 z-40 flex h-9 w-9 items-center justify-center rounded-full text-white shadow-lg transition-colors duration-300 sm:bottom-44 sm:right-6 ${
         isRedZone
           ? "bg-[#E23744] hover:bg-[#C62835]"
           : "bg-[#1B4332] hover:bg-[#2D6A4F]"

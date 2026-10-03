@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   ChevronDown,
-  Download,
   Menu,
   Search,
   ShoppingBag,
@@ -16,7 +15,6 @@ import {
 import { CartDrawer } from "../store/CartDrawer";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food/cart";
-import { StoreSwitch } from "./StoreSwitch";
 
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
@@ -121,14 +119,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     setMobileCategoryOpen(false);
   };
 
-  const handleStoreSwitch = () => {
-    setMenuOpen(false);
-    setMobileCategoryOpen(false);
-    setCategoryOpen(false);
-    setSearchOpen(false);
-    closeCart();
-  };
-
   const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = query.trim();
@@ -163,7 +153,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     searchInput: "text-[#1A2614] placeholder:text-[#7A9580]",
     searchGo: "text-[#2D6A4F]",
     searchIcon: "text-[#1B4332]",
-    downloadBtn: "border-[#D4E8DA] text-[#1B4332]",
     cartBtn: "bg-[#1B4332]",
     cartBadge: "bg-[#E07B00]",
     // mobile drawer
@@ -179,7 +168,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     searchBarInput: "text-[#1A2614] placeholder:text-[#7A9580]",
     searchBarBtn: "bg-[#1B4332]",
     mobileSearchIcon: "border-[#D4E8DA] bg-[#F9F5ED] text-[#1B4332]",
-    mobileDownloadIcon: "border-[#D4E8DA] bg-white text-[#1B4332]",
     overlay: "bg-black/35",
   };
 
@@ -201,7 +189,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     searchInput: "text-[#1C1C1C] placeholder:text-[#9A9A9A]",
     searchGo: "text-[#E23744]",
     searchIcon: "text-[#E23744]",
-    downloadBtn: "border-[#E23744] text-[#E23744]",
     cartBtn: "bg-[#E23744]",
     cartBadge: "bg-[#FFB300]",
     // mobile drawer
@@ -217,7 +204,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     searchBarInput: "text-[#1C1C1C] placeholder:text-[#9A9A9A]",
     searchBarBtn: "bg-[#E23744]",
     mobileSearchIcon: "border-[#E9E9EB] bg-[#F8F8F8] text-[#E23744]",
-    mobileDownloadIcon: "border-[#E9E9EB] bg-white text-[#E23744]",
     overlay: "bg-black/35",
   };
 
@@ -226,10 +212,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     pathname === "/checkout" ||
     pathname === "/order-confirmation" ||
     pathname === "/food/checkout";
-  const menuPdfHref = isRedZone
-    ? "/downloads/Pulavs-and-Curries.pdf"
-    : "/downloads/Ghee-Sweets-Chocolates.pdf";
-
   return (
     <>
       <header
@@ -370,15 +352,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                 </button>
               </form>
 
-              <a
-                href={menuPdfHref}
-                download
-                className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1.5 text-[11px] font-bold transition-colors ${t.downloadBtn}`}
-              >
-                <Download className="h-3.5 w-3.5" />
-                Download Menu
-              </a>
-
               {/* Cart button — food zone shows food cart count */}
               {isRedZone ? (
                 <button
@@ -434,15 +407,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
               >
                 <Search className="h-4 w-4" />
               </Link>
-
-              <a
-                href={menuPdfHref}
-                download
-                className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors sm:inline-flex ${t.mobileDownloadIcon}`}
-                aria-label="Download menu"
-              >
-                <Download className="h-4 w-4" />
-              </a>
 
               {isRedZone ? (
                 <button
@@ -616,17 +580,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                 )}
           </div>
 
-          <div className={`mt-6 space-y-3 border-t pt-5 ${t.drawerBorder}`}>
-            <a
-              href={menuPdfHref}
-              download
-              onClick={closeMenu}
-              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText}`}
-            >
-              <Download className={`h-4 w-4 ${t.logoText}`} />
-              Download Menu
-            </a>
-          </div>
         </div>
       </aside>
 

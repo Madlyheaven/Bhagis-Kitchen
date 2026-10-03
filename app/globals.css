@@ -282,6 +282,7 @@ html[data-store-transition-active] header * {
 }
 
 html[data-store-transition-active] [aria-label="Chat on WhatsApp"],
+html[data-store-transition-active] [aria-label="Open menu catalog"],
 html[data-store-transition-active] [aria-label="Back to top"] {
   opacity: 0 !important;
   pointer-events: none;

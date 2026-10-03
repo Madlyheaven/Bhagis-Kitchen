@@ -71,9 +71,6 @@ function FoodFooter() {
               WhatsApp Order
             </FoodPill>
             <FoodPill href="/contact-us">Contact</FoodPill>
-            <FoodPill href="/downloads/Final-Menu.pdf" external>
-              Download Menu
-            </FoodPill>
           </div>
         </div>
 

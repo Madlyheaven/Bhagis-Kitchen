@@ -2,10 +2,10 @@
 
 import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { AnnouncementBar } from "./AnnouncementBar";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { WhatsAppButton } from "./WhatsAppButton";
+import { MenuCatalog } from "./MenuCatalog";
 import { BackToTopButton } from "./BackToTopButton";
 import { CartProvider } from "@/components/store/CartProvider";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode";
@@ -53,6 +53,7 @@ function ShellInner({ children }: Props) {
           <StoreReveal>{children}</StoreReveal>
         </main>
         <Footer />
+        <MenuCatalog />
         <WhatsAppButton />
         <BackToTopButton />
       </div>
