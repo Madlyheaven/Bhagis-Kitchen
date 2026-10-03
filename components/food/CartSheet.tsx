@@ -167,7 +167,12 @@ export function CartSheet({ isOpen, onClose }: CartSheetProps) {
         </div>
 
         <footer className="border-t border-[#E9E9EB] bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:px-5">
-          <OfferProgressBar store="food" className="mb-4" collapsible />
+          <OfferProgressBar
+            store="food"
+            className="mb-4"
+            collapsible
+            placement="cart"
+          />
           {items.length > 0 ? (
             <Link
               href="/food/checkout"

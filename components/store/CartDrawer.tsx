@@ -189,7 +189,7 @@ export function CartDrawer({
 
         <footer className="border-t px-4 py-3">
           {/* Offer progress bar — always visible */}
-          <OfferProgressBar className="mb-3" collapsible />
+          <OfferProgressBar className="mb-3" collapsible placement="cart" />
 
           <div className="mb-3 flex items-center justify-between text-sm font-semibold">
             <span>Subtotal</span>

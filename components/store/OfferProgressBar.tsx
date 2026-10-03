@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -94,16 +94,20 @@ function getNextReward(subtotal: number, rewards: readonly Reward[]) {
 interface OfferProgressBarProps {
   className?: string;
   store?: "shelf" | "food";
-  /** When true the bar starts collapsed in sliding carts — only subtotal + mini progress bar visible */
+  /** When true, reward details can be opened and closed. */
   collapsible?: boolean;
+  /** Cart drawers retain the compact overlay; pages use an inline disclosure. */
+  placement?: "page" | "cart";
 }
 
 export function OfferProgressBar({
   className = "",
   store = "shelf",
   collapsible = false,
+  placement = "page",
 }: OfferProgressBarProps) {
   const [expanded, setExpanded] = useState(false);
+  const disclosureId = useId();
   const shelfCart = useCart();
   const foodCart = useFoodCart();
   const isFood = store === "food";
@@ -308,7 +312,222 @@ export function OfferProgressBar({
     );
   }
 
-  /* ── Collapsible Mode (sliding carts) ── */
+  /* ── Collapsible page mode: stays in flow and opens downward ─────────────── */
+  if (placement === "page") {
+    return (
+      <section
+        className={`overflow-hidden rounded-2xl border bg-white ${theme.border} ${theme.shadow} ${className}`}
+        aria-label="Cart offers"
+      >
+        <button
+          type="button"
+          onClick={() => setExpanded((current) => !current)}
+          className={`group w-full text-left transition-colors ${
+            isFood
+              ? "bg-gradient-to-br from-[#FFF3F4] via-white to-white hover:bg-[#FFF7F7]"
+              : "bg-gradient-to-br from-[#EFF8F2] via-white to-white hover:bg-[#F7FBF8]"
+          }`}
+          aria-expanded={expanded}
+          aria-controls={disclosureId}
+        >
+          <span className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
+            <span className="flex min-w-0 items-center gap-3">
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm ${theme.icon}`}
+              >
+                <Sparkles className="h-4.5 w-4.5" />
+              </span>
+              <span className="min-w-0">
+                <span
+                  className={`block text-[10px] font-black uppercase tracking-[0.2em] ${theme.eyebrow}`}
+                >
+                  Cart offers
+                </span>
+                <span className={`mt-0.5 block text-sm font-bold ${theme.title}`}>
+                  {expanded
+                    ? nextReward
+                      ? `Add Rs.${amountToNext} more for ${nextReward.label}`
+                      : "Every cart reward is unlocked"
+                    : "Tap to explore your rewards"}
+                </span>
+              </span>
+            </span>
+
+            <span
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-white shadow-sm transition-transform duration-300 ${theme.border} ${arrowColor} ${
+                expanded ? "rotate-180" : "rotate-0"
+              }`}
+            >
+              <ChevronDown className="h-4 w-4" />
+            </span>
+          </span>
+
+          {!expanded ? (
+            <span
+              className={`grid grid-cols-3 border-t ${theme.border}`}
+              aria-hidden="true"
+            >
+              {rewards.map((reward, index) => {
+                const Icon = reward.icon;
+                const unlocked = subtotal >= reward.threshold;
+                const active = nextReward?.threshold === reward.threshold;
+
+                return (
+                  <span
+                    key={reward.threshold}
+                    className={`flex min-w-0 items-center justify-center gap-1.5 px-2 py-3 ${
+                      index > 0 ? `border-l ${theme.border}` : ""
+                    }`}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                        unlocked
+                          ? theme.unlocked
+                          : active
+                            ? "border-[#E6B656] bg-[#FFF8E7] text-[#946200]"
+                            : theme.locked
+                      }`}
+                    >
+                      {unlocked ? (
+                        <Check className="h-3 w-3" />
+                      ) : (
+                        <Icon className="h-3 w-3" />
+                      )}
+                    </span>
+                    <span
+                      className={`truncate text-[10px] font-bold sm:text-xs ${theme.title}`}
+                    >
+                      {reward.label}
+                    </span>
+                  </span>
+                );
+              })}
+            </span>
+          ) : null}
+        </button>
+
+        <div
+          id={disclosureId}
+          className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <div className={`border-t px-4 pb-5 pt-4 sm:px-6 sm:pb-6 ${theme.border}`}>
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-3 ${
+                  isFood ? "bg-[#FFF5F6]" : "bg-[#F2F8F4]"
+                }`}
+              >
+                <p className={`text-xs font-bold ${theme.title}`}>
+                  {nextReward
+                    ? `Add Rs.${amountToNext} more to unlock ${nextReward.label}`
+                    : "All rewards unlocked — enjoy every benefit!"}
+                </p>
+                <p
+                  className={`text-[9px] font-black uppercase tracking-[0.14em] ${theme.muted}`}
+                >
+                  {unlockedCount} of {rewards.length} unlocked
+                </p>
+              </div>
+
+              <div className="px-10 sm:px-14">
+                <div
+                  className="relative mt-5 h-36"
+                  role="progressbar"
+                  aria-label="Cart rewards progress"
+                  aria-valuemin={0}
+                  aria-valuemax={finalThreshold}
+                  aria-valuenow={Math.min(Math.ceil(subtotal), finalThreshold)}
+                  aria-valuetext={
+                    nextReward
+                      ? `Add Rs.${amountToNext} more to unlock ${nextReward.label}`
+                      : "All cart rewards unlocked"
+                  }
+                >
+                  <div
+                    className={`absolute left-0 right-0 top-2 h-2 -translate-y-1/2 overflow-hidden rounded-full ${theme.track}`}
+                  >
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-500 ease-out ${theme.fill}`}
+                      style={{ width: `${fill}%` }}
+                    />
+                  </div>
+
+                  {rewards.map((reward, index) => {
+                    const Icon = reward.icon;
+                    const unlocked = subtotal >= reward.threshold;
+                    const active = nextReward?.threshold === reward.threshold;
+                    const position = ((index + 1) / rewards.length) * 100;
+
+                    return (
+                      <div
+                        key={reward.threshold}
+                        className="absolute top-0 z-10 flex -translate-x-1/2 flex-col items-center"
+                        style={{ left: `${position}%` }}
+                      >
+                        <span
+                          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 bg-white shadow-sm ${
+                            unlocked
+                              ? theme.unlocked
+                              : active
+                                ? "border-[#E6B656] text-[#946200]"
+                                : theme.locked
+                          }`}
+                        >
+                          {unlocked ? <Check className="h-2.5 w-2.5" /> : null}
+                        </span>
+
+                        <div
+                          className={`relative mt-3 w-20 rounded-xl border px-1.5 py-2.5 text-center sm:w-28 sm:px-2 ${
+                            unlocked
+                              ? isFood
+                                ? "border-[#F2B8BD] bg-[#FFF4F5]"
+                                : "border-[#BFD8C7] bg-[#F1F8F3]"
+                              : active
+                                ? "border-[#E6B656] bg-[#FFF9EB]"
+                                : `${theme.border} bg-white`
+                          }`}
+                        >
+                          {active ? (
+                            <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#F5C451] px-2 py-0.5 text-[7px] font-black uppercase tracking-[0.12em] text-[#614000]">
+                              Next
+                            </span>
+                          ) : null}
+                          <span
+                            className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full ${
+                              unlocked ? theme.unlocked : theme.icon
+                            }`}
+                          >
+                            {unlocked ? (
+                              <Check className="h-3.5 w-3.5" />
+                            ) : (
+                              <Icon className="h-3.5 w-3.5" />
+                            )}
+                          </span>
+                          <p className={`mt-1.5 text-[9px] font-black sm:text-xs ${theme.title}`}>
+                            {reward.label}
+                          </p>
+                          <p className={`mt-0.5 text-[8px] leading-snug sm:text-[10px] ${theme.muted}`}>
+                            {reward.detail}
+                          </p>
+                          <p className={`mt-0.5 text-[8px] font-bold sm:text-[10px] ${theme.threshold}`}>
+                            Rs.{reward.threshold}+
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  /* ── Collapsible cart mode: compact overlay for sliding carts ───────────── */
   return (
     <div className={`relative pt-3.5 ${className}`}>
       {/* ── Collapsed Base View ── */}
