@@ -224,7 +224,7 @@ export function FoodTestimonials() {
             </div>
             <div>
               <h3 className="text-xl font-bold text-[#1C1C1C]">
-                Share your food story
+                Share your feedback
               </h3>
               <p className="text-sm text-[#696969]">
                 Your feedback helps us keep every order at its best.

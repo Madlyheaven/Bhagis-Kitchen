@@ -6,7 +6,6 @@ import { useAppMode } from "@/lib/app-mode";
 import { FoodZone } from "@/components/food/FoodZone";
 import { SectionReveal } from "@/components/shared/SectionReveal";
 import { HeroSlider } from "@/components/store/HeroSlider";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { CategoryCircles } from "@/components/store/CategoryCircles";
 import { BestsellersSection } from "@/components/store/BestsellersSection";
 import { Testimonials } from "@/components/store/Testimonials";
@@ -40,7 +39,6 @@ export const StoreHome = memo(function StoreHome() {
             <SectionReveal name="shelf-hero">
               <HeroSlider />
             </SectionReveal>
-            <AnnouncementBar />
             <SectionReveal name="shelf-categories">
               <CategoryCircles />
             </SectionReveal>

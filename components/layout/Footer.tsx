@@ -291,7 +291,7 @@ function StoreFooter() {
         <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-white/50 md:flex-row md:justify-between">
           <p>All Rights Reserved &copy; 2026, Bhagi&apos;s Kitchen</p>
           <div className="flex gap-2">
-            {["UPI", "VISA", "MC", "NET"].map((label) => (
+            {["UPI", "Visa", "Master Card", "NET Banking"].map((label) => (
               <span
                 key={label}
                 className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-semibold"

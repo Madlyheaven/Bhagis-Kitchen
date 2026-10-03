@@ -20,32 +20,39 @@ const foodMessages = [
 export function AnnouncementBar({
   preview = false,
   belowHero = false,
+  bgColor,
+  bulletColor: bulletColorProp,
 }: {
   preview?: boolean;
   belowHero?: boolean;
+  bgColor?: string;       // hex override — used by HeroSlider to sync with active slide
+  bulletColor?: string;   // hex override
 }) {
   const { isRedZone } = useAppMode();
   const messages = isRedZone ? foodMessages : storeMessages;
 
   // Below the red hero: use warm dark brown (not pitch black) so it's gentle on the eye
-  const bg =
+  const bgClass =
     isRedZone && belowHero
       ? "bg-[#4A3728]"
       : isRedZone
         ? "border-b border-[#C62835] bg-[#E23744]"
         : "bg-[#2D6A4F]";
 
-  const bulletColor =
+  const defaultBulletColor =
     isRedZone && belowHero
-      ? "text-[#F4A87C]"
+      ? "#F4A87C"
       : isRedZone
-        ? "text-[#FFB300]"
-        : "text-[#74C69D]";
+        ? "#FFB300"
+        : "#74C69D";
+
+  const resolvedBullet = bulletColorProp ?? defaultBulletColor;
 
   return (
     <div
       data-store-announcement={preview ? "preview" : "live"}
-      className={`w-full text-white ${bg}`}
+      className={`w-full text-white transition-colors duration-700 ${bgColor ? "" : bgClass}`}
+      style={bgColor ? { backgroundColor: bgColor } : undefined}
     >
       <div className="site-container relative flex h-9 items-center overflow-hidden">
         <div className="animate-marquee flex gap-8 whitespace-nowrap text-[11px] font-semibold tracking-wide sm:text-xs">
@@ -55,7 +62,7 @@ export function AnnouncementBar({
               className="inline-flex items-center gap-2 px-6"
             >
               {msg}
-              <span className={bulletColor}>•</span>
+              <span style={{ color: resolvedBullet }}>•</span>
             </span>
           ))}
         </div>
@@ -63,3 +70,4 @@ export function AnnouncementBar({
     </div>
   );
 }
+

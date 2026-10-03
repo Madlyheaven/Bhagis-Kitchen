@@ -1,5 +1,4 @@
-﻿
-"use client";
+﻿"use client";
 
 import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
 import { motion, AnimatePresence } from "framer-motion";
@@ -115,7 +114,12 @@ const initialTestimonials = [
 
 export function Testimonials() {
   const [allTestimonials, setAllTestimonials] = useState(initialTestimonials);
-  const [newStory, setNewStory] = useState({ text: "", name: "", location: "", rating: 0 });
+  const [newStory, setNewStory] = useState({
+    text: "",
+    name: "",
+    location: "",
+    rating: 0,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -140,11 +144,13 @@ export function Testimonials() {
               text: story.text,
               name: story.name,
               location: story.location,
-            }))
+            })),
           );
         }
       })
-      .catch(() => { /* silently keep hardcoded fallback */ });
+      .catch(() => {
+        /* silently keep hardcoded fallback */
+      });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -176,12 +182,17 @@ export function Testimonials() {
   };
 
   // Re-calculate columns based on current state
-  const firstColumn = allTestimonials.slice(0, Math.ceil(allTestimonials.length / 3));
+  const firstColumn = allTestimonials.slice(
+    0,
+    Math.ceil(allTestimonials.length / 3),
+  );
   const secondColumn = allTestimonials.slice(
     Math.ceil(allTestimonials.length / 3),
-    Math.ceil((2 * allTestimonials.length) / 3)
+    Math.ceil((2 * allTestimonials.length) / 3),
   );
-  const thirdColumn = allTestimonials.slice(Math.ceil((2 * allTestimonials.length) / 3));
+  const thirdColumn = allTestimonials.slice(
+    Math.ceil((2 * allTestimonials.length) / 3),
+  );
 
   return (
     <section className="relative overflow-hidden bg-[#F9F5ED] pt-5 pb-0">
@@ -200,10 +211,12 @@ export function Testimonials() {
           </div>
 
           <h2 className="mt-6 font-serif text-3xl font-bold tracking-tight text-[#1B4332] sm:text-4xl lg:text-5xl">
-            Loved by our <span className="italic text-[#40916C]">Community</span>
+            Loved by our{" "}
+            <span className="italic text-[#40916C]">Community</span>
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-[#7A9580]">
-            Join hundreds of happy families who have made Bhagi&apos;s wholesome, hand-crafted food a heartful part of their daily life.
+            Join hundreds of happy families who have made Bhagi&apos;s
+            wholesome, hand-crafted food a heartful part of their daily life.
           </p>
         </motion.div>
 
@@ -234,15 +247,24 @@ export function Testimonials() {
               <Heart className="h-6 w-6" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-[#1A2614]">Share your Bhagi&apos;s story</h3>
-              <p className="text-sm text-[#7A9580]">Your feedback keeps us cooking with love!</p>
+              <h3 className="text-xl font-bold text-[#1A2614]">
+                Share your feedback
+              </h3>
+              <p className="text-sm text-[#7A9580]">
+                Your feedback keeps us cooking with love!
+              </p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-4">
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 gap-6 md:grid-cols-4"
+          >
             <div className="md:col-span-2 space-y-4">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Rating</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                  Your Rating
+                </label>
                 <div className="flex flex-wrap items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -253,10 +275,16 @@ export function Testimonials() {
                       aria-pressed={newStory.rating === star}
                       className="transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB300]"
                     >
-                      <Star className={`h-7 w-7 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-[#C8D8C8]"}`} />
+                      <Star
+                        className={`h-7 w-7 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-[#C8D8C8]"}`}
+                      />
                     </button>
                   ))}
-                  {newStory.rating === 0 && <span className="ml-2 self-center text-xs text-[#A6B8A9]">Tap a star</span>}
+                  {newStory.rating === 0 && (
+                    <span className="ml-2 self-center text-xs text-[#A6B8A9]">
+                      Tap a star
+                    </span>
+                  )}
                   {newStory.rating > 0 ? (
                     <button
                       type="button"
@@ -273,7 +301,9 @@ export function Testimonials() {
                 </div>
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Your Experience</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                  Your Experience
+                </label>
                 <div className="relative">
                   <textarea
                     required
@@ -281,7 +311,9 @@ export function Testimonials() {
                     maxLength={2000}
                     aria-describedby="shelf-story-text-count"
                     value={newStory.text}
-                    onChange={(e) => setNewStory({ ...newStory, text: e.target.value })}
+                    onChange={(e) =>
+                      setNewStory({ ...newStory, text: e.target.value })
+                    }
                     placeholder="What did you love about Bhagi's Kitchen?"
                     className="h-28 w-full resize-none rounded-2xl border border-[#EEF4EF] bg-[#F9F5ED] p-4 pb-9 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                   />
@@ -303,23 +335,31 @@ export function Testimonials() {
 
             <div className="space-y-6 md:col-span-1">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Name</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                  Name
+                </label>
                 <input
                   required
                   type="text"
                   value={newStory.name}
-                  onChange={(e) => setNewStory({ ...newStory, name: e.target.value })}
+                  onChange={(e) =>
+                    setNewStory({ ...newStory, name: e.target.value })
+                  }
                   placeholder="Your Name"
                   className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">Area / Location</label>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                  Area / Location
+                </label>
                 <input
                   required
                   type="text"
                   value={newStory.location}
-                  onChange={(e) => setNewStory({ ...newStory, location: e.target.value })}
+                  onChange={(e) =>
+                    setNewStory({ ...newStory, location: e.target.value })
+                  }
                   placeholder="e.g. Madhapur, Hyderabad"
                   className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                 />
@@ -332,8 +372,16 @@ export function Testimonials() {
                 disabled={isSubmitting || !canSubmit}
                 className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#1B4332] py-4 text-sm font-bold text-white transition-all hover:bg-[#2D6A4F] disabled:opacity-50"
               >
-                <span className={isSubmitting || submitted ? "opacity-0" : "opacity-100"}>Submit Story</span>
-                <Send className={`h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 ${isSubmitting || submitted ? "hidden" : "block"}`} />
+                <span
+                  className={
+                    isSubmitting || submitted ? "opacity-0" : "opacity-100"
+                  }
+                >
+                  Submit Story
+                </span>
+                <Send
+                  className={`h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 ${isSubmitting || submitted ? "hidden" : "block"}`}
+                />
 
                 {isSubmitting && (
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -350,14 +398,22 @@ export function Testimonials() {
 
               <AnimatePresence>
                 {submitted && (
-                  <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#40916C]">
+                  <motion.p
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#40916C]"
+                  >
                     Submitted! Appears after review 🙏
                   </motion.p>
                 )}
                 {submitError && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-red-500">
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-red-500"
+                  >
                     {submitError}
                   </motion.p>
                 )}

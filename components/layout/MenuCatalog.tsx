@@ -409,9 +409,7 @@ export function MenuCatalog() {
                         </span>
                       </h2>
                       <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-[#766B6C] sm:text-xs">
-                        {isRedZone
-                          ? "Pulavs & Curries · Made fresh to order"
-                          : "Shelf Collection · Homemade with care"}
+                        {isRedZone ? "Pulavs & Curries" : "Shelf Collection"}
                       </p>
                     </div>
                   </div>

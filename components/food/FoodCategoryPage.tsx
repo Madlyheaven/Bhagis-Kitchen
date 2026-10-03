@@ -1,394 +1,271 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Star,
-  Clock,
-  Flame,
-  X,
-  Leaf,
-} from "lucide-react";
-import {
-  foodMenu,
-  categoryEmoji,
-  type DishCategory,
-  type Dish,
-} from "@/data/food-menu";
-import { FOOD_ADD_ONS, getAddOnCartItem, useFoodCart } from "@/lib/food/cart";
+import { ChevronLeft, ChevronRight, Leaf } from "lucide-react";
+import { foodMenu, type DishCategory } from "@/data/food-menu";
 import { CartSheet } from "@/components/food/CartSheet";
+import { DishCard } from "@/components/food/DishCard";
+import {
+  FilterDropdown,
+  getMeatType,
+  MEAT_OPTIONS,
+  type MeatType,
+} from "@/components/food/FoodFilters";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 const ITEMS_PER_PAGE = 12;
 
-function scrollTop() {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-// ─── Category metadata ────────────────────────────────────────────────────────
 const categoryMeta: Record<
   DishCategory,
   {
-    badge: string;
-    title: string;
+    eyebrow: string;
     description: string;
-    cta: string;
-    gradient: string;
     emoji: string;
     tagline: string;
   }
 > = {
   "Starters & Fry Items": {
-    badge: "🍗 Must Try",
-    title: "Starters & Fry Items",
+    eyebrow: "Must try",
     description:
-      "Ghee Roast Chicken Fry, Kaju Prawns Fry, Mutton Fry & more crispy delights. Starting ₹99.",
-    cta: "Browse All Starters",
-    gradient: "from-[#B71C2A] via-[#E23744] to-[#FFB300]",
+      "Ghee roast chicken, kaju prawns, mutton fry and more freshly prepared favourites.",
     emoji: "🍗",
     tagline: "Crispy. Spicy. Irresistible.",
   },
   Pulavs: {
-    badge: "🍚 Fan Favourite",
-    title: "Freshly Made Pulavs",
+    eyebrow: "Fan favourite",
     description:
-      "Special Chicken Pulav, Kaju Prawns Pulav, Mutton Pulav — served Mini, Regular & Family.",
-    cta: "Browse All Pulavs",
-    gradient: "from-[#C62835] via-[#FF6F3C] to-[#FFB300]",
+      "Fragrant rice, slow-cooked masalas and generous portions made fresh for every order.",
     emoji: "🍚",
     tagline: "Fluffy. Fragrant. Full of flavour.",
   },
   "Curries & Gravies": {
-    badge: "🍛 Chef's Selection",
-    title: "Rich Curries & Gravies",
+    eyebrow: "Chef's selection",
     description:
-      "Green Chicken, Guntur Chicken, Gongura Chicken & Mutton Curry — single serving, big flavours.",
-    cta: "Browse All Curries",
-    gradient: "from-[#7F1420] via-[#D32F2F] to-[#FF9800]",
+      "Comforting Andhra-style gravies made for sharing with rice, pulav or roti.",
     emoji: "🍛",
     tagline: "Bold spices, slow-cooked to perfection.",
   },
   Combos: {
-    badge: "🎁 Best Value",
-    title: "Combo Cravings",
+    eyebrow: "Best value",
     description:
-      "Bagara Rice + Chicken Curry from ₹359.Bagara Rice + Mutton Curry from ₹549. Save more, eat more!",
-    cta: "Browse All Combos",
-    gradient: "from-[#1C1C1C] via-[#9D1723] to-[#E23744]",
+      "Thoughtfully paired complete meals that make ordering for one or many effortless.",
     emoji: "🎁",
     tagline: "More food. More savings.",
   },
 };
 
-// ─── Veg / Non-veg indicator ──────────────────────────────────────────────────
-
-function getProteinTag(name: string) {
-  const lowerName = name.toLowerCase();
-  if (lowerName.includes("chicken")) return "🐔 Chicken";
-  if (lowerName.includes("mutton") || lowerName.includes("lamb"))
-    return "🐐 Mutton";
-  if (lowerName.includes("prawn")) return "🦐 Prawns";
-  if (lowerName.includes("fish")) return "🐟 Fish";
-  if (lowerName.includes("egg")) return "🥚 Egg";
-  if (lowerName.includes("paneer")) return "🧀 Paneer";
-  if (lowerName.includes("mushroom")) return "🍄 Mushroom";
-  return null;
+function scrollTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
-// ─── Dish card (same style as FoodZone) ─────────────────────────────────────
-function DishCard({ dish }: { dish: Dish }) {
-  const router = useRouter();
-  const { items, addItem, removeOne } = useFoodCart();
-
-  const qty = items
-    .filter((i) => i.dish.id === dish.id)
-    .reduce((sum, i) => sum + i.quantity, 0);
-  const proteinTag = getProteinTag(dish.name);
-  const hasVariants = dish.variants && dish.variants.length > 0;
-
-  const handleAddClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (hasVariants) {
-      router.push(`/food/${dish.id}`);
-    } else {
-      addItem({ id: dish.id, dish, itemPrice: dish.price });
-    }
-  };
-
-  const handleRemoveClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const firstMatch = items.find((i) => i.dish.id === dish.id);
-    if (firstMatch) removeOne(firstMatch.id);
-  };
-
-  return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      onClick={() => router.push(`/food/${dish.id}`)}
-      className="flex cursor-pointer flex-col gap-3 rounded-lg border border-[#E9E9EB] bg-white p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#F0B4B9] hover:shadow-md"
-    >
-      <div className="relative w-full aspect-square overflow-hidden rounded-xl">
-        <div
-          className={`absolute inset-0 bg-gradient-to-br ${dish.gradient} flex items-center justify-center text-6xl shadow-inner`}
-        >
-          {dish.emoji}
-        </div>
-      </div>
-
-      <div className="flex flex-col flex-1 gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {proteinTag && (
-            <span className="rounded-full bg-[#F0F8FF] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#0066CC]">
-              {proteinTag}
-            </span>
-          )}
-          {dish.isChefSpecial && (
-            <span className="rounded-full bg-[#FFF5EF] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FF6B35]">
-              👨‍🍳 Sp.
-            </span>
-          )}
-          {dish.isMustTry && (
-            <span className="rounded-full bg-[#FFFBEB] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#D97706]">
-              ★ Must
-            </span>
-          )}
-        </div>
-
-        <h3 className="text-sm font-bold leading-tight text-[#1C1C1C] line-clamp-2">
-          {dish.name}
-        </h3>
-        <p className="text-[11px] text-[#9A9A9A] line-clamp-2 mb-1 min-h-[32px]">
-          {dish.description}
-        </p>
-
-        <div className="mt-auto pt-2 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-[#1C1C1C]">
-              ₹ {dish.price}
-            </span>
-            {qty > 0 ? (
-              <div className="flex h-8 w-[72px] items-center justify-between overflow-hidden rounded-md border-2 border-[#E23744] bg-[#E23744] shadow-sm">
-                <button
-                  type="button"
-                  onClick={handleRemoveClick}
-                  className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#c41e2e] text-[12px] font-bold active:bg-[#a31926]"
-                >
-                  −
-                </button>
-                <span className="text-[11px] font-bold text-white flex-1 text-center">
-                  {qty}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleAddClick}
-                  className="flex h-full w-6 items-center justify-center text-white transition-colors hover:bg-[#c41e2e] text-[12px] font-bold active:bg-[#a31926]"
-                >
-                  +
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleAddClick}
-                className="flex h-8 w-[72px] items-center justify-center rounded-md border-2 border-[#E23744] bg-white text-[#E23744] shadow-sm transition-all hover:bg-[#E23744] hover:text-white active:scale-95"
-              >
-                <span className="text-[10px] font-bold">ADD</span>
-              </button>
-            )}
-          </div>
-          {qty > 0 && (
-            <p className="text-right text-[10px] font-semibold text-[#E23744]">
-              Tap to customise
-            </p>
-          )}
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-// ─── Category Hero Banner ─────────────────────────────────────────────────────
-function CategoryHero({ category }: { category: DishCategory }) {
-  const meta = categoryMeta[category];
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-
-  return (
-    <section
-      className="relative overflow-hidden bg-[#1C1C1C] text-white"
-      onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
-      onTouchEnd={(e) => {
-        setTouchStartX(null);
-      }}
-    >
-      <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
-        <div className={`absolute inset-0 bg-gradient-to-br ${meta.gradient}`}>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(255,231,185,0.16),transparent_60%)]" />
-          <div className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 text-5xl opacity-20 sm:right-12 sm:text-6xl md:right-16 md:text-7xl lg:right-24 lg:text-8xl xl:right-28 xl:text-9xl select-none">
-            {meta.emoji}
-          </div>
-        </div>
-
-        <div className="absolute left-16 top-1/2 z-10 -translate-y-1/2 max-w-[18rem] space-y-3 sm:left-20 sm:max-w-sm sm:space-y-4 md:left-24 md:max-w-md lg:left-28 lg:max-w-lg lg:space-y-5 xl:left-32 xl:max-w-xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFB300] sm:text-sm">
-            {meta.badge}
-          </p>
-          <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
-            {meta.title}
-          </h1>
-          <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
-            {meta.tagline}
-          </p>
-          <p className="text-[11px] leading-relaxed text-white/60 sm:text-xs">
-            {meta.description}
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Main FoodCategoryPage ────────────────────────────────────────────────────
 
 export function FoodCategoryPage({ category }: { category: DishCategory }) {
   const router = useRouter();
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [selectedMeats, setSelectedMeats] = useState<Set<MeatType>>(new Set());
   const [page, setPage] = useState(1);
+  const meta = categoryMeta[category];
 
-  const dishes = foodMenu.filter((d) => d.category === category);
-  const totalPages = Math.ceil(dishes.length / ITEMS_PER_PAGE);
+  const categoryDishes = useMemo(
+    () => foodMenu.filter((dish) => dish.category === category),
+    [category],
+  );
+  const filteredDishes = useMemo(
+    () =>
+      categoryDishes.filter(
+        (dish) =>
+          selectedMeats.size === 0 || selectedMeats.has(getMeatType(dish)),
+      ),
+    [categoryDishes, selectedMeats],
+  );
+
+  const totalPages = Math.ceil(filteredDishes.length / ITEMS_PER_PAGE);
   const safePage = Math.min(page, Math.max(totalPages, 1));
   const pageStart = (safePage - 1) * ITEMS_PER_PAGE;
-  const paginatedDishes = dishes.slice(pageStart, pageStart + ITEMS_PER_PAGE);
+  const paginatedDishes = filteredDishes.slice(
+    pageStart,
+    pageStart + ITEMS_PER_PAGE,
+  );
 
-  // Listen for the navbar Cart button event
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
     window.addEventListener("foodzone-open-cart", handler);
     return () => window.removeEventListener("foodzone-open-cart", handler);
   }, []);
 
-  return (
-    <div className="min-h-screen bg-[#F8F8F8] pb-32 font-sans">
-      {/* ── Category Hero ── */}
-      <CategoryHero category={category} />
+  function toggleMeat(meatType: MeatType) {
+    setPage(1);
+    setSelectedMeats((current) => {
+      const next = new Set(current);
+      if (next.has(meatType)) next.delete(meatType);
+      else next.add(meatType);
+      return next;
+    });
+  }
 
-      {/* ── Content ── */}
-      <div className="site-container pt-6">
-        {/* Breadcrumb / back */}
-        <div className="mb-4 flex items-center gap-2">
+  return (
+    <div className="min-h-screen bg-[#F8F8F8] pb-6 font-sans">
+      <div className="border-b border-[#EEE3E4] bg-white">
+        <div className="site-container py-3 sm:py-4">
           <button
+            type="button"
             onClick={() => router.push("/")}
             className="flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#C62835]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Back To Home
           </button>
+
+          <header className="relative mt-3 overflow-hidden rounded-2xl border border-[#F0D8DA] bg-[radial-gradient(circle_at_top,#FFF3E2_0,transparent_38%),linear-gradient(145deg,#FFFFFF,#FFF7F7)] px-4 py-5 text-center shadow-[0_10px_30px_rgba(102,30,38,0.06)] sm:py-6">
+            <div className="pointer-events-none absolute -left-8 -top-12 h-28 w-28 rounded-full bg-[#E23744]/5" />
+            <div className="pointer-events-none absolute -bottom-14 -right-7 h-32 w-32 rounded-full bg-[#FFB300]/10" />
+            <div className="relative mx-auto flex max-w-2xl flex-col items-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F2D3D5] bg-white text-xl shadow-sm">
+                {meta.emoji}
+              </span>
+              <p className="mt-2 text-[9px] font-black uppercase tracking-[0.24em] text-[#E23744]">
+                {meta.eyebrow}
+              </p>
+              <h1 className="mt-1 font-serif text-2xl font-bold leading-tight text-[#261A1B] sm:text-3xl">
+                {category}
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-[#8F4A51]">
+                {meta.tagline}
+              </p>
+              <p className="mt-2 max-w-xl text-[11px] leading-5 text-[#766B6C] sm:text-xs">
+                {meta.description}
+              </p>
+            </div>
+          </header>
         </div>
+      </div>
 
-        {/* Offer progress bar */}
-        <OfferProgressBar store="food" className="mb-4" collapsible />
-
-        {/* Category heading */}
-        <div className="mb-4 flex items-center gap-2">
-          <span className="text-2xl">{categoryEmoji[category]}</span>
-          <div>
-            <h2 className="text-lg font-bold text-[#1C1C1C]">{category}</h2>
-            <p className="text-xs text-[#9A9A9A]">
-              Showing {pageStart + 1}–
-              {Math.min(pageStart + ITEMS_PER_PAGE, dishes.length)} of{" "}
-              {dishes.length} item{dishes.length !== 1 ? "s" : ""}
-            </p>
+      <main className="site-container pt-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterDropdown
+              label="Meat Type"
+              options={MEAT_OPTIONS}
+              selected={selectedMeats}
+              onToggle={toggleMeat}
+            />
+            {selectedMeats.size > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedMeats(new Set());
+                  setPage(1);
+                }}
+                className="text-xs font-semibold text-[#696969] underline underline-offset-2 transition hover:text-[#E23744]"
+              >
+                Clear filter
+              </button>
+            ) : null}
           </div>
+
+          <p className="text-[11px] text-[#8A7E80]">
+            {filteredDishes.length === 0
+              ? "No dishes match this filter"
+              : `Showing ${pageStart + 1}–${Math.min(
+                  pageStart + ITEMS_PER_PAGE,
+                  filteredDishes.length,
+                )} of ${filteredDishes.length} items`}
+          </p>
         </div>
 
-        {/* Dish grid */}
-        {dishes.length > 0 ? (
-          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5 xl:grid-cols-5">
-            {paginatedDishes.map((dish) => (
+        {paginatedDishes.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {paginatedDishes.slice(0, 4).map((dish) => (
+              <DishCard key={dish.id} dish={dish} />
+            ))}
+
+            <div className="col-span-full my-1 sm:my-2">
+              <OfferProgressBar store="food" collapsible />
+            </div>
+
+            {paginatedDishes.slice(4).map((dish) => (
               <DishCard key={dish.id} dish={dish} />
             ))}
           </div>
         ) : (
-          <div className="mt-4 rounded-2xl bg-white py-12 text-center shadow-sm">
+          <div className="rounded-2xl border border-[#EFE5E6] bg-white py-10 text-center shadow-sm">
             <p className="text-4xl">🍽️</p>
             <p className="mt-3 text-sm font-semibold text-[#1C1C1C]">
-              No dishes in this category yet
+              No dishes found
             </p>
-            <p className="mt-1 text-xs text-[#9A9A9A]">Check back soon!</p>
+            <p className="mt-1 text-xs text-[#9A9A9A]">
+              Try another meat type or clear the filter.
+            </p>
           </div>
         )}
 
-        {/* Pagination */}
         {totalPages > 1 ? (
-          <div className="mt-8 flex items-center justify-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous page"
-              onClick={() => {
-                setPage((current) => current - 1);
-                scrollTop();
-              }}
-              disabled={safePage === 1}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous page"
+                onClick={() => {
+                  setPage((current) => current - 1);
+                  scrollTop();
+                }}
+                disabled={safePage === 1}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
 
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (pageNumber) => (
-                <button
-                  key={pageNumber}
-                  type="button"
-                  aria-label={`Page ${pageNumber}`}
-                  aria-current={pageNumber === safePage ? "page" : undefined}
-                  onClick={() => {
-                    setPage(pageNumber);
-                    scrollTop();
-                  }}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition ${
-                    pageNumber === safePage
-                      ? "bg-[#E23744] text-white shadow"
-                      : "border border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744] hover:text-[#E23744]"
-                  }`}
-                >
-                  {pageNumber}
-                </button>
-              ),
-            )}
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    aria-label={`Page ${pageNumber}`}
+                    aria-current={pageNumber === safePage ? "page" : undefined}
+                    onClick={() => {
+                      setPage(pageNumber);
+                      scrollTop();
+                    }}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition ${
+                      pageNumber === safePage
+                        ? "bg-[#E23744] text-white shadow"
+                        : "border border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744] hover:text-[#E23744]"
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                ),
+              )}
 
-            <button
-              type="button"
-              aria-label="Next page"
-              onClick={() => {
-                setPage((current) => current + 1);
-                scrollTop();
-              }}
-              disabled={safePage === totalPages}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                aria-label="Next page"
+                onClick={() => {
+                  setPage((current) => current + 1);
+                  scrollTop();
+                }}
+                disabled={safePage === totalPages}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-[11px] text-[#8A7E80]">
+              Page {safePage} of {totalPages}
+            </p>
           </div>
         ) : null}
 
-        {/* Footer note */}
-        <div className="mt-6 rounded-2xl bg-white p-5 text-center shadow-sm">
-          <div className="flex items-center justify-center gap-2 text-sm text-[#696969]">
-            <Leaf className="h-4 w-4 text-green-500" />
+        <div className="mt-5 rounded-2xl border border-[#EFE9EA] bg-white p-4 text-center shadow-sm">
+          <div className="flex items-center justify-center gap-2 text-xs text-[#696969]">
+            <Leaf className="h-4 w-4 shrink-0 text-green-500" />
             <span>
-              All curries served with pure love and utmost care. Call us to
-              customise your order!
+              Every dish is made with care. Call us to customise your order.
             </span>
           </div>
         </div>
-      </div>
+      </main>
 
-      {/* ── Cart sheet ── */}
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </div>
   );
