@@ -161,7 +161,7 @@ export function ProductReviews({
   return (
     <section
       id="product-reviews"
-      className={`border-y py-10 sm:py-14 ${
+      className={`border-y py-5 sm:py-7 ${
         isFood ? "border-[#E9E9EB] bg-white" : "border-[#D4E8DA] bg-[#F7FAF7]"
       }`}
     >

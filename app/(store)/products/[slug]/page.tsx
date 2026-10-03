@@ -1,10 +1,11 @@
-﻿import { notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import { BackButton } from "@/components/shared/BackButton";
 import { ProductAccordions } from "@/components/store/ProductAccordions";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
 import { ProductImageGallery } from "@/components/store/ProductImageGallery";
 import { ProductPurchasePanel } from "@/components/store/ProductPurchasePanel";
 import { ProductReviews } from "@/components/shared/ProductReviews";
+import { ExpandableDescription } from "@/components/store/ExpandableDescription";
 import { getProductFaqs } from "@/lib/product-faqs";
 import {
   getAllProductContent,
@@ -46,9 +47,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <main className="bg-[#FFFDF7] py-8 sm:py-10">
       <div className="site-container">
-        <BackButton
-          className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2D6A4F] transition hover:text-[#1A2614] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C]/30"
-        />
+        <BackButton className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2D6A4F] transition hover:text-[#1A2614] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C]/30" />
 
         <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] md:items-start lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
           {/* Left: Image, thumbnails */}
@@ -69,27 +68,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <h1 className="mt-3 font-serif text-3xl font-semibold text-[#101A0D] sm:text-4xl">
                 {name}
               </h1>
-              <p className="mt-4 text-xs leading-5 text-[#4F664E]">
-                {description}
-              </p>
-
-              {productContent?.healthBenefits?.length ? (
-                <div className="mt-6">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7A9580]">
-                    Health Benefits
-                  </h2>
-                  <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {productContent.healthBenefits.map((benefit) => (
-                      <li
-                        key={benefit}
-                        className="rounded-2xl bg-[#F0FAF3] px-4 py-3 text-sm leading-6 text-[#35533B]"
-                      >
-                        {benefit}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
+              <ExpandableDescription text={description} className="mt-4" />
 
               <ProductPurchasePanel
                 name={name}
@@ -103,7 +82,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <ul className="space-y-1.5">
                   {(productContent.healthBenefits ?? []).map((b) => (
                     <li key={b} className="flex gap-2">
-                      <span className="mt-0.5 shrink-0 text-[#1B4332]">&#8226;</span>
+                      <span className="mt-0.5 shrink-0 text-[#1B4332]">
+                        &#8226;
+                      </span>
                       <span>{b}</span>
                     </li>
                   ))}
@@ -134,7 +115,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </div>
               }
               storageInfo={
-                <p className="text-xs leading-5 text-[#4F664E]">{productContent.storageInformation}
+                <p className="text-xs leading-5 text-[#4F664E]">
+                  {productContent.storageInformation}
                 </p>
               }
             />
@@ -142,7 +124,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
       </div>
 
-      <div className="mt-10 sm:mt-14">
+      <div className="mt-5 sm:mt-7">
         <ProductReviews productId={slug} productName={name} zone="shelf" />
       </div>
 

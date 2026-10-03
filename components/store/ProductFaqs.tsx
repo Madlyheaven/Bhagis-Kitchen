@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { ChevronUp } from "lucide-react";
@@ -14,8 +14,8 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
   const isFood = store === "food";
 
   return (
-    <section className="mt-12">
-      <div className="mb-5 text-center">
+    <section className="mt-6">
+      <div className="mb-4 text-center">
         <p
           className={`text-[11px] font-semibold uppercase tracking-[0.24em] ${
             isFood ? "text-[#E23744]" : "text-[#40916C]"
@@ -24,7 +24,7 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
           Helpful Answers
         </p>
         <h2
-          className={`mt-1 text-base font-semibold ${
+          className={`mt-2 font-serif text-2xl font-semibold ${
             isFood ? "text-[#1C1C1C]" : "text-[#101A0D]"
           }`}
         >
@@ -39,7 +39,7 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
           return (
             <div
               key={faq.question}
-              className={`self-start border bg-white p-6 ${
+              className={`self-start border bg-white p-3 ${
                 isFood
                   ? "rounded-lg border-[#E9E9EB] shadow-[0_12px_32px_rgba(28,28,28,0.05)]"
                   : "rounded-[24px] border-[#E6EFE8] shadow-[0_12px_32px_rgba(27,67,50,0.05)]"
@@ -60,9 +60,7 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
                 <ChevronUp
                   className={`mt-0.5 h-4 w-4 shrink-0 transition-transform ${
                     isFood ? "text-[#E23744]" : "text-[#101A0D]"
-                  } ${
-                    open ? "" : "rotate-180"
-                  }`}
+                  } ${open ? "" : "rotate-180"}`}
                 />
               </button>
 
