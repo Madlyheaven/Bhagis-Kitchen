@@ -49,7 +49,7 @@ export const StoreHome = memo(function StoreHome() {
             </SectionReveal>
             <SectionReveal name="shelf-rewards">
               <div className="site-container py-4">
-                <OfferProgressBar />
+                <OfferProgressBar collapsible />
               </div>
             </SectionReveal>
             {SHOW_REELS && (

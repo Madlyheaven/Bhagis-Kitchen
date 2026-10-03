@@ -166,7 +166,7 @@ export function ProductPurchasePanel({
       })()}
 
       {/* Offer progress bar — always visible, updates live as user adds to cart */}
-      <OfferProgressBar className="mt-5" />
+      <OfferProgressBar className="mt-5" collapsible />
     </div>
   );
 }

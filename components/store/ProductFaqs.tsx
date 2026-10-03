@@ -24,7 +24,7 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
           Helpful Answers
         </p>
         <h2
-          className={`mt-2 font-serif text-3xl font-semibold ${
+          className={`mt-1 text-base font-semibold ${
             isFood ? "text-[#1C1C1C]" : "text-[#101A0D]"
           }`}
         >
@@ -51,14 +51,14 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
                 className="flex w-full items-start justify-between gap-4 text-left"
               >
                 <span
-                  className={`text-lg font-medium leading-8 ${
+                  className={`text-sm font-medium leading-6 ${
                     isFood ? "text-[#1C1C1C]" : "text-[#101A0D]"
                   }`}
                 >
                   {faq.question}
                 </span>
                 <ChevronUp
-                  className={`mt-1 h-5 w-5 shrink-0 transition-transform ${
+                  className={`mt-0.5 h-4 w-4 shrink-0 transition-transform ${
                     isFood ? "text-[#E23744]" : "text-[#101A0D]"
                   } ${
                     open ? "" : "rotate-180"
@@ -68,7 +68,7 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
 
               {open ? (
                 <p
-                  className={`mt-4 text-base leading-8 ${
+                  className={`mt-2 text-xs leading-5 ${
                     isFood ? "text-[#696969]" : "text-[#4F664E]"
                   }`}
                 >

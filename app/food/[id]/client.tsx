@@ -523,7 +523,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
           </section>
         </div>
 
-        <OfferProgressBar store="food" className="mt-6" />
+        <OfferProgressBar store="food" className="mt-6" collapsible />
       </div>
 
       <ProductReviews productId={dish.id} productName={dish.name} zone="food" />

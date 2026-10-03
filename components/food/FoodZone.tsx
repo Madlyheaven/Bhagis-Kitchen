@@ -49,7 +49,7 @@ export function FoodZone() {
       <AnnouncementBar belowHero />
       <SectionReveal name="rewards">
         <div className="site-container py-6">
-          <OfferProgressBar store="food" />
+          <OfferProgressBar store="food" collapsible />
         </div>
       </SectionReveal>
       <SectionReveal name="categories">

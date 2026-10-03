@@ -147,7 +147,7 @@ export const chocolates: ProductContentEntry[] = [
     category: "Chocolates",
     priceOptions: [
       { quantity: "1 Bar", price: 299, weightGrams: 350 },
-      { quantity: "2 Bars", price: 579, weightGrams: 700 },
+      { quantity: "2 Bars", price: 589, weightGrams: 700 },
     ],
     description:
       "Dubai Kunafa Chocolate is an indulgent bar layered with butter-roasted kunafa pastry, condensed milk, pistachio paste, roasted pistachios, butter, and a trio of white, milk, and dark chocolate. It offers a rich fusion of crispy pastry, creamy filling, and chocolate in a luxurious dessert-style bar.",

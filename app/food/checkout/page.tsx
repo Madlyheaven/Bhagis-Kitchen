@@ -924,7 +924,7 @@ export default function FoodCheckoutPage() {
               </div>
 
               <div className="border-t border-[#E9E9EB] p-5">
-                <OfferProgressBar store="food" />
+                <OfferProgressBar store="food" collapsible />
 
                 <div className="mt-5">
                   <label

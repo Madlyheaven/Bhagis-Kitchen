@@ -461,7 +461,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Offer progress bar */}
-        <OfferProgressBar className="mx-auto mb-8 max-w-5xl" />
+        <OfferProgressBar className="mx-auto mb-8 max-w-5xl" collapsible />
 
         {items.length === 0 ? (
           <div className="mx-auto max-w-md rounded-[28px] border border-dashed border-[#D4E8DA] bg-white px-6 py-12 text-center shadow-sm">
@@ -644,7 +644,7 @@ export default function CheckoutPage() {
               </div>
 
               {/* Offer progress bar inside order summary */}
-              <OfferProgressBar className="mt-4" />
+              <OfferProgressBar className="mt-4" collapsible />
 
 
               {/* Coupon input */}

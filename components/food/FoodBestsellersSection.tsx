@@ -13,7 +13,7 @@ export function FoodBestsellersSection() {
   const router = useRouter();
 
   return (
-    <section className="bg-white py-8 sm:py-10">
+    <section className="bg-[#F8F8F8] py-8 sm:py-10">
       <div className="site-container">
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[#E9E9EB] pb-4 md:flex-row md:items-end">

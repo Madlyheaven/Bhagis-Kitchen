@@ -42,7 +42,7 @@ const fadeUp = {
 
 export function FoodAboutSection() {
   return (
-    <section className="border-t border-[#E9E9EB] bg-white py-8 sm:py-10">
+    <section className="bg-[#F8F8F8] py-4 sm:py-6">
       <div className="site-container">
         <motion.header
           initial={{ opacity: 0, y: 14 }}

@@ -69,7 +69,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <h1 className="mt-3 font-serif text-3xl font-semibold text-[#101A0D] sm:text-4xl">
                 {name}
               </h1>
-              <p className="mt-4 text-base leading-8 text-[#4F664E]">
+              <p className="mt-4 text-xs leading-5 text-[#4F664E]">
                 {description}
               </p>
 
@@ -99,10 +99,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
 
             <ProductAccordions
-              description={
-                <p className="text-base leading-8 text-[#4F664E]">
-                  {productContent.description}
-                </p>
+              healthBenefits={
+                <ul className="space-y-1.5">
+                  {(productContent.healthBenefits ?? []).map((b) => (
+                    <li key={b} className="flex gap-2">
+                      <span className="mt-0.5 shrink-0 text-[#1B4332]">&#8226;</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
               }
               howToUse={
                 <ol className="space-y-3">
@@ -121,7 +126,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   {productContent.ingredients.map((ingredient) => (
                     <span
                       key={ingredient}
-                      className="rounded-full border border-[#D4E8DA] bg-[#FFFDF7] px-3 py-1.5 text-sm font-medium text-[#35533B]"
+                      className="rounded-full border border-[#D4E8DA] bg-[#FFFDF7] px-3 py-1 text-xs font-medium text-[#35533B]"
                     >
                       {ingredient}
                     </span>
@@ -129,8 +134,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </div>
               }
               storageInfo={
-                <p className="text-base leading-8 text-[#4F664E]">
-                  {productContent.storageInformation}
+                <p className="text-xs leading-5 text-[#4F664E]">{productContent.storageInformation}
                 </p>
               }
             />

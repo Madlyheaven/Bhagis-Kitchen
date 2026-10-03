@@ -15,14 +15,13 @@ export function SectionReveal({
   return (
     <motion.div
       data-scroll-section={name}
-      initial={
-        reduceMotion
-          ? false
-          : { opacity: 0, y: 56, scale: 0.985, filter: "blur(4px)" }
-      }
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.1, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+      // Do NOT start with opacity:0 — that causes blank-page flash on initial load
+      // because framer-motion applies initial styles during SSR/hydration.
+      // Instead only animate position so content is always visible from the start.
+      initial={reduceMotion ? false : { y: 28, scale: 0.99 }}
+      whileInView={{ y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08, margin: "0px 0px -6% 0px" }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       style={{ transformOrigin: "top center" }}
     >
       {children}

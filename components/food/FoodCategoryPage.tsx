@@ -291,7 +291,7 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
         </div>
 
         {/* Offer progress bar */}
-        <OfferProgressBar store="food" className="mb-4" />
+        <OfferProgressBar store="food" className="mb-4" collapsible />
 
         {/* Category heading */}
         <div className="mb-4 flex items-center gap-2">

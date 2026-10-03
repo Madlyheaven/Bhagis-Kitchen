@@ -70,7 +70,7 @@ export function FoodSocialProofSection() {
   };
 
   return (
-    <section className="bg-white py-8 sm:py-10">
+    <section className="bg-[#F8F8F8] py-8 sm:py-10">
       <div className="site-container">
         <div className="flex flex-col items-center text-center">
           <div className="mb-3 flex items-center gap-2">

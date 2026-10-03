@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { ChevronDown, CircleHelp, Eye, Leaf, PackageCheck } from "lucide-react";
+import { ChevronDown, CircleHelp, Leaf, PackageCheck, ShieldCheck } from "lucide-react";
 
 type ProductAccordionItem = {
   id: string;
@@ -12,43 +12,43 @@ type ProductAccordionItem = {
 };
 
 type ProductAccordionsProps = {
-  description: ReactNode;
+  healthBenefits: ReactNode;
   howToUse: ReactNode;
   ingredients: ReactNode;
   storageInfo: ReactNode;
 };
 
 export function ProductAccordions({
-  description,
+  healthBenefits,
   howToUse,
   ingredients,
   storageInfo,
 }: ProductAccordionsProps) {
-  const [openId, setOpenId] = useState("description");
+  const [openId, setOpenId] = useState("");
 
   const items: ProductAccordionItem[] = [
     {
-      id: "description",
-      label: "Product Description",
-      icon: <Eye className="h-5 w-5" />,
-      content: description,
+      id: "health",
+      label: "Health Benefits",
+      icon: <ShieldCheck className="h-4 w-4" />,
+      content: healthBenefits,
     },
     {
       id: "how-to-use",
       label: "How To Use",
-      icon: <CircleHelp className="h-5 w-5" />,
+      icon: <CircleHelp className="h-4 w-4" />,
       content: howToUse,
     },
     {
       id: "ingredients",
       label: "Ingredients",
-      icon: <Leaf className="h-5 w-5" />,
+      icon: <Leaf className="h-4 w-4" />,
       content: ingredients,
     },
     {
       id: "storage",
       label: "Storage Info",
-      icon: <PackageCheck className="h-5 w-5" />,
+      icon: <PackageCheck className="h-4 w-4" />,
       content: storageInfo,
     },
   ];
@@ -63,21 +63,21 @@ export function ProductAccordions({
             <button
               type="button"
               onClick={() => setOpenId(isOpen ? "" : item.id)}
-              className="flex w-full items-center justify-between gap-4 py-5 text-left"
+              className="flex w-full items-center justify-between gap-4 py-4 text-left"
             >
               <span className="flex items-center gap-3 text-[#101A0D]">
                 <span className="text-[#1B4332]">{item.icon}</span>
-                <span className="text-lg font-semibold">{item.label}</span>
+                <span className="text-sm font-semibold">{item.label}</span>
               </span>
               <ChevronDown
-                className={`h-5 w-5 text-[#1B4332] transition-transform ${
+                className={`h-4 w-4 text-[#1B4332] transition-transform ${
                   isOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {isOpen ? (
-              <div className="pb-5 pl-8 text-sm leading-7 text-[#5A7059] sm:pl-11">
+              <div className="pb-4 pl-7 text-xs leading-5 text-[#5A7059] sm:pl-10">
                 {item.content}
               </div>
             ) : null}

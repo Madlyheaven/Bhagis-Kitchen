@@ -199,7 +199,7 @@ export default function AllFoodItemsPage() {
         </div>
 
         {/* ── Offer progress bar ── */}
-        <OfferProgressBar store="food" className="mb-5" />
+        <OfferProgressBar store="food" className="mb-5" collapsible />
 
         {/* ── Filter bar ── */}
         <div className="mb-5 flex flex-wrap items-center gap-3">

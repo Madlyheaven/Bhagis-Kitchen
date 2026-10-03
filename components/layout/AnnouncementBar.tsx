@@ -27,17 +27,17 @@ export function AnnouncementBar({
   const { isRedZone } = useAppMode();
   const messages = isRedZone ? foodMessages : storeMessages;
 
-  // Below the red hero: use dark charcoal so the bar is clearly separate
+  // Below the red hero: use warm dark brown (not pitch black) so it's gentle on the eye
   const bg =
     isRedZone && belowHero
-      ? "bg-[#1C1C1C]"
+      ? "bg-[#4A3728]"
       : isRedZone
         ? "border-b border-[#C62835] bg-[#E23744]"
-        : "bg-[#1B4332]";
+        : "bg-[#2D6A4F]";
 
   const bulletColor =
     isRedZone && belowHero
-      ? "text-[#E23744]"
+      ? "text-[#F4A87C]"
       : isRedZone
         ? "text-[#FFB300]"
         : "text-[#74C69D]";

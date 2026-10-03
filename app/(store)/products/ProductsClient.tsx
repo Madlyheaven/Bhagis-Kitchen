@@ -332,7 +332,7 @@ export function ProductsClient() {
         </div>
 
         {/* Offer progress bar */}
-        <OfferProgressBar className="mt-5" />
+        <OfferProgressBar className="mt-5" collapsible />
 
         {/* Catalog status */}
         <div className="mt-5 flex justify-end">
