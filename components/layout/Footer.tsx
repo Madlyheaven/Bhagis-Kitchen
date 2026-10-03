@@ -97,7 +97,7 @@ function FoodFooter() {
             Ordering Info
           </h4>
           <p className="mb-1.5 text-xs text-[#696969]">
-            🕛 Order by 11 AM → Lunch delivery
+            🕛 Order by 10 AM → Lunch delivery
           </p>
           <p className="mb-1.5 text-xs text-[#696969]">
             🕔 Order by 5 PM → Dinner delivery
@@ -150,7 +150,8 @@ function FoodFooter() {
       <div className="border-t border-[#E9E9EB] bg-[#F5F5F6]">
         <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-[#696969] md:flex-row md:justify-between">
           <p>
-            All Rights Reserved &copy; 2026, Bhagi&apos;s Kitchen &middot; Pulavs &amp; Curries
+            All Rights Reserved &copy; 2026, Bhagi&apos;s Kitchen &middot;
+            Pulavs &amp; Curries
           </p>
           <div className="flex items-center gap-2">
             <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">

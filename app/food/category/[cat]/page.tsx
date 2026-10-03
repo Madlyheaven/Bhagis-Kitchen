@@ -8,9 +8,9 @@ export const dynamicParams = false;
 
 const slugToCategory: Record<string, DishCategory> = {
   "starters-fry-items": "Starters & Fry Items",
-  "pulavs": "Pulavs",
+  pulavs: "Pulavs",
   "curries-gravies": "Curries & Gravies",
-  "combos": "Combos",
+  combos: "Combos",
 };
 
 export function generateStaticParams() {
@@ -27,7 +27,7 @@ export async function generateMetadata({
   if (!category) return {};
   return {
     title: `${category} | Bhagi's Kitchen - Pulavs & Curries`,
-    description: `Order fresh ${category} from Bhagi's Kitchen. Made daily, delivered hot. Order before 11 AM for lunch, 6 PM for dinner.`,
+    description: `Order fresh ${category} from Bhagi's Kitchen. Made daily, delivered hot. Order before 10 AM for lunch,  5 PM for dinner.`,
   };
 }
 

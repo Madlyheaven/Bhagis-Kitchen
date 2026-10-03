@@ -182,7 +182,7 @@ export default function AllFoodItemsPage() {
         </p>
         <h1 className="mt-1 text-2xl font-bold text-[#1C1C1C]">All Items 🍽️</h1>
         <p className="mt-1 text-xs text-[#696969]">
-          {foodMenu.length} dishes — order before 11 AM for lunch · 6 PM for
+          {foodMenu.length} dishes — order before 10 AM for lunch · 5 PM for
           dinner
         </p>
       </div>

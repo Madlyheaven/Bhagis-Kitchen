@@ -2,9 +2,16 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { foodCategories, categoryEmoji, type DishCategory } from "@/data/food-menu";
+import {
+  foodCategories,
+  categoryEmoji,
+  type DishCategory,
+} from "@/data/food-menu";
 
-const categoryLinks: Record<DishCategory, { href: string; desc: string; color: string }> = {
+const categoryLinks: Record<
+  DishCategory,
+  { href: string; desc: string; color: string }
+> = {
   "Starters & Fry Items": {
     href: "/food/category/starters-fry-items",
     desc: "Crispy fries & ghee roasts",
@@ -57,7 +64,7 @@ export function FoodCategoryCircles() {
             <span className="italic text-[#E23744]">mind?</span>
           </h2>
           <p className="mt-1 text-xs text-[#696969]">
-            Order before 11 AM for lunch · 6 PM for dinner delivery.
+            Order before 10 AM for lunch · 5 PM for dinner delivery.
           </p>
         </header>
 
@@ -89,8 +96,12 @@ export function FoodCategoryCircles() {
                     {categoryEmoji[cat]}
                   </motion.span>
                   <div>
-                    <p className="text-[10px] font-bold leading-tight text-[#1C1C1C] sm:text-xs">{cat}</p>
-                    <p className="mt-0.5 text-[9px] text-[#696969] sm:text-[10px]">{meta.desc}</p>
+                    <p className="text-[10px] font-bold leading-tight text-[#1C1C1C] sm:text-xs">
+                      {cat}
+                    </p>
+                    <p className="mt-0.5 text-[9px] text-[#696969] sm:text-[10px]">
+                      {meta.desc}
+                    </p>
                   </div>
                 </Link>
               </motion.div>

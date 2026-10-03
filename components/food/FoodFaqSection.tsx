@@ -5,7 +5,7 @@ import { useState } from "react";
 const faqs = [
   {
     q: "What time do you accept orders?",
-    a: "Order before 11 AM for same-day lunch delivery. Order before 6 PM for same-day dinner delivery. We deliver 7 days a week!",
+    a: "Order before 10 AM for same-day lunch delivery. Order before  5 PM for same-day dinner delivery. We deliver 7 days a week!",
   },
   {
     q: "How fresh is the food?",

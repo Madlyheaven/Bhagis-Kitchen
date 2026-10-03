@@ -10,7 +10,7 @@ const storeMessages = [
 ];
 
 const foodMessages = [
-  "🔥 Fresh made daily — order by 11 AM for lunch & 6 PM for dinner",
+  "🔥 Fresh made daily — order by 10 AM for lunch &  5 PM for dinner",
   "🛵 Same-day delivery within service area",
   "🎉 Free delivery on orders above ₹1299 · within 5 km only",
   "🍜 Pulavs · Curries · Starters · Combos",

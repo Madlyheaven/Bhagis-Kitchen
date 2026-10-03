@@ -47,16 +47,16 @@ export function FoodZone() {
         <FoodHeroBanner onCategoryClick={handleCategoryClick} />
       </SectionReveal>
       <AnnouncementBar belowHero />
-      <SectionReveal name="rewards">
-        <div className="site-container py-6">
-          <OfferProgressBar store="food" collapsible />
-        </div>
-      </SectionReveal>
       <SectionReveal name="categories">
         <FoodCategoryCircles />
       </SectionReveal>
       <SectionReveal name="bestsellers">
         <FoodBestsellersSection />
+      </SectionReveal>
+      <SectionReveal name="rewards">
+        <div className="site-container py-6">
+          <OfferProgressBar store="food" collapsible />
+        </div>
       </SectionReveal>
       {SHOW_REELS && (
         <SectionReveal name="reels">
