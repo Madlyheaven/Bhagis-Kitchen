@@ -4,7 +4,7 @@ import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 const allCategories = [
   {
     emoji: "SF",
-    label: "Sugar Free",
+    label: "Sugar Free Sweets",
     href: "/products?q=Sugar%20Free",
     flag: true,
   },

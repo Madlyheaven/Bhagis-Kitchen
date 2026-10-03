@@ -19,7 +19,7 @@ import { useFoodCart } from "@/lib/food/cart";
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const ALL_CATEGORY_ITEMS = [
-  { label: "Sugar Free", flag: true },
+  { label: "Sugar Free Sweets", flag: true },
   { label: "Dry Fruit Snacks", flag: true },
   { label: "Chocolates", flag: true },
   { label: "Non Veg Pickles", flag: SHOW_NON_VEG_PICKLES },
@@ -579,7 +579,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                   ),
                 )}
           </div>
-
         </div>
       </aside>
 

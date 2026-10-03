@@ -29,7 +29,7 @@ import { useAppMode } from "@/lib/app-mode";
 import { useCart } from "@/components/store/CartProvider";
 
 const shelfCategoryOrder = [
-  "Sugar Free",
+  "Sugar Free Sweets",
   "Dry Fruit Snacks",
   "Chocolates",
   "Non Veg Pickles",
@@ -43,14 +43,15 @@ const categoryIntroductions: Record<string, string> = {
   "Curries & Gravies":
     "Comforting gravies made for sharing with rice, pulav or roti.",
   Combos: "Thoughtfully paired meals for an effortless complete order.",
-  "Sugar Free":
+  "Sugar Free Sweets":
     "Traditional sweets made with wholesome ingredients and no refined sugar.",
   "Dry Fruit Snacks":
     "Premium nuts, seeds and house-made savoury blends for mindful snacking.",
   Chocolates: "Handcrafted chocolate treats for gifting and indulgence.",
   "Non Veg Pickles":
     "Deeply spiced Andhra-style pickles prepared in small batches.",
-  "Hair Oils": "Traditional care blends made with thoughtfully chosen botanicals.",
+  "Hair Oils":
+    "Traditional care blends made with thoughtfully chosen botanicals.",
 };
 
 const shelfProducts = getAllProductContent();
@@ -71,8 +72,10 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
     return (
       <div className="mt-3 space-y-1.5">
         {dish.variants.map((variant) => {
-          const bonelessPrice = dish.bonelessPricing?.variantBonelessPrices?.[variant.label];
-          const originalPrice = "originalPrice" in variant ? variant.originalPrice : undefined;
+          const bonelessPrice =
+            dish.bonelessPricing?.variantBonelessPrices?.[variant.label];
+          const originalPrice =
+            "originalPrice" in variant ? variant.originalPrice : undefined;
 
           return (
             <div
@@ -80,9 +83,13 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
               className="flex items-baseline justify-between gap-3 text-[11px]"
             >
               <span className="min-w-0 text-[#696969]">
-                <span className="font-semibold text-[#1C1C1C]">{variant.label}</span>
+                <span className="font-semibold text-[#1C1C1C]">
+                  {variant.label}
+                </span>
                 {variant.serves ? ` · ${variant.serves}` : ""}
-                {bonelessPrice ? ` · Boneless ₹${formatPrice(bonelessPrice)}` : ""}
+                {bonelessPrice
+                  ? ` · Boneless ₹${formatPrice(bonelessPrice)}`
+                  : ""}
               </span>
               <span className="shrink-0 font-bold text-[#C62835]">
                 {originalPrice ? (
@@ -102,10 +109,13 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
       <span className="font-bold text-[#C62835]">
-        {dish.servingQty ? `${dish.servingQty} · ` : ""}₹{formatPrice(dish.price)}
+        {dish.servingQty ? `${dish.servingQty} · ` : ""}₹
+        {formatPrice(dish.price)}
       </span>
       {dish.pricePerKg ? (
-        <span className="text-[#696969]">1 kg · ₹{formatPrice(dish.pricePerKg)}</span>
+        <span className="text-[#696969]">
+          1 kg · ₹{formatPrice(dish.pricePerKg)}
+        </span>
       ) : null}
       {dish.bonelessPricing ? (
         <span className="text-[#696969]">
@@ -119,7 +129,13 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
   );
 }
 
-function FoodMenuItem({ dish, onNavigate }: { dish: Dish; onNavigate: () => void }) {
+function FoodMenuItem({
+  dish,
+  onNavigate,
+}: {
+  dish: Dish;
+  onNavigate: () => void;
+}) {
   const badge = dish.isChefSpecial
     ? "Chef special"
     : dish.isMustTry
@@ -137,15 +153,21 @@ function FoodMenuItem({ dish, onNavigate }: { dish: Dish; onNavigate: () => void
       className="group block border-b border-[#F0DFE0] py-5 last:border-b-0 md:px-1"
     >
       <div className="flex items-start gap-3">
-        <span className="mt-1 text-2xl" aria-hidden="true">{dish.emoji}</span>
+        <span className="mt-1 text-2xl" aria-hidden="true">
+          {dish.emoji}
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <span
                 className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center border ${
-                  dish.dietType === "veg" ? "border-[#18864B]" : "border-[#C62835]"
+                  dish.dietType === "veg"
+                    ? "border-[#18864B]"
+                    : "border-[#C62835]"
                 }`}
-                aria-label={dish.dietType === "veg" ? "Vegetarian" : "Non-vegetarian"}
+                aria-label={
+                  dish.dietType === "veg" ? "Vegetarian" : "Non-vegetarian"
+                }
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -164,9 +186,6 @@ function FoodMenuItem({ dish, onNavigate }: { dish: Dish; onNavigate: () => void
               {badge}
             </span>
           ) : null}
-          <p className="mt-2 text-[11px] leading-5 text-[#786568]">
-            {shortDescription(dish.description)}
-          </p>
           <FoodPriceRows dish={dish} />
         </div>
       </div>
@@ -203,16 +222,16 @@ function ShelfMenuItem({
               Customer favourite
             </span>
           ) : null}
-          <p className="mt-2 text-[11px] leading-5 text-[#66776D]">
-            {shortDescription(product.description)}
-          </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {product.priceOptions.map((option) => (
               <span
                 key={`${option.quantity}-${option.price}`}
                 className="rounded-full border border-[#D4E4D8] bg-[#F7FAF8] px-2.5 py-1 text-[10px] text-[#52685A]"
               >
-                {option.quantity} <strong className="ml-1 text-[#1B4332]">₹{formatPrice(option.price)}</strong>
+                {option.quantity}{" "}
+                <strong className="ml-1 text-[#1B4332]">
+                  ₹{formatPrice(option.price)}
+                </strong>
               </span>
             ))}
           </div>
@@ -235,7 +254,9 @@ export function MenuCatalog() {
       shelfCategoryOrder
         .map((category) => ({
           category,
-          items: shelfProducts.filter((product) => product.category === category),
+          items: shelfProducts.filter(
+            (product) => product.category === category,
+          ),
         }))
         .filter((group) => group.items.length > 0),
     [],
@@ -301,7 +322,12 @@ export function MenuCatalog() {
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.92 }}
             transition={{
-              y: { duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 0.35 },
+              y: {
+                duration: 3.2,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 0.35,
+              },
               scale: { type: "spring", stiffness: 260, damping: 20 },
               opacity: { duration: 0.2 },
             }}
@@ -371,10 +397,21 @@ export function MenuCatalog() {
                         id="menu-catalog-title"
                         className="mt-1 font-serif text-2xl font-bold leading-none text-[#21191A] sm:text-4xl"
                       >
-                        The <span className={isRedZone ? "italic text-[#C62835]" : "italic text-[#2D6A4F]"}>Menu</span>
+                        The{" "}
+                        <span
+                          className={
+                            isRedZone
+                              ? "italic text-[#C62835]"
+                              : "italic text-[#2D6A4F]"
+                          }
+                        >
+                          Menu
+                        </span>
                       </h2>
                       <p className="mt-2 text-[10px] uppercase tracking-[0.16em] text-[#766B6C] sm:text-xs">
-                        {isRedZone ? "Pulavs & Curries · Made fresh to order" : "Shelf Collection · Homemade with care"}
+                        {isRedZone
+                          ? "Pulavs & Curries · Made fresh to order"
+                          : "Shelf Collection · Homemade with care"}
                       </p>
                     </div>
                   </div>
@@ -406,7 +443,10 @@ export function MenuCatalog() {
                           : "border-[#CDE0D2] text-[#28583E] hover:border-[#2D6A4F] hover:bg-[#EDF7F0]"
                       }`}
                     >
-                      {isRedZone ? categoryEmoji[group.category as DishCategory] : "✦"} {group.category}
+                      {isRedZone
+                        ? categoryEmoji[group.category as DishCategory]
+                        : "✦"}{" "}
+                      {group.category}
                     </button>
                   ))}
                 </div>
@@ -428,7 +468,10 @@ export function MenuCatalog() {
                       className="scroll-mt-4"
                       initial={{ opacity: 0, y: 18 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.06 + categoryIndex * 0.04, duration: 0.35 }}
+                      transition={{
+                        delay: 0.06 + categoryIndex * 0.04,
+                        duration: 0.35,
+                      }}
                     >
                       <div
                         className={`flex items-end justify-between gap-4 border-b pb-4 ${
@@ -445,7 +488,9 @@ export function MenuCatalog() {
                           </p>
                           <h3 className="mt-1 flex items-center gap-2 font-serif text-2xl font-bold text-[#21191A] sm:text-3xl">
                             <span aria-hidden="true">
-                              {isRedZone ? categoryEmoji[group.category as DishCategory] : "✦"}
+                              {isRedZone
+                                ? categoryEmoji[group.category as DishCategory]
+                                : "✦"}
                             </span>
                             {group.category}
                           </h3>
@@ -467,15 +512,21 @@ export function MenuCatalog() {
                       <div className="mt-2 grid gap-x-10 md:grid-cols-2">
                         {isRedZone
                           ? (group.items as Dish[]).map((dish) => (
-                              <FoodMenuItem key={dish.id} dish={dish} onNavigate={closeMenu} />
-                            ))
-                          : (group.items as ProductContentEntry[]).map((product) => (
-                              <ShelfMenuItem
-                                key={product.name}
-                                product={product}
+                              <FoodMenuItem
+                                key={dish.id}
+                                dish={dish}
                                 onNavigate={closeMenu}
                               />
-                            ))}
+                            ))
+                          : (group.items as ProductContentEntry[]).map(
+                              (product) => (
+                                <ShelfMenuItem
+                                  key={product.name}
+                                  product={product}
+                                  onNavigate={closeMenu}
+                                />
+                              ),
+                            )}
                       </div>
                     </motion.section>
                   ))}
@@ -495,7 +546,9 @@ export function MenuCatalog() {
                     Made with the warmth of Bhagi&apos;s Kitchen
                   </p>
                   <p className="mx-auto mt-1 max-w-lg text-[11px] leading-5 text-[#766B6C]">
-                    Prices and availability are shown from our current catalogue. Open any item for complete details and ordering options.
+                    Prices and availability are shown from our current
+                    catalogue. Open any item for complete details and ordering
+                    options.
                   </p>
                   <div className="mt-3 flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-[0.15em] text-[#766B6C]">
                     <Check className="h-3.5 w-3.5" /> Fresh ingredients

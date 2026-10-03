@@ -1,6 +1,5 @@
-
 const PRODUCT_WEIGHTS: Record<string, number> = {
-  // ── Sugar Free / Guilt-Free Sweets ─────────────────────────────────────────
+  // ── Sugar Free Sweets / Guilt-Free Sweets ─────────────────────────────────────────
   // Products are sold by weight (250g / 500g / 1kg) — actual weight = stated qty
   "sunnundalu|250g": 250,
   "sunnundalu|500g": 500,
@@ -26,8 +25,7 @@ const PRODUCT_WEIGHTS: Record<string, number> = {
   "dry fruit mix|400g": 400,
   "dry fruit mix|800g": 800,
 
-
-  "mixed dry fruit choclates|10 piece": 150,  // 10 × 15g
+  "mixed dry fruit choclates|10 piece": 150, // 10 × 15g
   "mixed dry fruit choclates|15 piece": 225,
   "mixed dry fruit choclates|20 piece": 300,
 
@@ -79,11 +77,16 @@ export const PACKAGING_WEIGHT_G = 100;
  * @param quantityLabel  The quantity string, e.g. "250g", "10 Piece", "1 Bar"
  * @returns Weight in grams, or a safe fallback of 500g if not found
  */
-export function getProductWeightG(productName: string, quantityLabel: string): number {
+export function getProductWeightG(
+  productName: string,
+  quantityLabel: string,
+): number {
   const key = `${productName.toLowerCase().trim()}|${quantityLabel.toLowerCase().trim()}`;
   const weight = PRODUCT_WEIGHTS[key];
   if (weight === undefined) {
-    console.warn(`[product-weights] No weight found for key: "${key}" — using 500g fallback`);
+    console.warn(
+      `[product-weights] No weight found for key: "${key}" — using 500g fallback`,
+    );
     return 500; // Safe fallback — errs on the side of higher shipping cost
   }
   return weight;
@@ -100,7 +103,12 @@ export function getProductWeightG(productName: string, quantityLabel: string): n
  * @returns Total weight in kg (rounded to 2 decimal places)
  */
 export function calculateTotalWeightKg(
-  cartItems: Array<{ name: string; quantity: number; quantityLabel?: string; weightGrams?: number }>
+  cartItems: Array<{
+    name: string;
+    quantity: number;
+    quantityLabel?: string;
+    weightGrams?: number;
+  }>,
 ): number {
   let totalGrams = PACKAGING_WEIGHT_G; // packaging
 

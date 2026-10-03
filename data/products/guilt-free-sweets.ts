@@ -20,7 +20,7 @@ export type ProductContentEntry = {
 export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Sunnundalu",
-    category: "Sugar Free",
+    category: "Sugar Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 249, weightGrams: 250 },
       { quantity: "500g", price: 489, weightGrams: 500 },
@@ -62,7 +62,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   },
   {
     name: "Ragi Dry Fruit Laddu",
-    category: "Sugar Free",
+    category: "Sugar Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 249, weightGrams: 250 },
       { quantity: "500g", price: 489, weightGrams: 500 },
@@ -97,7 +97,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Dry Fruit Laddu",
     isTrending: true,
-    category: "Sugar Free",
+    category: "Sugar Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 319, weightGrams: 250 },
       { quantity: "500g", price: 629, weightGrams: 500 },
@@ -136,7 +136,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Gondh Laddu",
     isTrending: true,
-    category: "Sugar Free",
+    category: "Sugar Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 279, weightGrams: 250 },
       { quantity: "500g", price: 539, weightGrams: 500 },
@@ -176,7 +176,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
   {
     name: "Omega 3 Booster Laddu",
     isTrending: true,
-    category: "Sugar Free",
+    category: "Sugar Free Sweets",
     priceOptions: [
       { quantity: "250g", price: 259, weightGrams: 250 },
       { quantity: "500g", price: 499, weightGrams: 500 },

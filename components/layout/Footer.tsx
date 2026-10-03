@@ -234,7 +234,9 @@ function StoreFooter() {
           </h4>
           <FooterLink href="/products">All Products</FooterLink>
           <FooterLink href="/products?q=kids">Kids Special</FooterLink>
-          <FooterLink href="/products?q=Sugar%20Free">Sugar Free</FooterLink>
+          <FooterLink href="/products?q=Sugar%20Free">
+            Sugar Free Sweets
+          </FooterLink>
           <FooterLink href="/products?q=Non%20Veg%20Pickles">
             Non Veg Pickles
           </FooterLink>
