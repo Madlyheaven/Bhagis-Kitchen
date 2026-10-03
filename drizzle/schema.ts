@@ -1,4 +1,4 @@
-import {
+﻿import {
   sqliteTable,
   integer,
   text,
@@ -157,6 +157,9 @@ export const orders = sqliteTable(
 
     // "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded"
     status: text("status").notNull().default("pending"),
+
+    // `upcoming` | `dispatched` | `done` | `cancelled`
+    fulfillmentStatus: text("fulfillment_status").notNull().default("upcoming"),
 
     // Customer snapshot (denormalised â€” never changes even if user edits profile)
     customerFirstName: text("customer_first_name").notNull().default(""),
@@ -468,7 +471,10 @@ export const foodOrders = sqliteTable(
     // "pending" | "paid" | "failed"
     paymentStatus: text("payment_status").notNull().default("pending"),
 
-    createdAt: integer("created_at").notNull().default(nowSql),
+    // `upcoming` | `done` | `cancelled`
+    fulfillmentStatus: text("fulfillment_status").notNull().default("upcoming"),
+
+        createdAt: integer("created_at").notNull().default(nowSql),
   },
   (t) => [
     index("food_orders_payment_status_idx").on(t.paymentStatus),
@@ -504,3 +510,20 @@ export const customerStories = sqliteTable(
   ]
 );
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 21. order_lifetime_counts  (cumulative stats preserved after 3-month purge)
+// ─────────────────────────────────────────────────────────────────────────────
+export const orderLifetimeCounts = sqliteTable(
+  "order_lifetime_counts",
+  {
+    id:           integer("id").primaryKey({ autoIncrement: true }),
+    store:        text("store").notNull(),        // "shelf" | "food"
+    period:       text("period").notNull(),        // "YYYY-MM"
+    count:        integer("count").notNull().default(0),
+    totalRevenue: real("total_revenue").notNull().default(0),
+    purgedAt:     integer("purged_at").notNull().default(nowSql),
+  },
+  (t) => [
+    uniqueIndex("order_lifetime_counts_store_period_unique").on(t.store, t.period),
+  ]
+);

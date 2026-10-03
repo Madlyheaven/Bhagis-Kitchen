@@ -1,0 +1,152 @@
+// GET  /api/admin/orders       — list shelf orders (with items), paginated
+// PATCH /api/admin/orders?id=X — update fulfillment_status
+
+import { getDb } from "../../../lib/db";
+import { orders, orderItems } from "../../../drizzle/schema";
+import { eq, desc, and, gte, sql } from "drizzle-orm";
+
+const THREE_MONTHS_AGO = () =>
+  Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
+
+function verifyToken(request: Request, env: any): boolean {
+  const auth = request.headers.get("Authorization") ?? "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  return !!token && token === (env.ADMIN_TOKEN ?? "dev-admin-token");
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const onRequestGet = async (context: any) => {
+  if (!verifyToken(context.request, context.env)) {
+    return Response.json({ error: "Unauthorized." }, { status: 401 });
+  }
+  const d1 = context.env.DB;
+  if (!d1) return Response.json({ error: "DB unavailable." }, { status: 503 });
+
+  try {
+    const db = getDb(d1);
+    const url = new URL(context.request.url);
+    const status = url.searchParams.get("status"); // "upcoming"|"done"|"cancelled"|"all"
+    const page = Math.max(1, parseInt(url.searchParams.get("page") ?? "1"));
+    const pageSize = 20;
+
+    // Build where clauses
+    const whereClauses = [
+      eq(orders.paymentStatus, "paid"),
+      gte(orders.createdAt, THREE_MONTHS_AGO()),
+    ];
+    if (status && status !== "all") {
+      whereClauses.push(eq(orders.fulfillmentStatus as any, status));
+    }
+
+    const rows = await db
+      .select()
+      .from(orders)
+      .where(and(...whereClauses))
+      .orderBy(desc(orders.createdAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+
+    // Fetch items for each order
+    const orderIds = rows.map((r) => r.id);
+    let itemRows: any[] = [];
+    if (orderIds.length > 0) {
+      // Fetch all items for these orders in one query
+      itemRows = await db
+        .select()
+        .from(orderItems)
+        .where(sql`${orderItems.orderId} IN (${sql.raw(orderIds.join(","))})`);
+    }
+
+    const itemsByOrder: Record<number, any[]> = {};
+    for (const item of itemRows) {
+      if (!itemsByOrder[item.orderId]) itemsByOrder[item.orderId] = [];
+      itemsByOrder[item.orderId].push(item);
+    }
+
+    const result = rows.map((o) => ({
+      id: o.id,
+      customerName: `${o.customerFirstName} ${o.customerLastName}`.trim(),
+      customerPhone: o.customerPhone,
+      customerEmail: o.customerEmail,
+      shipping: [
+        o.shippingLine1,
+        o.shippingLine2,
+        o.shippingCity,
+        o.shippingState,
+        o.shippingPincode,
+      ]
+        .filter(Boolean)
+        .join(", "),
+      subtotal: o.subtotal,
+      shippingFee: o.shippingFee,
+      couponCode: o.couponCode,
+      couponDiscount: o.couponDiscount,
+      total: o.total,
+      paymentStatus: o.paymentStatus,
+      fulfillmentStatus: (o as any).fulfillmentStatus ?? "upcoming",
+      notes: o.notes,
+      createdAt: o.createdAt,
+      items: (itemsByOrder[o.id] ?? []).map((i: any) => ({
+        name: i.productName,
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+      })),
+    }));
+
+    // Total count for pagination
+    const [{ total: totalCount }] = await db
+      .select({ total: sql<number>`count(*)` })
+      .from(orders)
+      .where(and(...whereClauses));
+
+    return Response.json({
+      ok: true,
+      orders: result,
+      total: totalCount,
+      page,
+      pageSize,
+    });
+  } catch (err) {
+    console.error("[GET /api/admin/orders] Error:", err);
+    return Response.json({ error: "Failed to fetch orders." }, { status: 500 });
+  }
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const onRequestPatch = async (context: any) => {
+  if (!verifyToken(context.request, context.env)) {
+    return Response.json({ error: "Unauthorized." }, { status: 401 });
+  }
+  const d1 = context.env.DB;
+  if (!d1) return Response.json({ error: "DB unavailable." }, { status: 503 });
+
+  try {
+    const url = new URL(context.request.url);
+    const id = parseInt(url.searchParams.get("id") ?? "0");
+    if (!id) return Response.json({ error: "Missing id." }, { status: 400 });
+
+    const body = await context.request.json();
+    const { fulfillmentStatus } = body;
+    const valid = ["upcoming", "dispatched", "done", "cancelled"];
+    if (!valid.includes(fulfillmentStatus)) {
+      return Response.json(
+        { error: `Invalid status. Must be one of: ${valid.join(", ")}` },
+        { status: 400 },
+      );
+    }
+
+    const db = getDb(d1);
+    await db
+      .update(orders)
+      .set({
+        fulfillmentStatus,
+        updatedAt: Math.floor(Date.now() / 1000),
+      } as any)
+      .where(eq(orders.id, id));
+
+    return Response.json({ ok: true });
+  } catch (err) {
+    console.error("[PATCH /api/admin/orders] Error:", err);
+    return Response.json({ error: "Failed to update order." }, { status: 500 });
+  }
+};
