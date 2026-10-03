@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { motion } from "framer-motion";
 import { ChefHat, Clock3, Heart, MapPin, UserRound } from "lucide-react";

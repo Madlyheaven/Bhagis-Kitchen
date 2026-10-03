@@ -60,13 +60,13 @@ export function AboutMeSection() {
             The face behind the kitchen
           </span>
           <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#1B4332] sm:text-4xl">
-            Meet <span className="italic text-[#40916C]">Bhagi</span> ??
+            Meet <span className="italic text-[#40916C]">Bhagi</span> ğŸ‘‹
           </h2>
         </motion.div>
 
         <div className="flex flex-col items-center gap-12 lg:flex-row lg:items-start lg:gap-16">
 
-          {/* LEFT — 3:4 photo */}
+          {/* LEFT ï¿½ 3:4 photo */}
           <motion.div
             initial={{ opacity: 0, x: -32 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -88,14 +88,14 @@ export function AboutMeSection() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[#40916C]">Your Photo Here</p>
-                  <p className="text-[10px] leading-snug text-[#7A9580]">3 : 4 portrait · e.g. 900 × 1200 px</p>
+                  <p className="text-[10px] leading-snug text-[#7A9580]">3 : 4 portrait ï¿½ e.g. 900 ï¿½ 1200 px</p>
                 </div>
               </div>
               {/*
                 To use a real photo, remove the div above and uncomment:
                 <Image
                   src="/images/bhagi-portrait.jpg"
-                  alt="Bhagi – founder of Bhagi's Kitchen"
+                  alt="Bhagi ï¿½ founder of Bhagi's Kitchen"
                   fill
                   className="object-cover object-top"
                   priority
@@ -116,7 +116,7 @@ export function AboutMeSection() {
             </motion.div>
           </motion.div>
 
-          {/* RIGHT — copy */}
+          {/* RIGHT ï¿½ copy */}
           <div className="flex flex-col gap-6 lg:pt-2">
             <motion.h3
               custom={0}
@@ -139,21 +139,21 @@ export function AboutMeSection() {
               className="space-y-4 text-sm leading-relaxed text-[#4A6358]"
             >
               <p>
-                Hi, I'm <strong className="text-[#1B4332]">Bhagi</strong> — the heart
+                Hi, I'm <strong className="text-[#1B4332]">Bhagi</strong> â€” the heart
                 and hands behind every single product you see here. What started as a
                 passion for cooking clean, honest food for my own family slowly grew
                 into something I never could have imagined.
               </p>
               <p>
                 I've always believed that the best food comes from real ingredients,
-                real recipes, and real care — no shortcuts, no compromises. Every jar,
+                real recipes, and real care â€” no shortcuts, no compromises. Every jar,
                 every blend, every snack is still made by me, the same way I'd make it
                 for the people I love most.
               </p>
               <p>
                 Building this kitchen-brand from scratch has been one of the proudest
                 chapters of my life, and I'm just getting started. Thank you for being
-                part of this journey. ??
+                part of this journey. ğŸ™
               </p>
             </motion.div>
 
@@ -199,7 +199,7 @@ export function AboutMeSection() {
               viewport={{ once: true }}
               className="font-serif text-xl italic text-[#40916C]"
             >
-              — Bhagi ??
+              ï¿½ Bhagi ??
             </motion.p>
           </div>
         </div>

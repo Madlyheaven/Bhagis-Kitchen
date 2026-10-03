@@ -153,11 +153,11 @@ function FoodFooter() {
       <div className="border-t border-[#E9E9EB] bg-[#F5F5F6]">
         <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-[#696969] md:flex-row md:justify-between">
           <p>
-            All Rights Reserved Â© 2026, Bhagi&apos;s Kitchen Â· Pulavs & Curries
+            All Rights Reserved &copy; 2026, Bhagi&apos;s Kitchen &middot; Pulavs &amp; Curries
           </p>
           <div className="flex items-center gap-2">
             <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
-              ðŸ”´ SAME DAY
+              🔴 SAME DAY
             </span>
             <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
               UPI
@@ -289,7 +289,7 @@ function StoreFooter() {
 
       <div className="border-t border-white/10">
         <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-white/50 md:flex-row md:justify-between">
-          <p>All Rights Reserved Â© 2026, Bhagi&apos;s Kitchen</p>
+          <p>All Rights Reserved &copy; 2026, Bhagi&apos;s Kitchen</p>
           <div className="flex gap-2">
             {["UPI", "VISA", "MC", "NET"].map((label) => (
               <span

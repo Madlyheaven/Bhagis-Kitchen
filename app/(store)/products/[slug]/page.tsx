@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+﻿import { notFound } from "next/navigation";
 import { BackButton } from "@/components/shared/BackButton";
 import { ProductAccordions } from "@/components/store/ProductAccordions";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
