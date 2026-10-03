@@ -11,6 +11,7 @@ interface OrderItem {
 
 interface Order {
   id: number;
+  publicOrderId: number;
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
@@ -135,8 +136,9 @@ export default function AdminOrdersPage() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Update failed.");
+      const publicOrderId = orders.find((order) => order.id === id)?.publicOrderId ?? id;
       setOrders((prev) => prev.map((o) => o.id === id ? { ...o, fulfillmentStatus } : o));
-      showToast(`Order #BK-${id} marked as ${fulfillmentStatus}`, "success");
+      showToast(`Order #BK-${publicOrderId} marked as ${fulfillmentStatus}`, "success");
     } catch (err: any) {
       showToast(err.message ?? "Something went wrong.", "error");
     } finally { setActionLoading(null); }
@@ -297,7 +299,7 @@ function ShelfOrderCard({
       <div style={s.cardHeader}>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <code style={s.orderId}>#BK-{order.id}</code>
+            <code style={s.orderId}>#BK-{order.publicOrderId}</code>
             <span style={{
               ...s.badge,
               background: `${statusColor(order.fulfillmentStatus)}22`,

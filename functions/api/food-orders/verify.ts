@@ -82,7 +82,7 @@ export const onRequestPost = async (context: any) => {
 
     // ── 3. Idempotency — already paid ─────────────────────────────────────────
     if (order.paymentStatus === "paid") {
-      return Response.json({ ok: true, orderId: order.id });
+      return Response.json({ ok: true, orderId: order.id, publicOrderId: order.publicOrderId });
     }
 
     // ── 4. Mark as paid ───────────────────────────────────────────────────────
@@ -107,7 +107,7 @@ export const onRequestPost = async (context: any) => {
         }[];
 
         const msg = buildReadyToEatMessage({
-          orderId,
+          orderId: order.publicOrderId,
           customerName: order.customerName,
           customerPhone: order.customerPhone,
           deliveryMode: order.deliveryMode,
@@ -135,7 +135,7 @@ export const onRequestPost = async (context: any) => {
       await notificationTask;
     }
 
-    return Response.json({ ok: true, orderId });
+    return Response.json({ ok: true, orderId, publicOrderId: order.publicOrderId });
   } catch (err) {
     console.error("[/api/food-orders/verify] Error:", err);
     return Response.json(

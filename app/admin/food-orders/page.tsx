@@ -13,6 +13,7 @@ interface FoodOrderItem {
 
 interface FoodOrder {
   id: number;
+  publicOrderId: number;
   customerName: string;
   customerPhone: string;
   slotDate: string; // "YYYY-MM-DD"
@@ -214,10 +215,11 @@ export default function AdminFoodOrdersPage() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Update failed.");
+      const publicOrderId = orders.find((order) => order.id === id)?.publicOrderId ?? id;
       setOrders((prev) =>
         prev.map((o) => (o.id === id ? { ...o, fulfillmentStatus } : o)),
       );
-      showToast(`Order #BKF-${id} marked as ${fulfillmentStatus}`, "success");
+      showToast(`Order #BKF-${publicOrderId} marked as ${fulfillmentStatus}`, "success");
     } catch (err: any) {
       showToast(err.message ?? "Something went wrong.", "error");
     } finally {
@@ -529,7 +531,7 @@ function FoodOrderCard({
               flexWrap: "wrap",
             }}
           >
-            <code style={s.orderId}>#BKF-{order.id}</code>
+            <code style={s.orderId}>#BKF-{order.publicOrderId}</code>
             {slotCat === "today" && (
               <span
                 style={{

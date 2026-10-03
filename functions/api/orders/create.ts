@@ -14,6 +14,7 @@ import { createRazorpayOrder } from "../../../lib/razorpay";
 import { getDelhiveryRate } from "../../../lib/delhivery";
 import { calculateTotalWeightKg } from "../../../lib/product-weights";
 import { FREE_SHIPPING_THRESHOLD } from "../../../lib/services/shipping-fees";
+import { reserveOrderNumber } from "../../../lib/order-number";
 
 const cartItemSchema = z.object({
   id: z.string(),
@@ -80,33 +81,34 @@ export const onRequestPost = async (context: any) => {
 
     // ── Shipping fee (Delhivery, server-side, tamper-proof) ─────────────────
     let shippingFee = 0;
+    let couponDiscount = 0;
     const isFreeShipping = activeCoupon === "FREESHIPPING";
 
-    if (!isFreeShipping) {
-      const totalWeightKg = calculateTotalWeightKg(
-        items.map((i) => ({
-          name: i.name,
-          quantity: i.quantity,
-          quantityLabel: i.quantityLabel ?? i.name,
-          weightGrams: i.weightGrams,     // prefer variant weight from cart
-        }))
-      );
+    const totalWeightKg = calculateTotalWeightKg(
+      items.map((i) => ({
+        name: i.name,
+        quantity: i.quantity,
+        quantityLabel: i.quantityLabel ?? i.name,
+        weightGrams: i.weightGrams,     // prefer variant weight from cart
+      }))
+    );
 
-      const rateResult = await getDelhiveryRate(
-        { weightKg: totalWeightKg, destinationPin: customer.pincode },
-        context.env
-      );
+    const rateResult = await getDelhiveryRate(
+      { weightKg: totalWeightKg, destinationPin: customer.pincode },
+      context.env
+    );
 
-      // Even if Delhivery fails, we use the fallback fee from the result
-      shippingFee = rateResult.fee;
-    }
+    // Preserve the quoted fee as the coupon saving while charging zero shipping.
+    couponDiscount = isFreeShipping ? rateResult.fee : 0;
+    shippingFee = isFreeShipping ? 0 : rateResult.fee;
 
     // TODO: restore `+ shippingFee` before go-live — removed temporarily for testing
     const grandTotal = Math.ceil(subtotal);
 
     // ── Create Razorpay Order ─────────────────────────────────────────────────
-    const receiptTs = Date.now();
-    const receipt = `BK-${receiptTs}`.slice(0, 40);
+    const db = getDb(d1);
+    const publicOrderId = await reserveOrderNumber(db, "shelf");
+    const receipt = `BK-${publicOrderId}`;
 
     const notes: Record<string, string> = {
       customer_name: `${customer.firstName} ${customer.lastName}`.trim(),
@@ -120,19 +122,20 @@ export const onRequestPost = async (context: any) => {
       shipping_fee_rs: String(shippingFee),
       coupon_code: activeCoupon ?? "none",
       grand_total_rs: String(grandTotal),
+      order_number: String(publicOrderId),
       source: "bhagis-kitchen-web",
     };
     if (customer.email) notes.customer_email = customer.email;
 
     const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env, notes);
 
-    const db = getDb(d1);
     const nowEpoch = Math.floor(Date.now() / 1000);
 
     // ── Persist pending order ─────────────────────────────────────────────────
     const [newOrder] = await db
       .insert(orders)
       .values({
+        publicOrderId,
         userId: userId ?? null,
         status: "pending",
         customerFirstName: customer.firstName,
@@ -149,7 +152,7 @@ export const onRequestPost = async (context: any) => {
         subtotal,
         shippingFee,
         couponCode: activeCoupon,
-        couponDiscount: 0,
+        couponDiscount,
         total: grandTotal,
         razorpayOrderId: rzpOrder.id,
         paymentStatus: "pending",
@@ -185,6 +188,7 @@ export const onRequestPost = async (context: any) => {
     return Response.json({
       ok: true,
       orderId: newOrder.id,
+      publicOrderId,
       razorpayOrderId: rzpOrder.id,
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,

@@ -36,7 +36,7 @@ export async function executePostPaymentTasks(
 
     // ── 1. Telegram owner notification ──────────────────────────────────────────
     const telegramMsg = buildShelfLifeMessage({
-      orderId,
+      orderId: order.publicOrderId,
       customerFirstName: order.customerFirstName,
       customerLastName: order.customerLastName,
       customerPhone: order.customerPhone,
@@ -83,7 +83,7 @@ export async function executePostPaymentTasks(
     );
 
     const shipmentResult = await createDelhiveryShipment({
-      orderId: String(orderId),
+      orderId: String(order.publicOrderId),
       customerName: `${order.customerFirstName} ${order.customerLastName}`.trim(),
       customerPhone: order.customerPhone,
       addressLine,

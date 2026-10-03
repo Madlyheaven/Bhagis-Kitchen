@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildStoreOrderWhatsAppUrl } from "@/lib/food/whatsapp-notify";
+import { PrintableInvoice } from "@/components/orders/PrintableInvoice";
 
 interface OrderItem {
   id: number;
@@ -33,9 +34,11 @@ interface OrderItem {
 
 interface Order {
   id: number;
+  publicOrderId: number;
   customerFirstName: string;
   customerLastName: string;
   customerPhone: string;
+  customerEmail: string | null;
   subtotal: string;
   shippingFee: string;
   couponCode: string | null;
@@ -68,15 +71,6 @@ function formatIST(timestamp: number): string {
     second: "2-digit",
     hour12: true,
   });
-}
-
-function getFormattedOrderId(id: number, timestamp: number) {
-  if (!timestamp) return `#${id}`;
-  const date = new Date(timestamp * 1000);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const paddedId = String(id).padStart(5, "0");
-  return `BHG${year}${month}${paddedId}`;
 }
 
 function OrderConfirmationContent() {
@@ -154,6 +148,15 @@ function OrderConfirmationContent() {
   // total may be null on orders created before the column had a default;
   // fall back to computing it so customers never see "NaN"
   const total = Number(order.total) || (subtotal - couponDiscount);
+  const publicOrderId = order.publicOrderId ?? order.id;
+  const orderNumber = `BK-${publicOrderId}`;
+  const deliveryAddress = [
+    order.shippingLine1,
+    order.shippingLine2,
+    order.shippingCity,
+    order.shippingState,
+    order.shippingPincode,
+  ].filter(Boolean).join(", ");
 
   return (
     <main className="min-h-screen bg-[#FFFDF7] py-10 sm:py-16">
@@ -183,8 +186,8 @@ function OrderConfirmationContent() {
           {/* ── Owner WhatsApp Notification ──────────────────────────────── */}
           <a
             href={buildStoreOrderWhatsAppUrl({
-              orderId: order.id,
-              orderRef: getFormattedOrderId(order.id, order.createdAt),
+              orderId: publicOrderId,
+              orderRef: orderNumber,
               customerFirstName: order.customerFirstName,
               customerLastName: order.customerLastName,
               customerPhone: order.customerPhone,
@@ -219,7 +222,7 @@ function OrderConfirmationContent() {
             {
               icon: <Tag className="h-4 w-4" />,
               label: "Order ID",
-              value: getFormattedOrderId(order.id, order.createdAt),
+              value: orderNumber,
             },
             {
               icon: <Clock className="h-4 w-4" />,
@@ -424,7 +427,7 @@ function OrderConfirmationContent() {
                     Shipment is being arranged
                   </p>
                   <p className="mt-1 text-xs text-[#7A9580]">
-                    Tracking details will be available shortly. We'll keep you posted!
+                    Tracking details will be available shortly. We&apos;ll keep you posted!
                   </p>
                 </div>
               )}
@@ -433,6 +436,38 @@ function OrderConfirmationContent() {
           </div>
 
         </div>
+
+        <PrintableInvoice
+          theme="shelf"
+          orderNumber={orderNumber}
+          issuedAt={formatIST(order.updatedAt || order.createdAt)}
+          customerName={`${order.customerFirstName} ${order.customerLastName}`.trim()}
+          customerPhone={order.customerPhone}
+          customerEmail={order.customerEmail}
+          address={deliveryAddress}
+          items={items.map((item) => ({
+            name: item.productName,
+            details: item.weightGrams ? `${item.weightGrams}g pack` : undefined,
+            quantity: item.quantity,
+            unitPrice: Number(item.unitPrice),
+            total: Number(item.totalPrice),
+          }))}
+          subtotal={subtotal}
+          deliveryLabel="Shipping"
+          deliveryFee={shippingFee}
+          couponCode={order.couponCode}
+          savings={couponDiscount}
+          orderTotal={total}
+          amountPaid={order.paymentStatus === "paid" ? total : 0}
+          amountDue={order.paymentStatus === "paid" ? 0 : total}
+          paymentId={order.razorpayPaymentId}
+          fulfilmentTitle="Delivery address"
+          fulfilmentDetails={deliveryAddress}
+          instructions={[
+            "Inspect the parcel when it arrives and report transit damage promptly.",
+            "Tracking details will appear once the shipment is handed to Delhivery.",
+          ]}
+        />
 
         {/* ── CTA Buttons ──────────────────────────────────────────────────── */}
         <div className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -452,7 +487,7 @@ function OrderConfirmationContent() {
         </div>
 
         <p className="mt-6 text-center text-[11px] uppercase tracking-wider text-[#A5C9B3]">
-          Bhagi's Kitchen — Homestyle Goodness, Delivered Fresh
+          Bhagi&apos;s Kitchen — Homestyle Goodness, Delivered Fresh
         </p>
       </div>
     </main>

@@ -53,6 +53,7 @@ import {
   buildFoodOrderWhatsAppUrl,
   type FoodOrderNotifyParams,
 } from "@/lib/food/whatsapp-notify";
+import { PrintableInvoice } from "@/components/orders/PrintableInvoice";
 
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
@@ -322,7 +323,7 @@ export default function FoodCheckoutPage() {
       couponCode: activeCoupon ?? undefined,
       onSuccess: (paymentSummary) => {
         const notifyParams: FoodOrderNotifyParams = {
-          orderId: paymentSummary.orderId,
+          orderId: paymentSummary.publicOrderId,
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           slot: { meal: selectedSlot.meal, dateLabel: selectedSlot.dateLabel },
@@ -397,7 +398,7 @@ export default function FoodCheckoutPage() {
                   Order ID
                 </p>
                 <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
-                  BKF-{confirmation.orderId}
+                  BKF-{confirmation.publicOrderId}
                 </p>
               </div>
               <div>
@@ -635,6 +636,66 @@ export default function FoodCheckoutPage() {
               </Link>
             </aside>
           </div>
+
+          <PrintableInvoice
+            theme="food"
+            orderNumber={`BKF-${confirmation.publicOrderId}`}
+            issuedAt={new Date(confirmation.confirmedAt).toLocaleString("en-IN", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+            customerName={confirmation.customerName}
+            customerPhone={confirmation.customerPhone}
+            items={[
+              ...confirmation.items.map((item) => ({
+                name: item.dish.name,
+                details: [
+                  item.variantLabel,
+                  item.addOns?.length
+                    ? `Add-ons: ${item.addOns.map((addOn) => addOn.name).join(", ")}`
+                    : "",
+                  item.customization ? `Instruction: ${item.customization}` : "",
+                ].filter(Boolean).join(" · ") || undefined,
+                quantity: item.quantity,
+                unitPrice: item.itemPrice,
+                total: item.itemPrice * item.quantity,
+              })),
+              ...(confirmation.freeLaddu
+                ? [{
+                    name: "Dry Fruit Laddu",
+                    details: "Complimentary order reward",
+                    quantity: 1,
+                    unitPrice: 0,
+                    total: 0,
+                  }]
+                : []),
+            ]}
+            subtotal={confirmation.subtotal}
+            deliveryLabel="Estimated delivery"
+            deliveryFee={confirmation.estimatedDeliveryFee}
+            couponCode={confirmation.couponCode}
+            savings={confirmation.discount}
+            orderTotal={confirmation.orderTotal}
+            amountPaid={confirmation.amountPaid}
+            amountDue={confirmation.remainingDue}
+            paymentId={confirmation.paymentId}
+            fulfilmentTitle={confirmation.deliveryMode === "pickup" ? "Pickup details" : "Delivery details"}
+            fulfilmentDetails={`${confirmation.slot.meal === "lunch" ? "Lunch" : "Dinner"} · ${confirmation.slot.dateLabel} · ${
+              confirmation.deliveryMode === "pickup"
+                ? "Self pickup from Bhagi's Kitchen"
+                : `Door delivery (${confirmation.distanceKm ?? "-"} km)`
+            }`}
+            instructions={
+              confirmation.remainingDue > 0
+                ? [
+                    `Pay the estimated delivery amount of Rs.${formatPrice(confirmation.remainingDue)} to the rider.`,
+                    "The final rider charge may vary from the estimate.",
+                  ]
+                : confirmation.deliveryMode === "pickup"
+                  ? [FOOD_PICKUP_READY_NOTICE]
+                  : [FOOD_DELIVERY_ESTIMATE_NOTICE]
+            }
+          />
         </div>
       </main>
     );

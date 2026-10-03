@@ -26,6 +26,7 @@ import {
   FOOD_REWARD_COUPON_CODE,
   FOOD_REWARD_MAX_DISCOUNT,
 } from "../../../lib/food/rewards";
+import { reserveOrderNumber } from "../../../lib/order-number";
 
 const cartItemSchema = z.object({
   id: z.string(),
@@ -224,7 +225,9 @@ export const onRequestPost = async (context: any) => {
     const orderTotal = grandTotal + remainingDue;
 
     // ── Create Razorpay order ────────────────────────────────────────────────
-    const receipt = `BKF-${Date.now()}`.slice(0, 40);
+    const db = getDb(d1);
+    const publicOrderId = await reserveOrderNumber(db, "food");
+    const receipt = `BKF-${publicOrderId}`;
     const notes: Record<string, string> = {
       source: "bhagis-kitchen-food",
       customer_name: customer.name,
@@ -240,6 +243,7 @@ export const onRequestPost = async (context: any) => {
       discount_rs: String(discount),
       delivery_fee_rs: String(deliveryFee),
       grand_total_rs: String(grandTotal),
+      order_number: String(publicOrderId),
     };
     if (subtotal >= FOOD_FREE_LADDU_THRESHOLD) {
       notes.free_reward = "Dry Fruit Laddu";
@@ -251,12 +255,12 @@ export const onRequestPost = async (context: any) => {
     const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env, notes);
 
     // ── Persist pending food_order ───────────────────────────────────────────
-    const db = getDb(d1);
     const nowEpoch = Math.floor(Date.now() / 1000);
 
     const [newOrder] = await db
       .insert(foodOrders)
       .values({
+        publicOrderId,
         customerName: customer.name,
         customerPhone: customer.phone,
         slotDate: slot.date,
@@ -278,6 +282,7 @@ export const onRequestPost = async (context: any) => {
     return Response.json({
       ok: true,
       orderId: newOrder.id,
+      publicOrderId,
       razorpayOrderId: rzpOrder.id,
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,

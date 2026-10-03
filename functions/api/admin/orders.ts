@@ -65,6 +65,7 @@ export const onRequestGet = async (context: any) => {
 
     const result = rows.map((o) => ({
       id: o.id,
+      publicOrderId: o.publicOrderId,
       customerName: `${o.customerFirstName} ${o.customerLastName}`.trim(),
       customerPhone: o.customerPhone,
       customerEmail: o.customerEmail,

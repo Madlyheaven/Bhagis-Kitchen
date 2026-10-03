@@ -3,6 +3,8 @@
 
 export interface FoodOrderPaymentSummary {
   orderId: number;
+  publicOrderId: number;
+  paymentId: string;
   subtotal: number;
   discount: number;
   estimatedDeliveryFee: number;
@@ -78,11 +80,12 @@ export async function openFoodOrderCheckout(
   let createResponse: {
     ok: boolean;
     orderId: number;
+    publicOrderId: number;
     razorpayOrderId: string;
     amount: number;
     currency: string;
     keyId: string;
-    summary: Omit<FoodOrderPaymentSummary, "orderId">;
+    summary: Omit<FoodOrderPaymentSummary, "orderId" | "publicOrderId" | "paymentId">;
     error?: string;
   };
 
@@ -167,7 +170,12 @@ export async function openFoodOrderCheckout(
           );
           return;
         }
-        onSuccess({ orderId: createResponse.orderId, ...createResponse.summary });
+        onSuccess({
+          orderId: createResponse.orderId,
+          publicOrderId: createResponse.publicOrderId,
+          paymentId: response.razorpay_payment_id,
+          ...createResponse.summary,
+        });
       } catch {
         onError(
           "Payment received but verification failed. Please contact us on WhatsApp with your order details."

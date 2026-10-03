@@ -91,7 +91,7 @@ export const onRequestPost = async (context: any) => {
 
     // ── 3. Idempotency — already processed (e.g. webhook beat us here) ────────
     if (order.paymentStatus === "paid") {
-      return Response.json({ ok: true, orderId: order.id });
+      return Response.json({ ok: true, orderId: order.id, publicOrderId: order.publicOrderId });
     }
 
     const nowEpoch = Math.floor(Date.now() / 1000);
@@ -121,7 +121,7 @@ export const onRequestPost = async (context: any) => {
     // ── 6. Post-payment background tasks (non-blocking) ──────────────────────
     context.waitUntil(executePostPaymentTasks(orderId, context.env));
 
-    return Response.json({ ok: true, orderId });
+    return Response.json({ ok: true, orderId, publicOrderId: order.publicOrderId });
   } catch (err) {
     console.error("[/api/orders/verify] Error:", err);
     return Response.json(

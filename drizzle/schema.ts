@@ -151,6 +151,7 @@ export const orders = sqliteTable(
   "orders",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
+    publicOrderId: integer("public_order_id").notNull().unique(),
     userId: integer("user_id").references(() => users.id, {
       onDelete: "set null",
     }),
@@ -437,6 +438,7 @@ export const foodOrders = sqliteTable(
   "food_orders",
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
+    publicOrderId: integer("public_order_id").notNull().unique(),
 
     // ── Customer ──────────────────────────────────────────────────────────────
     customerName: text("customer_name").notNull(),
@@ -509,6 +511,14 @@ export const customerStories = sqliteTable(
     index("customer_stories_product_idx").on(t.productId),
   ]
 );
+
+// Shared by both storefronts so a six-digit customer-facing order number can
+// never be issued twice, even when orders live in different tables.
+export const orderNumberRegistry = sqliteTable("order_number_registry", {
+  orderNumber: integer("order_number").primaryKey(),
+  store: text("store").notNull(), // "shelf" | "food"
+  createdAt: integer("created_at").notNull().default(nowSql),
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 21. order_lifetime_counts  (cumulative stats preserved after 3-month purge)
