@@ -24,7 +24,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       { quantity: "250g", price: 249, weightGrams: 250 },
       { quantity: "500g", price: 489, weightGrams: 500 },
-      { quantity: "1kg",  price: 949,  weightGrams: 1000 },
+      { quantity: "1kg", price: 949, weightGrams: 1000 },
     ],
     description:
       "Sunnundalu is a traditional homemade sweet made with black gram powder, organic jaggery powder, and Buffalo Ghee. It has a rich, earthy taste and a comforting texture that makes it both satisfying and nourishing. This classic sweet is a simple way to enjoy timeless ingredients in a wholesome everyday treat.",
@@ -40,7 +40,11 @@ export const guiltFreeSweets: ProductContentEntry[] = [
       "Pairs well with warm milk, tea, or coffee.",
       "Can be served as a traditional after-meal sweet.",
     ],
-    ingredients: ["Black Gram Powder", "Organic Jaggery Powder", "Buffalo Ghee"],
+    ingredients: [
+      "Black Gram Powder",
+      "Organic Jaggery Powder",
+      "Buffalo Ghee",
+    ],
     storageInformation:
       "Store in an airtight container in a cool, dry place away from moisture. Refrigerate during hot weather to retain freshness and texture.",
     tags: ["kids"],
@@ -62,7 +66,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       { quantity: "250g", price: 249, weightGrams: 250 },
       { quantity: "500g", price: 489, weightGrams: 500 },
-      { quantity: "1kg",  price: 949,  weightGrams: 1000 },
+      { quantity: "1kg", price: 949, weightGrams: 1000 },
     ],
     description:
       "Ragi Dry Fruit Laddu brings together ragi flour, organic jaggery, cashew, badam, ilachi powder, and Buffalo Ghee in a rich and flavorful sweet. It offers a nutty taste, gentle sweetness, and a pleasant cardamom aroma. This laddu is ideal for those who enjoy traditional sweets with the added richness of dry fruits.",
@@ -97,7 +101,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       { quantity: "250g", price: 319, weightGrams: 250 },
       { quantity: "500g", price: 629, weightGrams: 500 },
-      { quantity: "1kg",  price: 1249, weightGrams: 1000 },
+      { quantity: "1kg", price: 1249, weightGrams: 1000 },
     ],
     description:
       "Dry Fruit Laddu is a rich, festive sweet made with a generous mix of cashew, almond, pistachio, kishmish, pumpkin seeds, sunflower seeds, watermelon seeds, black dates, coconut powder, and Buffalo Ghee. Every bite is packed with crunch, natural sweetness, and depth of flavor. It is a premium sweet crafted for indulgence with wholesome ingredients.",
@@ -136,7 +140,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       { quantity: "250g", price: 279, weightGrams: 250 },
       { quantity: "500g", price: 539, weightGrams: 500 },
-      { quantity: "1kg",  price: 1069, weightGrams: 1000 },
+      { quantity: "1kg", price: 1069, weightGrams: 1000 },
     ],
     description:
       "Gondh Laddu is a rich traditional sweet made with gond, makhana, wheat flour, jaggery, cashew nuts, almonds, pistachio, cardamom powder, dry ginger, nutmeg, Buffalo Ghee, and dry coconut. It is deeply aromatic, flavorful, and wonderfully satisfying. Crafted in a festive homestyle style, it brings warmth, richness, and tradition to every bite.",
@@ -176,7 +180,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       { quantity: "250g", price: 259, weightGrams: 250 },
       { quantity: "500g", price: 499, weightGrams: 500 },
-      { quantity: "1kg",  price: 949,  weightGrams: 1000 },
+      { quantity: "1kg", price: 949, weightGrams: 1000 },
     ],
     description:
       "Omega 3 Booster Laddu is made with flax seeds, sesame seeds, Buffalo Ghee, dates, and pure organic honey for a rich and naturally sweet snacking experience. It has a deep earthy taste balanced by the sweetness of dates and honey. This laddu is a wholesome option for those looking for a mindful sweet with everyday appeal.",
@@ -184,7 +188,6 @@ export const guiltFreeSweets: ProductContentEntry[] = [
       "Flax seeds are commonly valued for omega-rich nourishment.",
       "Dates provide natural sweetness and quick energy.",
       "Sesame seeds add a wholesome traditional element.",
-      "Honey and dates reduce the need for heavily refined sweetness.",
       "A smart snack option when you want something rich yet simple.",
       "Essential Omega-3 fatty acids help maintain skin care, hydration, and smoothness.",
     ],
@@ -193,13 +196,7 @@ export const guiltFreeSweets: ProductContentEntry[] = [
       "Best paired with warm water, milk, or tea.",
       "Can be had as a quick bite when you need a satisfying sweet.",
     ],
-    ingredients: [
-      "Flax Seeds",
-      "Sesame Seeds",
-      "Buffalo Ghee",
-      "Dates",
-      "Pure Organic Honey",
-    ],
+    ingredients: ["Flax Seeds", "Sesame Seeds", "Buffalo Ghee", "Dates"],
     storageInformation:
       "Store in an airtight container in a cool and dry place. Refrigeration is recommended in warm climates to maintain freshness and texture.",
   },
