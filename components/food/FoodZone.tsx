@@ -15,6 +15,7 @@ import { ReelsSkeleton } from "@/components/store/ReelsSkeleton";
 import { FoodAboutSection } from "./FoodAboutSection";
 import { SHOW_REELS } from "@/lib/feature-flags";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
+import { PillarsSection } from "@/components/store/PillarsSection";
 
 // Lazy-load the heavy Reels section — deferred until after initial food zone paint
 const FoodSocialProofSection = dynamic(
@@ -66,6 +67,9 @@ export function FoodZone() {
       </SectionReveal>
       <SectionReveal name="founder">
         <FoodAboutSection />
+      </SectionReveal>
+      <SectionReveal name="food-pillars">
+        <PillarsSection store="food" mobileOnly />
       </SectionReveal>
       <SectionReveal name="faq">
         <FoodFaqSection />
