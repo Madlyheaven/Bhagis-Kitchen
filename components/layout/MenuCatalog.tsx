@@ -9,6 +9,7 @@ import {
   BookOpenText,
   Check,
   ChefHat,
+  Flower2,
   Leaf,
   Sparkles,
   X,
@@ -61,11 +62,6 @@ const formatPrice = (price: number) =>
 
 const categoryId = (category: string) =>
   `menu-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-
-const shortDescription = (description: string) => {
-  const firstSentence = description.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim();
-  return firstSentence || description;
-};
 
 function FoodPriceRows({ dish }: { dish: Dish }) {
   if (dish.variants?.length) {
@@ -238,6 +234,47 @@ function ShelfMenuItem({
         </div>
       </div>
     </Link>
+  );
+}
+
+function ChapterDivider({ isRedZone }: { isRedZone: boolean }) {
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="my-6 flex items-center gap-3 sm:my-8 sm:gap-4"
+      initial={{ opacity: 0, scaleX: 0.92 }}
+      animate={{ opacity: 1, scaleX: 1 }}
+      transition={{ duration: 0.45, ease: "easeOut" }}
+    >
+      <span
+        className={`h-px flex-1 bg-gradient-to-r from-transparent ${
+          isRedZone ? "to-[#E6A8AD]" : "to-[#A9C9B2]"
+        }`}
+      />
+      <span
+        className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-white shadow-sm ${
+          isRedZone
+            ? "border-[#E9B3B7] text-[#D62E3C]"
+            : "border-[#B9D4C0] text-[#2D6A4F]"
+        }`}
+      >
+        <span
+          className={`absolute -inset-1 rounded-full border opacity-50 ${
+            isRedZone ? "border-[#F4D7D9]" : "border-[#DCEADF]"
+          }`}
+        />
+        {isRedZone ? (
+          <Flower2 className="h-4 w-4" strokeWidth={1.8} />
+        ) : (
+          <Sparkles className="h-3.5 w-3.5" strokeWidth={1.9} />
+        )}
+      </span>
+      <span
+        className={`h-px flex-1 bg-gradient-to-l from-transparent ${
+          isRedZone ? "to-[#E6A8AD]" : "to-[#A9C9B2]"
+        }`}
+      />
+    </motion.div>
   );
 }
 
@@ -458,19 +495,19 @@ export function MenuCatalog() {
                     : "bg-[linear-gradient(180deg,#FFFEF9,#F7FAF7)]"
                 }`}
               >
-                <div className="mx-auto max-w-5xl space-y-12 sm:space-y-16">
+                <div className="mx-auto max-w-5xl">
                   {groups.map((group, categoryIndex) => (
-                    <motion.section
-                      key={group.category}
-                      id={categoryId(group.category)}
-                      className="scroll-mt-4"
-                      initial={{ opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        delay: 0.06 + categoryIndex * 0.04,
-                        duration: 0.35,
-                      }}
-                    >
+                    <div key={group.category}>
+                      <motion.section
+                        id={categoryId(group.category)}
+                        className="scroll-mt-4"
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          delay: 0.06 + categoryIndex * 0.04,
+                          duration: 0.35,
+                        }}
+                      >
                       <div
                         className={`flex items-end justify-between gap-4 border-b pb-4 ${
                           isRedZone ? "border-[#E9C8CB]" : "border-[#CFE0D4]"
@@ -507,26 +544,31 @@ export function MenuCatalog() {
                         </span>
                       </div>
 
-                      <div className="mt-2 grid gap-x-10 md:grid-cols-2">
-                        {isRedZone
-                          ? (group.items as Dish[]).map((dish) => (
-                              <FoodMenuItem
-                                key={dish.id}
-                                dish={dish}
-                                onNavigate={closeMenu}
-                              />
-                            ))
-                          : (group.items as ProductContentEntry[]).map(
-                              (product) => (
-                                <ShelfMenuItem
-                                  key={product.name}
-                                  product={product}
+                        <div className="mt-2 grid gap-x-10 md:grid-cols-2">
+                          {isRedZone
+                            ? (group.items as Dish[]).map((dish) => (
+                                <FoodMenuItem
+                                  key={dish.id}
+                                  dish={dish}
                                   onNavigate={closeMenu}
                                 />
-                              ),
-                            )}
-                      </div>
-                    </motion.section>
+                              ))
+                            : (group.items as ProductContentEntry[]).map(
+                                (product) => (
+                                  <ShelfMenuItem
+                                    key={product.name}
+                                    product={product}
+                                    onNavigate={closeMenu}
+                                  />
+                                ),
+                              )}
+                        </div>
+                      </motion.section>
+
+                      {categoryIndex < groups.length - 1 ? (
+                        <ChapterDivider isRedZone={isRedZone} />
+                      ) : null}
+                    </div>
                   ))}
                 </div>
 

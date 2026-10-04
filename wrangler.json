@@ -34,7 +34,8 @@
     {
       "binding": "DB",
       "database_name": "bhagis-kitchen-db",
-      "database_id": "42b9bf24-b07c-41e1-a177-7ed1c3db7790"
+      "database_id": "42b9bf24-b07c-41e1-a177-7ed1c3db7790",
+      "migrations_dir": "drizzle/migrations"
     }
   ],
   "r2_buckets": [

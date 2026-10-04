@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:push": "drizzle-kit push",
-    "db:migrate": "wrangler d1 execute bhagis-kitchen-db --remote --file=drizzle/migrations/0001_magic_link_tokens.sql"
+    "db:migrate": "wrangler d1 migrations apply bhagis-kitchen-db --remote",
+    "db:migrate:local": "wrangler d1 migrations apply bhagis-kitchen-db --local"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.670.0",

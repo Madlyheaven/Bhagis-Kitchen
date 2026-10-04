@@ -48,11 +48,11 @@ export function FaqSection() {
           </div>
 
           <div>
-            <header className="mb-3">
+            <header className="mb-4 text-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#40916C]">
                 FAQ
               </p>
-              <h2 className="mt-0.5 font-serif text-base font-semibold text-[#1A2614]">
+              <h2 className="mt-1 font-serif text-2xl font-semibold leading-tight text-[#1A2614] sm:text-3xl">
                 Frequently Asked{" "}
                 <span className="italic text-[#2D6A4F]">Questions</span>
               </h2>

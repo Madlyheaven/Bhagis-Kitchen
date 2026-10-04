@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -84,7 +84,7 @@ const bestsellers = BESTSELLER_NAMES.flatMap((name) => {
 
 export function BestsellersSection() {
   return (
-    <section className="bg-[#F9F5ED] py-12">
+    <section className="bg-[#F9F5ED] py-6">
       <div className="site-container">
         <div className="mb-8 flex flex-col justify-between gap-3 rounded-2xl bg-gradient-to-br from-[#1B4332] via-[#2D6A4F] to-[#40916C] px-5 py-6 text-white sm:px-6 sm:py-8 md:flex-row md:items-center">
           <div>

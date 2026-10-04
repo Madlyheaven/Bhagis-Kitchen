@@ -55,11 +55,11 @@ export function FoodFaqSection() {
 
           {/* Right: accordion */}
           <div>
-            <header className="mb-3">
+            <header className="mb-4 text-center">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
                 FAQ
               </p>
-              <h2 className="mt-0.5 font-serif text-base font-semibold text-[#1C1C1C]">
+              <h2 className="mt-1 font-serif text-2xl font-semibold leading-tight text-[#1C1C1C] sm:text-3xl">
                 Frequently Asked{" "}
                 <span className="italic text-[#E23744]">Questions</span>
               </h2>

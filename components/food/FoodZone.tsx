@@ -5,7 +5,6 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { type DishCategory, categoryToSlug } from "@/data/food-menu";
 import { SectionReveal } from "@/components/shared/SectionReveal";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { CartSheet } from "./CartSheet";
 import { FoodHeroBanner } from "./FoodHeroBanner";
 import { FoodCategoryCircles } from "./FoodCategoryCircles";
@@ -46,7 +45,6 @@ export function FoodZone() {
       <SectionReveal name="hero">
         <FoodHeroBanner onCategoryClick={handleCategoryClick} />
       </SectionReveal>
-      <AnnouncementBar belowHero />
       <SectionReveal name="categories">
         <FoodCategoryCircles />
       </SectionReveal>

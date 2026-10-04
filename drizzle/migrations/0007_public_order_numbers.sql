@@ -9,7 +9,9 @@ ALTER TABLE `orders` ADD `public_order_id` integer;
 --> statement-breakpoint
 ALTER TABLE `food_orders` ADD `public_order_id` integer;
 --> statement-breakpoint
-CREATE TEMP TABLE `_order_number_backfill` (
+-- D1 remote imports reject CREATE TEMP TABLE with SQLITE_AUTH, so use a
+-- short-lived regular helper table inside the migration transaction.
+CREATE TABLE `_order_number_backfill` (
 	`store` text NOT NULL,
 	`internal_id` integer NOT NULL,
 	`order_number` integer NOT NULL
