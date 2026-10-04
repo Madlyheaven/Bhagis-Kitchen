@@ -7,15 +7,12 @@ import {
   ChevronUp,
   Gift,
   Sparkles,
-  Tag,
   Truck,
 } from "lucide-react";
 import { useCart } from "@/components/store/CartProvider";
 import { useFoodCart } from "@/lib/food/cart";
 import {
-  DISCOUNT_THRESHOLD,
   FREE_SHIPPING_THRESHOLD,
-  FREEBIE_THRESHOLD,
 } from "@/lib/services/shipping-fees";
 import {
   FOOD_FREE_DELIVERY_THRESHOLD,
@@ -24,22 +21,10 @@ import {
 
 const SHELF_REWARDS = [
   {
-    threshold: DISCOUNT_THRESHOLD,
-    label: "10% off",
-    detail: "Up to Rs.100",
-    icon: Tag,
-  },
-  {
     threshold: FREE_SHIPPING_THRESHOLD,
     label: "Free shipping",
     detail: "Use FREESHIPPING",
     icon: Truck,
-  },
-  {
-    threshold: FREEBIE_THRESHOLD,
-    label: "Free gift",
-    detail: "With your order",
-    icon: Gift,
   },
 ] as const;
 
@@ -355,7 +340,8 @@ export function OfferProgressBar({
 
           {!expanded ? (
             <span
-              className={`grid grid-cols-3 border-t ${theme.border}`}
+              className={`grid border-t ${theme.border}`}
+              style={{ gridTemplateColumns: `repeat(${rewards.length}, minmax(0, 1fr))` }}
               aria-hidden="true"
             >
               {rewards.map((reward, index) => {

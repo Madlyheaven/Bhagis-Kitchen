@@ -15,7 +15,7 @@ export default function RefundPolicyPage() {
             Cancellation &amp; Refund Policy
           </h1>
           <p className="mt-3 text-sm text-[#52796F]">
-            Last updated: 27 September 2026
+            Last updated: 4 October 2026
           </p>
           <p className="mt-6 text-sm leading-7 text-[#2F3E34]">
             This policy applies to both our Shelf Collection and Ready-to-Eat
@@ -92,10 +92,13 @@ export default function RefundPolicyPage() {
                   preference, or failure to review the order details.
                 </li>
                 <li>
-                  If Bhagi&apos;s Kitchen cancels an accepted paid order because
-                  an item is unavailable, unsafe to supply, or cannot be
-                  fulfilled, we will refund the amount collected by us for the
-                  cancelled order, including any delivery fee collected by us.
+                  Bhagi&apos;s Kitchen may cancel the whole order or only an affected
+                  item if raw meat, ingredients, packaging material, or another
+                  required input is unavailable, unsuitable, or unsafe, or if
+                  fulfilment becomes impracticable. We will not substitute a
+                  paid item without the customer&apos;s consent. We will refund the
+                  amount collected for the unfulfilled item or order, including
+                  the corresponding delivery fee where applicable.
                 </li>
               </ul>
             </PolicySection>
@@ -281,10 +284,11 @@ export default function RefundPolicyPage() {
                   relevant provider.
                 </li>
                 <li>
-                  Approved refunds are initiated to the original payment method
-                  within 7 business days. The bank, card network, UPI provider,
-                  or payment gateway may require additional time to reflect the
-                  credit.
+                  Refunds caused by our cancellation for unavailability are
+                  initiated to the original payment method within 24 to 48 hours.
+                  Other approved refunds are initiated within 7 business days.
+                  The bank, card network, UPI provider, or payment gateway may
+                  require additional time to reflect the credit.
                 </li>
               </ul>
             </PolicySection>

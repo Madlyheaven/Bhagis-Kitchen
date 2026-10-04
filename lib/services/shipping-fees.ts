@@ -4,22 +4,14 @@
 // How shipping works:
 //   1. Coupon FREESHIPPING applied + subtotal ≥ FREE_SHIPPING_THRESHOLD → FREE
 //   2. Otherwise → Live Delhivery rate via /api/shipping/rate
-//      Rule: rate + ₹15 → round up to ₹5 → minimum ₹49
+//      Rule: rate + ₹10 → round up to ₹5 → minimum ₹49
 //
 // ─── Offer milestones ────────────────────────────────────────────────────────
-//   ₹999+  → 10% OFF (max ₹100)
 //   ₹1299+ → Free Shipping (coupon FREESHIPPING eligible)
-//   ₹1449+ → Pick a Freebie
 // ─────────────────────────────────────────────────────────────────────────────
-
-/** Subtotal at which the 10% OFF coupon becomes eligible (max discount ₹100) */
-export const DISCOUNT_THRESHOLD = 999;
 
 /** Subtotal at which FREESHIPPING coupon becomes eligible */
 export const FREE_SHIPPING_THRESHOLD = 1299;
-
-/** Subtotal at which "Pick a Freebie" becomes available */
-export const FREEBIE_THRESHOLD = 1449;
 
 export interface ShippingResult {
   fee: number;
@@ -78,10 +70,10 @@ export function isEligibleForFreeShipping(subtotal: number): boolean {
 
 /**
  * Apply the Delhivery shipping business rule to a raw API charge.
- *   fee = max(49, roundUpToFive(rawCharge + 15))
+ *   fee = max(49, roundUpToFive(rawCharge + 10))
  */
 export function applyShippingRule(rawCharge: number): number {
-  const withMarkup = rawCharge + 15;
+  const withMarkup = rawCharge + 10;
   const rounded = Math.ceil(withMarkup / 5) * 5;
   return Math.max(49, rounded);
 }

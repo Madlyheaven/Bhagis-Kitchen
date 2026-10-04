@@ -6,7 +6,6 @@ import {
 
 const validateSchema = z.object({
   code: z.string().trim().min(1).max(32),
-  phone: z.string().regex(/^\d{10}$/),
   subtotal: z.number().positive().max(100_000),
 });
 
@@ -20,13 +19,12 @@ export const onRequestPost = async (context: {
 
   const parsed = validateSchema.safeParse(await context.request.json());
   if (!parsed.success) {
-    return Response.json({ error: "Enter a valid coupon and mobile number." }, { status: 400 });
+    return Response.json({ error: "Enter a valid coupon code." }, { status: 400 });
   }
 
   const result = await validateFoodRewardCoupon(
     context.env.DB,
     parsed.data.code,
-    parsed.data.phone,
     parsed.data.subtotal,
   );
   if (!result.valid) {

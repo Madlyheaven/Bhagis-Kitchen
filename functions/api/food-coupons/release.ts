@@ -27,7 +27,7 @@ export const onRequestPost = async (context: {
     .bind(parsed.data.orderId)
     .first<{ paymentStatus: string }>();
 
-  if (order?.paymentStatus === "pending") {
+  if (order && ["pending", "failed"].includes(order.paymentStatus)) {
     await releaseFoodCouponReservation(
       context.env.DB,
       parsed.data.reservationToken,

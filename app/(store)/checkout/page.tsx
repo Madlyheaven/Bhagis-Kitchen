@@ -10,7 +10,6 @@ import {
   applyShippingCoupon,
   ALL_COUPONS,
   FREE_SHIPPING_THRESHOLD,
-  DISCOUNT_THRESHOLD,
   isEligibleForFreeShipping,
 } from "@/lib/services/shipping-fees";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
@@ -169,21 +168,16 @@ export default function CheckoutPage() {
   // Shipping is free only when FREESHIPPING coupon is explicitly applied
   const shippingDisplay = activeCoupon === "FREESHIPPING" ? 0 : (shippingFee ?? 0);
 
-  // 10% discount — auto-applied when subtotal ≥ ₹999, capped at ₹100
-  const discount10 = subtotal >= DISCOUNT_THRESHOLD
-    ? Math.min(Math.floor(subtotal * 0.1), 100)
-    : 0;
-
   // Shipping saving = actual fee saved when FREESHIPPING coupon is applied
   const shippingSaving = (activeCoupon === "FREESHIPPING" && shippingFee !== null)
     ? shippingFee
     : 0;
 
-  const totalSavings = discount10 + shippingSaving;
+  const totalSavings = shippingSaving;
 
   const grandTotal = useMemo(
-    () => Math.ceil(subtotal - discount10 + shippingDisplay),
-    [subtotal, discount10, shippingDisplay]
+    () => Math.ceil(subtotal + shippingDisplay),
+    [subtotal, shippingDisplay]
   );
 
 
@@ -343,7 +337,6 @@ export default function CheckoutPage() {
           })),
 
           couponCode: activeCoupon ?? null,
-          discountAmount: discount10,  // 10% auto-discount (max ₹100)
         }),
       });
 
@@ -441,7 +434,7 @@ export default function CheckoutPage() {
       setIsProcessing(false);
     }
   }, [
-    isFormValid, items, isProcessing, formData, activeCoupon, discount10, router,
+    isFormValid, items, isProcessing, formData, activeCoupon, router,
   ]);
 
   // ── Input field helper ────────────────────────────────────────────────────
@@ -726,16 +719,6 @@ export default function CheckoutPage() {
                   <span className="font-bold text-[#1B4332]">₹{subtotal}</span>
                 </div>
 
-                {/* 10% Discount — auto when subtotal ≥ ₹999 */}
-                {discount10 > 0 && (
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-semibold text-[#40916C] flex items-center gap-1">
-                      🏷️ 10% Offer Discount
-                    </span>
-                    <span className="font-bold text-[#40916C]">-₹{discount10}</span>
-                  </div>
-                )}
-
                 {/* Shipping row */}
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#5A7059] flex items-center gap-1">
@@ -825,6 +808,21 @@ export default function CheckoutPage() {
                     </>
                   )}
                 </Button>
+                <p className="text-center text-[10px] leading-5 text-[#7A9580]">
+                  By placing this order, you agree to our{" "}
+                  <Link href="/terms-of-service" className="font-semibold underline underline-offset-2 hover:text-[#1B4332]">
+                    Terms of Service
+                  </Link>
+                  ,{" "}
+                  <Link href="/shipping-policy" className="font-semibold underline underline-offset-2 hover:text-[#1B4332]">
+                    Shipping &amp; Delivery Policy
+                  </Link>
+                  , and{" "}
+                  <Link href="/refund-policy" className="font-semibold underline underline-offset-2 hover:text-[#1B4332]">
+                    Cancellation &amp; Refund Policy
+                  </Link>
+                  .
+                </p>
                 <p className="text-center text-[10px] uppercase tracking-wider text-[#7A9580]">
                   Secured by Razorpay • UPI, Cards, NetBanking, Wallets
                 </p>

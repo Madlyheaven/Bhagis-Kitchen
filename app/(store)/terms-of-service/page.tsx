@@ -12,7 +12,7 @@ export default function TermsOfServicePage() {
   return (
     <PolicyDocument
       title="Terms of Service"
-      updated="27 September 2026"
+      updated="4 October 2026"
       intro={
         <p>
           These Terms govern your use of Bhagi&apos;s Kitchen and purchases from
@@ -90,6 +90,18 @@ export default function TermsOfServicePage() {
           customised, bulk, and made-to-order items may become non-cancellable
           once accepted and work has started.
         </p>
+        <p className="mt-3">
+          Bhagi&apos;s Kitchen may cancel the whole order or only an affected item
+          if raw meat, ingredients, packaging material, or another required
+          input is unavailable, unsuitable, or unsafe, or if fulfilment becomes
+          impracticable. We will not substitute a paid item without the
+          customer&apos;s consent. For an availability cancellation by us, the
+          amount collected for the unfulfilled item or order, including the
+          corresponding delivery charge where applicable, will be initiated for
+          refund to the original payment method within 24 to 48 hours. Banks,
+          card networks, UPI providers, and payment gateways may take additional
+          time to credit the refund.
+        </p>
       </PolicySection>
 
       <PolicySection number={5} title="Prices, Payments, and Chargebacks">
@@ -108,6 +120,13 @@ export default function TermsOfServicePage() {
             A payment failure, pending status, duplicate debit, or reversal does
             not confirm an order. Contact us with the transaction reference so
             the status can be verified.
+          </li>
+          <li>
+            Only one coupon code may be applied to an order. A Pulavs &amp;
+            Curries next-order reward is shareable, valid for one successfully
+            paid order within 30 days after issue, and has no cash value. Applying
+            or reserving a coupon without completing payment does not redeem it.
+            An order using a coupon does not earn another coupon reward.
           </li>
           <li>
             Before raising a chargeback, contact us so we can investigate.

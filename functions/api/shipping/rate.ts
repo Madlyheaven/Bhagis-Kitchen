@@ -2,7 +2,7 @@
 // GET /api/shipping/rate?pincode=<6digits>&weight=<kg>&subtotal=<rupees>
 //
 // Returns the real Delhivery shipping fee for a given destination pincode + cart weight.
-// Rule: Delhivery rate + ₹15 → round up to ₹5 → min ₹49
+// Rule: Delhivery rate + ₹10 → round up to ₹5 → min ₹49
 // NOTE: Free shipping is coupon-gated on the client; this endpoint ALWAYS returns the real rate.
 
 import { getDelhiveryRate } from "../../../lib/delhivery";

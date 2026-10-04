@@ -3,7 +3,7 @@
 import { useAppMode } from "@/lib/app-mode";
 
 const storeMessages = [
-  "🎁 Pick a freebie on Rs.1499/-",
+  "🚚 Use FREESHIPPING on Shelf orders of Rs.1299+",
   "🌿 100% Natural & Homestyle",
   "🌍 PAN India Delivery",
   "🤗 Guilt Free Snacking",
@@ -70,4 +70,3 @@ export function AnnouncementBar({
     </div>
   );
 }
-

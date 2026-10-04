@@ -99,7 +99,12 @@ export function StoreSwitch({
       ? transition.to
       : mode;
   const nav = useRef<HTMLElement>(null);
-  const pointer = useRef<{ mode: AppMode; x: number; y: number } | null>(null);
+  const pointer = useRef<{
+    mode: AppMode;
+    id: number;
+    x: number;
+    y: number;
+  } | null>(null);
   const elements = useRef<MotionElements | null>(null);
 
   useLayoutEffect(() => {
@@ -266,9 +271,22 @@ export function StoreSwitch({
     });
   }, [mode, preview, transition]);
 
-  const activate = (to: AppMode, event: MouseEvent<HTMLButtonElement>) => {
+  const activate = (
+    to: AppMode,
+    point: { x: number; y: number },
+    target?: HTMLButtonElement,
+  ) => {
     if (preview || transition || to === mode) return;
-    event.currentTarget.focus({ preventScroll: true });
+    pointer.current = null;
+    if (!startTransition(to, point)) return;
+    target?.focus({ preventScroll: true });
+    onSwitch?.();
+  };
+
+  const activateFromClick = (
+    to: AppMode,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const point =
       event.detail === 0
@@ -276,8 +294,8 @@ export function StoreSwitch({
         : pointer.current?.mode === to
           ? pointer.current
           : { x: event.clientX, y: event.clientY };
-    pointer.current = null;
-    if (startTransition(to, point)) onSwitch?.();
+
+    activate(to, point, event.currentTarget);
   };
 
   return (
@@ -321,12 +339,39 @@ export function StoreSwitch({
                   preview
                     ? undefined
                     : (event) => {
-                        pointer.current = {
+                        const point = {
                           mode: storeMode,
+                          id: event.pointerId,
                           x: event.clientX,
                           y: event.clientY,
                         };
+                        pointer.current = point;
                         warm(storeMode);
+                      }
+                }
+                onPointerUp={
+                  preview
+                    ? undefined
+                    : (event) => {
+                        if (event.pointerType === "mouse") return;
+                        const start = pointer.current;
+                        pointer.current = null;
+                        if (
+                          !start ||
+                          start.mode !== storeMode ||
+                          start.id !== event.pointerId ||
+                          Math.hypot(
+                            event.clientX - start.x,
+                            event.clientY - start.y,
+                          ) > 12
+                        ) {
+                          return;
+                        }
+
+                        // Mobile browsers can suppress `click` when a tap stops
+                        // kinetic scrolling. Pointer-up still confirms a real tap
+                        // without turning a drag that begins here into a switch.
+                        activate(storeMode, start);
                       }
                 }
                 onPointerCancel={
@@ -337,7 +382,9 @@ export function StoreSwitch({
                       }
                 }
                 onClick={
-                  preview ? undefined : (event) => activate(storeMode, event)
+                  preview
+                    ? undefined
+                    : (event) => activateFromClick(storeMode, event)
                 }
                 className={`relative min-w-0 overflow-hidden rounded-[14px] border text-[11px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1B4332] sm:text-xs ${
                   index === 0 ? "col-start-1" : "col-start-3"

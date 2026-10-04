@@ -31,6 +31,7 @@ export type StoreTransition = {
   y: number;
   phase: TransitionPhase;
   reducedMotion: boolean;
+  startedDuringScroll: boolean;
 };
 
 export type TransitionFrame = {
@@ -115,6 +116,22 @@ export function StoreTransitionProvider({
   const committedRef = useRef(false);
   const focusedRef = useRef<HTMLElement | null>(null);
   const marksRef = useRef<Record<string, number>>({});
+  const lastScrollMovementRef = useRef(Number.NEGATIVE_INFINITY);
+
+  useEffect(() => {
+    let previousY = window.scrollY;
+
+    const trackScrollMovement = () => {
+      const nextY = window.scrollY;
+      if (Math.abs(nextY - previousY) >= 0.5) {
+        lastScrollMovementRef.current = performance.now();
+        previousY = nextY;
+      }
+    };
+
+    window.addEventListener("scroll", trackScrollMovement, { passive: true });
+    return () => window.removeEventListener("scroll", trackScrollMovement);
+  }, []);
 
   const publish = useCallback(
     (current: StoreTransition, p: number, now: number) => {
@@ -173,6 +190,8 @@ export function StoreTransitionProvider({
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
+      const startedDuringScroll =
+        performance.now() - lastScrollMovementRef.current < 140;
       const current: StoreTransition = {
         id: ++sequenceRef.current,
         from: mode,
@@ -181,6 +200,7 @@ export function StoreTransitionProvider({
         y: Math.max(0, Math.min(window.innerHeight, point.y)),
         phase: "arming",
         reducedMotion,
+        startedDuringScroll,
       };
 
       committedRef.current = false;
@@ -190,7 +210,9 @@ export function StoreTransitionProvider({
           ? document.activeElement
           : null;
       transitionRef.current = current;
-      unlockRef.current = lockScroll();
+      // Preserve active kinetic scrolling underneath the fixed reveal. Locking
+      // overflow here cancels momentum on mobile and can also swallow the tap.
+      unlockRef.current = startedDuringScroll ? null : lockScroll();
       document.documentElement.dataset.storeTransitionActive = "";
       router.prefetch("/");
       setTransition(current);

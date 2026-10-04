@@ -13,6 +13,7 @@ export interface FoodOrderPaymentSummary {
   remainingDue: number;
   paymentOption: "food_only" | "full";
   rewardCouponCode: string | null;
+  rewardCouponExpiresAt: number | null;
 }
 
 export interface FoodOrderCheckoutParams {
@@ -89,7 +90,11 @@ export async function openFoodOrderCheckout(
     couponReservationToken: string | null;
     summary: Omit<
       FoodOrderPaymentSummary,
-      "orderId" | "publicOrderId" | "paymentId" | "rewardCouponCode"
+      | "orderId"
+      | "publicOrderId"
+      | "paymentId"
+      | "rewardCouponCode"
+      | "rewardCouponExpiresAt"
     >;
     error?: string;
   };
@@ -201,6 +206,7 @@ export async function openFoodOrderCheckout(
           paymentId: response.razorpay_payment_id,
           ...createResponse.summary,
           rewardCouponCode: verifyData.rewardCouponCode ?? null,
+          rewardCouponExpiresAt: verifyData.rewardCouponExpiresAt ?? null,
         });
       } catch {
         onError(

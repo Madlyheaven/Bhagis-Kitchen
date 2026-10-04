@@ -179,7 +179,6 @@ export const onRequestPost = async (context: any) => {
       const reservation = await reserveFoodRewardCoupon(
         d1,
         couponCode,
-        customer.phone,
         subtotal,
       );
       if (!reservation.reserved) {

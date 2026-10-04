@@ -46,7 +46,9 @@ import {
   FOOD_FREE_DELIVERY_RADIUS_KM,
   FOOD_FREE_DELIVERY_THRESHOLD,
   FOOD_FREE_LADDU_THRESHOLD,
+  FOOD_REWARD_EARNING_THRESHOLD,
   FOOD_REWARD_MAX_DISCOUNT,
+  FOOD_REWARD_VALIDITY_DAYS,
 } from "@/lib/food/rewards";
 import { bookSlot } from "@/lib/food/slots";
 import {
@@ -78,6 +80,15 @@ function formatPrice(value: number) {
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(
     value,
   );
+}
+
+function formatCouponExpiry(expiresAt: number | null) {
+  if (!expiresAt) return null;
+  return new Date(expiresAt * 1000).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function SectionTitle({
@@ -131,7 +142,6 @@ export default function FoodCheckoutPage() {
     useState<PaymentOption>("food_only");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [appliedCouponPhone, setAppliedCouponPhone] = useState<string | null>(null);
   const [couponError, setCouponError] = useState("");
   const [isCouponChecking, setIsCouponChecking] = useState(false);
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
@@ -157,10 +167,7 @@ export default function FoodCheckoutPage() {
     addOnItems.find((item) => item.id === `addon--${addOnId}`)?.quantity ?? 0;
 
   const isRapido = deliverySelection.mode === "delivery";
-  const activeCoupon =
-    appliedCoupon && appliedCouponPhone === customerPhone
-      ? appliedCoupon
-      : null;
+  const activeCoupon = appliedCoupon;
   const couponDiscount =
     activeCoupon
       ? Math.min(FOOD_REWARD_MAX_DISCOUNT, totalPrice * 0.5)
@@ -201,12 +208,6 @@ export default function FoodCheckoutPage() {
       setAppliedCoupon(null);
       return;
     }
-    if (!phoneValid) {
-      setCouponError("Enter the same 10-digit mobile number used for your first order.");
-      setAppliedCoupon(null);
-      return;
-    }
-
     setIsCouponChecking(true);
     setCouponError("");
     try {
@@ -215,23 +216,19 @@ export default function FoodCheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: normalized,
-          phone: customerPhone,
           subtotal: totalPrice,
         }),
       });
       const result = await response.json();
       if (!response.ok || !result.ok) {
         setAppliedCoupon(null);
-        setAppliedCouponPhone(null);
         setCouponError(result.error ?? "This coupon could not be applied.");
         return;
       }
       setAppliedCoupon(result.code);
-      setAppliedCouponPhone(customerPhone);
       setCouponInput(result.code);
     } catch {
       setAppliedCoupon(null);
-      setAppliedCouponPhone(null);
       setCouponError("Could not validate the coupon. Please try again.");
     } finally {
       setIsCouponChecking(false);
@@ -468,8 +465,11 @@ export default function FoodCheckoutPage() {
                       50% off, up to Rs.50
                     </h2>
                     <p className="mt-2 max-w-xl text-sm leading-6 text-[#696969]">
-                      No minimum order value. Use this code once with the same
-                      mobile number on your next Pulavs &amp; Curries order.
+                      No minimum order value. This shareable code is valid for
+                      one successful Pulavs &amp; Curries order within {FOOD_REWARD_VALIDITY_DAYS} days.
+                      {confirmation.rewardCouponExpiresAt
+                        ? ` Expires ${formatCouponExpiry(confirmation.rewardCouponExpiresAt)}.`
+                        : ""}
                     </p>
                   </div>
                 </div>
@@ -762,7 +762,7 @@ export default function FoodCheckoutPage() {
                   : [FOOD_DELIVERY_ESTIMATE_NOTICE]),
               ...(confirmation.rewardCouponCode
                 ? [
-                    `Next-order reward: use ${confirmation.rewardCouponCode} for 50% off up to Rs.50. No minimum order value; one use with the same mobile number.`,
+                    `Next-order reward: use ${confirmation.rewardCouponCode} for 50% off up to Rs.50. No minimum order value; one successful use within ${FOOD_REWARD_VALIDITY_DAYS} days${confirmation.rewardCouponExpiresAt ? ` (expires ${formatCouponExpiry(confirmation.rewardCouponExpiresAt)})` : ""}.`,
                   ]
                 : []),
             ]}
@@ -792,7 +792,7 @@ export default function FoodCheckoutPage() {
                   <Gift className="h-8 w-8" />
                 </span>
                 <p className="mt-6 text-[10px] font-black uppercase tracking-[0.24em] text-[#E23744]">
-                  First order reward unlocked
+                  First qualifying order reward unlocked
                 </p>
                 <h2
                   id="food-reward-title"
@@ -802,7 +802,8 @@ export default function FoodCheckoutPage() {
                 </h2>
                 <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#696969]">
                   You are eligible for <strong className="text-[#1C1C1C]">50% off up to Rs.50</strong> on
-                  your next order. There is no minimum order value.
+                  your next order. There is no minimum order value, and the code
+                  may be used by anyone who has it.
                 </p>
 
                 <button
@@ -824,7 +825,10 @@ export default function FoodCheckoutPage() {
                 </button>
 
                 <p className="mt-3 text-[11px] leading-5 text-[#9A9A9A]">
-                  One use only. Apply it with +91 {confirmation.customerPhone}.
+                  One successful use only. Valid for {FOOD_REWARD_VALIDITY_DAYS} days
+                  {confirmation.rewardCouponExpiresAt
+                    ? `, until ${formatCouponExpiry(confirmation.rewardCouponExpiresAt)}`
+                    : ""}.
                 </p>
                 <button
                   type="button"
@@ -1031,15 +1035,9 @@ export default function FoodCheckoutPage() {
                         autoComplete="tel"
                         maxLength={10}
                         value={customerPhone}
-                        onChange={(event) => {
-                          const nextPhone = event.target.value.replace(/\D/g, "");
-                          setCustomerPhone(nextPhone);
-                          if (appliedCouponPhone && nextPhone !== appliedCouponPhone) {
-                            setAppliedCoupon(null);
-                            setAppliedCouponPhone(null);
-                            setCouponError("Coupon removed because the mobile number changed.");
-                          }
-                        }}
+                        onChange={(event) =>
+                          setCustomerPhone(event.target.value.replace(/\D/g, ""))
+                        }
                         placeholder="10-digit number"
                         className="w-full rounded-lg border border-[#DADADA] bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2]"
                       />
@@ -1139,8 +1137,9 @@ export default function FoodCheckoutPage() {
                     Coupon code
                   </label>
                   <p className="mt-1 text-xs leading-5 text-[#696969]">
-                    First order? Complete payment to receive a private 50% off
-                    code for your next order, up to Rs.50. No minimum spend.
+                    Complete your first qualifying full-price order of Rs.{FOOD_REWARD_EARNING_THRESHOLD} or
+                    more to receive a shareable 50% off code for your next order,
+                    up to Rs.50. The code is valid for {FOOD_REWARD_VALIDITY_DAYS} days.
                   </p>
                   <div className="mt-2 flex gap-2">
                     <input
@@ -1177,7 +1176,6 @@ export default function FoodCheckoutPage() {
                         type="button"
                         onClick={() => {
                           setAppliedCoupon(null);
-                          setAppliedCouponPhone(null);
                           setCouponInput("");
                         }}
                         className="text-[#696969] underline underline-offset-2"
@@ -1326,6 +1324,22 @@ export default function FoodCheckoutPage() {
                               ? "Confirm your location"
                               : `Pay Rs.${formatPrice(chargeNow)} and place order`}
                 </button>
+
+                <p className="mt-3 text-center text-[10px] leading-5 text-[#7A7A7A]">
+                  By placing this order, you agree to our{" "}
+                  <Link href="/terms-of-service" className="font-semibold underline underline-offset-2 hover:text-[#E23744]">
+                    Terms of Service
+                  </Link>
+                  ,{" "}
+                  <Link href="/shipping-policy" className="font-semibold underline underline-offset-2 hover:text-[#E23744]">
+                    Shipping &amp; Delivery Policy
+                  </Link>
+                  , and{" "}
+                  <Link href="/refund-policy" className="font-semibold underline underline-offset-2 hover:text-[#E23744]">
+                    Cancellation &amp; Refund Policy
+                  </Link>
+                  .
+                </p>
 
                 <a
                   href={buildWhatsAppMessage()}

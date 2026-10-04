@@ -20,6 +20,7 @@ export function StoreReveal({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { transition, markEnd } = useStoreTransition();
   const ripple = useRef<HTMLDivElement>(null);
+  const blurVeil = useRef<HTMLDivElement>(null);
   const fronts = useRef<HTMLSpanElement[]>([]);
 
   useStoreTransitionProgress(
@@ -30,6 +31,7 @@ export function StoreReveal({ children }: { children: ReactNode }) {
       const { width, height, p } = frame;
       const x = frame.transition.x;
       const y = frame.transition.y;
+      const revealDelay = frame.transition.startedDuringScroll ? 0.12 : 0;
       const radius = Math.max(
         Math.hypot(x, y),
         Math.hypot(width - x, y),
@@ -38,13 +40,23 @@ export function StoreReveal({ children }: { children: ReactNode }) {
       );
       fronts.current.forEach((front, index) => {
         if (!front) return;
-        const local = phase(p, index * 0.045, 0.88 + index * 0.035);
+        const local = phase(
+          p,
+          revealDelay + index * 0.045,
+          0.88 + index * 0.035,
+        );
         const frontRadius = radius * rippleFront(local);
         front.style.clipPath =
           p >= 1
             ? "none"
             : `circle(${frontRadius.toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)`;
       });
+
+      if (blurVeil.current && frame.transition.startedDuringScroll) {
+        const blurIn = rippleFront(phase(p, 0, 0.09));
+        const blurOut = 1 - rippleFront(phase(p, 0.18, 0.42));
+        blurVeil.current.style.opacity = String(0.88 * blurIn * blurOut);
+      }
 
       if (p >= 1) markEnd("ripple", frame.now);
     },
@@ -72,9 +84,24 @@ export function StoreReveal({ children }: { children: ReactNode }) {
 
       {transition && !transition.reducedMotion && colors && (
         <>
+          {transition.startedDuringScroll && (
+            <div
+              ref={blurVeil}
+              data-store-scroll-blur
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-[44] bg-white/[0.04] opacity-0 will-change-[opacity]"
+              style={{
+                backdropFilter: "blur(5px) saturate(0.92)",
+                WebkitBackdropFilter: "blur(5px) saturate(0.92)",
+              }}
+            />
+          )}
           <div
             ref={ripple}
             data-store-ripple
+            data-started-during-scroll={
+              transition.startedDuringScroll ? "true" : "false"
+            }
             aria-hidden="true"
             className="pointer-events-none fixed inset-0 z-[45] will-change-[opacity]"
           >
@@ -94,7 +121,7 @@ export function StoreReveal({ children }: { children: ReactNode }) {
           </div>
           <div
             aria-hidden="true"
-            className="fixed inset-0 z-[60] cursor-wait"
+            className="fixed inset-0 z-[60] cursor-wait touch-none overscroll-none"
           />
         </>
       )}

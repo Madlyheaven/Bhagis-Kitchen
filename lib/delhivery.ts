@@ -2,8 +2,7 @@
 const DELHIVERY_BASE_URL = "https://track.delhivery.com";
 
 // ── Shipping rule ─────────────────────────────────────────────────────────────
-export const FREE_SHIPPING_THRESHOLD = 1499; // ₹1499+ → free shipping
-const MARKUP = 10;                            // ₹15 added to every Delhivery rate
+const MARKUP = 10;                            // ₹10 handling margin added to the carrier rate
 const MIN_SHIPPING = 49;                      // floor: never less than ₹49
 
 

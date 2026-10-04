@@ -11,9 +11,9 @@ import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 const ALL_SLIDES = [
   {
     badge: "Current Offers",
-    title: "Flat 10% Off Your Order",
+    title: "Free Shipping Reward",
     description:
-      "Use code WELCOME10 at checkout to get a 10% discount on cart values above Rs. 1399. Explore now!",
+      "Use code FREESHIPPING at checkout on Shelf Collection orders of Rs. 1,299 or more.",
     cta: "Shop Now",
     href: "/products",
     emoji: "🎊",
