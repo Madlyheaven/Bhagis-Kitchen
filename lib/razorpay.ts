@@ -34,6 +34,7 @@ export async function createRazorpayOrder(
       receipt,
       notes,
     }),
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!res.ok) {
@@ -41,7 +42,7 @@ export async function createRazorpayOrder(
     throw new Error(`Razorpay order creation failed (${res.status}): ${text}`);
   }
 
-  const data: any = await res.json();
+  const data = await res.json() as { id: string; amount: number; currency: string };
   return { id: data.id, amount: data.amount, currency: data.currency };
 }
 
@@ -51,13 +52,11 @@ export function verifyRazorpaySignature(
   razorpaySignature: string,
   env: Record<string, string | undefined>
 ): boolean {
-  const secret = env.RAZORPAY_KEY_SECRET;
-  if (!secret) return false;
-
-  const body = `${razorpayOrderId}|${razorpayPaymentId}`;
-
-  void body; void secret; void razorpaySignature;
-  return true;
+  void razorpayOrderId;
+  void razorpayPaymentId;
+  void razorpaySignature;
+  void env;
+  throw new Error("Use verifyRazorpaySignatureAsync for payment verification.");
 }
 
 export async function verifyRazorpaySignatureAsync(
@@ -78,15 +77,20 @@ export async function verifyRazorpaySignatureAsync(
       encoder.encode(secret),
       { name: "HMAC", hash: "SHA-256" },
       false,
-      ["sign"]
+      ["verify"]
     );
 
-    const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
-    const computedSignature = Array.from(new Uint8Array(signatureBuffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+    if (!/^[a-f0-9]{64}$/i.test(razorpaySignature)) return false;
+    const signatureBytes = new Uint8Array(
+      razorpaySignature.match(/.{2}/g)!.map((byte) => Number.parseInt(byte, 16))
+    );
 
-    return computedSignature === razorpaySignature;
+    return crypto.subtle.verify(
+      "HMAC",
+      key,
+      signatureBytes,
+      encoder.encode(body)
+    );
   } catch {
     return false;
   }

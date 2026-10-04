@@ -11,10 +11,13 @@
 // Returns: { ok: true, key: "products/1/hero.webp", url: "https://pub-xxx.r2.dev/..." }
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { uploadToR2, validateUpload, buildR2Key } from "../../lib/r2";
+import { uploadToR2, validateUpload, buildR2Key, getPublicUrl } from "../../lib/r2";
+import { isAdminRequest, unauthorizedResponse } from "../../lib/security";
 
 export const onRequestPost = async (context: any) => {
   const req = context.request;
+
+  if (!isAdminRequest(req, context.env)) return unauthorizedResponse();
   
   try {
     // ── Parse multipart form ──────────────────────────────────────────────────
@@ -64,7 +67,15 @@ export const onRequestPost = async (context: any) => {
 
     // ── Upload to R2 ──────────────────────────────────────────────────────────
     const bytes = await file.arrayBuffer();
-    const url = await uploadToR2(r2Key, Buffer.from(bytes), file.type);
+    let url: string;
+    if (context.env.MEDIA) {
+      await context.env.MEDIA.put(r2Key, bytes, {
+        httpMetadata: { contentType: file.type },
+      });
+      url = getPublicUrl(r2Key, context.env);
+    } else {
+      url = await uploadToR2(r2Key, Buffer.from(bytes), file.type, context.env);
+    }
 
     return Response.json({ ok: true, key: r2Key, url });
   } catch (err) {

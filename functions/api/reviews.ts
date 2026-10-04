@@ -1,4 +1,4 @@
-// ─── GET  /api/reviews?productId=X   → list approved reviews for a product ────
+﻿// ─── GET  /api/reviews?productId=X   → list approved reviews for a product ────
 // ─── POST /api/reviews               → submit a new review ────────────────────
 // ─── PATCH /api/reviews/[id]         → admin: approve / reject a review ────────
 // ─────────────────────────────────────────────────────────────────────────────
@@ -16,7 +16,7 @@ const submitReviewSchema = z.object({
   orderId: z.number().int().optional(),
   rating: z.number().int().min(1).max(5),
   title: z.string().max(120).optional(),
-  comment: z.string().max(2000).optional(),
+  comment: z.string().max(200).optional(),
   // Array of R2 keys from /api/upload
   imageKeys: z.array(z.string()).max(4).optional().default([]),
 });

@@ -14,11 +14,9 @@
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
-import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
-import { verifyRazorpaySignature } from "../../../lib/razorpay";
-import { createDelhiveryShipment } from "../../../lib/delhivery";
-import { calculateTotalWeightKg } from "../../../lib/product-weights";
-import { notifyOwnerTelegram, buildShelfLifeMessage } from "../../../lib/notify";
+import { orders, orderStatusHistory } from "../../../drizzle/schema";
+import { verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
+import { generateOrderToken } from "../../../lib/order-token";
 import { executePostPaymentTasks } from "../../../lib/post-payment";
 
 
@@ -58,7 +56,7 @@ export const onRequestPost = async (context: any) => {
       parsed.data;
 
     // ── 1. Verify Razorpay HMAC-SHA256 signature ──────────────────────────────
-    const isValid = verifyRazorpaySignature(
+    const isValid = await verifyRazorpaySignatureAsync(
       razorpayOrderId,
       razorpayPaymentId,
       razorpaySignature,
@@ -89,9 +87,33 @@ export const onRequestPost = async (context: any) => {
       return Response.json({ error: "Order not found." }, { status: 404 });
     }
 
+    if (order.razorpayOrderId !== razorpayOrderId) {
+      return Response.json(
+        { error: "Payment does not match this order." },
+        { status: 400 }
+      );
+    }
+
+    const tokenSecret = context.env.ORDER_TOKEN_SECRET ?? context.env.RAZORPAY_KEY_SECRET;
+    if (!tokenSecret) {
+      console.error("[/api/orders/verify] Order token secret is not configured.");
+      return Response.json({ error: "Order confirmation is not configured." }, { status: 500 });
+    }
+    const confirmationToken = await generateOrderToken(
+      `confirmation:${razorpayOrderId}`,
+      tokenSecret
+    );
+    const trackingToken = await generateOrderToken(`tracking:${order.id}`, tokenSecret);
+
     // ── 3. Idempotency — already processed (e.g. webhook beat us here) ────────
     if (order.paymentStatus === "paid") {
-      return Response.json({ ok: true, orderId: order.id, publicOrderId: order.publicOrderId });
+      return Response.json({
+        ok: true,
+        orderId: order.id,
+        publicOrderId: order.publicOrderId,
+        confirmationToken,
+        trackingToken,
+      });
     }
 
     const nowEpoch = Math.floor(Date.now() / 1000);
@@ -121,7 +143,13 @@ export const onRequestPost = async (context: any) => {
     // ── 6. Post-payment background tasks (non-blocking) ──────────────────────
     context.waitUntil(executePostPaymentTasks(orderId, context.env));
 
-    return Response.json({ ok: true, orderId, publicOrderId: order.publicOrderId });
+    return Response.json({
+      ok: true,
+      orderId,
+      publicOrderId: order.publicOrderId,
+      confirmationToken,
+      trackingToken,
+    });
   } catch (err) {
     console.error("[/api/orders/verify] Error:", err);
     return Response.json(

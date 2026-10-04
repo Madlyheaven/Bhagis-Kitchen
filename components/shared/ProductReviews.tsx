@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -25,6 +25,7 @@ type ReviewForm = {
 
 const EMPTY_FORM: ReviewForm = { name: "", location: "", text: "", rating: 0 };
 const MIN_REVIEW_LENGTH = 10;
+const MAX_REVIEW_LENGTH = 200;
 
 export function ProductReviews({
   productId,
@@ -112,11 +113,16 @@ export function ProductReviews({
     MIN_REVIEW_LENGTH - form.text.trim().length,
   );
 
+  const charsUsed = form.text.length;
+  const isNearLimit = charsUsed >= 180;
+  const isAtLimit = charsUsed >= MAX_REVIEW_LENGTH;
+
   const canSubmit =
     form.rating > 0 &&
     form.name.trim().length > 0 &&
     form.location.trim().length > 0 &&
-    form.text.trim().length >= MIN_REVIEW_LENGTH;
+    form.text.trim().length >= MIN_REVIEW_LENGTH &&
+    form.text.trim().length <= MAX_REVIEW_LENGTH;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -334,7 +340,7 @@ export function ProductReviews({
                     aria-describedby={`${zone}-review-text-count`}
                     required
                     minLength={MIN_REVIEW_LENGTH}
-                    maxLength={2000}
+                    maxLength={MAX_REVIEW_LENGTH}
                     rows={4}
                     value={form.text}
                     onChange={(event) =>
@@ -353,18 +359,24 @@ export function ProductReviews({
                   <span
                     id={`${zone}-review-text-count`}
                     className={`pointer-events-none absolute bottom-3 right-3 text-[11px] font-semibold ${
-                      remainingReviewCharacters === 0
-                        ? isFood
-                          ? "text-[#43A047]"
-                          : "text-[#2D6A4F]"
-                        : isFood
-                          ? "text-[#9A9A9A]"
-                          : "text-[#7A9580]"
+                      isAtLimit
+                        ? "text-[#D32F2F]"
+                        : isNearLimit
+                          ? "text-[#E07B00]"
+                          : remainingReviewCharacters === 0
+                            ? isFood
+                              ? "text-[#43A047]"
+                              : "text-[#2D6A4F]"
+                            : isFood
+                              ? "text-[#9A9A9A]"
+                              : "text-[#7A9580]"
                     }`}
                   >
                     {remainingReviewCharacters > 0
-                      ? `Enter at least ${remainingReviewCharacters} more character${remainingReviewCharacters === 1 ? "" : "s"} to post`
-                      : "Ready to post"}
+                      ? `${remainingReviewCharacters} more to post · ${charsUsed}/${MAX_REVIEW_LENGTH}`
+                      : isAtLimit
+                        ? `Max reached · ${charsUsed}/${MAX_REVIEW_LENGTH}`
+                        : `Ready to post · ${charsUsed}/${MAX_REVIEW_LENGTH}`}
                   </span>
                 </div>
               </div>

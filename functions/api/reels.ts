@@ -15,6 +15,7 @@ import { getDb } from "../../lib/db";
 import { reels } from "../../drizzle/schema";
 import { getPublicUrl } from "../../lib/r2";
 import { z } from "zod";
+import { isAdminRequest, unauthorizedResponse } from "../../lib/security";
 
 const createReelSchema = z.object({
   title: z.string().min(1),
@@ -53,8 +54,8 @@ export const onRequestGet = async (context: any) => {
     // Attach public URLs
     const withUrls = allReels.map((reel) => ({
       ...reel,
-      videoUrl: getPublicUrl(reel.videoKey),
-      thumbnailUrl: reel.thumbnailKey ? getPublicUrl(reel.thumbnailKey) : null,
+      videoUrl: getPublicUrl(reel.videoKey, context.env),
+      thumbnailUrl: reel.thumbnailKey ? getPublicUrl(reel.thumbnailKey, context.env) : null,
     }));
 
     return Response.json({ ok: true, reels: withUrls });
@@ -70,11 +71,13 @@ export const onRequestGet = async (context: any) => {
 // ─── POST /api/reels ──────────────────────────────────────────────────────────
 export const onRequestPost = async (context: any) => {
   const req = context.request;
+
+  if (!isAdminRequest(req, context.env)) return unauthorizedResponse();
   
   try {
 
-    const env = (req as any).cf?.env ?? process.env;
-    const d1 = (env as any).DB as any | undefined;
+    const env = context.env;
+    const d1 = env.DB;
 
     if (!d1) {
       return Response.json(
@@ -113,9 +116,9 @@ export const onRequestPost = async (context: any) => {
       ok: true,
       reel: {
         ...newReel,
-        videoUrl: getPublicUrl(newReel.videoKey),
+        videoUrl: getPublicUrl(newReel.videoKey, context.env),
         thumbnailUrl: newReel.thumbnailKey
-          ? getPublicUrl(newReel.thumbnailKey)
+          ? getPublicUrl(newReel.thumbnailKey, context.env)
           : null,
       },
     });

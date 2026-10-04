@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../../../lib/db";
 import { orders } from "../../../../drizzle/schema";
 import { trackDelhiveryShipment } from "../../../../lib/delhivery";
+import { verifyOrderToken } from "../../../../lib/order-token";
 
 const CACHE_TTL_SECONDS = 300; // 5 minutes
 const KV_KEY_PREFIX = "delhivery_track:";
@@ -24,6 +25,15 @@ export const onRequestGet = async (context: any) => {
   const orderId = parseInt(context.params.id, 10);
   if (isNaN(orderId)) {
     return Response.json({ error: "Invalid order ID." }, { status: 400 });
+  }
+
+  const token = new URL(req.url).searchParams.get("token") ?? "";
+  const tokenSecret = env.ORDER_TOKEN_SECRET ?? env.RAZORPAY_KEY_SECRET;
+  const tokenIsValid = tokenSecret
+    ? await verifyOrderToken(`tracking:${orderId}`, token, tokenSecret)
+    : false;
+  if (!tokenIsValid) {
+    return Response.json({ error: "Forbidden." }, { status: 403 });
   }
 
   const db = getDb(env.DB);

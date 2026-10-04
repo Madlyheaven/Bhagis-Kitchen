@@ -9,6 +9,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { orders, orderItems, products } from "../../../drizzle/schema";
+import { verifyOrderToken } from "../../../lib/order-token";
 
 export const onRequestGet = async (context: any) => {
   const { request, env, params } = context;
@@ -21,6 +22,15 @@ export const onRequestGet = async (context: any) => {
   const razorpayOrderId = params.id;
   if (!razorpayOrderId || typeof razorpayOrderId !== "string" || !razorpayOrderId.startsWith("order_")) {
     return Response.json({ error: "Invalid order ID format." }, { status: 400 });
+  }
+
+  const token = new URL(request.url).searchParams.get("token") ?? "";
+  const tokenSecret = env.ORDER_TOKEN_SECRET ?? env.RAZORPAY_KEY_SECRET;
+  const tokenIsValid = tokenSecret
+    ? await verifyOrderToken(`confirmation:${razorpayOrderId}`, token, tokenSecret)
+    : false;
+  if (!tokenIsValid) {
+    return Response.json({ error: "Forbidden." }, { status: 403 });
   }
 
   const db = getDb(d1);

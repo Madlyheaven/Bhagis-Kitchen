@@ -83,6 +83,7 @@ export async function getDelhiveryRate(
         Authorization: `Token ${token}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!res.ok) {
@@ -135,7 +136,10 @@ export async function checkPincodeServiceability(
   try {
     const res = await fetch(
       `${DELHIVERY_BASE_URL}/c/api/pin-codes/json/?filter_codes=${pincode}`,
-      { headers: { Authorization: `Token ${token}` } }
+      {
+        headers: { Authorization: `Token ${token}` },
+        signal: AbortSignal.timeout(8_000),
+      }
     );
 
     if (!res.ok) {
@@ -259,6 +263,7 @@ export async function createDelhiveryShipment(
         "Content-Type": "application/json",
       },
       body: formBody,
+      signal: AbortSignal.timeout(12_000),
     });
 
     const data: any = await res.json();
@@ -304,7 +309,10 @@ export async function trackDelhiveryShipment(
   try {
     const res = await fetch(
       `${DELHIVERY_BASE_URL}/api/v1/packages/json/?waybill=${waybill}&verbose=false`,
-      { headers: { Authorization: `Token ${token}` } }
+      {
+        headers: { Authorization: `Token ${token}` },
+        signal: AbortSignal.timeout(8_000),
+      }
     );
     const data: any = await res.json();
     const pkg = data?.ShipmentData?.[0]?.Shipment;

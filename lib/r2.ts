@@ -26,8 +26,11 @@ const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
  * Returns the public CDN URL for a given R2 key.
  * Example: "products/1/hero.webp" → "https://pub-xxx.r2.dev/products/1/hero.webp"
  */
-export function getPublicUrl(key: string): string {
-  const base = process.env.R2_PUBLIC_URL ?? "";
+export function getPublicUrl(
+  key: string,
+  env?: Record<string, string | undefined>
+): string {
+  const base = env?.R2_PUBLIC_URL ?? process.env.R2_PUBLIC_URL ?? "";
   if (!base) {
     console.warn("[r2] R2_PUBLIC_URL not set — returning relative key");
     return `/${key}`;
@@ -166,6 +169,7 @@ export async function uploadToR2(
     method: "PUT",
     headers: { ...headers, Authorization: authHeader },
     body: body as any,
+    signal: AbortSignal.timeout(20_000),
 
   });
 
@@ -174,7 +178,7 @@ export async function uploadToR2(
     throw new Error(`R2 upload failed (${res.status}): ${text}`);
   }
 
-  return getPublicUrl(key);
+  return getPublicUrl(key, env);
 }
 
 // ── Crypto helpers ────────────────────────────────────────────────────────────

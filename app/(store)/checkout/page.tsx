@@ -412,7 +412,14 @@ export default function CheckoutPage() {
           // 5. Clear cart and redirect to confirmation using opaque Razorpay Order ID
           window.sessionStorage.removeItem("bhagis-kitchen-cart");
           window.dispatchEvent(new Event("bhagis-cart-updated"));
-          router.push(`/order-confirmation?id=${response.razorpay_order_id}`);
+          if (!verifyData.confirmationToken) {
+            setPaymentError("Payment succeeded, but the confirmation link could not be created. Please contact support.");
+            setIsProcessing(false);
+            return;
+          }
+          router.push(
+            `/order-confirmation?id=${encodeURIComponent(response.razorpay_order_id)}&token=${encodeURIComponent(verifyData.confirmationToken)}`
+          );
         },
       });
 

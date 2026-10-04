@@ -15,34 +15,36 @@ import { getDelhiveryRate } from "../../../lib/delhivery";
 import { calculateTotalWeightKg } from "../../../lib/product-weights";
 import { FREE_SHIPPING_THRESHOLD } from "../../../lib/services/shipping-fees";
 import { reserveOrderNumber } from "../../../lib/order-number";
+import { getProductContentBySlug, slugifyProductName } from "../../../lib/product-content";
+import { getChocolateSalePrice } from "../../../lib/chocolate-sale";
 
 const cartItemSchema = z.object({
-  id: z.string(),
-  name: z.string().min(1),
-  price: z.number().positive(),
-  quantity: z.number().int().positive(),
-  quantityLabel: z.string().optional(), // e.g. "250g", "10 Piece"
-  weightGrams: z.number().int().positive().optional(), // net product weight per variant
-  category: z.string().optional(),
-  slug: z.string().optional(),
-  imageKey: z.string().optional(),
+  id: z.string().min(1).max(180),
+  name: z.string().min(1).max(180),
+  price: z.number().positive().max(100_000),
+  quantity: z.number().int().positive().max(25),
+  quantityLabel: z.string().max(80).optional(), // e.g. "250g", "10 Piece"
+  weightGrams: z.number().int().positive().max(50_000).optional(), // net product weight per variant
+  category: z.string().max(120).optional(),
+  slug: z.string().max(160).optional(),
+  imageKey: z.string().max(500).optional(),
 });
 
 const createOrderSchema = z.object({
   customer: z.object({
-    firstName: z.string().min(1),
-    lastName: z.string().min(1),
+    firstName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().min(1).max(80),
     email: z.string().email().optional(),
     phone: z.string().length(10),
-    addressLine1: z.string().min(1),
-    addressLine2: z.string().optional().default(""),
-    landmark: z.string().optional().default(""),
-    pincode: z.string().length(6),
-    state: z.string().min(1),
-    city: z.string().min(1),
+    addressLine1: z.string().trim().min(1).max(240),
+    addressLine2: z.string().trim().max(240).optional().default(""),
+    landmark: z.string().trim().max(160).optional().default(""),
+    pincode: z.string().regex(/^\d{6}$/),
+    state: z.string().trim().min(1).max(100),
+    city: z.string().trim().min(1).max(100),
   }),
-  items: z.array(cartItemSchema).min(1),
-  couponCode: z.string().optional().nullable(),
+  items: z.array(cartItemSchema).min(1).max(25),
+  couponCode: z.string().max(80).optional().nullable(),
   userId: z.number().int().optional().nullable(),
 });
 
@@ -69,7 +71,35 @@ export const onRequestPost = async (context: any) => {
       );
     }
 
-    const { customer, items, couponCode, userId } = parsed.data;
+    const { customer, items: requestedItems, couponCode, userId } = parsed.data;
+
+    // Prices, names and weights must come from the server catalog. Cart data is untrusted.
+    const resolvedItems = requestedItems.map((item) => {
+      const productSlug = item.slug || slugifyProductName(item.name.split(" - ")[0]);
+      const product = getProductContentBySlug(productSlug);
+      const option = product?.priceOptions.find(
+        (candidate) => candidate.quantity === item.quantityLabel
+      );
+      if (!product || !option) return null;
+
+      return {
+        ...item,
+        name: `${product.name} - ${option.quantity}`,
+        price: getChocolateSalePrice(option.price, product.name).price,
+        category: product.category,
+        quantityLabel: option.quantity,
+        weightGrams: option.weightGrams,
+        slug: slugifyProductName(product.name),
+      };
+    });
+
+    if (resolvedItems.some((item) => item === null)) {
+      return Response.json(
+        { error: "One or more products or options are no longer available." },
+        { status: 400 }
+      );
+    }
+    const items = resolvedItems.filter((item) => item !== null);
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -102,8 +132,8 @@ export const onRequestPost = async (context: any) => {
     couponDiscount = isFreeShipping ? rateResult.fee : 0;
     shippingFee = isFreeShipping ? 0 : rateResult.fee;
 
-    // TODO: restore `+ shippingFee` before go-live — removed temporarily for testing
-    const grandTotal = Math.ceil(subtotal);
+    // Charge the server-calculated delivery fee unless a valid free-shipping reward applies.
+    const grandTotal = Math.ceil(subtotal + shippingFee);
 
     // ── Create Razorpay Order ─────────────────────────────────────────────────
     const db = getDb(d1);

@@ -4,14 +4,13 @@
 import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
+import { isAdminRequest } from "../../../lib/security";
 
 const THREE_MONTHS_AGO = () =>
   Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
 
 function verifyToken(request: Request, env: any): boolean {
-  const auth = request.headers.get("Authorization") ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  return !!token && token === (env.ADMIN_TOKEN ?? "dev-admin-token");
+  return isAdminRequest(request, env);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

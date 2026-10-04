@@ -76,19 +76,21 @@ function formatIST(timestamp: number): string {
 function OrderConfirmationContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("id");
+  const confirmationToken = searchParams.get("token");
+  const hasConfirmationAccess = Boolean(orderId?.trim() && confirmationToken);
   const [order, setOrder] = useState<Order | null>(null);
   const [items, setItems] = useState<OrderItem[]>([]);
   const [r2Url, setR2Url] = useState<string>("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(hasConfirmationAccess);
+  const [error, setError] = useState<string | null>(
+    hasConfirmationAccess
+      ? null
+      : "No valid order confirmation link was found. Please complete a purchase to see your order confirmation."
+  );
 
   useEffect(() => {
-    if (!orderId || orderId.trim() === "") {
-      setLoading(false);
-      setError("No order ID found. Please complete a purchase to see your order confirmation.");
-      return;
-    }
-    fetch(`/api/orders/${orderId}`)
+    if (!orderId || !confirmationToken) return;
+    fetch(`/api/orders/${encodeURIComponent(orderId)}?token=${encodeURIComponent(confirmationToken)}`)
       .then((r) => {
         if (r.status === 403) throw new Error("access_denied");
         if (!r.ok) throw new Error("Order not found");
@@ -104,7 +106,7 @@ function OrderConfirmationContent() {
         : e.message
       ))
       .finally(() => setLoading(false));
-  }, [orderId]);
+  }, [orderId, confirmationToken]);
 
   // Clear cart the moment this page mounts — order is paid, cart is stale.
   useEffect(() => {

@@ -1,22 +1,15 @@
 // ─── GET /api/test-telegram ──────────────────────────────────────────────────
 // Sends a test Telegram message to verify the bot is configured correctly.
-// Protected by a secret query param to avoid public abuse.
+// Protected by the same bearer token as the admin API.
 //
 // Usage:
-//   https://your-domain.com/api/test-telegram?secret=YOUR_TEST_SECRET
-//
-// Add TELEGRAM_TEST_SECRET to Cloudflare env vars (any string you choose).
+//   Authorization: Bearer <ADMIN_TOKEN>
 
 import { notifyOwnerTelegram } from "../../lib/notify";
+import { isAdminRequest, unauthorizedResponse } from "../../lib/security";
 
 export const onRequestGet = async (context: any) => {
-  const url = new URL(context.request.url);
-  const secret = url.searchParams.get("secret");
-
-  const expectedSecret = context.env.TELEGRAM_TEST_SECRET;
-  if (!expectedSecret || secret !== expectedSecret) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (!isAdminRequest(context.request, context.env)) return unauthorizedResponse();
 
   const message = [
     "✅ <b>Telegram bot is working!</b>",

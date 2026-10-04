@@ -1,15 +1,14 @@
-import * as ordersIndex from "../functions/api/orders";
 import * as ordersCreate from "../functions/api/orders/create";
 import * as ordersVerify from "../functions/api/orders/verify";
 import * as ordersId from "../functions/api/orders/[id]";
 import * as ordersTrack from "../functions/api/orders/[id]/track";
 import * as products from "../functions/api/products";
 import * as reels from "../functions/api/reels";
-import * as reviews from "../functions/api/reviews";
 import * as customerStories from "../functions/api/customer-stories";
 import * as adminAuth from "../functions/api/admin/auth";
+import * as adminOrders from "../functions/api/admin/orders";
+import * as adminFoodOrders from "../functions/api/admin/food-orders";
 import * as upload from "../functions/api/upload";
-import * as users from "../functions/api/users";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
 import * as foodOrdersCreate from "../functions/api/food-orders/create";
 import * as foodOrdersVerify from "../functions/api/food-orders/verify";
@@ -19,6 +18,51 @@ import * as testTelegram from "../functions/api/test-telegram";
 // ── Shipping routes ───────────────────────────────────────────────────────────
 import * as shippingRate from "../functions/api/shipping/rate";
 import * as pincodeLookup from "../functions/api/pincode/[code]";
+import { bufferBodyWithinLimit, rejectOversizedBody, withSecurityHeaders } from "../lib/security";
+
+const JSON_BODY_LIMIT = 64 * 1024;
+const WEBHOOK_BODY_LIMIT = 1024 * 1024;
+const UPLOAD_BODY_LIMIT = 101 * 1024 * 1024;
+
+type RateLimiter = {
+  limit(input: { key: string }): Promise<{ success: boolean }>;
+};
+
+async function enforceRateLimit(
+  request: Request,
+  path: string,
+  env: Record<string, RateLimiter | undefined>
+): Promise<Response | null> {
+  let limiter: RateLimiter | undefined;
+
+  if (path === "/api/admin/auth") limiter = env.LOGIN_RATE_LIMITER;
+  else if (["/api/orders/create", "/api/orders/verify", "/api/food-orders/create", "/api/food-orders/verify"].includes(path)) {
+    limiter = env.ORDER_RATE_LIMITER;
+  } else if (
+    request.method !== "GET" &&
+    ["/api/customer-stories", "/api/upload", "/api/reels"].includes(path)
+  ) {
+    limiter = env.PUBLIC_WRITE_RATE_LIMITER;
+  } else if (path === "/api/shipping/rate" || path.startsWith("/api/pincode/")) {
+    limiter = env.EXTERNAL_API_RATE_LIMITER;
+  }
+
+  if (!limiter) return null;
+
+  const actor = request.headers.get("cf-connecting-ip") ?? "local-or-unknown";
+  try {
+    const { success } = await limiter.limit({ key: `${actor}:${path}` });
+    if (success) return null;
+  } catch (error) {
+    console.error("[rate-limit] Binding failure; allowing request.", error);
+    return null;
+  }
+
+  return Response.json(
+    { error: "Too many requests. Please wait a minute and try again." },
+    { status: 429, headers: { "Retry-After": "60" } }
+  );
+}
 
 function pickHandler(mod: any, method: string) {
   const key = "onRequest" + method[0].toUpperCase() + method.slice(1).toLowerCase();
@@ -34,37 +78,93 @@ async function call(mod: any, request: Request, env: any, ctx: any, params: Reco
 export default {
   async fetch(request: Request, env: any, ctx: any): Promise<Response> {
     const path = new URL(request.url).pathname;
+    const requestId = request.headers.get("cf-ray") ?? crypto.randomUUID();
+
+    const rateLimitResponse = await enforceRateLimit(request, path, env);
+    if (rateLimitResponse) return withSecurityHeaders(rateLimitResponse, requestId);
+
+    if (path.startsWith("/api/") && ["POST", "PUT", "PATCH"].includes(request.method)) {
+      if (path !== "/api/upload" && path !== "/api/webhooks/razorpay") {
+        const contentType = request.headers.get("Content-Type") ?? "";
+        if (!contentType.toLowerCase().includes("application/json")) {
+          return withSecurityHeaders(
+            Response.json({ error: "Content-Type must be application/json." }, { status: 415 }),
+            requestId
+          );
+        }
+      }
+      const maximumBytes = path === "/api/upload"
+        ? UPLOAD_BODY_LIMIT
+        : path === "/api/webhooks/razorpay"
+          ? WEBHOOK_BODY_LIMIT
+          : JSON_BODY_LIMIT;
+      if (path === "/api/upload") {
+        const bodyError = rejectOversizedBody(request, maximumBytes);
+        if (bodyError) return withSecurityHeaders(bodyError, requestId);
+      } else {
+        const guardedRequest = await bufferBodyWithinLimit(request, maximumBytes);
+        if (guardedRequest instanceof Response) {
+          return withSecurityHeaders(guardedRequest, requestId);
+        }
+        request = guardedRequest;
+        if (path !== "/api/webhooks/razorpay") {
+          try {
+            await request.clone().json();
+          } catch {
+            return withSecurityHeaders(
+              Response.json({ error: "Request body must contain valid JSON." }, { status: 400 }),
+              requestId
+            );
+          }
+        }
+      }
+    }
+
+    let response: Response | null = null;
+
+    try {
 
     // ── Orders ────────────────────────────────────────────────────────────────
-    if (path === "/api/orders/create") return call(ordersCreate, request, env, ctx, {});
-    if (path === "/api/orders/verify") return call(ordersVerify, request, env, ctx, {});
+    if (path === "/api/orders/create") response = await call(ordersCreate, request, env, ctx, {});
+    else if (path === "/api/orders/verify") response = await call(ordersVerify, request, env, ctx, {});
     const track = path.match(/^\/api\/orders\/([^/]+)\/track$/);
-    if (track) return call(ordersTrack, request, env, ctx, { id: track[1] });
+    if (!response && track) response = await call(ordersTrack, request, env, ctx, { id: track[1] });
     const orderId = path.match(/^\/api\/orders\/([^/]+)$/);
-    if (orderId) return call(ordersId, request, env, ctx, { id: orderId[1] });
-    if (path === "/api/orders") return call(ordersIndex, request, env, ctx, {});
+    if (!response && orderId) response = await call(ordersId, request, env, ctx, { id: orderId[1] });
 
     // ── Food Orders (Pulavs & Curries) ────────────────────────────────────────────
-    if (path === "/api/food-orders/create") return call(foodOrdersCreate, request, env, ctx, {});
-    if (path === "/api/food-orders/verify") return call(foodOrdersVerify, request, env, ctx, {});
+    if (!response && path === "/api/food-orders/create") response = await call(foodOrdersCreate, request, env, ctx, {});
+    else if (!response && path === "/api/food-orders/verify") response = await call(foodOrdersVerify, request, env, ctx, {});
 
     // ── Shipping ──────────────────────────────────────────────────────────────
-    if (path === "/api/shipping/rate")   return call(shippingRate, request, env, ctx, {});
+    if (!response && path === "/api/shipping/rate") response = await call(shippingRate, request, env, ctx, {});
     const pincode = path.match(/^\/api\/pincode\/([^/]+)$/);
-    if (pincode) return call(pincodeLookup, request, env, ctx, { code: pincode[1] });
+    if (!response && pincode) response = await call(pincodeLookup, request, env, ctx, { code: pincode[1] });
 
     // ── Other existing routes ─────────────────────────────────────────────────
-    if (path === "/api/products")          return call(products, request, env, ctx, {});
-    if (path === "/api/reels")             return call(reels, request, env, ctx, {});
-    if (path === "/api/reviews")           return call(reviews, request, env, ctx, {});
-    if (path === "/api/customer-stories")   return call(customerStories, request, env, ctx, {});
-    if (path === "/api/admin/auth")           return call(adminAuth, request, env, ctx, {});
-    if (path === "/api/upload")            return call(upload, request, env, ctx, {});
-    if (path === "/api/users")             return call(users, request, env, ctx, {});
-    if (path === "/api/webhooks/razorpay") return call(razorpayWebhook, request, env, ctx, {});
-    if (path === "/api/test-telegram")     return call(testTelegram, request, env, ctx, {});
+    if (!response && path === "/api/products") response = await call(products, request, env, ctx, {});
+    else if (!response && path === "/api/reels") response = await call(reels, request, env, ctx, {});
+    else if (!response && path === "/api/customer-stories") response = await call(customerStories, request, env, ctx, {});
+    else if (!response && path === "/api/admin/auth") response = await call(adminAuth, request, env, ctx, {});
+    else if (!response && path === "/api/admin/orders") response = await call(adminOrders, request, env, ctx, {});
+    else if (!response && path === "/api/admin/food-orders") response = await call(adminFoodOrders, request, env, ctx, {});
+    else if (!response && path === "/api/upload") response = await call(upload, request, env, ctx, {});
+    else if (!response && path === "/api/webhooks/razorpay") response = await call(razorpayWebhook, request, env, ctx, {});
+    else if (!response && path === "/api/test-telegram") response = await call(testTelegram, request, env, ctx, {});
+
+    if (response) return withSecurityHeaders(response, requestId);
+    } catch (error) {
+      console.error(`[worker] Unhandled API error (${requestId})`, error);
+      if (path.startsWith("/api/")) {
+        return withSecurityHeaders(
+          Response.json({ error: "Internal server error.", requestId }, { status: 500 }),
+          requestId
+        );
+      }
+    }
 
     // ── Static assets (Next.js export) ────────────────────────────────────────
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    return withSecurityHeaders(assetResponse, requestId, false);
   },
 };

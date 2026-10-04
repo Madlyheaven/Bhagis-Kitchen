@@ -29,7 +29,7 @@ function toHex(buffer: ArrayBuffer): string {
 
 /** Generate a hex token for a given orderId using the server secret. */
 export async function generateOrderToken(
-  orderId: number,
+  orderId: string | number,
   secret: string
 ): Promise<string> {
   const key = await importKey(secret);
@@ -46,7 +46,7 @@ export async function generateOrderToken(
  * Returns true only if the provided token is the correct HMAC for this orderId.
  */
 export async function verifyOrderToken(
-  orderId: number,
+  orderId: string | number,
   token: string,
   secret: string
 ): Promise<boolean> {

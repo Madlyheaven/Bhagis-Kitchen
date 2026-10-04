@@ -15,8 +15,10 @@
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
-import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema";
+import { foodOrders, orders, orderStatusHistory } from "../../../drizzle/schema";
 import { executePostPaymentTasks } from "../../../lib/post-payment";
+import { constantTimeEqual } from "../../../lib/security";
+import { buildReadyToEatMessage, notifyOwnerTelegram } from "../../../lib/notify";
 
 
 /** Verify Razorpay webhook signature (different from payment signature). */
@@ -29,7 +31,7 @@ function verifyWebhookSignature(
     .createHmac("sha256", secret)
     .update(rawBody)
     .digest("hex");
-  return expected === signature;
+  return constantTimeEqual(expected, signature);
 }
 
 export const onRequestPost = async (context: any) => {
@@ -88,7 +90,46 @@ export const onRequestPost = async (context: any) => {
           .limit(1);
 
         if (!order) {
-          console.warn("[Webhook/Razorpay] No order found for", razorpayOrderId);
+          const [foodOrder] = await db
+            .select()
+            .from(foodOrders)
+            .where(eq(foodOrders.razorpayOrderId, razorpayOrderId))
+            .limit(1);
+
+          if (!foodOrder) {
+            console.warn("[Webhook/Razorpay] No order found for", razorpayOrderId);
+            break;
+          }
+          if (foodOrder.paymentStatus === "paid") break;
+
+          await db
+            .update(foodOrders)
+            .set({ paymentStatus: "paid", razorpayPaymentId })
+            .where(eq(foodOrders.id, foodOrder.id));
+
+          context.waitUntil((async () => {
+            try {
+              const items = JSON.parse(foodOrder.itemsJson ?? "[]");
+              const message = buildReadyToEatMessage({
+                orderId: foodOrder.publicOrderId,
+                customerName: foodOrder.customerName,
+                customerPhone: foodOrder.customerPhone,
+                deliveryMode: foodOrder.deliveryMode,
+                deliveryLat: foodOrder.deliveryLat,
+                deliveryLon: foodOrder.deliveryLon,
+                slotDate: foodOrder.slotDate,
+                slotMeal: foodOrder.slotMeal,
+                subtotal: foodOrder.subtotal,
+                deliveryFee: foodOrder.deliveryFee,
+                total: foodOrder.total,
+                paymentOption: foodOrder.paymentOption,
+                items,
+              });
+              await notifyOwnerTelegram(message, context.env);
+            } catch (notificationError) {
+              console.error("[Webhook/Razorpay] Food order notification failed:", notificationError);
+            }
+          })());
           break;
         }
 
@@ -138,7 +179,21 @@ export const onRequestPost = async (context: any) => {
           .where(eq(orders.razorpayOrderId, razorpayOrderId))
           .limit(1);
 
-        if (!order || order.paymentStatus === "paid") break;
+        if (!order) {
+          const [foodOrder] = await db
+            .select()
+            .from(foodOrders)
+            .where(eq(foodOrders.razorpayOrderId, razorpayOrderId))
+            .limit(1);
+          if (foodOrder && foodOrder.paymentStatus !== "paid") {
+            await db
+              .update(foodOrders)
+              .set({ paymentStatus: "failed" })
+              .where(eq(foodOrders.id, foodOrder.id));
+          }
+          break;
+        }
+        if (order.paymentStatus === "paid") break;
 
         await db
           .update(orders)
@@ -166,7 +221,8 @@ export const onRequestPost = async (context: any) => {
     }
   } catch (err) {
     console.error("[Webhook/Razorpay] Handler error:", err);
-    // Still return 200 so Razorpay doesn't retry indefinitely
+    // A non-2xx response is intentional: Razorpay must retry transient failures.
+    return Response.json({ error: "Webhook processing failed." }, { status: 500 });
   }
 
   // Always return 200 to Razorpay to acknowledge receipt
