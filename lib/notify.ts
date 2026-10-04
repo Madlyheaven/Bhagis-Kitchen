@@ -7,11 +7,7 @@
 //   TELEGRAM_CHAT_ID    — your personal Telegram chat ID
 
 import { FOOD_PICKUP_MAPS_URL } from "./food/order-config";
-import {
-  FOOD_COUPON_THRESHOLD,
-  FOOD_FREE_LADDU_THRESHOLD,
-  FOOD_REWARD_MAX_DISCOUNT,
-} from "./food/rewards";
+import { FOOD_FREE_LADDU_THRESHOLD } from "./food/rewards";
 
 export async function notifyOwnerTelegram(
   message: string,
@@ -133,6 +129,8 @@ export interface ReadyToEatNotification {
   slotDate: string;       // "YYYY-MM-DD"
   slotMeal: string;       // "lunch" | "dinner"
   subtotal: number;
+  discount?: number;
+  couponCode?: string | null;
   deliveryFee: number;
   total: number;
   paymentOption: string;  // "food_only" | "full"
@@ -181,12 +179,7 @@ export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
     `\u{1F4B0} Item subtotal     : <b>Rs.${Math.round(o.subtotal)}</b>`,
   ];
 
-  const paidFoodAmount =
-    o.paymentOption === "full" ? o.total - o.deliveryFee : o.total;
-  const discount =
-    o.subtotal >= FOOD_COUPON_THRESHOLD && paidFoodAmount < o.subtotal
-      ? Math.min(FOOD_REWARD_MAX_DISCOUNT, o.subtotal * 0.5)
-      : 0;
+  const discount = Math.max(0, o.discount ?? 0);
   const remainingDue =
     o.deliveryMode === "rapido" && o.paymentOption === "food_only"
       ? o.deliveryFee
@@ -194,7 +187,10 @@ export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
   const estimatedOrderTotal = o.total + remainingDue;
 
   if (discount > 0) {
-    lines.push(`\u{1F3F7}\uFE0F Offer discount    : <b>-Rs.${Math.round(discount)}</b>`);
+    const couponLabel = o.couponCode
+      ? ` (${escapeTelegramHtml(o.couponCode)})`
+      : "";
+    lines.push(`\u{1F3F7}\uFE0F Coupon${couponLabel}       : <b>-Rs.${Math.round(discount)}</b>`);
   }
 
   if (o.subtotal >= FOOD_FREE_LADDU_THRESHOLD) {

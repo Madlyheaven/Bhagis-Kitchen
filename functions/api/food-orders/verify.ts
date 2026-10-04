@@ -11,6 +11,10 @@ import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
 import { notifyOwnerTelegram, buildReadyToEatMessage } from "../../../lib/notify";
+import {
+  type FoodCouponDatabase,
+  finalizeFoodOrderRewards,
+} from "../../../lib/food/reward-coupons";
 
 const verifySchema = z.object({
   razorpayOrderId: z.string(),
@@ -82,7 +86,17 @@ export const onRequestPost = async (context: any) => {
 
     // ── 3. Idempotency — already paid ─────────────────────────────────────────
     if (order.paymentStatus === "paid") {
-      return Response.json({ ok: true, orderId: order.id, publicOrderId: order.publicOrderId });
+      const rewards = await finalizeFoodOrderRewards(
+        d1 as FoodCouponDatabase,
+        order.id,
+        order.customerPhone,
+      );
+      return Response.json({
+        ok: true,
+        orderId: order.id,
+        publicOrderId: order.publicOrderId,
+        ...rewards,
+      });
     }
 
     // ── 4. Mark as paid ───────────────────────────────────────────────────────
@@ -94,6 +108,12 @@ export const onRequestPost = async (context: any) => {
         razorpaySignature,
       })
       .where(eq(foodOrders.id, orderId));
+
+    const rewards = await finalizeFoodOrderRewards(
+      d1 as FoodCouponDatabase,
+      orderId,
+      order.customerPhone,
+    );
 
     // ── 5. Telegram owner notification (non-blocking) ───────────────────────────
     const notificationTask = (async () => {
@@ -116,6 +136,8 @@ export const onRequestPost = async (context: any) => {
           slotDate: order.slotDate,
           slotMeal: order.slotMeal,
           subtotal: order.subtotal,
+          discount: order.discount,
+          couponCode: order.couponCode,
           deliveryFee: order.deliveryFee,
           total: order.total,
           paymentOption: order.paymentOption,
@@ -135,7 +157,12 @@ export const onRequestPost = async (context: any) => {
       await notificationTask;
     }
 
-    return Response.json({ ok: true, orderId, publicOrderId: order.publicOrderId });
+    return Response.json({
+      ok: true,
+      orderId,
+      publicOrderId: order.publicOrderId,
+      ...rewards,
+    });
   } catch (err) {
     console.error("[/api/food-orders/verify] Error:", err);
     return Response.json(

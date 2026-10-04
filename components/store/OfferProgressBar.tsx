@@ -8,7 +8,6 @@ import {
   Gift,
   Sparkles,
   Tag,
-  TicketPercent,
   Truck,
 } from "lucide-react";
 import { useCart } from "@/components/store/CartProvider";
@@ -19,10 +18,8 @@ import {
   FREEBIE_THRESHOLD,
 } from "@/lib/services/shipping-fees";
 import {
-  FOOD_COUPON_THRESHOLD,
   FOOD_FREE_DELIVERY_THRESHOLD,
   FOOD_FREE_LADDU_THRESHOLD,
-  FOOD_REWARD_COUPON_CODE,
 } from "@/lib/food/rewards";
 
 const SHELF_REWARDS = [
@@ -48,12 +45,6 @@ const SHELF_REWARDS = [
 
 const FOOD_REWARDS = [
   {
-    threshold: FOOD_COUPON_THRESHOLD,
-    label: "50% off",
-    detail: `${FOOD_REWARD_COUPON_CODE} - up to Rs.50`,
-    icon: TicketPercent,
-  },
-  {
     threshold: FOOD_FREE_LADDU_THRESHOLD,
     label: "Free laddu",
     detail: "Dry fruit laddu",
@@ -62,7 +53,7 @@ const FOOD_REWARDS = [
   {
     threshold: FOOD_FREE_DELIVERY_THRESHOLD,
     label: "Free delivery",
-    detail: "Within 5 km",
+    detail: "Within 3 km",
     icon: Truck,
   },
 ] as const;

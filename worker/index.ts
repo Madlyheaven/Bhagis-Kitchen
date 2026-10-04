@@ -12,6 +12,8 @@ import * as upload from "../functions/api/upload";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
 import * as foodOrdersCreate from "../functions/api/food-orders/create";
 import * as foodOrdersVerify from "../functions/api/food-orders/verify";
+import * as foodCouponsValidate from "../functions/api/food-coupons/validate";
+import * as foodCouponsRelease from "../functions/api/food-coupons/release";
 import * as testTelegram from "../functions/api/test-telegram";
 
 
@@ -40,7 +42,7 @@ async function enforceRateLimit(
     limiter = env.ORDER_RATE_LIMITER;
   } else if (
     request.method !== "GET" &&
-    ["/api/customer-stories", "/api/upload", "/api/reels"].includes(path)
+    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release"].includes(path)
   ) {
     limiter = env.PUBLIC_WRITE_RATE_LIMITER;
   } else if (path === "/api/shipping/rate" || path.startsWith("/api/pincode/")) {
@@ -135,6 +137,8 @@ export default {
     // ── Food Orders (Pulavs & Curries) ────────────────────────────────────────────
     if (!response && path === "/api/food-orders/create") response = await call(foodOrdersCreate, request, env, ctx, {});
     else if (!response && path === "/api/food-orders/verify") response = await call(foodOrdersVerify, request, env, ctx, {});
+    else if (!response && path === "/api/food-coupons/validate") response = await call(foodCouponsValidate, request, env, ctx, {});
+    else if (!response && path === "/api/food-coupons/release") response = await call(foodCouponsRelease, request, env, ctx, {});
 
     // ── Shipping ──────────────────────────────────────────────────────────────
     if (!response && path === "/api/shipping/rate") response = await call(shippingRate, request, env, ctx, {});

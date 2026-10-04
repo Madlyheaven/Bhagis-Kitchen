@@ -12,6 +12,7 @@ export interface FoodOrderPaymentSummary {
   amountPaid: number;
   remainingDue: number;
   paymentOption: "food_only" | "full";
+  rewardCouponCode: string | null;
 }
 
 export interface FoodOrderCheckoutParams {
@@ -85,7 +86,11 @@ export async function openFoodOrderCheckout(
     amount: number;
     currency: string;
     keyId: string;
-    summary: Omit<FoodOrderPaymentSummary, "orderId" | "publicOrderId" | "paymentId">;
+    couponReservationToken: string | null;
+    summary: Omit<
+      FoodOrderPaymentSummary,
+      "orderId" | "publicOrderId" | "paymentId" | "rewardCouponCode"
+    >;
     error?: string;
   };
 
@@ -120,6 +125,16 @@ export async function openFoodOrderCheckout(
   // 3. Open Razorpay modal
   const Razorpay = getRazorpayConstructor();
   if (!Razorpay) {
+    if (createResponse.couponReservationToken) {
+      void fetch("/api/food-coupons/release", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: createResponse.orderId,
+          reservationToken: createResponse.couponReservationToken,
+        }),
+      });
+    }
     onError("Payment gateway is unavailable. Please try again.");
     return;
   }
@@ -139,6 +154,16 @@ export async function openFoodOrderCheckout(
     theme: { color: "#E23744" },
     modal: {
       ondismiss: () => {
+        if (createResponse.couponReservationToken) {
+          void fetch("/api/food-coupons/release", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderId: createResponse.orderId,
+              reservationToken: createResponse.couponReservationToken,
+            }),
+          });
+        }
         // Modal closed without completing — user cancelled or closed after a failed attempt.
         // Call onError so the UI resets; payment.failed is NOT terminal so we don't handle it.
         onError("Payment was cancelled. You can try again.");
@@ -175,6 +200,7 @@ export async function openFoodOrderCheckout(
           publicOrderId: createResponse.publicOrderId,
           paymentId: response.razorpay_payment_id,
           ...createResponse.summary,
+          rewardCouponCode: verifyData.rewardCouponCode ?? null,
         });
       } catch {
         onError(

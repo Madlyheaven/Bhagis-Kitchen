@@ -459,6 +459,9 @@ export const foodOrders = sqliteTable(
 
     // ── Financials ────────────────────────────────────────────────────────────
     subtotal: real("subtotal").notNull(),
+    discount: real("discount").notNull().default(0),
+    couponCode: text("coupon_code"),
+    earnedCouponCode: text("earned_coupon_code"),
     total: real("total").notNull(), // amount actually charged via Razorpay
 
     // ── Payment option ────────────────────────────────────────────────────────
@@ -489,6 +492,35 @@ export const foodOrders = sqliteTable(
 // ─────────────────────────────────────────────────────────────────────────────
 // 17. customer_stories  (general testimonials — no auth / product FK required)
 // ─────────────────────────────────────────────────────────────────────────────
+// One-time reward issued after a customer's first paid Pulavs & Curries order.
+export const foodRewardCoupons = sqliteTable(
+  "food_reward_coupons",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    code: text("code").notNull().unique(),
+    customerPhone: text("customer_phone").notNull().unique(),
+    sourceOrderId: integer("source_order_id")
+      .notNull()
+      .unique()
+      .references(() => foodOrders.id, { onDelete: "cascade" }),
+    reservationToken: text("reservation_token"),
+    reservedOrderId: integer("reserved_order_id").references(() => foodOrders.id, {
+      onDelete: "set null",
+    }),
+    reservedAt: integer("reserved_at"),
+    redeemedOrderId: integer("redeemed_order_id")
+      .unique()
+      .references(() => foodOrders.id, { onDelete: "set null" }),
+    redeemedAt: integer("redeemed_at"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("food_reward_coupons_phone_idx").on(t.customerPhone),
+    index("food_reward_coupons_reservation_idx").on(t.reservedOrderId),
+    index("food_reward_coupons_redeemed_idx").on(t.redeemedOrderId),
+  ],
+);
+
 export const customerStories = sqliteTable(
   "customer_stories",
   {

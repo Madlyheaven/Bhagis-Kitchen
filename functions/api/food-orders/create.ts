@@ -19,14 +19,17 @@ import {
 } from "../../../lib/food/delivery-calc";
 import { foodMenu } from "../../../data/food-menu";
 import {
-  FOOD_COUPON_THRESHOLD,
   FOOD_FREE_DELIVERY_RADIUS_KM,
   FOOD_FREE_DELIVERY_THRESHOLD,
   FOOD_FREE_LADDU_THRESHOLD,
-  FOOD_REWARD_COUPON_CODE,
-  FOOD_REWARD_MAX_DISCOUNT,
 } from "../../../lib/food/rewards";
 import { reserveOrderNumber } from "../../../lib/order-number";
+import {
+  attachFoodCouponReservation,
+  type FoodCouponDatabase,
+  releaseFoodCouponReservation,
+  reserveFoodRewardCoupon,
+} from "../../../lib/food/reward-coupons";
 
 const cartItemSchema = z.object({
   id: z.string(),
@@ -60,7 +63,7 @@ const createFoodOrderSchema = z.object({
   // "food_only" = pay food now, delivery fee on arrival (only valid for rapido)
   // "full"      = pay food + delivery together now
   paymentOption: z.enum(["food_only", "full"]),
-  couponCode: z.string().optional(),
+  couponCode: z.string().trim().max(32).optional(),
 });
 
 const MAX_DELIVERY_KM = 35;
@@ -112,6 +115,11 @@ function resolveCatalogPrice(
 // Cloudflare Pages injects this runtime context.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestPost = async (context: any) => {
+  let couponReservation: {
+    db: FoodCouponDatabase;
+    token: string;
+  } | null = null;
+
   try {
     const d1 = context.env.DB;
     if (!d1) {
@@ -165,12 +173,22 @@ export const onRequestPost = async (context: any) => {
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-    const normalizedCoupon = couponCode?.trim().toUpperCase();
-    const discount =
-      normalizedCoupon === FOOD_REWARD_COUPON_CODE &&
-      subtotal >= FOOD_COUPON_THRESHOLD
-        ? Math.min(FOOD_REWARD_MAX_DISCOUNT, subtotal * 0.5)
-        : 0;
+    let normalizedCoupon: string | null = null;
+    let discount = 0;
+    if (couponCode) {
+      const reservation = await reserveFoodRewardCoupon(
+        d1,
+        couponCode,
+        customer.phone,
+        subtotal,
+      );
+      if (!reservation.reserved) {
+        return Response.json({ error: reservation.message }, { status: 400 });
+      }
+      normalizedCoupon = reservation.code;
+      discount = reservation.discount;
+      couponReservation = { db: d1, token: reservation.reservationToken };
+    }
     const discountedSubtotal = subtotal - discount;
 
     // ── Server-side delivery fee (tamper-proof) ──────────────────────────────
@@ -249,7 +267,7 @@ export const onRequestPost = async (context: any) => {
       notes.free_reward = "Dry Fruit Laddu";
     }
     if (discount > 0) {
-      notes.coupon_code = FOOD_REWARD_COUPON_CODE;
+      notes.coupon_code = normalizedCoupon ?? "none";
     }
 
     const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env, notes);
@@ -271,6 +289,8 @@ export const onRequestPost = async (context: any) => {
         deliveryFee,
         itemsJson: JSON.stringify(items),
         subtotal,
+        discount,
+        couponCode: normalizedCoupon,
         total: grandTotal,
         paymentOption,
         razorpayOrderId: rzpOrder.id,
@@ -278,6 +298,17 @@ export const onRequestPost = async (context: any) => {
         createdAt: nowEpoch,
       })
       .returning({ id: foodOrders.id });
+
+    if (couponReservation) {
+      const attached = await attachFoodCouponReservation(
+        d1,
+        couponReservation.token,
+        newOrder.id,
+      );
+      if (!attached) {
+        throw new Error("Coupon reservation expired before it could be attached to the order.");
+      }
+    }
 
     return Response.json({
       ok: true,
@@ -287,6 +318,7 @@ export const onRequestPost = async (context: any) => {
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,
       keyId: context.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      couponReservationToken: couponReservation?.token ?? null,
       summary: {
         subtotal,
         discount,
@@ -298,6 +330,13 @@ export const onRequestPost = async (context: any) => {
       },
     });
   } catch (err) {
+    if (couponReservation) {
+      try {
+        await releaseFoodCouponReservation(couponReservation.db, couponReservation.token);
+      } catch (releaseError) {
+        console.error("[/api/food-orders/create] Coupon release failed:", releaseError);
+      }
+    }
     console.error("[/api/food-orders/create] Error:", err);
     return Response.json(
       { error: "Failed to create order. Please try again." },

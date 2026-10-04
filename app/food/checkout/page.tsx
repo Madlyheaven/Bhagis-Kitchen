@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
+  Copy,
+  Gift,
   MapPin,
   MessageCircle,
   Minus,
@@ -41,11 +43,9 @@ import {
   FOOD_PICKUP_READY_NOTICE,
 } from "@/lib/food/order-config";
 import {
-  FOOD_COUPON_THRESHOLD,
   FOOD_FREE_DELIVERY_RADIUS_KM,
   FOOD_FREE_DELIVERY_THRESHOLD,
   FOOD_FREE_LADDU_THRESHOLD,
-  FOOD_REWARD_COUPON_CODE,
   FOOD_REWARD_MAX_DISCOUNT,
 } from "@/lib/food/rewards";
 import { bookSlot } from "@/lib/food/slots";
@@ -131,10 +131,14 @@ export default function FoodCheckoutPage() {
     useState<PaymentOption>("food_only");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [appliedCouponPhone, setAppliedCouponPhone] = useState<string | null>(null);
   const [couponError, setCouponError] = useState("");
+  const [isCouponChecking, setIsCouponChecking] = useState(false);
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [showRewardModal, setShowRewardModal] = useState(false);
+  const [couponCopied, setCouponCopied] = useState(false);
 
   // Scroll to top when order is confirmed so the user sees the success message
   useEffect(() => {
@@ -153,13 +157,12 @@ export default function FoodCheckoutPage() {
     addOnItems.find((item) => item.id === `addon--${addOnId}`)?.quantity ?? 0;
 
   const isRapido = deliverySelection.mode === "delivery";
-  const couponEligible = totalPrice >= FOOD_COUPON_THRESHOLD;
   const activeCoupon =
-    appliedCoupon === FOOD_REWARD_COUPON_CODE && couponEligible
+    appliedCoupon && appliedCouponPhone === customerPhone
       ? appliedCoupon
       : null;
   const couponDiscount =
-    activeCoupon === FOOD_REWARD_COUPON_CODE
+    activeCoupon
       ? Math.min(FOOD_REWARD_MAX_DISCOUNT, totalPrice * 0.5)
       : 0;
   const discountedSubtotal = totalPrice - couponDiscount;
@@ -191,35 +194,58 @@ export default function FoodCheckoutPage() {
     deliveryConfirmed &&
     foodItems.length > 0;
 
-  useEffect(() => {
-    if (!appliedCoupon || couponEligible) return;
-
-    const timer = window.setTimeout(() => {
-      setAppliedCoupon(null);
-      setCouponError(
-        `Coupon removed. Add Rs.${formatPrice(FOOD_COUPON_THRESHOLD - totalPrice)} more to use it again.`,
-      );
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, [appliedCoupon, couponEligible, totalPrice]);
-
-  const applyCoupon = () => {
+  const applyCoupon = async () => {
     const normalized = couponInput.trim().toUpperCase();
-    if (normalized !== FOOD_REWARD_COUPON_CODE) {
-      setCouponError("Enter a valid coupon code.");
+    if (!/^[A-Z0-9]{10}$/.test(normalized)) {
+      setCouponError("Enter the 10-character code from your previous order.");
       setAppliedCoupon(null);
       return;
     }
-    if (!couponEligible) {
-      setCouponError(
-        `Add Rs.${formatPrice(FOOD_COUPON_THRESHOLD - totalPrice)} more to unlock this coupon.`,
-      );
+    if (!phoneValid) {
+      setCouponError("Enter the same 10-digit mobile number used for your first order.");
       setAppliedCoupon(null);
       return;
     }
+
+    setIsCouponChecking(true);
     setCouponError("");
-    setAppliedCoupon(normalized);
+    try {
+      const response = await fetch("/api/food-coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: normalized,
+          phone: customerPhone,
+          subtotal: totalPrice,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        setAppliedCoupon(null);
+        setAppliedCouponPhone(null);
+        setCouponError(result.error ?? "This coupon could not be applied.");
+        return;
+      }
+      setAppliedCoupon(result.code);
+      setAppliedCouponPhone(customerPhone);
+      setCouponInput(result.code);
+    } catch {
+      setAppliedCoupon(null);
+      setAppliedCouponPhone(null);
+      setCouponError("Could not validate the coupon. Please try again.");
+    } finally {
+      setIsCouponChecking(false);
+    }
+  };
+
+  const copyRewardCoupon = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCouponCopied(true);
+      window.setTimeout(() => setCouponCopied(false), 1800);
+    } catch {
+      setCouponCopied(false);
+    }
   };
 
   const buildWhatsAppMessage = () => {
@@ -266,7 +292,7 @@ export default function FoodCheckoutPage() {
       ...itemLines,
       ...(couponDiscount > 0
         ? [
-            `Coupon ${FOOD_REWARD_COUPON_CODE}: -Rs.${formatPrice(couponDiscount)}`,
+            `Coupon ${activeCoupon}: -Rs.${formatPrice(couponDiscount)}`,
           ]
         : []),
       ...(totalPrice >= FOOD_FREE_LADDU_THRESHOLD
@@ -364,6 +390,9 @@ export default function FoodCheckoutPage() {
           couponCode: activeCoupon,
           freeLaddu: paymentSummary.subtotal >= FOOD_FREE_LADDU_THRESHOLD,
         });
+        if (paymentSummary.rewardCouponCode) {
+          setShowRewardModal(true);
+        }
         clearCart();
         setIsPaymentLoading(false);
       },
@@ -422,6 +451,43 @@ export default function FoodCheckoutPage() {
               </div>
             </div>
           </section>
+
+          {confirmation.rewardCouponCode ? (
+            <section className="relative overflow-hidden border border-[#F2C46D] bg-gradient-to-br from-[#FFF9E8] via-white to-[#FFF0F1] px-5 py-6 shadow-[0_14px_34px_rgba(226,55,68,0.08)] sm:px-8">
+              <div className="absolute -right-12 -top-16 h-40 w-40 rounded-full bg-[#FFD86B]/25 blur-2xl" />
+              <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E23744] text-white shadow-lg shadow-[#E23744]/20">
+                    <Gift className="h-6 w-6" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[#E23744]">
+                      Your next-order reward
+                    </p>
+                    <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1C1C1C]">
+                      50% off, up to Rs.50
+                    </h2>
+                    <p className="mt-2 max-w-xl text-sm leading-6 text-[#696969]">
+                      No minimum order value. Use this code once with the same
+                      mobile number on your next Pulavs &amp; Curries order.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyRewardCoupon(confirmation.rewardCouponCode!)}
+                  className="group flex min-w-56 items-center justify-between gap-4 rounded-xl border-2 border-dashed border-[#E23744]/45 bg-white px-4 py-3 text-left transition hover:border-[#E23744] hover:shadow-md"
+                >
+                  <span className="font-mono text-lg font-black tracking-[0.16em] text-[#1C1C1C]">
+                    {confirmation.rewardCouponCode}
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF1F2] text-[#E23744]">
+                    {couponCopied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </span>
+                </button>
+              </div>
+            </section>
+          ) : null}
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="space-y-5">
@@ -685,18 +751,92 @@ export default function FoodCheckoutPage() {
                 ? "Self pickup from Bhagi's Kitchen"
                 : `Door delivery (${confirmation.distanceKm ?? "-"} km)`
             }`}
-            instructions={
-              confirmation.remainingDue > 0
+            instructions={[
+              ...(confirmation.remainingDue > 0
                 ? [
                     `Pay the estimated delivery amount of Rs.${formatPrice(confirmation.remainingDue)} to the rider.`,
                     "The final rider charge may vary from the estimate.",
                   ]
                 : confirmation.deliveryMode === "pickup"
                   ? [FOOD_PICKUP_READY_NOTICE]
-                  : [FOOD_DELIVERY_ESTIMATE_NOTICE]
-            }
+                  : [FOOD_DELIVERY_ESTIMATE_NOTICE]),
+              ...(confirmation.rewardCouponCode
+                ? [
+                    `Next-order reward: use ${confirmation.rewardCouponCode} for 50% off up to Rs.50. No minimum order value; one use with the same mobile number.`,
+                  ]
+                : []),
+            ]}
           />
         </div>
+
+        {showRewardModal && confirmation.rewardCouponCode ? (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#1C1C1C]/65 px-4 py-8 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="food-reward-title"
+          >
+            <div className="relative w-full max-w-md overflow-hidden rounded-[28px] border border-white/70 bg-white shadow-[0_28px_90px_rgba(0,0,0,0.32)]">
+              <div className="h-2 bg-gradient-to-r from-[#E23744] via-[#FFB300] to-[#E23744]" />
+              <button
+                type="button"
+                onClick={() => setShowRewardModal(false)}
+                className="absolute right-4 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#696969] transition hover:border-[#E23744] hover:text-[#E23744]"
+                aria-label="Close reward message"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="px-6 pb-7 pt-8 text-center sm:px-9">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF1F2] text-[#E23744] ring-8 ring-[#FFF8F8]">
+                  <Gift className="h-8 w-8" />
+                </span>
+                <p className="mt-6 text-[10px] font-black uppercase tracking-[0.24em] text-[#E23744]">
+                  First order reward unlocked
+                </p>
+                <h2
+                  id="food-reward-title"
+                  className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C]"
+                >
+                  Congratulations!
+                </h2>
+                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#696969]">
+                  You are eligible for <strong className="text-[#1C1C1C]">50% off up to Rs.50</strong> on
+                  your next order. There is no minimum order value.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => copyRewardCoupon(confirmation.rewardCouponCode!)}
+                  className="mt-6 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-[#E23744]/45 bg-[#FFF9F9] px-5 py-4 transition hover:border-[#E23744]"
+                >
+                  <span className="text-left">
+                    <span className="block text-[9px] font-black uppercase tracking-[0.18em] text-[#9A9A9A]">
+                      Your one-time code
+                    </span>
+                    <span className="mt-1 block font-mono text-xl font-black tracking-[0.18em] text-[#1C1C1C]">
+                      {confirmation.rewardCouponCode}
+                    </span>
+                  </span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#E23744] shadow-sm">
+                    {couponCopied ? <CheckCircle2 className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
+                  </span>
+                </button>
+
+                <p className="mt-3 text-[11px] leading-5 text-[#9A9A9A]">
+                  One use only. Apply it with +91 {confirmation.customerPhone}.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowRewardModal(false)}
+                  className="mt-6 min-h-12 w-full rounded-full bg-[#E23744] px-6 text-sm font-bold text-white transition hover:bg-[#C62835]"
+                >
+                  View my confirmed order
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </main>
     );
   }
@@ -891,11 +1031,15 @@ export default function FoodCheckoutPage() {
                         autoComplete="tel"
                         maxLength={10}
                         value={customerPhone}
-                        onChange={(event) =>
-                          setCustomerPhone(
-                            event.target.value.replace(/\D/g, ""),
-                          )
-                        }
+                        onChange={(event) => {
+                          const nextPhone = event.target.value.replace(/\D/g, "");
+                          setCustomerPhone(nextPhone);
+                          if (appliedCouponPhone && nextPhone !== appliedCouponPhone) {
+                            setAppliedCoupon(null);
+                            setAppliedCouponPhone(null);
+                            setCouponError("Coupon removed because the mobile number changed.");
+                          }
+                        }}
                         placeholder="10-digit number"
                         className="w-full rounded-lg border border-[#DADADA] bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2]"
                       />
@@ -994,6 +1138,10 @@ export default function FoodCheckoutPage() {
                   >
                     Coupon code
                   </label>
+                  <p className="mt-1 text-xs leading-5 text-[#696969]">
+                    First order? Complete payment to receive a private 50% off
+                    code for your next order, up to Rs.50. No minimum spend.
+                  </p>
                   <div className="mt-2 flex gap-2">
                     <input
                       id="food-checkout-coupon"
@@ -1004,15 +1152,17 @@ export default function FoodCheckoutPage() {
                       onKeyDown={(event) =>
                         event.key === "Enter" && applyCoupon()
                       }
-                      placeholder={FOOD_REWARD_COUPON_CODE}
+                      maxLength={10}
+                      placeholder="AB12CD34EF"
                       className="min-w-0 flex-1 rounded-lg border border-[#DADADA] bg-[#F8F8F8] px-3 py-2.5 text-sm font-semibold uppercase outline-none focus:border-[#E23744]"
                     />
                     <button
                       type="button"
                       onClick={applyCoupon}
-                      className="rounded-lg bg-[#1C1C1C] px-4 text-xs font-bold text-white transition hover:bg-[#E23744]"
+                      disabled={isCouponChecking}
+                      className="rounded-lg bg-[#1C1C1C] px-4 text-xs font-bold text-white transition hover:bg-[#E23744] disabled:cursor-wait disabled:opacity-60"
                     >
-                      Apply
+                      {isCouponChecking ? "Checking..." : "Apply"}
                     </button>
                   </div>
                   {couponError ? (
@@ -1027,6 +1177,7 @@ export default function FoodCheckoutPage() {
                         type="button"
                         onClick={() => {
                           setAppliedCoupon(null);
+                          setAppliedCouponPhone(null);
                           setCouponInput("");
                         }}
                         className="text-[#696969] underline underline-offset-2"
@@ -1103,7 +1254,7 @@ export default function FoodCheckoutPage() {
                   </div>
                   {couponDiscount > 0 ? (
                     <div className="flex justify-between font-semibold text-[#18864B]">
-                      <span>{FOOD_REWARD_COUPON_CODE}</span>
+                      <span>{activeCoupon}</span>
                       <span>-Rs.{formatPrice(couponDiscount)}</span>
                     </div>
                   ) : null}

@@ -19,6 +19,10 @@ import { foodOrders, orders, orderStatusHistory } from "../../../drizzle/schema"
 import { executePostPaymentTasks } from "../../../lib/post-payment";
 import { constantTimeEqual } from "../../../lib/security";
 import { buildReadyToEatMessage, notifyOwnerTelegram } from "../../../lib/notify";
+import {
+  type FoodCouponDatabase,
+  finalizeFoodOrderRewards,
+} from "../../../lib/food/reward-coupons";
 
 
 /** Verify Razorpay webhook signature (different from payment signature). */
@@ -100,12 +104,25 @@ export const onRequestPost = async (context: any) => {
             console.warn("[Webhook/Razorpay] No order found for", razorpayOrderId);
             break;
           }
-          if (foodOrder.paymentStatus === "paid") break;
+          if (foodOrder.paymentStatus === "paid") {
+            await finalizeFoodOrderRewards(
+              d1 as FoodCouponDatabase,
+              foodOrder.id,
+              foodOrder.customerPhone,
+            );
+            break;
+          }
 
           await db
             .update(foodOrders)
             .set({ paymentStatus: "paid", razorpayPaymentId })
             .where(eq(foodOrders.id, foodOrder.id));
+
+          await finalizeFoodOrderRewards(
+            d1 as FoodCouponDatabase,
+            foodOrder.id,
+            foodOrder.customerPhone,
+          );
 
           context.waitUntil((async () => {
             try {
@@ -120,6 +137,8 @@ export const onRequestPost = async (context: any) => {
                 slotDate: foodOrder.slotDate,
                 slotMeal: foodOrder.slotMeal,
                 subtotal: foodOrder.subtotal,
+                discount: foodOrder.discount,
+                couponCode: foodOrder.couponCode,
                 deliveryFee: foodOrder.deliveryFee,
                 total: foodOrder.total,
                 paymentOption: foodOrder.paymentOption,
