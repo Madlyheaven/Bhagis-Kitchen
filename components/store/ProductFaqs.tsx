@@ -14,7 +14,7 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
   const isFood = store === "food";
 
   return (
-    <section className="mt-6">
+    <section className="mt-4">
       <div className="mb-4 text-center">
         <p
           className={`text-[11px] font-semibold uppercase tracking-[0.24em] ${
@@ -60,9 +60,7 @@ export function ProductFaqs({ faqs, store = "shelf" }: ProductFaqsProps) {
                 <ChevronUp
                   className={`mt-0.5 h-4 w-4 shrink-0 transition-transform ${
                     isFood ? "text-[#E23744]" : "text-[#101A0D]"
-                  } ${
-                    open ? "" : "rotate-180"
-                  }`}
+                  } ${open ? "" : "rotate-180"}`}
                 />
               </button>
 

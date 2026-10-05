@@ -11,9 +11,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/components/store/CartProvider";
 import { useFoodCart } from "@/lib/food/cart";
-import {
-  FREE_SHIPPING_THRESHOLD,
-} from "@/lib/services/shipping-fees";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/services/shipping-fees";
 import {
   FOOD_FREE_DELIVERY_THRESHOLD,
   FOOD_FREE_LADDU_THRESHOLD,
@@ -148,7 +146,7 @@ export function OfferProgressBar({
         className={`overflow-hidden rounded-lg border bg-white ${theme.border} ${theme.shadow} ${className}`}
         aria-label="Offer rewards progress"
       >
-        <div className={`border-b px-4 py-4 sm:px-5 ${theme.header}`}>
+        <div className={`border-b px-4 py-3 sm:px-5 ${theme.header}`}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -319,7 +317,9 @@ export function OfferProgressBar({
                 >
                   Cart offers
                 </span>
-                <span className={`mt-0.5 block text-sm font-bold ${theme.title}`}>
+                <span
+                  className={`mt-0.5 block text-sm font-bold ${theme.title}`}
+                >
                   {expanded
                     ? nextReward
                       ? `Add Rs.${amountToNext} more for ${nextReward.label}`
@@ -341,7 +341,9 @@ export function OfferProgressBar({
           {!expanded ? (
             <span
               className={`grid border-t ${theme.border}`}
-              style={{ gridTemplateColumns: `repeat(${rewards.length}, minmax(0, 1fr))` }}
+              style={{
+                gridTemplateColumns: `repeat(${rewards.length}, minmax(0, 1fr))`,
+              }}
               aria-hidden="true"
             >
               {rewards.map((reward, index) => {
@@ -390,7 +392,9 @@ export function OfferProgressBar({
           }`}
         >
           <div className="overflow-hidden">
-            <div className={`border-t px-4 pb-5 pt-4 sm:px-6 sm:pb-6 ${theme.border}`}>
+            <div
+              className={`border-t px-4 pb-5 pt-4 sm:px-6 sm:pb-6 ${theme.border}`}
+            >
               <div
                 className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-3 ${
                   isFood ? "bg-[#FFF5F6]" : "bg-[#F2F8F4]"
@@ -482,13 +486,19 @@ export function OfferProgressBar({
                               <Icon className="h-3.5 w-3.5" />
                             )}
                           </span>
-                          <p className={`mt-1.5 text-[9px] font-black sm:text-xs ${theme.title}`}>
+                          <p
+                            className={`mt-1.5 text-[9px] font-black sm:text-xs ${theme.title}`}
+                          >
                             {reward.label}
                           </p>
-                          <p className={`mt-0.5 text-[8px] leading-snug sm:text-[10px] ${theme.muted}`}>
+                          <p
+                            className={`mt-0.5 text-[8px] leading-snug sm:text-[10px] ${theme.muted}`}
+                          >
                             {reward.detail}
                           </p>
-                          <p className={`mt-0.5 text-[8px] font-bold sm:text-[10px] ${theme.threshold}`}>
+                          <p
+                            className={`mt-0.5 text-[8px] font-bold sm:text-[10px] ${theme.threshold}`}
+                          >
                             Rs.{reward.threshold}+
                           </p>
                         </div>

@@ -195,27 +195,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               </div>
               <span aria-hidden="true">{dish.emoji}</span>
             </div>
-
-            <div className="grid grid-cols-3 overflow-hidden rounded-lg border border-[#E9E9EB] bg-white">
-              <div className="flex flex-col items-center gap-1 border-r border-[#E9E9EB] px-2 py-3 text-center">
-                <Clock3 className="h-4 w-4 text-[#E23744]" />
-                <span className="text-[10px] font-bold text-[#696969]">
-                  Made fresh
-                </span>
-              </div>
-              <div className="flex flex-col items-center gap-1 border-r border-[#E9E9EB] px-2 py-3 text-center">
-                <ShieldCheck className="h-4 w-4 text-[#43A047]" />
-                <span className="text-[10px] font-bold text-[#696969]">
-                  Quality packed
-                </span>
-              </div>
-              <div className="flex flex-col items-center gap-1 px-2 py-3 text-center">
-                <Sparkles className="h-4 w-4 text-[#FFB300]" />
-                <span className="text-[10px] font-bold text-[#696969]">
-                  Homestyle
-                </span>
-              </div>
-            </div>
           </div>
 
           <section className="rounded-lg border border-[#E9E9EB] bg-white p-5 shadow-[0_14px_36px_rgba(25,45,34,0.07)] sm:p-7 lg:p-8">
@@ -230,7 +209,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
             </p>
 
             {hasKgPricing ? (
-              <div className="mt-7 border-y border-[#E9E9EB] py-5">
+              <div className="mt-3 border-y border-[#E9E9EB] py-4">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-sm font-bold text-[#1C1C1C]">
@@ -460,7 +439,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               />
             </div>
 
-            <div className="mt-7 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-t border-[#E9E9EB] pt-6">
+            <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-t border-[#E9E9EB] pt-4">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#696969]">
                   {orderByKg ? "Price per kilogram" : "Your price"}
@@ -528,7 +507,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
 
       <ProductReviews productId={dish.id} productName={dish.name} zone="food" />
 
-      <div className="site-container py-10 sm:py-14">
+      <div className="site-container py-10 sm:py-10">
         <ProductFaqs faqs={FRESH_FOOD_FAQS} store="food" />
       </div>
 

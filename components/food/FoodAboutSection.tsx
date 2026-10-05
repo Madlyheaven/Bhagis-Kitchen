@@ -131,7 +131,7 @@ export function FoodAboutSection() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              className="mt-6 grid gap-x-8 gap-y-5 border-t border-[#E9E9EB] pt-6 sm:grid-cols-2"
+              className="mt-4 grid gap-x-8 gap-y-3 border-t border-[#E9E9EB] pt-4 sm:grid-cols-2"
             >
               {highlights.map(({ icon: Icon, label, description }) => (
                 <div key={label} className="flex items-start gap-3">
@@ -154,7 +154,7 @@ export function FoodAboutSection() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              className="mt-6 text-sm font-bold text-[#E23744]"
+              className="mt-4 text-sm font-bold text-[#E23744]"
             >
               From Bhagi&apos;s kitchen to your table.
             </motion.p>
