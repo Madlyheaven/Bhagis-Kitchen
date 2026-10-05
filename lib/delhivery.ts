@@ -36,7 +36,7 @@ const ORIGIN_PIN = "501510";
 
 function getBoxDimensions(grams: number): { l: number; b: number; h: number } {
   if (grams < 500) return { l: 14, b: 13, h: 13 };
-  if (grams < 1000) return { l: 16, b: 16, h: 16 };
+  if (501 <= grams && grams <= 1000) return { l: 16, b: 16, h: 16 };
   return { l: 22, b: 28, h: 16 };
 }
 
@@ -100,7 +100,7 @@ export async function getDelhiveryRate(
       };
     }
 
-    const data: any = await res.json();
+    const data = await res.json();
 
     const charges = Array.isArray(data) ? data[0] : data;
     const rawCharge = Number(
@@ -277,7 +277,7 @@ export async function createDelhiveryShipment(
       signal: AbortSignal.timeout(12_000),
     });
 
-    const data: any = await res.json();
+    const data = await res.json();
 
     if (!res.ok || data.upload_wbn === false || !data.packages?.[0]?.waybill) {
       return {
@@ -332,7 +332,7 @@ export async function trackDelhiveryShipment(
         signal: AbortSignal.timeout(8_000),
       },
     );
-    const data: any = await res.json();
+    const data = await res.json();
     const pkg = data?.ShipmentData?.[0]?.Shipment;
 
     if (!pkg) {

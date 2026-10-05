@@ -20,36 +20,27 @@ const categoryMeta: Record<
   DishCategory,
   {
     eyebrow: string;
-    description: string;
     emoji: string;
     tagline: string;
   }
 > = {
   "Starters & Fry Items": {
     eyebrow: "Must try",
-    description:
-      "Ghee roast chicken, kaju prawns, mutton fry and more freshly prepared favourites.",
     emoji: "🍗",
     tagline: "Crispy. Spicy. Irresistible.",
   },
   Pulavs: {
     eyebrow: "Fan favourite",
-    description:
-      "Fragrant rice, slow-cooked masalas and generous portions made fresh for every order.",
     emoji: "🍚",
     tagline: "Fluffy. Fragrant. Full of flavour.",
   },
   "Curries & Gravies": {
     eyebrow: "Chef's selection",
-    description:
-      "Comforting Andhra-style gravies made for sharing with rice, pulav or roti.",
     emoji: "🍛",
     tagline: "Bold spices, slow-cooked to perfection.",
   },
   Combos: {
     eyebrow: "Best value",
-    description:
-      "Thoughtfully paired complete meals that make ordering for one or many effortless.",
     emoji: "🎁",
     tagline: "More food. More savings.",
   },
@@ -131,9 +122,6 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
               </h1>
               <p className="mt-1 text-xs font-semibold text-[#8F4A51]">
                 {meta.tagline}
-              </p>
-              <p className="mt-2 max-w-xl text-[11px] leading-5 text-[#766B6C] sm:text-xs">
-                {meta.description}
               </p>
             </div>
           </header>
