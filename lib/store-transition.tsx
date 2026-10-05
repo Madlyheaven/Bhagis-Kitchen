@@ -15,6 +15,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { type AppMode, useAppMode } from "@/lib/app-mode";
 
 const TRANSITION_MS = 900;
+const MOMENTUM_WINDOW_MS = 180;
 export const RIPPLE_FADE_MS = 180;
 
 export type TransitionPhase =
@@ -44,9 +45,15 @@ export type TransitionFrame = {
 
 type FrameListener = (frame: TransitionFrame) => void;
 
+export type StoreTransitionPoint = {
+  x: number;
+  y: number;
+  interactionStartedAt?: number;
+};
+
 type StoreTransitionContextValue = {
   transition: StoreTransition | null;
-  startTransition: (to: AppMode, point: { x: number; y: number }) => boolean;
+  startTransition: (to: AppMode, point: StoreTransitionPoint) => boolean;
   warm: (to: AppMode) => void;
   subscribe: (listener: FrameListener) => () => void;
   markEnd: (part: "liquid" | "ripple", now: number) => void;
@@ -62,37 +69,6 @@ export const rippleFront = (progress: number) => {
   const p = clamp01(progress);
   return p * p * (3 - 2 * p);
 };
-
-function lockScroll() {
-  const body = document.body;
-  const root = document.documentElement;
-  const previous = {
-    bodyOverflow: body.style.overflow,
-    bodyPadding: body.style.paddingRight,
-    rootOverflow: root.style.overflow,
-  };
-  const scrollbar = window.innerWidth - root.clientWidth;
-  const currentPadding =
-    Number.parseFloat(window.getComputedStyle(body).paddingRight) || 0;
-
-  body.style.overflow = "hidden";
-  root.style.overflow = "hidden";
-  if (scrollbar > 0) {
-    body.style.paddingRight = `${currentPadding + scrollbar}px`;
-  }
-
-  const stopScroll = (event: Event) => event.preventDefault();
-  window.addEventListener("wheel", stopScroll, { passive: false });
-  window.addEventListener("touchmove", stopScroll, { passive: false });
-
-  return () => {
-    body.style.overflow = previous.bodyOverflow;
-    body.style.paddingRight = previous.bodyPadding;
-    root.style.overflow = previous.rootOverflow;
-    window.removeEventListener("wheel", stopScroll);
-    window.removeEventListener("touchmove", stopScroll);
-  };
-}
 
 export function StoreTransitionProvider({
   children,
@@ -111,7 +87,6 @@ export function StoreTransitionProvider({
   const rafRef = useRef(0);
   const safetyRef = useRef<number | null>(null);
   const cleanupRef = useRef<number | null>(null);
-  const unlockRef = useRef<(() => void) | null>(null);
   const sequenceRef = useRef(0);
   const committedRef = useRef(false);
   const focusedRef = useRef<HTMLElement | null>(null);
@@ -178,20 +153,23 @@ export function StoreTransitionProvider({
     });
     if (pathname !== "/") router.push("/", { scroll: true });
 
-    unlockRef.current?.();
-    unlockRef.current = null;
+    // The store is swapped only after the fixed ripple has covered the viewport,
+    // so resetting the destination page cannot flash or interrupt the animation.
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [pathname, publish, router, setMode]);
 
   const startTransition = useCallback(
-    (to: AppMode, point: { x: number; y: number }) => {
+    (to: AppMode, point: StoreTransitionPoint) => {
       if (transitionRef.current || to === mode) return false;
 
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
+      const interactionStartedAt =
+        point.interactionStartedAt ?? performance.now();
       const startedDuringScroll =
-        performance.now() - lastScrollMovementRef.current < 140;
+        lastScrollMovementRef.current >=
+        interactionStartedAt - MOMENTUM_WINDOW_MS;
       const current: StoreTransition = {
         id: ++sequenceRef.current,
         from: mode,
@@ -210,9 +188,8 @@ export function StoreTransitionProvider({
           ? document.activeElement
           : null;
       transitionRef.current = current;
-      // Preserve active kinetic scrolling underneath the fixed reveal. Locking
-      // overflow here cancels momentum on mobile and can also swallow the tap.
-      unlockRef.current = startedDuringScroll ? null : lockScroll();
+      // Never lock the document here. Mobile momentum must remain independent
+      // from the switcher and fixed full-screen transition layers.
       document.documentElement.dataset.storeTransitionActive = "";
       router.prefetch("/");
       setTransition(current);
@@ -327,7 +304,6 @@ export function StoreTransitionProvider({
       window.cancelAnimationFrame(rafRef.current);
       if (safetyRef.current) window.clearTimeout(safetyRef.current);
       if (cleanupRef.current) window.clearTimeout(cleanupRef.current);
-      unlockRef.current?.();
       listenersRef.current.clear();
       delete document.documentElement.dataset.storeTransitionActive;
     },

@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Package, UtensilsCrossed } from "lucide-react";
 import { type AppMode, useAppMode } from "@/lib/app-mode";
 import {
+  type StoreTransitionPoint,
   useStoreTransition,
   useStoreTransitionProgress,
 } from "@/lib/store-transition";
@@ -83,6 +84,17 @@ type MotionElements = {
   splashes: HTMLSpanElement[][];
 };
 
+type InteractionStart = {
+  mode: AppMode;
+  id: number;
+  x: number;
+  y: number;
+  at: number;
+  moved?: boolean;
+};
+
+const TAP_MOVEMENT_TOLERANCE = 12;
+
 export function StoreSwitch({
   preview = false,
   onSwitch,
@@ -99,12 +111,8 @@ export function StoreSwitch({
       ? transition.to
       : mode;
   const nav = useRef<HTMLElement>(null);
-  const pointer = useRef<{
-    mode: AppMode;
-    id: number;
-    x: number;
-    y: number;
-  } | null>(null);
+  const pointer = useRef<InteractionStart | null>(null);
+  const touch = useRef<InteractionStart | null>(null);
   const elements = useRef<MotionElements | null>(null);
 
   useLayoutEffect(() => {
@@ -273,11 +281,12 @@ export function StoreSwitch({
 
   const activate = (
     to: AppMode,
-    point: { x: number; y: number },
+    point: StoreTransitionPoint,
     target?: HTMLButtonElement,
   ) => {
     if (preview || transition || to === mode) return;
     pointer.current = null;
+    touch.current = null;
     if (!startTransition(to, point)) return;
     target?.focus({ preventScroll: true });
     onSwitch?.();
@@ -308,10 +317,8 @@ export function StoreSwitch({
           ref={nav}
           aria-label="Choose a Bhagi's Kitchen store"
           aria-busy={!preview && Boolean(transition)}
-          className={`relative mx-auto grid h-[52px] w-full grid-cols-[minmax(0,1fr)_14px_minmax(0,1fr)] rounded-[18px] border p-1 ${
-            !preview && transition
-              ? "z-50 border-transparent bg-transparent shadow-none"
-              : "border-white/90 bg-[#E7E8E5] shadow-[0_8px_18px_rgba(31,39,33,0.18),0_2px_4px_rgba(31,39,33,0.14),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(28,34,29,0.10)]"
+          className={`relative mx-auto grid h-[52px] w-full grid-cols-[minmax(0,1fr)_14px_minmax(0,1fr)] rounded-[18px] border border-white/90 bg-[#E7E8E5] p-1 shadow-[0_8px_18px_rgba(31,39,33,0.18),0_2px_4px_rgba(31,39,33,0.14),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(28,34,29,0.10)] ${
+            !preview && transition ? "z-50" : ""
           }`}
         >
           {MODES.map((storeMode, index) => {
@@ -344,6 +351,7 @@ export function StoreSwitch({
                           id: event.pointerId,
                           x: event.clientX,
                           y: event.clientY,
+                          at: performance.now(),
                         };
                         pointer.current = point;
                         warm(storeMode);
@@ -363,7 +371,7 @@ export function StoreSwitch({
                           Math.hypot(
                             event.clientX - start.x,
                             event.clientY - start.y,
-                          ) > 12
+                          ) > TAP_MOVEMENT_TOLERANCE
                         ) {
                           return;
                         }
@@ -371,7 +379,11 @@ export function StoreSwitch({
                         // Mobile browsers can suppress `click` when a tap stops
                         // kinetic scrolling. Pointer-up still confirms a real tap
                         // without turning a drag that begins here into a switch.
-                        activate(storeMode, start);
+                        activate(storeMode, {
+                          x: start.x,
+                          y: start.y,
+                          interactionStartedAt: start.at,
+                        });
                       }
                 }
                 onPointerCancel={
@@ -381,12 +393,94 @@ export function StoreSwitch({
                         pointer.current = null;
                       }
                 }
+                onTouchStart={
+                  preview
+                    ? undefined
+                    : (event) => {
+                        if (event.touches.length !== 1) {
+                          touch.current = null;
+                          return;
+                        }
+                        const contact = event.touches[0];
+                        touch.current = {
+                          mode: storeMode,
+                          id: contact.identifier,
+                          x: contact.clientX,
+                          y: contact.clientY,
+                          at: performance.now(),
+                          moved: false,
+                        };
+                        warm(storeMode);
+                      }
+                }
+                onTouchMove={
+                  preview
+                    ? undefined
+                    : (event) => {
+                        const start = touch.current;
+                        if (!start || start.mode !== storeMode) return;
+                        const contact = Array.from(event.touches).find(
+                          (candidate) => candidate.identifier === start.id,
+                        );
+                        if (
+                          !contact ||
+                          Math.hypot(
+                            contact.clientX - start.x,
+                            contact.clientY - start.y,
+                          ) > TAP_MOVEMENT_TOLERANCE
+                        ) {
+                          start.moved = true;
+                        }
+                      }
+                }
+                onTouchEnd={
+                  preview
+                    ? undefined
+                    : (event) => {
+                        const start = touch.current;
+                        touch.current = null;
+                        if (
+                          !start ||
+                          start.mode !== storeMode ||
+                          start.moved
+                        ) {
+                          return;
+                        }
+                        const contact = Array.from(event.changedTouches).find(
+                          (candidate) => candidate.identifier === start.id,
+                        );
+                        if (
+                          !contact ||
+                          Math.hypot(
+                            contact.clientX - start.x,
+                            contact.clientY - start.y,
+                          ) > TAP_MOVEMENT_TOLERANCE
+                        ) {
+                          return;
+                        }
+
+                        // Touch-end is the fallback for iOS/Android momentum
+                        // scrolling paths that cancel pointer-up and suppress click.
+                        activate(storeMode, {
+                          x: start.x,
+                          y: start.y,
+                          interactionStartedAt: start.at,
+                        });
+                      }
+                }
+                onTouchCancel={
+                  preview
+                    ? undefined
+                    : () => {
+                        touch.current = null;
+                      }
+                }
                 onClick={
                   preview
                     ? undefined
                     : (event) => activateFromClick(storeMode, event)
                 }
-                className={`relative min-w-0 overflow-hidden rounded-[14px] border text-[11px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1B4332] sm:text-xs ${
+                className={`relative min-w-0 touch-manipulation overflow-hidden rounded-[14px] border text-[11px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1B4332] sm:text-xs ${
                   index === 0 ? "col-start-1" : "col-start-3"
                 } ${active ? ACTIVE[storeMode] : EMPTY}`}
               >

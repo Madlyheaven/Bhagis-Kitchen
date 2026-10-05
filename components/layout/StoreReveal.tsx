@@ -16,6 +16,9 @@ const RIPPLE_COLORS = {
   red: ["#FFB300", "#FF9800", "#F5535B", "#E23744"],
 };
 
+const RIPPLE_START = 0.44;
+const SCROLL_RIPPLE_START = 0.5;
+
 export function StoreReveal({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { transition, markEnd } = useStoreTransition();
@@ -31,7 +34,9 @@ export function StoreReveal({ children }: { children: ReactNode }) {
       const { width, height, p } = frame;
       const x = frame.transition.x;
       const y = frame.transition.y;
-      const revealDelay = frame.transition.startedDuringScroll ? 0.12 : 0;
+      const revealStart = frame.transition.startedDuringScroll
+        ? SCROLL_RIPPLE_START
+        : RIPPLE_START;
       const radius = Math.max(
         Math.hypot(x, y),
         Math.hypot(width - x, y),
@@ -42,8 +47,8 @@ export function StoreReveal({ children }: { children: ReactNode }) {
         if (!front) return;
         const local = phase(
           p,
-          revealDelay + index * 0.045,
-          0.88 + index * 0.035,
+          revealStart + index * 0.035,
+          0.86 + index * 0.035,
         );
         const frontRadius = radius * rippleFront(local);
         front.style.clipPath =
@@ -53,9 +58,9 @@ export function StoreReveal({ children }: { children: ReactNode }) {
       });
 
       if (blurVeil.current && frame.transition.startedDuringScroll) {
-        const blurIn = rippleFront(phase(p, 0, 0.09));
-        const blurOut = 1 - rippleFront(phase(p, 0.18, 0.42));
-        blurVeil.current.style.opacity = String(0.88 * blurIn * blurOut);
+        const blurIn = rippleFront(phase(p, 0.32, 0.42));
+        const blurOut = 1 - rippleFront(phase(p, 0.5, 0.68));
+        blurVeil.current.style.opacity = String(0.82 * blurIn * blurOut);
       }
 
       if (p >= 1) markEnd("ripple", frame.now);
@@ -93,6 +98,7 @@ export function StoreReveal({ children }: { children: ReactNode }) {
               style={{
                 backdropFilter: "blur(5px) saturate(0.92)",
                 WebkitBackdropFilter: "blur(5px) saturate(0.92)",
+                willChange: "opacity, backdrop-filter",
               }}
             />
           )}
@@ -121,7 +127,7 @@ export function StoreReveal({ children }: { children: ReactNode }) {
           </div>
           <div
             aria-hidden="true"
-            className="fixed inset-0 z-[60] cursor-wait touch-none overscroll-none"
+            className="fixed inset-0 z-[60] cursor-wait"
           />
         </>
       )}
