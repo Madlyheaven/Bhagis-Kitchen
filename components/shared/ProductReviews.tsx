@@ -193,8 +193,8 @@ export function ProductReviews({
                 isFood ? "text-[#696969]" : "text-[#5A7059]"
               }`}
             >
-              Every review here belongs to this product and has been approved by
-              our team.
+              Every review here belongs to this product and has been given by
+              our lovely customers.
             </p>
           </div>
 
@@ -238,7 +238,116 @@ export function ProductReviews({
           ) : null}
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
+          <div>
+            {isLoading ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[1, 2, 3, 4].map((item) => (
+                  <div
+                    key={item}
+                    className="h-44 animate-pulse rounded-lg border border-black/5 bg-white"
+                  />
+                ))}
+              </div>
+            ) : reviews.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {reviews.map((review, index) => (
+                  <motion.article
+                    key={review.id}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{
+                      duration: 0.35,
+                      delay: Math.min(index * 0.05, 0.2),
+                    }}
+                    className={`rounded-lg border bg-white p-5 ${
+                      isFood ? "border-[#E9E9EB]" : "border-[#D4E8DA]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div
+                        className="flex gap-0.5 text-[#FFB300]"
+                        aria-label={`${review.rating} out of 5 stars`}
+                      >
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`h-4 w-4 ${
+                              star <= review.rating
+                                ? "fill-current"
+                                : "text-[#D7D7DA]"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <MessageSquareQuote
+                        className={`h-5 w-5 ${
+                          isFood ? "text-[#E23744]" : "text-[#40916C]"
+                        }`}
+                      />
+                    </div>
+                    <p
+                      className={`mt-4 text-sm leading-6 ${
+                        isFood ? "text-[#696969]" : "text-[#4F664E]"
+                      }`}
+                    >
+                      &ldquo;{review.text}&rdquo;
+                    </p>
+                    <div
+                      className={`mt-5 border-t pt-4 ${
+                        isFood ? "border-[#E9E9EB]" : "border-[#E4EEE6]"
+                      }`}
+                    >
+                      <p
+                        className={
+                          isFood
+                            ? "text-sm font-bold text-[#1C1C1C]"
+                            : "text-sm font-bold text-[#1A2614]"
+                        }
+                      >
+                        {review.name}
+                      </p>
+                      <p
+                        className={`mt-0.5 text-xs ${
+                          isFood ? "text-[#9A9A9A]" : "text-[#7A9580]"
+                        }`}
+                      >
+                        {review.location}
+                      </p>
+                    </div>
+                  </motion.article>
+                ))}
+              </div>
+            ) : (
+              <div
+                className={`flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed bg-white px-6 text-center ${
+                  isFood ? "border-[#D7D7DA]" : "border-[#BBD7C3]"
+                }`}
+              >
+                <MessageSquareQuote
+                  className={`h-7 w-7 ${isFood ? "text-[#9A9A9A]" : "text-[#40916C]"}`}
+                />
+                <p
+                  className={
+                    isFood
+                      ? "mt-4 text-base font-bold text-[#1C1C1C]"
+                      : "mt-4 font-serif text-lg font-bold text-[#1A2614]"
+                  }
+                >
+                  No reviews yet
+                </p>
+                <p
+                  className={`mt-1 max-w-sm text-sm leading-6 ${
+                    isFood ? "text-[#696969]" : "text-[#5A7059]"
+                  }`}
+                >
+                  Be the first to share a review for {productName}.
+                </p>
+              </div>
+            )}
+          </div>
+
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -350,7 +459,7 @@ export function ProductReviews({
                       }))
                     }
                     placeholder={`How was your experience with ${productName}?`}
-                    className={`w-full resize-none rounded-lg border p-3 pb-9 text-sm outline-none transition placeholder:text-[#9A9A9A] ${
+                    className={`w-full resize-none rounded-lg border p-3 pb-6 text-sm outline-none transition placeholder:text-[#9A9A9A] ${
                       isFood
                         ? "border-[#E9E9EB] bg-[#F8F8F8] text-[#1C1C1C] focus:border-[#E23744] focus:ring-2 focus:ring-[#E23744]/10"
                         : "border-[#D4E8DA] bg-[#FFFDF7] text-[#1A2614] focus:border-[#40916C] focus:ring-2 focus:ring-[#40916C]/10"
@@ -436,115 +545,6 @@ export function ProductReviews({
               </div>
             </form>
           </motion.div>
-
-          <div>
-            {isLoading ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {[1, 2, 3, 4].map((item) => (
-                  <div
-                    key={item}
-                    className="h-44 animate-pulse rounded-lg border border-black/5 bg-white"
-                  />
-                ))}
-              </div>
-            ) : reviews.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {reviews.map((review, index) => (
-                  <motion.article
-                    key={review.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{
-                      duration: 0.35,
-                      delay: Math.min(index * 0.05, 0.2),
-                    }}
-                    className={`rounded-lg border bg-white p-5 ${
-                      isFood ? "border-[#E9E9EB]" : "border-[#D4E8DA]"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div
-                        className="flex gap-0.5 text-[#FFB300]"
-                        aria-label={`${review.rating} out of 5 stars`}
-                      >
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <Star
-                            key={star}
-                            className={`h-4 w-4 ${
-                              star <= review.rating
-                                ? "fill-current"
-                                : "text-[#D7D7DA]"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <MessageSquareQuote
-                        className={`h-5 w-5 ${
-                          isFood ? "text-[#E23744]" : "text-[#40916C]"
-                        }`}
-                      />
-                    </div>
-                    <p
-                      className={`mt-4 text-sm leading-6 ${
-                        isFood ? "text-[#696969]" : "text-[#4F664E]"
-                      }`}
-                    >
-                      &ldquo;{review.text}&rdquo;
-                    </p>
-                    <div
-                      className={`mt-5 border-t pt-4 ${
-                        isFood ? "border-[#E9E9EB]" : "border-[#E4EEE6]"
-                      }`}
-                    >
-                      <p
-                        className={
-                          isFood
-                            ? "text-sm font-bold text-[#1C1C1C]"
-                            : "text-sm font-bold text-[#1A2614]"
-                        }
-                      >
-                        {review.name}
-                      </p>
-                      <p
-                        className={`mt-0.5 text-xs ${
-                          isFood ? "text-[#9A9A9A]" : "text-[#7A9580]"
-                        }`}
-                      >
-                        {review.location}
-                      </p>
-                    </div>
-                  </motion.article>
-                ))}
-              </div>
-            ) : (
-              <div
-                className={`flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed bg-white px-6 text-center ${
-                  isFood ? "border-[#D7D7DA]" : "border-[#BBD7C3]"
-                }`}
-              >
-                <MessageSquareQuote
-                  className={`h-7 w-7 ${isFood ? "text-[#9A9A9A]" : "text-[#40916C]"}`}
-                />
-                <p
-                  className={
-                    isFood
-                      ? "mt-4 text-base font-bold text-[#1C1C1C]"
-                      : "mt-4 font-serif text-lg font-bold text-[#1A2614]"
-                  }
-                >
-                  No reviews yet
-                </p>
-                <p
-                  className={`mt-1 max-w-sm text-sm leading-6 ${
-                    isFood ? "text-[#696969]" : "text-[#5A7059]"
-                  }`}
-                >
-                  Be the first to share a review for {productName}.
-                </p>
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </section>

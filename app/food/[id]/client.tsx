@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { notFound, useRouter } from "next/navigation";
@@ -507,7 +507,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
 
       <ProductReviews productId={dish.id} productName={dish.name} zone="food" />
 
-      <div className="site-container py-10 sm:py-10">
+      <div className="site-container pt-2 pb-5">
         <ProductFaqs faqs={FRESH_FOOD_FAQS} store="food" />
       </div>
 

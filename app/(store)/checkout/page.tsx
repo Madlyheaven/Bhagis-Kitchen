@@ -115,7 +115,7 @@ export default function CheckoutPage() {
   ), [items]);
 
   // Fetch Delhivery rate whenever pincode is complete (6 digits) or cart weight changes.
-  // NOTE: shippingFee always holds the REAL Delhivery rate.
+  // NOTE: shippingFee holds the customer-facing rate returned by our server.
   // Free shipping (when coupon applied) is handled via shippingDisplay — never overwrite shippingFee with 0.
   useEffect(() => {
     const pincode = formData.pincode.trim();

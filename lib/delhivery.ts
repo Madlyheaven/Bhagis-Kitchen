@@ -1,15 +1,12 @@
-
 const DELHIVERY_BASE_URL = "https://track.delhivery.com";
 
 // ── Shipping rule ─────────────────────────────────────────────────────────────
-const MARKUP = 10;                            // ₹10 handling margin added to the carrier rate
-const MIN_SHIPPING = 49;                      // floor: never less than ₹49
-
+const MARKUP = 12; // ₹12 handling margin added to the carrier rate
+const MIN_SHIPPING = 59; // floor: never less than ₹59
 
 function roundUpToFive(n: number): number {
   return Math.ceil(n / 5) * 5;
 }
-
 
 export function applyShippingRule(delhiveryCharge: number): number {
   const withMarkup = delhiveryCharge + MARKUP;
@@ -23,18 +20,17 @@ export interface RateParams {
 
 export type RateResult =
   | {
-    ok: true;
-    fee: number;
-    rawCharge: number;
-    isFree: boolean;
-  }
+      ok: true;
+      fee: number;
+      rawCharge: number;
+      isFree: boolean;
+    }
   | {
-    ok: false;
-    error: string;
-    fee: number;
-    rawCharge: number;
-  };
-
+      ok: false;
+      error: string;
+      fee: number;
+      rawCharge: number;
+    };
 
 const ORIGIN_PIN = "501510";
 
@@ -46,8 +42,14 @@ function getBoxDimensions(grams: number): { l: number; b: number; h: number } {
 
 export async function getDelhiveryRate(
   params: RateParams,
-  env: Record<string, string | undefined>
-): Promise<{ ok: boolean; fee: number; rawCharge: number; error?: string; isFree?: boolean }> {
+  env: Record<string, string | undefined>,
+): Promise<{
+  ok: boolean;
+  fee: number;
+  rawCharge: number;
+  error?: string;
+  isFree?: boolean;
+}> {
   const token = env.DELHIVERY_API_TOKEN;
   const clientName = env.DELHIVERY_CLIENT_NAME; // optional — token already identifies account
   if (!token) {
@@ -64,15 +66,17 @@ export async function getDelhiveryRate(
   const chargeableGrams = Math.max(actualGrams, volumetricGrams);
 
   console.info(
-    `[delhivery] actual=${actualGrams}g  vol=${volumetricGrams}g (${l}x${b}x${h}cm)  chargeable=${chargeableGrams}g`
+    `[delhivery] actual=${actualGrams}g  vol=${volumetricGrams}g (${l}x${b}x${h}cm)  chargeable=${chargeableGrams}g`,
   );
 
-  const url = new URL(`${DELHIVERY_BASE_URL}/api/kinko/v1/invoice/charges/.json`);
-  url.searchParams.set("md", "S");                        // Surface shipping
-  url.searchParams.set("ss", "Delivered");                // required filter param
+  const url = new URL(
+    `${DELHIVERY_BASE_URL}/api/kinko/v1/invoice/charges/.json`,
+  );
+  url.searchParams.set("md", "S"); // Surface shipping
+  url.searchParams.set("ss", "Delivered"); // required filter param
   url.searchParams.set("d_pin", params.destinationPin);
   url.searchParams.set("o_pin", ORIGIN_PIN);
-  url.searchParams.set("cgm", String(chargeableGrams));    // chargeable grams
+  url.searchParams.set("cgm", String(chargeableGrams)); // chargeable grams
   url.searchParams.set("pt", "Pre-paid");
   if (clientName) url.searchParams.set("cl", clientName); // registered client name (optional)
 
@@ -88,15 +92,20 @@ export async function getDelhiveryRate(
     if (!res.ok) {
       const text = await res.text();
       console.error("[delhivery] Rate API error:", res.status, text);
-      return { ok: false, fee: 0, rawCharge: 0, error: `API error ${res.status}` };
-
+      return {
+        ok: false,
+        fee: 0,
+        rawCharge: 0,
+        error: `API error ${res.status}`,
+      };
     }
 
     const data: any = await res.json();
 
     const charges = Array.isArray(data) ? data[0] : data;
-    const rawCharge =
-      Number(charges?.total_amount ?? charges?.freight_charge ?? charges?.total ?? 0);
+    const rawCharge = Number(
+      charges?.total_amount ?? charges?.freight_charge ?? charges?.total ?? 0,
+    );
 
     if (!rawCharge || rawCharge <= 0) {
       console.warn("[delhivery] Could not parse charge from response:", data);
@@ -113,7 +122,6 @@ export async function getDelhiveryRate(
   } catch (err) {
     console.error("[delhivery] Fetch failed:", err);
     return { ok: false, fee: 0, rawCharge: 0, error: String(err) };
-
   }
 }
 
@@ -124,7 +132,7 @@ export async function getDelhiveryRate(
 
 export async function checkPincodeServiceability(
   pincode: string,
-  env: Record<string, string | undefined>
+  env: Record<string, string | undefined>,
 ): Promise<{ serviceable: boolean; embargo: boolean; error?: string }> {
   const token = env.DELHIVERY_API_TOKEN;
   if (!token) {
@@ -138,7 +146,7 @@ export async function checkPincodeServiceability(
       {
         headers: { Authorization: `Token ${token}` },
         signal: AbortSignal.timeout(8_000),
-      }
+      },
     );
 
     if (!res.ok) {
@@ -192,14 +200,16 @@ export interface ShipmentResult {
 
 export async function createDelhiveryShipment(
   params: CreateShipmentParams,
-  env: Record<string, string | undefined>
+  env: Record<string, string | undefined>,
 ): Promise<ShipmentResult> {
   const token = env.DELHIVERY_API_TOKEN;
   if (!token) {
     return { success: false, error: "DELHIVERY_API_TOKEN not configured" };
   }
 
-  const productDesc = params.items.map((i) => `${i.name} x${i.quantity}`).join(", ");
+  const productDesc = params.items
+    .map((i) => `${i.name} x${i.quantity}`)
+    .join(", ");
   // Delhivery weight field expects GRAMS (not kg)
   const weightKg = Math.max(0.05, params.totalWeightKg);
   const weightGrams = Math.round(weightKg * 1000);
@@ -251,7 +261,9 @@ export async function createDelhiveryShipment(
 
   try {
     const formBody = Object.entries(shipmentData)
-      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+      .map(
+        ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`,
+      )
       .join("&");
 
     const res = await fetch(`${DELHIVERY_BASE_URL}/api/cmu/create.json`, {
@@ -291,7 +303,7 @@ export async function createDelhiveryShipment(
 
 export async function trackDelhiveryShipment(
   waybill: string,
-  env?: Record<string, string | undefined>
+  env?: Record<string, string | undefined>,
 ): Promise<{
   stage: string;
   label: string;
@@ -302,7 +314,14 @@ export async function trackDelhiveryShipment(
 }> {
   const token = env?.DELHIVERY_API_TOKEN;
   if (!token) {
-    return { stage: "unknown", label: "Token missing", detail: "", updatedAt: null, waybill, isDelivered: false };
+    return {
+      stage: "unknown",
+      label: "Token missing",
+      detail: "",
+      updatedAt: null,
+      waybill,
+      isDelivered: false,
+    };
   }
 
   try {
@@ -311,13 +330,20 @@ export async function trackDelhiveryShipment(
       {
         headers: { Authorization: `Token ${token}` },
         signal: AbortSignal.timeout(8_000),
-      }
+      },
     );
     const data: any = await res.json();
     const pkg = data?.ShipmentData?.[0]?.Shipment;
 
     if (!pkg) {
-      return { stage: "unknown", label: "No data", detail: "Tracking info not available yet.", updatedAt: null, waybill, isDelivered: false };
+      return {
+        stage: "unknown",
+        label: "No data",
+        detail: "Tracking info not available yet.",
+        updatedAt: null,
+        waybill,
+        isDelivered: false,
+      };
     }
 
     const status: string = pkg.Status?.Status ?? "In Transit";
@@ -332,6 +358,13 @@ export async function trackDelhiveryShipment(
       isDelivered,
     };
   } catch (err) {
-    return { stage: "error", label: "Tracking error", detail: String(err), updatedAt: null, waybill, isDelivered: false };
+    return {
+      stage: "error",
+      label: "Tracking error",
+      detail: String(err),
+      updatedAt: null,
+      waybill,
+      isDelivered: false,
+    };
   }
 }
