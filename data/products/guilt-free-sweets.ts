@@ -8,6 +8,8 @@ export type ProductContentEntry = {
     weightGrams?: number;
   }>;
   description: string;
+  /** Product gallery images shown in the swipeable detail-page card. */
+  images?: string[];
   healthBenefits: string[];
   howToUse: string[];
   ingredients: string[];

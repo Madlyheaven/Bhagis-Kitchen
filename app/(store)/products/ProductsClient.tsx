@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Pagination,
@@ -19,7 +19,6 @@ import { getChocolateSalePrice } from "@/lib/chocolate-sale";
 import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
-import { BackButton } from "@/components/shared/BackButton";
 
 const allProducts = getAllProductContent();
 const CATEGORY_OPTIONS = Array.from(
@@ -169,6 +168,20 @@ export function ProductsClient() {
   const hasInvalidCharacters =
     rawQuery.length > 0 && !validQueryPattern.test(rawQuery);
   const isAllProductsPage = pathname === "/products" && !rawQuery;
+  const selectedCategoryNames = Array.from(selectedCategories);
+  const pageTitle = rawQuery
+    ? rawQuery
+    : selectedCategoryNames.length === 1
+      ? selectedCategoryNames[0]
+      : selectedCategoryNames.length > 1
+        ? "Selected Categories"
+        : "All Products";
+  const pageDescription =
+    rawQuery || selectedCategoryNames.length === 1
+      ? `Explore our thoughtfully made ${pageTitle.toLowerCase()} collection.`
+      : selectedCategoryNames.length > 1
+        ? "Explore products from the shelf categories you selected."
+        : "Wholesome treats and handcrafted pantry favourites.";
 
   // When query changes, always reset to page 1
   const currentPage = hasInvalidCharacters
@@ -273,19 +286,35 @@ export function ProductsClient() {
   }
 
   return (
-    <main className="bg-[#FFFDF7] py-10 sm:py-12">
+    <main className="bg-[#FFFDF7] py-4 sm:py-6">
       <div className="site-container">
-        <BackButton className="inline-flex items-center gap-1 text-xs font-semibold text-[#2D6A4F] transition hover:text-[#1B4332]" />
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="flex items-center gap-1.5 text-xs font-semibold text-[#2D6A4F] transition hover:text-[#1B4332]"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back To Home
+        </button>
 
-        <header className="mt-4 border-b border-[#DDE9E0] pb-5">
-          <h1 className="font-serif text-3xl font-semibold text-[#1A2614] sm:text-4xl">
-            Category
-          </h1>
-          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#6F7F73]">
-            {rawQuery
-              ? `Browse our ${rawQuery} selection, made with care for every shelf.`
-              : "Browse shelf favourites, from wholesome treats to handcrafted pantry essentials."}
-          </p>
+        <header className="relative mt-3 overflow-hidden rounded-2xl border border-[#D4E8DA] bg-[radial-gradient(circle_at_top,#EFF8F2_0,transparent_40%),linear-gradient(145deg,#FFFFFF,#F7FBF8)] px-4 py-5 text-center shadow-[0_10px_30px_rgba(27,67,50,0.07)] sm:py-6">
+          <div className="pointer-events-none absolute -left-8 -top-12 h-28 w-28 rounded-full bg-[#40916C]/5" />
+          <div className="pointer-events-none absolute -bottom-14 -right-7 h-32 w-32 rounded-full bg-[#DDA15E]/10" />
+
+          <div className="relative mx-auto flex max-w-2xl flex-col items-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CFE2D4] bg-white text-[#2D6A4F] shadow-sm">
+              <Leaf className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="mt-2 text-[9px] font-black uppercase tracking-[0.24em] text-[#40916C]">
+              Shelf Collection
+            </p>
+            <h1 className="mt-1 font-serif text-2xl font-bold leading-tight text-[#1A2614] sm:text-3xl">
+              {pageTitle}
+            </h1>
+            <p className="mt-1 text-xs font-semibold text-[#5F7D68]">
+              {pageDescription}
+            </p>
+          </div>
         </header>
 
         {/* Catalog status */}

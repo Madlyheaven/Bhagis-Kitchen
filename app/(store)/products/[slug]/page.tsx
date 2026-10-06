@@ -40,20 +40,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const name = productContent.name;
   const category = productContent.category ?? "Bhagi's Kitchen";
   const description = productContent.description;
-  const images: string[] = [];
+  const images = productContent.images ?? [];
   const priceOptions = productContent.priceOptions;
   const faqs = productContent ? getProductFaqs(productContent) : [];
 
   return (
-    <main className="bg-[#FFFDF7] py-8 sm:py-10">
+    <main className="bg-[#FFFDF7] py-6 sm:py-8">
       <div className="site-container">
-        <BackButton
-          className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2D6A4F] transition hover:text-[#1A2614] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C]/30"
-        />
+        <BackButton className="mb-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#2D6A4F] transition hover:text-[#1A2614] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C]/30" />
 
-        <div className="flex flex-col gap-8 md:grid md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] md:items-start lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
-          {/* Left: Image, thumbnails */}
-          <section className="order-1 md:max-w-[28rem] flex flex-col md:col-start-1 md:row-start-1">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
+          {/* Left: swipeable product images */}
+          <section className="space-y-4 lg:sticky lg:top-28">
             <ProductImageGallery
               name={name}
               category={category}
@@ -62,17 +60,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </section>
 
           {/* Right: Title, Description, Variants, Price */}
-          <section className="order-2 space-y-6 md:col-start-2 md:row-span-2">
-            <div className="rounded-[30px] bg-white p-6 shadow-[0_18px_45px_rgba(27,67,50,0.06)] sm:p-8">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#40916C]">
+          <section className="space-y-4">
+            <div className="rounded-lg border border-[#D4E8DA] bg-white p-5 shadow-[0_14px_36px_rgba(27,67,50,0.07)] sm:p-7 lg:p-8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#40916C]">
                 {category}
               </p>
-              <h1 className="mt-3 font-serif text-3xl font-semibold text-[#101A0D] sm:text-4xl">
+              <h1 className="mt-2 font-serif text-3xl font-bold leading-tight text-[#101A0D] sm:text-4xl">
                 {name}
               </h1>
               <ExpandableDescription text={description} className="mt-4" />
-
-
               <ProductPurchasePanel
                 name={name}
                 category={category}
@@ -85,7 +81,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <ul className="space-y-1.5">
                   {(productContent.healthBenefits ?? []).map((b) => (
                     <li key={b} className="flex gap-2">
-                      <span className="mt-0.5 shrink-0 text-[#1B4332]">&#8226;</span>
+                      <span className="mt-0.5 shrink-0 text-[#1B4332]">
+                        &#8226;
+                      </span>
                       <span>{b}</span>
                     </li>
                   ))}
@@ -116,7 +114,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </div>
               }
               storageInfo={
-                <p className="text-xs leading-5 text-[#4F664E]">{productContent.storageInformation}
+                <p className="text-xs leading-5 text-[#4F664E]">
+                  {productContent.storageInformation}
                 </p>
               }
             />

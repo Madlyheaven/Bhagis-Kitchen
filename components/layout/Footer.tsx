@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useAppMode } from "@/lib/app-mode";
@@ -51,7 +51,7 @@ function FoodFooter() {
       </div>
 
       {/* Main grid */}
-      <div className="site-container footer-grid py-10">
+      <div className="site-container footer-grid py-3">
         <div>
           <div className="mb-3 flex items-center gap-2 text-xl font-semibold">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F2] text-xl">
@@ -61,12 +61,12 @@ function FoodFooter() {
               Bhagi&apos;s <span className="text-[#E23744]">Kitchen</span>
             </span>
           </div>
-          <p className="mb-5 max-w-xs text-xs text-[#696969]">
+          <p className="mb-2 max-w-xs text-xs text-[#696969]">
             Fresh, hot meals made daily — Pulavs, Curries, Starters & Combos.
             Same-day delivery within our service area. Order before 12 PM for
             lunch delivery, before 5 PM for dinner.
           </p>
-          <div className="mb-4 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             <FoodPill href={foodWhatsappHref} external>
               WhatsApp Order
             </FoodPill>
@@ -75,7 +75,7 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Our Menu
           </h4>
           <FoodLink href="#" cat="Starters &amp; Fry Items">
@@ -93,7 +93,7 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Ordering Info
           </h4>
           <p className="mb-1.5 text-xs text-[#696969]">
@@ -114,7 +114,7 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Need Help?
           </h4>
           <FoodLink href={foodWhatsappHref} external>
@@ -128,7 +128,7 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
             Certified
           </h4>
           <div className="flex flex-col items-start gap-1.5">
@@ -148,7 +148,7 @@ function FoodFooter() {
 
       {/* Bottom bar */}
       <div className="border-t border-[#E9E9EB] bg-[#F5F5F6]">
-        <div className="site-container flex flex-col items-center gap-3 py-4 text-[11px] text-[#696969] md:flex-row md:justify-between">
+        <div className="site-container flex flex-col items-center gap-2 py-3 text-[11px] text-[#696969] md:flex-row md:justify-between">
           <p>
             All Rights Reserved &copy; 2026, Bhagi&apos;s Kitchen &middot;
             Pulavs &amp; Curries
@@ -202,7 +202,7 @@ function StoreFooter() {
         </div>
       </div>
 
-      <div className="site-container footer-grid py-10">
+      <div className="site-container footer-grid py-5">
         <div>
           <div className="mb-3 flex items-center gap-2 text-xl font-semibold">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-[#74C69D]">
@@ -213,12 +213,12 @@ function StoreFooter() {
               <span className="italic text-[#74C69D]">Kitchen</span>
             </span>
           </div>
-          <p className="mb-5 max-w-xs text-xs text-white/60">
+          <p className="mb-2 max-w-xs text-xs text-white/60">
             At Bhagi&apos;s Kitchen, we believe in the power of natural
             ingredients, family recipes and slow cooking to transform everyday
             health.
           </p>
-          <div className="mb-4 flex gap-2">
+          <div className="mb-1 flex gap-2">
             <FooterPill href="/products">Shop All</FooterPill>
             <FooterPill href="/contact-us">Contact</FooterPill>
             <FooterPill href="/#faq">FAQ</FooterPill>
@@ -229,7 +229,7 @@ function StoreFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
             Shop
           </h4>
           <FooterLink href="/products">All Products</FooterLink>
@@ -243,7 +243,7 @@ function StoreFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
             Information
           </h4>
           <FooterLink href="/privacy-policy">Privacy Policy</FooterLink>
@@ -256,7 +256,7 @@ function StoreFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
             Need Help?
           </h4>
           <FooterLink href="https://www.delhivery.com/tracking" external>
@@ -269,7 +269,7 @@ function StoreFooter() {
         </div>
 
         <div>
-          <h4 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#74C69D]">
             Certified
           </h4>
           <div className="flex flex-col items-start gap-1.5">

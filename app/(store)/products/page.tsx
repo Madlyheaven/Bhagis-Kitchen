@@ -15,13 +15,15 @@ export const metadata: Metadata = {
 // ── Skeleton shown while the client component hydrates ──────────────────────
 function ProductsLoadingSkeleton() {
   return (
-    <main className="bg-[#FFFDF7] py-10 sm:py-12">
+    <main className="bg-[#FFFDF7] py-4 sm:py-6">
       <div className="site-container">
-        <div className="h-4 w-14 animate-pulse rounded-full bg-[#D4E8DA]" />
+        <div className="h-4 w-24 animate-pulse rounded-full bg-[#D4E8DA]" />
 
-        <div className="mt-4 animate-pulse border-b border-[#DDE9E0] pb-5">
-          <div className="h-9 w-40 rounded-full bg-[#D4E8DA]" />
-          <div className="mt-3 h-4 w-full max-w-md rounded-full bg-[#E8F5EE]" />
+        <div className="mt-3 animate-pulse rounded-2xl border border-[#D4E8DA] bg-white px-4 py-5 shadow-[0_10px_30px_rgba(27,67,50,0.07)] sm:py-6">
+          <div className="mx-auto h-10 w-10 rounded-full bg-[#D4E8DA]" />
+          <div className="mx-auto mt-2 h-2 w-24 rounded-full bg-[#D4E8DA]" />
+          <div className="mx-auto mt-2 h-8 w-40 rounded-full bg-[#E8F5EE]" />
+          <div className="mx-auto mt-2 h-3 w-full max-w-xs rounded-full bg-[#F0FAF3]" />
         </div>
 
         <div className="mt-5 flex justify-end">

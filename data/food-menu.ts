@@ -639,7 +639,7 @@ export const foodMenu: Dish[] = [
   {
     id: "curd-rice",
     name: "Curd Rice",
-    category: "Curries & Gravies",
+    category: "Pulavs",
     price: 129,
     servingQty: "450-500 ml",
     rawMeatQty: "0 gms",
