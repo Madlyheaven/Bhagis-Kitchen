@@ -5,7 +5,6 @@ import { useCart } from "@/components/store/CartProvider";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
-  ChevronDown,
   Menu,
   Search,
   ShoppingBag,
@@ -18,27 +17,14 @@ import { useFoodCart } from "@/lib/food/cart";
 
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
-const ALL_CATEGORY_ITEMS = [
-  { label: "Sugar Free Sweets", flag: true },
-  { label: "Dry Fruit Snacks", flag: true },
-  { label: "Chocolates", flag: true },
-  { label: "Non Veg Pickles", flag: SHOW_NON_VEG_PICKLES },
-  { label: "Hair Oils", flag: SHOW_HAIR_OILS },
-];
-
 const storeNavLinks = [
   { label: "All Products", href: "/products" },
+  { label: "Sugar Free Sweets", href: "/products?q=Sugar%20Free%20Sweets" },
   { label: "Chocolates", href: "/products?q=Chocolates" },
+  { label: "Dry Fruit Snacks", href: "/products?q=Dry%20Fruit%20Snacks" },
   ...(SHOW_NON_VEG_PICKLES
     ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }]
     : []),
-  { label: "Kids Special", href: "/products?q=kids" },
-  {
-    label: "Shop by Category",
-    href: "/products",
-    items: ALL_CATEGORY_ITEMS.filter((i) => i.flag).map((i) => i.label),
-  },
-  // { label: "Skin Care", href: "/products?q=Skin%20Care" },
 ];
 
 const foodNavLinks = [
@@ -86,10 +72,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
 
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
-  const [categoryOpen, setCategoryOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const categoryRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -100,23 +83,10 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     };
   }, [menuOpen]);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        categoryRef.current &&
-        !categoryRef.current.contains(event.target as Node)
-      ) {
-        setCategoryOpen(false);
-      }
-    }
-    if (categoryOpen)
-      document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [categoryOpen]);
+
 
   const closeMenu = () => {
     setMenuOpen(false);
-    setMobileCategoryOpen(false);
   };
 
   const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -275,52 +245,15 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                       </li>
                     ))
                   : storeNavLinks.map((item) => (
-                      <li
-                        key={item.label}
-                        className="relative"
-                        ref={item.items ? categoryRef : undefined}
-                      >
-                        {item.items ? (
-                          <div className="inline-flex h-9 items-center rounded-md">
-                            <button
-                              type="button"
-                              onClick={() => setCategoryOpen((open) => !open)}
-                              className={`flex h-9 items-center gap-1 rounded-md px-2.5 text-xs font-semibold transition ${t.navHover} ${categoryOpen ? t.navActive : ""}`}
-                              aria-expanded={categoryOpen}
-                              aria-haspopup="true"
-                            >
-                              <span>{item.label}</span>
-                              <ChevronDown
-                                className={`h-3 w-3 transition-transform duration-200 ${t.chevron} ${categoryOpen ? "rotate-180" : ""}`}
-                              />
-                            </button>
-                            {categoryOpen && (
-                              <div
-                                className={`absolute left-0 top-full z-30 mt-1 w-56 rounded-xl border p-1 text-xs shadow-xl animate-in fade-in slide-in-from-top-1 duration-150 ${t.dropdownBg}`}
-                              >
-                                {item.items.map((child) => (
-                                  <Link
-                                    key={child}
-                                    href={
-                                      "/products?q=" + encodeURIComponent(child)
-                                    }
-                                    onClick={() => setCategoryOpen(false)}
-                                    className={`block w-full rounded-md px-3 py-2 text-left ${t.dropdownHover}`}
-                                  >
-                                    {child}
-                                  </Link>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <Link
-                            href={item.href ?? "/products"}
-                            className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover}`}
-                          >
-                            {item.label}
-                          </Link>
-                        )}
+                      <li key={item.label}>
+                        <Link
+                          href={item.href}
+                          className={`inline-flex h-9 items-center rounded-md px-2.5 text-xs font-semibold transition ${t.navHover} ${
+                            pathname === item.href ? t.navActive : ""
+                          }`}
+                        >
+                          {item.label}
+                        </Link>
                       </li>
                     ))}
               </ul>
@@ -534,48 +467,16 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                     {item.label}
                   </Link>
                 ))
-              : storeNavLinks.map((item) =>
-                  item.items ? (
-                    <div
-                      key={item.label}
-                      className={`rounded-2xl border ${t.drawerItemBg}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setMobileCategoryOpen((open) => !open)}
-                        className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold ${t.drawerItemText}`}
-                      >
-                        <span>{item.label}</span>
-                        <ChevronDown
-                          className={`h-4 w-4 transition-transform ${t.logoText} ${mobileCategoryOpen ? "rotate-180" : ""}`}
-                        />
-                      </button>
-                      {mobileCategoryOpen && (
-                        <div className={`border-t px-2 py-2 ${t.drawerBorder}`}>
-                          {item.items.map((child) => (
-                            <Link
-                              key={child}
-                              href={"/products?q=" + encodeURIComponent(child)}
-                              onClick={closeMenu}
-                              className={`block rounded-xl px-3 py-2 text-sm transition-colors ${t.drawerSubText} ${t.drawerSubHover}`}
-                            >
-                              {child}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <Link
-                      key={item.label}
-                      href={item.href ?? "/products"}
-                      onClick={closeMenu}
-                      className={`block rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
-                    >
-                      {item.label}
-                    </Link>
-                  ),
-                )}
+              : storeNavLinks.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={closeMenu}
+                    className={`block rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
           </div>
         </div>
       </aside>

@@ -19,6 +19,7 @@ import { getChocolateSalePrice } from "@/lib/chocolate-sale";
 import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
+import { getShelfCategoryMeta } from "@/lib/shelf-categories";
 
 const allProducts = getAllProductContent();
 const CATEGORY_OPTIONS = Array.from(
@@ -169,18 +170,30 @@ export function ProductsClient() {
     rawQuery.length > 0 && !validQueryPattern.test(rawQuery);
   const isAllProductsPage = pathname === "/products" && !rawQuery;
   const selectedCategoryNames = Array.from(selectedCategories);
-  const pageTitle = rawQuery
-    ? rawQuery
-    : selectedCategoryNames.length === 1
-      ? selectedCategoryNames[0]
+  const activeCategoryName =
+    rawQuery ||
+    (selectedCategoryNames.length === 1 ? selectedCategoryNames[0] : "");
+  const categoryMeta = getShelfCategoryMeta(activeCategoryName);
+  const pageTitle = categoryMeta
+    ? categoryMeta.title
+    : rawQuery
+      ? rawQuery
       : selectedCategoryNames.length > 1
         ? "Selected Categories"
         : "All Products";
-  const pageDescription =
-    rawQuery || selectedCategoryNames.length === 1
-      ? `Explore our thoughtfully made ${pageTitle.toLowerCase()} collection.`
-      : selectedCategoryNames.length > 1
-        ? "Explore products from the shelf categories you selected."
+  const pageEyebrow = categoryMeta
+    ? categoryMeta.eyebrow
+    : selectedCategoryNames.length > 1
+      ? "Your selection"
+      : rawQuery
+        ? "Shelf search"
+        : "Shelf Collection";
+  const pageDescription = categoryMeta
+    ? categoryMeta.tagline
+    : selectedCategoryNames.length > 1
+      ? "Explore products from the shelf categories you selected."
+      : rawQuery
+        ? `Explore shelf products matching “${rawQuery}”.`
         : "Wholesome treats and handcrafted pantry favourites.";
 
   // When query changes, always reset to page 1
@@ -303,10 +316,16 @@ export function ProductsClient() {
 
           <div className="relative mx-auto flex max-w-2xl flex-col items-center">
             <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CFE2D4] bg-white text-[#2D6A4F] shadow-sm">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
+              {categoryMeta ? (
+                <span className="text-[10px] font-black tracking-[0.08em]">
+                  {categoryMeta.badge}
+                </span>
+              ) : (
+                <Leaf className="h-5 w-5" aria-hidden="true" />
+              )}
             </span>
             <p className="mt-2 text-[9px] font-black uppercase tracking-[0.24em] text-[#40916C]">
-              Shelf Collection
+              {pageEyebrow}
             </p>
             <h1 className="mt-1 font-serif text-2xl font-bold leading-tight text-[#1A2614] sm:text-3xl">
               {pageTitle}
