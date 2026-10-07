@@ -2,8 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import type { Dish } from "@/data/food-menu";
+import {
+  getComboReferencePrice,
+  getDishSavings,
+  type Dish,
+} from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
+import { ComboContents } from "@/components/food/ComboContents";
 
 
 function getProteinTag(name: string): string | null {
@@ -28,6 +33,8 @@ export function DishCard({ dish }: { dish: Dish }) {
 
   const proteinTag = getProteinTag(dish.name);
   const hasVariants = dish.variants && dish.variants.length > 0;
+  const originalPrice = getComboReferencePrice(dish);
+  const savings = getDishSavings(dish);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -82,21 +89,30 @@ export function DishCard({ dish }: { dish: Dish }) {
         <h3 className="text-sm font-bold leading-tight text-[#1C1C1C] line-clamp-2">
           {dish.name}
         </h3>
-        <p className="text-[11px] text-[#9A9A9A] line-clamp-2 mb-1 min-h-[32px]">
+        <p
+          className={`mb-1 text-[11px] text-[#9A9A9A] ${
+            dish.comboItems?.length
+              ? "min-h-[48px] line-clamp-3"
+              : "min-h-[32px] line-clamp-2"
+          }`}
+        >
           {dish.description}
         </p>
+        {dish.comboItems?.length ? (
+          <ComboContents items={dish.comboItems} serves={dish.comboServes} />
+        ) : null}
 
         <div className="mt-auto pt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
-              {dish.originalPrice && dish.originalPrice > dish.price && (
-                <span className="text-[10px] text-[#9A9A9A] line-through">₹ {dish.originalPrice}</span>
+              {originalPrice && originalPrice > dish.price && (
+                <span className="text-[10px] text-[#9A9A9A] line-through">₹ {originalPrice}</span>
               )}
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold text-[#1C1C1C]">₹ {dish.price}</span>
-                {dish.originalPrice && dish.originalPrice > dish.price && (
+                {savings > 0 && (
                   <span className="rounded-full bg-[#E8F5E9] px-1.5 py-0.5 text-[9px] font-bold text-[#2E7D32]">
-                    Save ₹{dish.originalPrice - dish.price}
+                    Save ₹{savings}
                   </span>
                 )}
               </div>

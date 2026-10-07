@@ -24,6 +24,14 @@ export interface ComboVariant {
   originalPrice?: number;
 }
 
+export interface ComboItem {
+  name: string;
+  detail: string;
+  referencePrice: number;
+}
+
+export const MAX_COMBO_DISCOUNT = 79;
+
 export interface BonelessPricing {
   boneLabel?: string;
   bonelessLabel?: string;
@@ -53,7 +61,26 @@ export interface Dish {
   rawMeatQty?: string;
   pricePerKg?: number;
   originalPrice?: number;
+  comboItems?: ComboItem[];
+  comboServes?: string;
   bonelessPricing?: BonelessPricing;
+}
+
+export function getComboReferencePrice(dish: Dish): number | null {
+  if (dish.comboItems?.length) {
+    return dish.comboItems.reduce(
+      (total, item) => total + item.referencePrice,
+      0,
+    );
+  }
+  return dish.originalPrice ?? null;
+}
+
+export function getDishSavings(dish: Dish, sellingPrice = dish.price): number {
+  const referencePrice = getComboReferencePrice(dish);
+  return referencePrice && referencePrice > sellingPrice
+    ? referencePrice - sellingPrice
+    : 0;
 }
 
 export const foodMenu: Dish[] = [
@@ -912,55 +939,171 @@ export const foodMenu: Dish[] = [
   // ─── Combos ────────────────────────────────────────────────────────────────
   {
     id: "starter-trio-combo",
-    name: "Starter Trio Combo 🔥",
+    name: "The Fry-Day Night Trio",
     category: "Combos",
-    price: 1109,
+    price: 1148,
     originalPrice: 1227,
     description:
-      "3 bestselling starters in one box: Kaju Chicken Fry (Regular) + Ghee Roast Prawns Fry (Regular) + Mutton Fry (Regular). Buying separately? That's ₹1227.We have one question - WHY??",
+      "Three headline starters, one very quiet table. We keep ₹79 with you because sharing food should create arguments only about the last bite.",
     dietType: "non-veg",
     emoji: "🍽️",
     gradient: "from-[#FF6B35] to-[#C41E2E]",
     isMustTry: true,
+    comboServes: "3–4 hungry people",
+    comboItems: [
+      { name: "Kaju Chicken Fry", detail: "Regular portion", referencePrice: 329 },
+      { name: "Ghee Roast Prawns Fry", detail: "Regular portion", referencePrice: 399 },
+      { name: "Mutton Fry", detail: "Regular portion", referencePrice: 499 },
+    ],
   },
   {
     id: "chicken-pulav-feast",
-    name: "Chicken Pulav Feast",
+    name: "The Chicken Plot Twist",
     category: "Combos",
-    price: 918,
+    price: 938,
     originalPrice: 1017,
     description:
-      "Special Chicken Pulav (Regular) + Chicken Fry Piece Pulav (mini) + Ghee Roast Chicken Fry. The ultimate chicken lover's combo. Save ₹99 vs buying separately!",
+      "You planned one chicken dish. The plot brought three. We trimmed ₹79, not the portions, because happy surprises should be kind to your wallet.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#E23744]",
     isChefSpecial: true,
+    comboServes: "2–3 chicken loyalists",
+    comboItems: [
+      { name: "Special Chicken Pulav", detail: "Regular", referencePrice: 419 },
+      { name: "Chicken Fry Piece Pulav", detail: "Mini", referencePrice: 299 },
+      { name: "Ghee Roast Chicken Fry", detail: "Regular portion", referencePrice: 299 },
+    ],
   },
   {
     id: "mutton-pulav-feast",
-    name: "Mutton Pulav Feast",
+    name: "Mutton Says Relax",
     category: "Combos",
-    price: 1519,
+    price: 1558,
     originalPrice: 1637,
     description:
-      "Special Mutton Pulav (Regular) + Mutton Fry Piece Pulav (mini) + Ghee Roast Mutton Fry. The ultimate mutton lover's combo. Your Mutton cravings are just gone!",
+      "Serious mutton, zero serious decision-making. We take ₹79 off so the only heavy thing tonight is the satisfied silence after dinner.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#E23744]",
     isChefSpecial: true,
+    comboServes: "3–4 dedicated foodies",
+    comboItems: [
+      { name: "Special Mutton Pulav", detail: "Regular", referencePrice: 699 },
+      { name: "Mutton Fry Piece Pulav", detail: "Mini", referencePrice: 399 },
+      { name: "Ghee Roast Mutton Fry", detail: "Regular portion", referencePrice: 539 },
+    ],
   },
   {
     id: "seafood-combo",
-    name: "Seafood Lovers Combo",
+    name: "Prawns Before Problems",
     category: "Combos",
-    price: 879,
+    price: 899,
     originalPrice: 978,
     description:
-      "Special Prawns Pulav (Regular) + Ghee Roast Prawns Fry — the ultimate feast for seafood lovers. Separately priced at ₹978. You save a whopping ₹99!",
+      "When life gets complicated, prawns should not. We pair two favourites and leave ₹79 in your pocket—less overthinking, more delicious peace.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#D4A017] to-[#005A7A]",
     isPremium: true,
+    comboServes: "2 seafood believers",
+    comboItems: [
+      { name: "Special Prawn Pulav", detail: "Regular", referencePrice: 579 },
+      { name: "Ghee Roast Prawns Fry", detail: "Regular portion", referencePrice: 399 },
+    ],
+  },
+  {
+    id: "rice-rice-baby-combo",
+    name: "Rice Rice Baby",
+    category: "Combos",
+    price: 499,
+    originalPrice: 557,
+    description:
+      "When hunger says feed me and your wallet whispers be gentle. This proper comfort meal keeps ₹58 with you—because comfort food should comfort the budget too.",
+    dietType: "non-veg",
+    emoji: "🍚",
+    gradient: "from-[#F2B134] to-[#A63A21]",
+    isPopular: true,
+    comboServes: "2 comfort-food fans",
+    comboItems: [
+      { name: "Bagara/Pulav Rice", detail: "Regular", referencePrice: 199 },
+      { name: "Chicken Curry", detail: "Regular portion", referencePrice: 259 },
+      { name: "Fluffy Omelette", detail: "1 portion", referencePrice: 99 },
+    ],
+  },
+  {
+    id: "cluck-rice-roll-combo",
+    name: "Cluck, Rice & Roll",
+    category: "Combos",
+    price: 529,
+    originalPrice: 597,
+    description:
+      "Chicken, rice and egg walk into a box. Nobody leaves hungry. You save ₹68 because deciding less and eating better is our favourite life hack.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#FF8A35] to-[#B71C1C]",
+    isMustTry: true,
+    comboServes: "1 very hungry person or 2 polite sharers",
+    comboItems: [
+      { name: "Cooker Chicken Pulav", detail: "Mini", referencePrice: 269 },
+      { name: "Chicken Joint Fry", detail: "Regular portion", referencePrice: 199 },
+      { name: "Egg Bhurji", detail: "1 portion", referencePrice: 129 },
+    ],
+  },
+  {
+    id: "mutton-to-worry-combo",
+    name: "Mutton to Worry About",
+    category: "Combos",
+    price: 959,
+    originalPrice: 1038,
+    description:
+      "For days when something light was clearly a lie. This warm mutton double-act comes with ₹79 off—our way of caring for the craving without bullying your wallet.",
+    dietType: "non-veg",
+    emoji: "🐐",
+    gradient: "from-[#8B4513] to-[#4A1018]",
+    isChefSpecial: true,
+    comboServes: "2 committed mutton lovers",
+    comboItems: [
+      { name: "Cooker Mutton Pulav", detail: "Regular", referencePrice: 589 },
+      { name: "Mutton Curry", detail: "Regular portion", referencePrice: 449 },
+    ],
+  },
+  {
+    id: "prawn-this-way-combo",
+    name: "Prawn This Way",
+    category: "Combos",
+    price: 879,
+    originalPrice: 948,
+    description:
+      "Two prawn favourites, zero menu overthinking. We trimmed ₹69, not the portion, because seafood joy deserves fewer calculations.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E1A928] to-[#006064]",
+    isPremium: true,
+    comboServes: "2 seafood adventurers",
+    comboItems: [
+      { name: "Special Prawn Pulav", detail: "Regular", referencePrice: 579 },
+      { name: "Prawns Fry", detail: "Regular portion", referencePrice: 369 },
+    ],
+  },
+  {
+    id: "eggxit-plan-combo",
+    name: "The Eggxit Plan",
+    category: "Combos",
+    price: 419,
+    originalPrice: 477,
+    description:
+      "Your emergency exit from boring meals: rice, onion egg curry and a fluffy omelette. ₹58 stays with you; the comfort comes home.",
+    dietType: "non-veg",
+    emoji: "🥚",
+    gradient: "from-[#F5C542] to-[#D96C06]",
+    isPopular: true,
+    comboServes: "2 egg-cited eaters",
+    comboItems: [
+      { name: "Bagara/Pulav Rice", detail: "Regular", referencePrice: 199 },
+      { name: "Onion Egg Curry", detail: "Regular portion", referencePrice: 179 },
+      { name: "Fluffy Omelette", detail: "1 portion", referencePrice: 99 },
+    ],
   },
 ];
 

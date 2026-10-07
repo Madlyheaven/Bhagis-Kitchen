@@ -18,9 +18,12 @@ import {
   categoryEmoji,
   foodCategories,
   foodMenu,
+  getComboReferencePrice,
+  getDishSavings,
   type Dish,
   type DishCategory,
 } from "@/data/food-menu";
+import { ComboContents } from "@/components/food/ComboContents";
 import {
   getAllProductContent,
   getProductHref,
@@ -102,12 +105,25 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
     );
   }
 
+  const originalPrice = getComboReferencePrice(dish);
+  const savings = getDishSavings(dish);
+
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
       <span className="font-bold text-[#C62835]">
+        {originalPrice && originalPrice > dish.price ? (
+          <span className="mr-1.5 font-normal text-[#A7A7A7] line-through">
+            ₹{formatPrice(originalPrice)}
+          </span>
+        ) : null}
         {dish.servingQty ? `${dish.servingQty} · ` : ""}₹
         {formatPrice(dish.price)}
       </span>
+      {savings > 0 ? (
+        <span className="rounded-full bg-[#EAF7ED] px-2 py-0.5 text-[9px] font-black text-[#287D40]">
+          Save ₹{formatPrice(savings)}
+        </span>
+      ) : null}
       {dish.pricePerKg ? (
         <span className="text-[#696969]">
           1 kg · ₹{formatPrice(dish.pricePerKg)}
@@ -183,6 +199,13 @@ function FoodMenuItem({
             </span>
           ) : null}
           <FoodPriceRows dish={dish} />
+          {dish.comboItems?.length ? (
+            <ComboContents
+              items={dish.comboItems}
+              serves={dish.comboServes}
+              variant="menu"
+            />
+          ) : null}
         </div>
       </div>
     </Link>

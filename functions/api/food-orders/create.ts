@@ -17,7 +17,11 @@ import {
   getDrivingDistance,
   getStraightLineDistance,
 } from "../../../lib/food/delivery-calc";
-import { foodMenu } from "../../../data/food-menu";
+import {
+  foodMenu,
+  getComboReferencePrice,
+  MAX_COMBO_DISCOUNT,
+} from "../../../data/food-menu";
 import {
   FOOD_FREE_DELIVERY_RADIUS_KM,
   FOOD_FREE_DELIVERY_THRESHOLD,
@@ -117,6 +121,20 @@ function resolveCatalogPrice(
   }
 
   if (!price || price <= 0) return null;
+  if (dish.category === "Combos") {
+    const referencePrice = getComboReferencePrice(dish);
+    const discount = referencePrice ? referencePrice - price : -1;
+    if (
+      !dish.comboItems?.length ||
+      !referencePrice ||
+      dish.originalPrice !== referencePrice ||
+      discount < 0 ||
+      discount > MAX_COMBO_DISCOUNT
+    ) {
+      console.error(`[food-orders/create] Invalid combo pricing for ${dish.id}.`);
+      return null;
+    }
+  }
   return { name: dish.name, price, category: dish.category };
 }
 

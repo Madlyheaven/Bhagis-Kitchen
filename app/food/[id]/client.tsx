@@ -5,22 +5,20 @@ import { notFound, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
-  Clock3,
   Minus,
   Plus,
   Scale,
-  ShieldCheck,
   ShoppingBag,
-  Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
-import { foodMenu } from "@/data/food-menu";
+import { foodMenu, getComboReferencePrice } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
 import { CartSheet } from "@/components/food/CartSheet";
 import { ProductReviews } from "@/components/shared/ProductReviews";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 import { GooeyFilter, Toggle } from "@/components/ui/liquid-toggle";
+import { ComboContents } from "@/components/food/ComboContents";
 
 const FRESH_FOOD_FAQS = [
   {
@@ -106,7 +104,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
       : undefined;
   const resolvedOriginalPrice = orderByKg
     ? null
-    : (variantOriginalPrice ?? dish.originalPrice ?? null);
+    : (variantOriginalPrice ?? getComboReferencePrice(dish));
   const savings =
     resolvedOriginalPrice && resolvedOriginalPrice > unitPrice
       ? resolvedOriginalPrice - unitPrice
@@ -207,6 +205,14 @@ export function FreshFoodProductClient({ id }: { id: string }) {
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[#696969] sm:text-base">
               {dish.description}
             </p>
+
+            {dish.comboItems?.length ? (
+              <ComboContents
+                items={dish.comboItems}
+                serves={dish.comboServes}
+                variant="detail"
+              />
+            ) : null}
 
             {hasKgPricing ? (
               <div className="mt-3 border-y border-[#E9E9EB] py-4">
@@ -457,7 +463,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                 </div>
                 {savings ? (
                   <p className="mt-1 text-xs font-bold text-[#43A047]">
-                    Save Rs.{savings} per serving
+                    {dish.comboItems?.length
+                      ? `You save Rs.${savings} on this combo`
+                      : `Save Rs.${savings} per serving`}
                   </p>
                 ) : null}
               </div>
