@@ -7,7 +7,7 @@
 //   TELEGRAM_CHAT_ID    — your personal Telegram chat ID
 
 import { FOOD_PICKUP_MAPS_URL } from "./food/order-config";
-import { FOOD_FREE_LADDU_THRESHOLD } from "./food/rewards";
+import { FOOD_FREE_CHOCOLATE_THRESHOLD } from "./food/rewards";
 
 export async function notifyOwnerTelegram(
   message: string,
@@ -193,8 +193,8 @@ export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
     lines.push(`\u{1F3F7}\uFE0F Coupon${couponLabel}       : <b>-Rs.${Math.round(discount)}</b>`);
   }
 
-  if (o.subtotal >= FOOD_FREE_LADDU_THRESHOLD) {
-    lines.push(`\u{1F381} Reward             : <b>Free Dry Fruit Laddu</b>`);
+  if (o.subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD) {
+    lines.push(`\u{1F381} Reward             : <b>3 free Brown Chocolates</b>`);
   }
 
   if (o.deliveryMode === "rapido") {

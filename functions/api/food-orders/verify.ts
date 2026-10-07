@@ -15,6 +15,7 @@ import {
   type FoodCouponDatabase,
   finalizeFoodOrderRewards,
 } from "../../../lib/food/reward-coupons";
+import { createRewardWalletToken } from "../../../lib/food/reward-wallet-token";
 
 const verifySchema = z.object({
   razorpayOrderId: z.string(),
@@ -91,11 +92,16 @@ export const onRequestPost = async (context: any) => {
         order.id,
         order.customerPhone,
       );
+      const walletSecret = context.env.ORDER_TOKEN_SECRET ?? context.env.RAZORPAY_KEY_SECRET;
+      const rewardWalletToken = walletSecret
+        ? await createRewardWalletToken(order.customerPhone, walletSecret)
+        : null;
       return Response.json({
         ok: true,
         orderId: order.id,
         publicOrderId: order.publicOrderId,
         ...rewards,
+        rewardWalletToken,
       });
     }
 
@@ -114,6 +120,10 @@ export const onRequestPost = async (context: any) => {
       orderId,
       order.customerPhone,
     );
+    const walletSecret = context.env.ORDER_TOKEN_SECRET ?? context.env.RAZORPAY_KEY_SECRET;
+    const rewardWalletToken = walletSecret
+      ? await createRewardWalletToken(order.customerPhone, walletSecret)
+      : null;
 
     // ── 5. Telegram owner notification (non-blocking) ───────────────────────────
     const notificationTask = (async () => {
@@ -162,6 +172,7 @@ export const onRequestPost = async (context: any) => {
       orderId,
       publicOrderId: order.publicOrderId,
       ...rewards,
+      rewardWalletToken,
     });
   } catch (err) {
     console.error("[/api/food-orders/verify] Error:", err);

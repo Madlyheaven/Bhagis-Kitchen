@@ -1,10 +1,16 @@
 // GET  /api/admin/food-orders       — list Pulavs & Curries food orders, paginated
 // PATCH /api/admin/food-orders?id=X — update fulfillment_status
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
 import { isAdminRequest } from "../../../lib/security";
+import {
+  type FoodCouponDatabase,
+  processFoodFulfillmentRewards,
+} from "../../../lib/food/reward-coupons";
 
 const THREE_MONTHS_AGO = () =>
   Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
@@ -13,7 +19,6 @@ function verifyToken(request: Request, env: any): boolean {
   return isAdminRequest(request, env);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestGet = async (context: any) => {
   if (!verifyToken(context.request, context.env)) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
@@ -61,6 +66,9 @@ export const onRequestGet = async (context: any) => {
       deliveryLon: o.deliveryLon,
       deliveryFee: o.deliveryFee,
       subtotal: o.subtotal,
+      discount: o.discount,
+      couponCode: o.couponCode,
+      earnedCouponCode: o.earnedCouponCode,
       total: o.total,
       paymentOption: o.paymentOption,
       paymentStatus: o.paymentStatus,
@@ -92,7 +100,6 @@ export const onRequestGet = async (context: any) => {
   }
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestPatch = async (context: any) => {
   if (!verifyToken(context.request, context.env)) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
@@ -116,12 +123,41 @@ export const onRequestPatch = async (context: any) => {
     }
 
     const db = getDb(d1);
+    const [current] = await db
+      .select({ fulfillmentStatus: foodOrders.fulfillmentStatus })
+      .from(foodOrders)
+      .where(eq(foodOrders.id, id))
+      .limit(1);
+    if (!current) return Response.json({ error: "Order not found." }, { status: 404 });
+    if (current.fulfillmentStatus === fulfillmentStatus) {
+      return Response.json({ ok: true, rewards: { activatedCodes: [], loyaltyCodes: [], revokedCodes: [] } });
+    }
+    const allowedTransitions: Record<string, string[]> = {
+      upcoming: ["done", "cancelled"],
+      done: [],
+      cancelled: [],
+    };
+    if (!(allowedTransitions[current.fulfillmentStatus] ?? []).includes(fulfillmentStatus)) {
+      return Response.json(
+        { error: `Cannot change a ${current.fulfillmentStatus} order to ${fulfillmentStatus}.` },
+        { status: 409 },
+      );
+    }
     await db
       .update(foodOrders)
       .set({ fulfillmentStatus } as any)
       .where(eq(foodOrders.id, id));
 
-    return Response.json({ ok: true });
+    const rewards = ["done", "cancelled"].includes(fulfillmentStatus)
+      ? await processFoodFulfillmentRewards(
+          d1 as FoodCouponDatabase,
+          id,
+          fulfillmentStatus as "done" | "cancelled",
+          "admin",
+        )
+      : { activatedCodes: [], loyaltyCodes: [], revokedCodes: [] };
+
+    return Response.json({ ok: true, rewards });
   } catch (err) {
     console.error("[PATCH /api/admin/food-orders] Error:", err);
     return Response.json(

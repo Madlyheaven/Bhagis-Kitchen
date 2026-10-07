@@ -183,6 +183,13 @@ export const orders = sqliteTable(
     couponCode: text("coupon_code"),
     couponDiscount: real("coupon_discount").notNull().default(0),
     total: real("total").notNull(),
+    idempotencyKey: text("idempotency_key"),
+    normalizedPhone: text("normalized_phone"),
+    subtotalPaise: integer("subtotal_paise"),
+    shippingFeePaise: integer("shipping_fee_paise"),
+    couponDiscountPaise: integer("coupon_discount_paise"),
+    totalPaise: integer("total_paise"),
+    promotionSnapshotJson: text("promotion_snapshot_json").notNull().default("{}"),
 
     // â”€â”€ Payment â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     razorpayOrderId: text("razorpay_order_id"),
@@ -211,6 +218,8 @@ export const orders = sqliteTable(
     index("orders_payment_status_idx").on(t.paymentStatus),
     index("orders_razorpay_order_idx").on(t.razorpayOrderId),
     index("orders_created_at_idx").on(t.createdAt),
+    uniqueIndex("orders_idempotency_key_unique").on(t.idempotencyKey),
+    index("orders_normalized_phone_idx").on(t.normalizedPhone, t.fulfillmentStatus),
   ]
 );
 
@@ -452,6 +461,7 @@ export const foodOrders = sqliteTable(
     deliveryMode: text("delivery_mode").notNull(), // "pickup" | "rapido"
     deliveryLat: real("delivery_lat"),             // null for pickup
     deliveryLon: real("delivery_lon"),             // null for pickup
+    deliveryDistanceKm: real("delivery_distance_km"),
     deliveryFee: real("delivery_fee").notNull().default(0),
 
     // ── Items (JSON snapshot of cart at time of order) ────────────────────────
@@ -463,6 +473,13 @@ export const foodOrders = sqliteTable(
     couponCode: text("coupon_code"),
     earnedCouponCode: text("earned_coupon_code"),
     total: real("total").notNull(), // amount actually charged via Razorpay
+    idempotencyKey: text("idempotency_key"),
+    normalizedPhone: text("normalized_phone"),
+    subtotalPaise: integer("subtotal_paise"),
+    deliveryFeePaise: integer("delivery_fee_paise"),
+    discountPaise: integer("discount_paise"),
+    totalPaise: integer("total_paise"),
+    promotionSnapshotJson: text("promotion_snapshot_json").notNull().default("{}"),
 
     // ── Payment option ────────────────────────────────────────────────────────
     // "food_only" = pay food now, delivery fee paid cash on arrival
@@ -486,6 +503,8 @@ export const foodOrders = sqliteTable(
     index("food_orders_slot_idx").on(t.slotDate, t.slotMeal),
     index("food_orders_razorpay_idx").on(t.razorpayOrderId),
     index("food_orders_created_at_idx").on(t.createdAt),
+    uniqueIndex("food_orders_idempotency_key_unique").on(t.idempotencyKey),
+    index("food_orders_normalized_phone_idx").on(t.normalizedPhone, t.fulfillmentStatus),
   ]
 );
 
@@ -518,6 +537,118 @@ export const foodRewardCoupons = sqliteTable(
     index("food_reward_coupons_phone_idx").on(t.customerPhone),
     index("food_reward_coupons_reservation_idx").on(t.reservedOrderId),
     index("food_reward_coupons_redeemed_idx").on(t.redeemedOrderId),
+  ],
+);
+
+// Central promotion ledger. Dynamic food rewards live here; public Shelf
+// coupons remain configuration-driven but every applied discount is persisted
+// on its order. Monetary values in this table are integer paise.
+export const promotionCoupons = sqliteTable(
+  "promotion_coupons",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    code: text("code").notNull().unique(),
+    store: text("store").notNull(),
+    rewardType: text("reward_type").notNull(),
+    customerPhone: text("customer_phone"),
+    sourceOrderId: integer("source_order_id"),
+    milestoneKey: text("milestone_key"),
+    discountType: text("discount_type").notNull(),
+    discountValuePaise: integer("discount_value_paise").notNull(),
+    maxDiscountPaise: integer("max_discount_paise"),
+    minSubtotalPaise: integer("min_subtotal_paise").notNull().default(0),
+    status: text("status").notNull().default("PENDING"),
+    reservationToken: text("reservation_token"),
+    reservedOrderId: integer("reserved_order_id"),
+    reservedAt: integer("reserved_at"),
+    redeemedOrderId: integer("redeemed_order_id"),
+    redeemedAt: integer("redeemed_at"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+    validFrom: integer("valid_from"),
+    expiresAt: integer("expires_at"),
+    metadata: text("metadata").notNull().default("{}"),
+  },
+  (t) => [
+    index("promotion_coupons_phone_idx").on(t.customerPhone, t.status),
+    index("promotion_coupons_reservation_idx").on(t.reservationToken),
+    index("promotion_coupons_source_idx").on(t.sourceOrderId),
+    uniqueIndex("promotion_coupons_milestone_unique").on(t.milestoneKey),
+  ],
+);
+
+export const promotionAuditLog = sqliteTable(
+  "promotion_audit_log",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    store: text("store").notNull(),
+    couponId: integer("coupon_id").references(() => promotionCoupons.id, {
+      onDelete: "set null",
+    }),
+    orderId: integer("order_id"),
+    customerPhone: text("customer_phone"),
+    action: text("action").notNull(),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status"),
+    reason: text("reason"),
+    actor: text("actor").notNull().default("system"),
+    metadata: text("metadata").notNull().default("{}"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [
+    index("promotion_audit_coupon_idx").on(t.couponId),
+    index("promotion_audit_order_idx").on(t.store, t.orderId),
+  ],
+);
+
+export const checkoutIdempotency = sqliteTable(
+  "checkout_idempotency",
+  {
+    idempotencyKey: text("idempotency_key").primaryKey(),
+    store: text("store").notNull(),
+    requestHash: text("request_hash").notNull(),
+    status: text("status").notNull().default("PROCESSING"),
+    orderId: integer("order_id"),
+    responseJson: text("response_json"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+    updatedAt: integer("updated_at").notNull().default(nowSql),
+  },
+  (t) => [index("checkout_idempotency_created_idx").on(t.createdAt)],
+);
+
+export const shelfFirstBuyClaims = sqliteTable(
+  "shelf_firstbuy_claims",
+  {
+    normalizedPhone: text("normalized_phone").primaryKey(),
+    reservationToken: text("reservation_token").notNull().unique(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    orderId: integer("order_id").unique(),
+    status: text("status").notNull().default("RESERVED"),
+    reservedAt: integer("reserved_at").notNull().default(nowSql),
+    expiresAt: integer("expires_at").notNull(),
+    consumedAt: integer("consumed_at"),
+    releasedAt: integer("released_at"),
+    releaseReason: text("release_reason"),
+  },
+  (t) => [index("shelf_firstbuy_status_idx").on(t.status, t.expiresAt)],
+);
+
+export const promotionReviewFlags = sqliteTable(
+  "promotion_review_flags",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    store: text("store").notNull(),
+    orderId: integer("order_id").notNull(),
+    couponId: integer("coupon_id").references(() => promotionCoupons.id, {
+      onDelete: "set null",
+    }),
+    reason: text("reason").notNull(),
+    status: text("status").notNull().default("OPEN"),
+    metadata: text("metadata").notNull().default("{}"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+    resolvedAt: integer("resolved_at"),
+  },
+  (t) => [
+    uniqueIndex("promotion_review_unique").on(t.store, t.orderId, t.couponId, t.reason),
   ],
 );
 

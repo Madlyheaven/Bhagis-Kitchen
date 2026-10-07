@@ -13,10 +13,21 @@ import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema"
 import { createRazorpayOrder } from "../../../lib/razorpay";
 import { getDelhiveryRate } from "../../../lib/delhivery";
 import { calculateTotalWeightKg } from "../../../lib/product-weights";
-import { FREE_SHIPPING_THRESHOLD } from "../../../lib/services/shipping-fees";
+import { applyShippingCoupon } from "../../../lib/services/shipping-fees";
 import { reserveOrderNumber } from "../../../lib/order-number";
 import { getProductContentBySlug, slugifyProductName } from "../../../lib/product-content";
 import { getChocolateSalePrice } from "../../../lib/chocolate-sale";
+import {
+  abandonCheckout,
+  claimCheckout,
+  completeCheckout,
+  type CheckoutDatabase,
+} from "../../../lib/checkout-idempotency";
+import {
+  attachFirstBuy,
+  releaseFirstBuy,
+  reserveFirstBuy,
+} from "../../../lib/shelf-firstbuy";
 
 const cartItemSchema = z.object({
   id: z.string().min(1).max(180),
@@ -46,12 +57,17 @@ const createOrderSchema = z.object({
   items: z.array(cartItemSchema).min(1).max(25),
   couponCode: z.string().max(80).optional().nullable(),
   userId: z.number().int().optional().nullable(),
+  idempotencyKey: z.string().uuid(),
 });
 
 // Cloudflare Pages injects this runtime context.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestPost = async (context: any) => {
   const req = context.request;
+  let idempotencyOwner: { key: string; requestHash: string } | null = null;
+  let checkoutRequestHash: string | null = null;
+  let firstBuyReservationToken: string | null = null;
+  let persistedOrderId: number | null = null;
 
   try {
     const d1 = context.env.DB;
@@ -71,8 +87,7 @@ export const onRequestPost = async (context: any) => {
       );
     }
 
-    const { customer, items: requestedItems, couponCode, userId } = parsed.data;
-
+    const { customer, items: requestedItems, couponCode, userId, idempotencyKey } = parsed.data;
     // Prices, names and weights must come from the server catalog. Cart data is untrusted.
     const resolvedItems = requestedItems.map((item) => {
       const productSlug = item.slug || slugifyProductName(item.name.split(" - ")[0]);
@@ -103,16 +118,22 @@ export const onRequestPost = async (context: any) => {
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const activeCoupon =
-      couponCode?.trim().toUpperCase() === "FREESHIPPING" &&
-      subtotal >= FREE_SHIPPING_THRESHOLD
-        ? "FREESHIPPING"
-        : null;
+    const normalizedCoupon = couponCode?.trim().toUpperCase() || null;
+    let activeCoupon: string | null = null;
+    let orderDiscount = 0;
+    if (normalizedCoupon) {
+      const validation = applyShippingCoupon(normalizedCoupon, subtotal);
+      if (!validation.success) {
+        return Response.json({ error: validation.message }, { status: 400 });
+      }
+      activeCoupon = normalizedCoupon;
+      orderDiscount = validation.orderDiscount;
+    }
 
     // ── Shipping fee (Delhivery, server-side, tamper-proof) ─────────────────
     let shippingFee = 0;
     let couponDiscount = 0;
-    const isFreeShipping = activeCoupon === "FREESHIPPING";
+    const isFreeShipping = activeCoupon === "FREESHIPPING" || activeCoupon === "FIRSTBUY";
 
     const totalWeightKg = calculateTotalWeightKg(
       items.map((i) => ({
@@ -128,12 +149,44 @@ export const onRequestPost = async (context: any) => {
       context.env
     );
 
+    const checkoutClaim = await claimCheckout(d1 as CheckoutDatabase, {
+      key: idempotencyKey,
+      store: "shelf",
+      payload: parsed.data,
+    });
+    if (checkoutClaim.kind === "replay") return Response.json(checkoutClaim.response);
+    if (checkoutClaim.kind === "conflict") {
+      return Response.json({ error: checkoutClaim.message }, { status: 409 });
+    }
+    if (checkoutClaim.kind === "processing") {
+      return Response.json(
+        { error: "This checkout is already being created. Please wait a moment and retry." },
+        { status: 409 },
+      );
+    }
+    checkoutRequestHash = checkoutClaim.requestHash;
+    idempotencyOwner = { key: idempotencyKey, requestHash: checkoutClaim.requestHash };
+
+    if (activeCoupon === "FIRSTBUY") {
+      const reservation = await reserveFirstBuy(
+        d1 as CheckoutDatabase,
+        customer.phone,
+        idempotencyKey,
+      );
+      if (!reservation.reserved) {
+        await abandonCheckout(d1 as CheckoutDatabase, idempotencyKey, checkoutClaim.requestHash);
+        idempotencyOwner = null;
+        return Response.json({ error: reservation.message }, { status: 400 });
+      }
+      firstBuyReservationToken = reservation.token;
+    }
+
     // Preserve the quoted fee as the coupon saving while charging zero shipping.
-    couponDiscount = isFreeShipping ? rateResult.fee : 0;
+    couponDiscount = isFreeShipping ? rateResult.fee : orderDiscount;
     shippingFee = isFreeShipping ? 0 : rateResult.fee;
 
     // Charge the server-calculated delivery fee unless a valid free-shipping reward applies.
-    const grandTotal = Math.ceil(subtotal + shippingFee);
+    const grandTotal = Math.ceil(subtotal - orderDiscount + shippingFee);
 
     // ── Create Razorpay Order ─────────────────────────────────────────────────
     const db = getDb(d1);
@@ -184,6 +237,20 @@ export const onRequestPost = async (context: any) => {
         couponCode: activeCoupon,
         couponDiscount,
         total: grandTotal,
+        idempotencyKey,
+        normalizedPhone: `+91${customer.phone.replace(/\D/g, "").slice(-10)}`,
+        subtotalPaise: Math.round(subtotal * 100),
+        shippingFeePaise: Math.round(shippingFee * 100),
+        couponDiscountPaise: Math.round(couponDiscount * 100),
+        totalPaise: Math.round(grandTotal * 100),
+        promotionSnapshotJson: JSON.stringify({
+          couponCode: activeCoupon,
+          merchandiseDiscount: orderDiscount,
+          shippingBeforeDiscount: rateResult.fee,
+          shippingCharged: shippingFee,
+          totalSavings: couponDiscount,
+          rulesVersion: "2026-10-strict-v1",
+        }),
         razorpayOrderId: rzpOrder.id,
         paymentStatus: "pending",
         paymentMethod: "razorpay",
@@ -191,6 +258,16 @@ export const onRequestPost = async (context: any) => {
         updatedAt: nowEpoch,
       })
       .returning({ id: orders.id });
+    persistedOrderId = newOrder.id;
+
+    if (firstBuyReservationToken) {
+      const attached = await attachFirstBuy(
+        d1 as CheckoutDatabase,
+        firstBuyReservationToken,
+        newOrder.id,
+      );
+      if (!attached) throw new Error("FIRSTBUY reservation expired before order creation.");
+    }
 
     // ── Persist order items ───────────────────────────────────────────────────
     await db.insert(orderItems).values(
@@ -215,7 +292,7 @@ export const onRequestPost = async (context: any) => {
       createdAt: nowEpoch,
     });
 
-    return Response.json({
+    const response = {
       ok: true,
       orderId: newOrder.id,
       publicOrderId,
@@ -223,8 +300,39 @@ export const onRequestPost = async (context: any) => {
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,
       keyId: context.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      firstBuyReservationToken,
+      summary: {
+        subtotal,
+        shippingBeforeDiscount: rateResult.fee,
+        shippingFee,
+        couponCode: activeCoupon,
+        couponDiscount,
+        totalSavings: couponDiscount,
+        orderTotal: grandTotal,
+      },
+    };
+    await completeCheckout(d1 as CheckoutDatabase, {
+      key: idempotencyKey,
+      requestHash: checkoutRequestHash!,
+      orderId: newOrder.id,
+      response,
     });
+    return Response.json(response);
   } catch (err) {
+    const d1 = context.env.DB as CheckoutDatabase | undefined;
+    if (d1 && firstBuyReservationToken && !persistedOrderId) {
+      await releaseFirstBuy(d1, {
+        token: firstBuyReservationToken,
+        reason: "Checkout creation failed before an order was saved",
+      }).catch(() => undefined);
+    }
+    if (d1 && idempotencyOwner && !persistedOrderId) {
+      await abandonCheckout(
+        d1,
+        idempotencyOwner.key,
+        idempotencyOwner.requestHash,
+      ).catch(() => undefined);
+    }
     console.error("[/api/orders/create] Error:", err);
     return Response.json(
       { error: "Failed to create order. Please try again." },

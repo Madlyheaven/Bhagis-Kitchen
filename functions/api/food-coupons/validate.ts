@@ -7,6 +7,7 @@ import {
 const validateSchema = z.object({
   code: z.string().trim().min(1).max(32),
   subtotal: z.number().positive().max(100_000),
+  phone: z.string().trim().regex(/^\d{10}$/),
 });
 
 export const onRequestPost = async (context: {
@@ -26,6 +27,7 @@ export const onRequestPost = async (context: {
     context.env.DB,
     parsed.data.code,
     parsed.data.subtotal,
+    parsed.data.phone,
   );
   if (!result.valid) {
     return Response.json({ error: result.message }, { status: 400 });
@@ -35,6 +37,7 @@ export const onRequestPost = async (context: {
     ok: true,
     code: result.code,
     discount: result.discount,
+    rewardType: result.rewardType,
     message: `Coupon applied. You save Rs.${result.discount}.`,
   });
 };

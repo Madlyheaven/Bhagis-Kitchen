@@ -14,6 +14,10 @@ export interface FoodOrderPaymentSummary {
   paymentOption: "food_only" | "full";
   rewardCouponCode: string | null;
   rewardCouponExpiresAt: number | null;
+  rewardWalletToken: string | null;
+  couponCode: string | null;
+  deliveryDistanceKm: number | null;
+  automaticBenefits: string[];
 }
 
 export interface FoodOrderCheckoutParams {
@@ -31,6 +35,7 @@ export interface FoodOrderCheckoutParams {
     | { mode: "pickup" }
     | { mode: "rapido"; lat: number; lon: number; distanceKm: number };
   paymentOption: "food_only" | "full";
+  idempotencyKey: string;
   couponCode?: string;
   onSuccess: (summary: FoodOrderPaymentSummary) => void;
   onError: (message: string) => void;
@@ -65,6 +70,7 @@ export async function openFoodOrderCheckout(
     slot,
     delivery,
     paymentOption,
+    idempotencyKey,
     couponCode,
     onSuccess,
     onError,
@@ -95,6 +101,7 @@ export async function openFoodOrderCheckout(
       | "paymentId"
       | "rewardCouponCode"
       | "rewardCouponExpiresAt"
+      | "rewardWalletToken"
     >;
     error?: string;
   };
@@ -110,6 +117,7 @@ export async function openFoodOrderCheckout(
         delivery,
         paymentOption,
         couponCode,
+        idempotencyKey,
       }),
     });
     createResponse = await res.json();
@@ -130,16 +138,6 @@ export async function openFoodOrderCheckout(
   // 3. Open Razorpay modal
   const Razorpay = getRazorpayConstructor();
   if (!Razorpay) {
-    if (createResponse.couponReservationToken) {
-      void fetch("/api/food-coupons/release", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: createResponse.orderId,
-          reservationToken: createResponse.couponReservationToken,
-        }),
-      });
-    }
     onError("Payment gateway is unavailable. Please try again.");
     return;
   }
@@ -159,19 +157,9 @@ export async function openFoodOrderCheckout(
     theme: { color: "#E23744" },
     modal: {
       ondismiss: () => {
-        if (createResponse.couponReservationToken) {
-          void fetch("/api/food-coupons/release", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              orderId: createResponse.orderId,
-              reservationToken: createResponse.couponReservationToken,
-            }),
-          });
-        }
         // Modal closed without completing — user cancelled or closed after a failed attempt.
         // Call onError so the UI resets; payment.failed is NOT terminal so we don't handle it.
-        onError("Payment was cancelled. You can try again.");
+        onError("Payment window closed. You can safely retry this same order.");
         onDismiss?.();
       },
     },
@@ -207,6 +195,7 @@ export async function openFoodOrderCheckout(
           ...createResponse.summary,
           rewardCouponCode: verifyData.rewardCouponCode ?? null,
           rewardCouponExpiresAt: verifyData.rewardCouponExpiresAt ?? null,
+          rewardWalletToken: verifyData.rewardWalletToken ?? null,
         });
       } catch {
         onError(

@@ -13,11 +13,24 @@ import { useCart } from "@/components/store/CartProvider";
 import { useFoodCart } from "@/lib/food/cart";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/services/shipping-fees";
 import {
+  FOOD_FREE_CHOCOLATE_THRESHOLD,
   FOOD_FREE_DELIVERY_THRESHOLD,
-  FOOD_FREE_LADDU_THRESHOLD,
+  FOOD_REWARD_EARNING_THRESHOLD,
 } from "@/lib/food/rewards";
 
 const SHELF_REWARDS = [
+  {
+    threshold: 499,
+    label: "Rs.50 off",
+    detail: "Use FLAT50",
+    icon: Gift,
+  },
+  {
+    threshold: 999,
+    label: "Rs.100 off",
+    detail: "Use FLAT100",
+    icon: Sparkles,
+  },
   {
     threshold: FREE_SHIPPING_THRESHOLD,
     label: "Free shipping",
@@ -28,10 +41,16 @@ const SHELF_REWARDS = [
 
 const FOOD_REWARDS = [
   {
-    threshold: FOOD_FREE_LADDU_THRESHOLD,
-    label: "Free laddu",
-    detail: "Dry fruit laddu",
+    threshold: FOOD_FREE_CHOCOLATE_THRESHOLD,
+    label: "3 chocolates",
+    detail: "Added free",
     icon: Gift,
+  },
+  {
+    threshold: FOOD_REWARD_EARNING_THRESHOLD,
+    label: "Next-order coupon",
+    detail: "50% off, up to Rs.100",
+    icon: Sparkles,
   },
   {
     threshold: FOOD_FREE_DELIVERY_THRESHOLD,

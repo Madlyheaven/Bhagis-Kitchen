@@ -15,21 +15,29 @@ import { foodOrders } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
 import {
   calculateDeliveryFee,
+  getDrivingDistance,
   getStraightLineDistance,
 } from "../../../lib/food/delivery-calc";
 import { foodMenu } from "../../../data/food-menu";
 import {
   FOOD_FREE_DELIVERY_RADIUS_KM,
   FOOD_FREE_DELIVERY_THRESHOLD,
-  FOOD_FREE_LADDU_THRESHOLD,
+  FOOD_FREE_CHOCOLATE_THRESHOLD,
 } from "../../../lib/food/rewards";
 import { reserveOrderNumber } from "../../../lib/order-number";
 import {
   attachFoodCouponReservation,
   type FoodCouponDatabase,
+  normalizeFoodCustomerPhone,
   releaseFoodCouponReservation,
   reserveFoodRewardCoupon,
 } from "../../../lib/food/reward-coupons";
+import {
+  abandonCheckout,
+  claimCheckout,
+  completeCheckout,
+  type CheckoutDatabase,
+} from "../../../lib/checkout-idempotency";
 
 const cartItemSchema = z.object({
   id: z.string(),
@@ -64,6 +72,7 @@ const createFoodOrderSchema = z.object({
   // "full"      = pay food + delivery together now
   paymentOption: z.enum(["food_only", "full"]),
   couponCode: z.string().trim().max(32).optional(),
+  idempotencyKey: z.string().uuid(),
 });
 
 const MAX_DELIVERY_KM = 35;
@@ -119,6 +128,8 @@ export const onRequestPost = async (context: any) => {
     db: FoodCouponDatabase;
     token: string;
   } | null = null;
+  let idempotencyOwner: { key: string; requestHash: string } | null = null;
+  let persistedOrderId: number | null = null;
 
   try {
     const d1 = context.env.DB;
@@ -145,6 +156,7 @@ export const onRequestPost = async (context: any) => {
       delivery,
       paymentOption,
       couponCode,
+      idempotencyKey,
     } = parsed.data;
 
     if (delivery.mode === "pickup" && paymentOption !== "full") {
@@ -173,6 +185,66 @@ export const onRequestPost = async (context: any) => {
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    // ── Server-side delivery fee (tamper-proof) ──────────────────────────────
+    let deliveryFee = 0;
+    let deliveryLat: number | null = null;
+    let deliveryLon: number | null = null;
+    let deliveryDistanceKm: number | null = null;
+
+    if (delivery.mode === "rapido") {
+      const straightLineDistance = getStraightLineDistance(
+        delivery.lat,
+        delivery.lon,
+      );
+      if (straightLineDistance > MAX_DELIVERY_KM) {
+        return Response.json(
+          { error: `Door delivery is available within ${MAX_DELIVERY_KM} km.` },
+          { status: 400 },
+        );
+      }
+
+      const serverRoute = await getDrivingDistance(delivery.lat, delivery.lon);
+      if (!serverRoute) {
+        return Response.json(
+          { error: "We could not verify the delivery route. Please confirm your location and try again." },
+          { status: 503 },
+        );
+      }
+      if (serverRoute.distanceKm > MAX_DELIVERY_KM) {
+        return Response.json(
+          { error: `Door delivery is available within ${MAX_DELIVERY_KM} km.` },
+          { status: 400 },
+        );
+      }
+      deliveryDistanceKm = serverRoute.distanceKm;
+      deliveryFee = calculateDeliveryFee(serverRoute.distanceKm);
+      if (
+        subtotal >= FOOD_FREE_DELIVERY_THRESHOLD &&
+        serverRoute.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
+      ) {
+        deliveryFee = 0;
+      }
+      deliveryLat = delivery.lat;
+      deliveryLon = delivery.lon;
+    }
+
+    const checkoutClaim = await claimCheckout(d1 as CheckoutDatabase, {
+      key: idempotencyKey,
+      store: "food",
+      payload: parsed.data,
+    });
+    if (checkoutClaim.kind === "replay") return Response.json(checkoutClaim.response);
+    if (checkoutClaim.kind === "conflict") {
+      return Response.json({ error: checkoutClaim.message }, { status: 409 });
+    }
+    if (checkoutClaim.kind === "processing") {
+      return Response.json(
+        { error: "This checkout is already being created. Please wait a moment and retry." },
+        { status: 409 },
+      );
+    }
+    idempotencyOwner = { key: idempotencyKey, requestHash: checkoutClaim.requestHash };
+
     let normalizedCoupon: string | null = null;
     let discount = 0;
     if (couponCode) {
@@ -180,8 +252,11 @@ export const onRequestPost = async (context: any) => {
         d1,
         couponCode,
         subtotal,
+        customer.phone,
       );
       if (!reservation.reserved) {
+        await abandonCheckout(d1 as CheckoutDatabase, idempotencyKey, checkoutClaim.requestHash);
+        idempotencyOwner = null;
         return Response.json({ error: reservation.message }, { status: 400 });
       }
       normalizedCoupon = reservation.code;
@@ -189,47 +264,6 @@ export const onRequestPost = async (context: any) => {
       couponReservation = { db: d1, token: reservation.reservationToken };
     }
     const discountedSubtotal = subtotal - discount;
-
-    // ── Server-side delivery fee (tamper-proof) ──────────────────────────────
-    let deliveryFee = 0;
-    let deliveryLat: number | null = null;
-    let deliveryLon: number | null = null;
-
-    if (delivery.mode === "rapido") {
-      const straightLineDistance = getStraightLineDistance(
-        delivery.lat,
-        delivery.lon,
-      );
-      if (
-        straightLineDistance > MAX_DELIVERY_KM ||
-        delivery.distanceKm > MAX_DELIVERY_KM
-      ) {
-        return Response.json(
-          { error: `Door delivery is available within ${MAX_DELIVERY_KM} km.` },
-          { status: 400 },
-        );
-      }
-
-      const submittedDistanceIsValid =
-        Number.isFinite(delivery.distanceKm) &&
-        delivery.distanceKm >= Math.max(0.1, straightLineDistance * 0.95);
-
-      if (!submittedDistanceIsValid) {
-        return Response.json(
-          { error: "The delivery location details are inconsistent. Please confirm your location again." },
-          { status: 400 },
-        );
-      }
-      deliveryFee = calculateDeliveryFee(delivery.distanceKm);
-      if (
-        subtotal >= FOOD_FREE_DELIVERY_THRESHOLD &&
-        delivery.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
-      ) {
-        deliveryFee = 0;
-      }
-      deliveryLat = delivery.lat;
-      deliveryLon = delivery.lon;
-    }
 
     // ── Amount to charge via Razorpay ────────────────────────────────────────
     const chargeAmount =
@@ -262,8 +296,8 @@ export const onRequestPost = async (context: any) => {
       grand_total_rs: String(grandTotal),
       order_number: String(publicOrderId),
     };
-    if (subtotal >= FOOD_FREE_LADDU_THRESHOLD) {
-      notes.free_reward = "Dry Fruit Laddu";
+    if (subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD) {
+      notes.free_reward = "3 Brown Chocolates";
     }
     if (discount > 0) {
       notes.coupon_code = normalizedCoupon ?? "none";
@@ -273,6 +307,20 @@ export const onRequestPost = async (context: any) => {
 
     // ── Persist pending food_order ───────────────────────────────────────────
     const nowEpoch = Math.floor(Date.now() / 1000);
+
+    const persistedItems = subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD
+      ? [
+          ...items,
+          {
+            id: "PROMO_BROWN_CHOCOLATE",
+            name: "Brown Chocolates",
+            price: 0,
+            quantity: 3,
+            category: "Promotion",
+            promotion: true,
+          },
+        ]
+      : items;
 
     const [newOrder] = await db
       .insert(foodOrders)
@@ -285,18 +333,42 @@ export const onRequestPost = async (context: any) => {
         deliveryMode: delivery.mode,
         deliveryLat: deliveryLat ?? undefined,
         deliveryLon: deliveryLon ?? undefined,
+        deliveryDistanceKm: deliveryDistanceKm ?? undefined,
         deliveryFee,
-        itemsJson: JSON.stringify(items),
+        itemsJson: JSON.stringify(persistedItems),
         subtotal,
         discount,
         couponCode: normalizedCoupon,
         total: grandTotal,
+        idempotencyKey,
+        normalizedPhone: normalizeFoodCustomerPhone(customer.phone),
+        subtotalPaise: Math.round(subtotal * 100),
+        deliveryFeePaise: Math.round(deliveryFee * 100),
+        discountPaise: Math.round(discount * 100),
+        totalPaise: Math.round(grandTotal * 100),
+        promotionSnapshotJson: JSON.stringify({
+          couponCode: normalizedCoupon,
+          couponDiscount: discount,
+          automaticBenefits: [
+            ...(subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD
+              ? [{ code: "FREE_BROWN_CHOCOLATES", description: "3 Brown Chocolates", value: 0 }]
+              : []),
+            ...(delivery.mode === "rapido" && deliveryFee === 0 && subtotal >= FOOD_FREE_DELIVERY_THRESHOLD
+              ? [{ code: "LOCAL_FREE_DELIVERY", description: `Free delivery within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`, value: 0 }]
+              : []),
+          ],
+          deliveryDistanceKm,
+          paymentOption,
+          remainingDue,
+          rulesVersion: "2026-10-strict-v1",
+        }),
         paymentOption,
         razorpayOrderId: rzpOrder.id,
         paymentStatus: "pending",
         createdAt: nowEpoch,
       })
       .returning({ id: foodOrders.id });
+    persistedOrderId = newOrder.id;
 
     if (couponReservation) {
       const attached = await attachFoodCouponReservation(
@@ -309,7 +381,7 @@ export const onRequestPost = async (context: any) => {
       }
     }
 
-    return Response.json({
+    const response = {
       ok: true,
       orderId: newOrder.id,
       publicOrderId,
@@ -326,14 +398,44 @@ export const onRequestPost = async (context: any) => {
         amountPaid: grandTotal,
         remainingDue,
         paymentOption,
+        promotionItems:
+          subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD
+            ? [{ id: "PROMO_BROWN_CHOCOLATE", name: "Brown Chocolates", quantity: 3, unitPrice: 0 }]
+            : [],
+        couponCode: normalizedCoupon,
+        deliveryDistanceKm,
+        automaticBenefits: [
+          ...(subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD ? ["3 Brown Chocolates"] : []),
+          ...(delivery.mode === "rapido" && deliveryFee === 0 && subtotal >= FOOD_FREE_DELIVERY_THRESHOLD
+            ? [`Free delivery within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`]
+            : []),
+        ],
       },
+    };
+    await completeCheckout(d1 as CheckoutDatabase, {
+      key: idempotencyKey,
+      requestHash: checkoutClaim.requestHash,
+      orderId: newOrder.id,
+      response,
     });
+    return Response.json(response);
   } catch (err) {
     if (couponReservation) {
       try {
         await releaseFoodCouponReservation(couponReservation.db, couponReservation.token);
       } catch (releaseError) {
         console.error("[/api/food-orders/create] Coupon release failed:", releaseError);
+      }
+    }
+    if (idempotencyOwner && !persistedOrderId) {
+      try {
+        await abandonCheckout(
+          context.env.DB as CheckoutDatabase,
+          idempotencyOwner.key,
+          idempotencyOwner.requestHash,
+        );
+      } catch (abandonError) {
+        console.error("[/api/food-orders/create] Idempotency release failed:", abandonError);
       }
     }
     console.error("[/api/food-orders/create] Error:", err);

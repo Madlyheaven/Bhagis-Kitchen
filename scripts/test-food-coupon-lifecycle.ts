@@ -1,74 +1,183 @@
+import { readFile } from "node:fs/promises";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import {
   attachFoodCouponReservation,
   finalizeFoodOrderRewards,
+  processFoodFulfillmentRewards,
   reserveFoodRewardCoupon,
   validateFoodRewardCoupon,
 } from "../lib/food/reward-coupons";
-import { FOOD_REWARD_VALIDITY_SECONDS } from "../lib/food/rewards";
+import { applyShippingCoupon } from "../lib/services/shipping-fees";
+import {
+  attachFirstBuy,
+  consumeFirstBuy,
+  releaseFirstBuy,
+  reserveFirstBuy,
+} from "../lib/shelf-firstbuy";
+import { claimCheckout, completeCheckout } from "../lib/checkout-idempotency";
+import {
+  createRewardWalletToken,
+  verifyRewardWalletToken,
+} from "../lib/food/reward-wallet-token";
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
 
 async function main() {
   const mf = new Miniflare(convertV4MiniflareOptions({
-    name: "coupon-test-worker",
+    name: "promotion-engine-test-worker",
     modules: true,
     script: "export default { fetch() { return new Response('ok') } }",
-    d1Databases: { DB: "coupon-test" },
+    d1Databases: { DB: "promotion-engine-test" },
   }));
   const db = await mf.getD1Database("DB");
 
-  await db.prepare("CREATE TABLE food_orders (id INTEGER PRIMARY KEY, customer_phone TEXT NOT NULL, subtotal REAL NOT NULL, coupon_code TEXT, payment_status TEXT NOT NULL, created_at INTEGER NOT NULL, earned_coupon_code TEXT)").run();
+  await db.prepare("CREATE TABLE food_orders (id INTEGER PRIMARY KEY, customer_phone TEXT NOT NULL, subtotal REAL NOT NULL, coupon_code TEXT, payment_status TEXT NOT NULL, fulfillment_status TEXT NOT NULL DEFAULT 'upcoming', created_at INTEGER NOT NULL, earned_coupon_code TEXT)").run();
   await db.prepare("CREATE TABLE food_reward_coupons (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, customer_phone TEXT NOT NULL UNIQUE, source_order_id INTEGER NOT NULL UNIQUE, reservation_token TEXT, reserved_order_id INTEGER, reserved_at INTEGER, redeemed_order_id INTEGER UNIQUE, redeemed_at INTEGER, created_at INTEGER DEFAULT (unixepoch()) NOT NULL)").run();
-
-  await db.prepare("INSERT INTO food_orders VALUES (1, '9876543210', 349, NULL, 'paid', 1000, NULL)").run();
-  const belowThreshold = await finalizeFoodOrderRewards(db, 1, "9876543210");
-  if (belowThreshold.rewardCouponCode !== null) throw new Error("Below-threshold order earned a coupon");
-
-  await db.prepare("INSERT INTO food_orders VALUES (2, '9876543210', 360, NULL, 'paid', 2000, NULL)").run();
-  const first = await finalizeFoodOrderRewards(db, 2, "9876543210");
-  if (!first.rewardCouponCode || !first.rewardCouponExpiresAt || !/^[A-Z0-9]{10}$/.test(first.rewardCouponCode)) {
-    throw new Error("Qualifying coupon was not issued correctly");
+  const migration = await readFile(
+    new URL("../drizzle/migrations/0009_promotion_engine.sql", import.meta.url),
+    "utf8",
+  );
+  for (const statement of migration
+    .replace(/^--.*$/gm, "")
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean)) {
+    await db.prepare(statement).run();
   }
+  await db.prepare("CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_phone TEXT NOT NULL, normalized_phone TEXT, fulfillment_status TEXT NOT NULL)").run();
+  await db.prepare("CREATE TABLE checkout_idempotency (idempotency_key TEXT PRIMARY KEY, store TEXT NOT NULL, request_hash TEXT NOT NULL, status TEXT NOT NULL, order_id INTEGER, response_json TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+  await db.prepare("CREATE TABLE shelf_firstbuy_claims (normalized_phone TEXT PRIMARY KEY, reservation_token TEXT UNIQUE NOT NULL, idempotency_key TEXT UNIQUE NOT NULL, order_id INTEGER UNIQUE, status TEXT NOT NULL, reserved_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER, released_at INTEGER, release_reason TEXT)").run();
 
-  const shareable = await validateFoodRewardCoupon(db, first.rewardCouponCode, 360);
-  if (!shareable.valid || shareable.discount !== 50) throw new Error("Shareable coupon validation failed");
+  const now = Math.floor(Date.now() / 1000);
+  const insertOrder = async (
+    id: number,
+    phone: string,
+    subtotal: number,
+    paymentStatus = "paid",
+  ) => db.prepare(
+    "INSERT INTO food_orders (id, customer_phone, subtotal, payment_status, fulfillment_status, created_at) VALUES (?1, ?2, ?3, ?4, 'upcoming', ?5)",
+  ).bind(id, phone, subtotal, paymentStatus, now).run();
 
-  await db.prepare("UPDATE food_reward_coupons SET created_at = ?1 WHERE code = ?2")
-    .bind(Math.floor(Date.now() / 1000) - FOOD_REWARD_VALIDITY_SECONDS - 1, first.rewardCouponCode)
-    .run();
-  const expired = await validateFoodRewardCoupon(db, first.rewardCouponCode, 360);
-  if (expired.valid) throw new Error("Expired coupon was accepted");
-  await db.prepare("UPDATE food_reward_coupons SET created_at = unixepoch() WHERE code = ?1")
-    .bind(first.rewardCouponCode)
-    .run();
+  await insertOrder(1, "9876543210", 498);
+  const below = await finalizeFoodOrderRewards(db, 1, "9876543210");
+  assert(below.rewardCouponCode === null, "Below-threshold order earned a coupon");
 
-  const reserved = await reserveFoodRewardCoupon(db, first.rewardCouponCode, 60);
-  if (!reserved.reserved || reserved.discount !== 30) throw new Error("No-minimum discount failed");
-  await db.prepare("INSERT INTO food_orders VALUES (3, '9999999999', 360, ?1, 'pending', 3000, NULL)")
-    .bind(first.rewardCouponCode)
-    .run();
-  if (!(await attachFoodCouponReservation(db, reserved.reservationToken, 3))) throw new Error("Reservation did not attach");
+  await insertOrder(2, "9876543210", 499);
+  const earned = await finalizeFoodOrderRewards(db, 2, "9876543210");
+  assert(earned.rewardCouponCode && /^BK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(earned.rewardCouponCode), "Pending coupon was not issued");
+  assert(earned.rewardCouponStatus === "PENDING", "New coupon was not pending");
+  const pending = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 499, "9876543210");
+  assert(!pending.valid, "Pending coupon was accepted before delivery");
+
+  await db.prepare("UPDATE food_orders SET fulfillment_status = 'done' WHERE id = 2").run();
+  const delivered = await processFoodFulfillmentRewards(db, 2, "done", "test");
+  assert(delivered.activatedCodes.includes(earned.rewardCouponCode), "Delivery did not activate coupon");
+  const wrongPhone = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 299, "9999999999");
+  assert(!wrongPhone.valid, "Personal coupon was accepted for another phone");
+  const active = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 299, "9876543210");
+  assert(active.valid && active.discount === 100, "50 percent coupon cap or minimum failed");
+
+  const reservation = await reserveFoodRewardCoupon(db, earned.rewardCouponCode, 299, "9876543210");
+  assert(reservation.reserved, "Active coupon could not be reserved");
+  await insertOrder(3, "9876543210", 299, "pending");
+  assert(await attachFoodCouponReservation(db, reservation.reservationToken, 3), "Reservation did not attach");
   await db.prepare("UPDATE food_orders SET payment_status = 'paid' WHERE id = 3").run();
+  const redeemed = await finalizeFoodOrderRewards(db, 3, "9876543210");
+  assert(redeemed.redeemedCouponCode === earned.rewardCouponCode, "Paid order did not redeem coupon");
+  const replay = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 499, "9876543210");
+  assert(!replay.valid, "Redeemed coupon was accepted again");
 
-  const redeemed = await finalizeFoodOrderRewards(db, 3, "9999999999");
-  if (redeemed.redeemedCouponCode !== first.rewardCouponCode) throw new Error("Coupon was not redeemed after payment");
-  if (redeemed.rewardCouponCode !== null) throw new Error("Coupon-funded order generated another coupon");
-  const replay = await validateFoodRewardCoupon(db, first.rewardCouponCode, 360);
-  if (replay.valid) throw new Error("Redeemed coupon was accepted again");
+  await insertOrder(4, "9876543210", 500);
+  const cancelReward = await finalizeFoodOrderRewards(db, 4, "9876543210");
+  assert(cancelReward.rewardCouponCode, "Cancellation test coupon was not issued");
+  await db.prepare("UPDATE food_orders SET fulfillment_status = 'cancelled' WHERE id = 4").run();
+  const cancelled = await processFoodFulfillmentRewards(db, 4, "cancelled", "test");
+  assert(cancelled.revokedCodes.includes(cancelReward.rewardCouponCode), "Cancellation did not revoke pending coupon");
 
-  const repeated = await finalizeFoodOrderRewards(db, 3, "9999999999");
-  if (repeated.redeemedCouponCode !== first.rewardCouponCode) throw new Error("Finalization is not idempotent");
+  let loyaltyCode: string | null = null;
+  for (let id = 10; id <= 16; id += 1) {
+    await insertOrder(id, "9123456789", 400);
+    await db.prepare("UPDATE food_orders SET fulfillment_status = 'done' WHERE id = ?1").bind(id).run();
+    const result = await processFoodFulfillmentRewards(db, id, "done", "test");
+    loyaltyCode = result.loyaltyCodes[0] ?? loyaltyCode;
+  }
+  assert(loyaltyCode, "Seventh qualifying delivered order did not issue loyalty coupon");
+  const loyalty = await validateFoodRewardCoupon(db, loyaltyCode, 370, "9123456789");
+  assert(!loyalty.valid, "Loyalty coupon must reject carts below Rs.500");
+  const eligibleLoyalty = await validateFoodRewardCoupon(db, loyaltyCode, 500, "9123456789");
+  assert(
+    eligibleLoyalty.valid && eligibleLoyalty.discount === 500,
+    "Loyalty coupon must redeem its full value on an eligible cart",
+  );
+  const repeatedMilestone = await processFoodFulfillmentRewards(db, 16, "done", "test");
+  assert(repeatedMilestone.loyaltyCodes.length === 0, "Loyalty milestone was issued twice");
+
+  assert(applyShippingCoupon("FLAT50", 499).orderDiscount === 50, "FLAT50 rule failed");
+  assert(applyShippingCoupon("FLAT100", 999).orderDiscount === 100, "FLAT100 rule failed");
+  assert(applyShippingCoupon("FREESHIPPING", 1299).fee === 0, "FREESHIPPING rule failed");
+  assert(!applyShippingCoupon("FLAT100", 998).success, "Shelf minimum order was bypassed");
+
+  const concurrentClaims = await Promise.all([
+    reserveFirstBuy(db, "9000000001", crypto.randomUUID()),
+    reserveFirstBuy(db, "9000000001", crypto.randomUUID()),
+  ]);
+  assert(
+    concurrentClaims.filter((claim) => claim.reserved).length === 1,
+    "Concurrent FIRSTBUY checkouts both received the benefit",
+  );
+  const firstBuy = concurrentClaims.find((claim) => claim.reserved);
+  assert(firstBuy?.reserved, "FIRSTBUY was not reserved");
+  await db.prepare("INSERT INTO orders (id, customer_phone, normalized_phone, fulfillment_status) VALUES (101, '9000000001', '+919000000001', 'upcoming')").run();
+  assert(await attachFirstBuy(db, firstBuy.token, 101), "FIRSTBUY reservation did not attach");
+  await consumeFirstBuy(db, 101);
+  const consumedRetry = await reserveFirstBuy(db, "9000000001", crypto.randomUUID());
+  assert(!consumedRetry.reserved, "Consumed FIRSTBUY was issued again");
+
+  const releasable = await reserveFirstBuy(db, "9000000002", crypto.randomUUID());
+  assert(releasable.reserved, "Releasable FIRSTBUY was not reserved");
+  await releaseFirstBuy(db, { token: releasable.token, reason: "test abandonment" });
+  const afterRelease = await reserveFirstBuy(db, "9000000002", crypto.randomUUID());
+  assert(afterRelease.reserved, "Abandoned FIRSTBUY did not become eligible again");
+
+  const idempotencyKey = crypto.randomUUID();
+  const claimed = await claimCheckout(db, { key: idempotencyKey, store: "shelf", payload: { cart: [1] } });
+  assert(claimed.kind === "owner", "Checkout idempotency owner was not established");
+  await completeCheckout(db, {
+    key: idempotencyKey,
+    requestHash: claimed.requestHash,
+    orderId: 101,
+    response: { ok: true, orderId: 101 },
+  });
+  const replayed = await claimCheckout(db, { key: idempotencyKey, store: "shelf", payload: { cart: [1] } });
+  assert(replayed.kind === "replay", "Checkout idempotency response was not replayed");
+
+  const walletToken = await createRewardWalletToken("9876543210", "test-wallet-secret");
+  assert(
+    await verifyRewardWalletToken(walletToken, "9876543210", "test-wallet-secret"),
+    "Signed reward wallet token was rejected",
+  );
+  assert(
+    !(await verifyRewardWalletToken(walletToken, "9999999999", "test-wallet-secret")),
+    "Reward wallet token exposed another mobile number",
+  );
 
   console.log(JSON.stringify({
-    thresholdEnforced: true,
-    issuedCode: first.rewardCouponCode,
-    validityDays: 30,
-    shareable: true,
-    capAt360: shareable.discount,
-    discountAt60: reserved.discount,
-    singleUse: true,
-    noCouponChain: true,
+    nextOrderThreshold: 499,
+    pendingUntilDelivered: true,
+    personalMobileBinding: true,
+    percentageCap: active.valid ? active.discount : null,
+    redeemedOnlyAfterPayment: true,
+    cancellationRevokesPending: true,
+    loyaltyMilestone: 7,
+    loyaltyRejectedBelow500: !loyalty.valid,
+    loyaltyDiscountAt500: eligibleLoyalty.valid ? eligibleLoyalty.discount : null,
     idempotent: true,
-  }));
+    firstBuyConcurrencySafe: true,
+    walletPrivacyToken: true,
+    shelfPublicCoupons: ["FLAT50", "FLAT100", "FREESHIPPING", "FIRSTBUY"],
+  }, null, 2));
   await mf.dispose();
 }
 

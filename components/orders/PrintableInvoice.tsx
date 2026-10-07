@@ -32,6 +32,8 @@ interface PrintableInvoiceProps {
   fulfilmentTitle: string;
   fulfilmentDetails: string;
   instructions?: string[];
+  promotionDetails?: string[];
+  rewardDetails?: string[];
 }
 
 const formatMoney = (value: number) =>
@@ -62,6 +64,8 @@ export function PrintableInvoice({
   fulfilmentTitle,
   fulfilmentDetails,
   instructions = [],
+  promotionDetails = [],
+  rewardDetails = [],
 }: PrintableInvoiceProps) {
   const isFood = theme === "food";
   const palette = isFood
@@ -205,6 +209,31 @@ export function PrintableInvoice({
               <span>Amount payable</span><span>{formatMoney(amountDue)}</span>
             </div>
           </section>
+
+          {promotionDetails.length || rewardDetails.length ? (
+            <section className="mt-8 grid grid-cols-2 gap-5">
+              {promotionDetails.length ? (
+                <div className="rounded-xl border p-4" style={{ borderColor: palette.line, background: palette.accentSoft }}>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: palette.accent }}>
+                    Promotions applied
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-[10px] leading-4" style={{ color: palette.muted }}>
+                    {promotionDetails.map((detail) => <li key={detail}>• {detail}</li>)}
+                  </ul>
+                </div>
+              ) : <div />}
+              {rewardDetails.length ? (
+                <div className="rounded-xl border p-4" style={{ borderColor: palette.line }}>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: palette.accent }}>
+                    Rewards earned
+                  </p>
+                  <ul className="mt-2 space-y-1.5 text-[10px] leading-4" style={{ color: palette.muted }}>
+                    {rewardDetails.map((detail) => <li key={detail}>• {detail}</li>)}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
 
           <section className="mt-8 grid grid-cols-2 gap-8 border-t pt-6" style={{ borderColor: palette.line }}>
             <div>

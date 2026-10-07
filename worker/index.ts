@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, import/no-anonymous-default-export */
+
 import * as ordersCreate from "../functions/api/orders/create";
 import * as ordersVerify from "../functions/api/orders/verify";
 import * as ordersId from "../functions/api/orders/[id]";
@@ -14,6 +16,8 @@ import * as foodOrdersCreate from "../functions/api/food-orders/create";
 import * as foodOrdersVerify from "../functions/api/food-orders/verify";
 import * as foodCouponsValidate from "../functions/api/food-coupons/validate";
 import * as foodCouponsRelease from "../functions/api/food-coupons/release";
+import * as foodRewardsSummary from "../functions/api/food-rewards/summary";
+import * as shelfCouponsRelease from "../functions/api/shelf-coupons/release";
 import * as testTelegram from "../functions/api/test-telegram";
 
 
@@ -42,7 +46,7 @@ async function enforceRateLimit(
     limiter = env.ORDER_RATE_LIMITER;
   } else if (
     request.method !== "GET" &&
-    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release"].includes(path)
+    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release", "/api/food-rewards/summary", "/api/shelf-coupons/release"].includes(path)
   ) {
     limiter = env.PUBLIC_WRITE_RATE_LIMITER;
   } else if (path === "/api/shipping/rate" || path.startsWith("/api/pincode/")) {
@@ -139,6 +143,8 @@ export default {
     else if (!response && path === "/api/food-orders/verify") response = await call(foodOrdersVerify, request, env, ctx, {});
     else if (!response && path === "/api/food-coupons/validate") response = await call(foodCouponsValidate, request, env, ctx, {});
     else if (!response && path === "/api/food-coupons/release") response = await call(foodCouponsRelease, request, env, ctx, {});
+    else if (!response && path === "/api/food-rewards/summary") response = await call(foodRewardsSummary, request, env, ctx, {});
+    else if (!response && path === "/api/shelf-coupons/release") response = await call(shelfCouponsRelease, request, env, ctx, {});
 
     // ── Shipping ──────────────────────────────────────────────────────────────
     if (!response && path === "/api/shipping/rate") response = await call(shippingRate, request, env, ctx, {});

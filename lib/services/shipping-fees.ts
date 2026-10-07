@@ -1,17 +1,10 @@
-// ─── lib/services/shipping-fees.ts ───────────────────────────────────────────
-// Shipping fee helpers for the checkout page (client-safe, no API keys).
-//
-// How shipping works:
-//   1. Coupon FREESHIPPING applied + subtotal ≥ FREE_SHIPPING_THRESHOLD → FREE
-//   2. Otherwise → Live Delhivery rate via /api/shipping/rate
-//      Rule: rate + ₹10 → round up to ₹5 → minimum ₹49
-//
-// ─── Offer milestones ────────────────────────────────────────────────────────
-//   ₹1299+ → Free Shipping (coupon FREESHIPPING eligible)
-// ─────────────────────────────────────────────────────────────────────────────
+// Client-safe Shelf Collection promotion metadata and shipping helpers.
+// The order API repeats every calculation and is the authoritative boundary.
 
-/** Subtotal at which FREESHIPPING coupon becomes eligible */
 export const FREE_SHIPPING_THRESHOLD = 1299;
+export const FLAT50_THRESHOLD = 499;
+export const FLAT100_THRESHOLD = 999;
+export const FIRSTBUY_THRESHOLD = 399;
 
 export interface ShippingResult {
   fee: number;
@@ -20,74 +13,96 @@ export interface ShippingResult {
   error: string | null;
 }
 
-/** Available coupons */
 export const ALL_COUPONS = [
+  {
+    code: "FLAT50",
+    title: "Rs.50 off",
+    description: "Save Rs.50 on orders Rs.499 and above",
+    minOrder: FLAT50_THRESHOLD,
+    highlight: false,
+  },
+  {
+    code: "FLAT100",
+    title: "Rs.100 off",
+    description: "Save Rs.100 on orders Rs.999 and above",
+    minOrder: FLAT100_THRESHOLD,
+    highlight: true,
+  },
   {
     code: "FREESHIPPING",
     title: "Free Shipping",
-    description: "Free shipping on orders ₹1,299 and above",
+    description: "Free shipping on orders Rs.1,299 and above",
     minOrder: FREE_SHIPPING_THRESHOLD,
     highlight: true,
   },
-];
+  {
+    code: "FIRSTBUY",
+    title: "First-order shipping",
+    description: "Free shipping on a first Shelf order of Rs.399 or more",
+    minOrder: FIRSTBUY_THRESHOLD,
+    highlight: false,
+  },
+] as const;
 
-export type ShippingCouponCode = "FREESHIPPING";
-export const SHIPPING_COUPON_CODES: readonly string[] = ["FREESHIPPING"];
+export type ShippingCouponCode = (typeof ALL_COUPONS)[number]["code"];
+export const SHIPPING_COUPON_CODES: readonly string[] = ALL_COUPONS.map(
+  (coupon) => coupon.code,
+);
 
-/**
- * Validate & apply a coupon code against the current subtotal.
- * Only FREESHIPPING is valid now.
- * Free shipping is NOT automatically applied — user must apply coupon explicitly.
- */
 export function applyShippingCoupon(
   code: string,
-  subtotal: number
-): { success: boolean; fee: number | null; message: string } {
+  subtotal: number,
+): { success: boolean; fee: number | null; orderDiscount: number; message: string } {
   const normalized = code.trim().toUpperCase();
-
-  if (normalized === "FREESHIPPING") {
-    if (subtotal >= FREE_SHIPPING_THRESHOLD) {
-      return { success: true, fee: 0, message: "🎉 Free shipping applied!" };
-    }
+  const coupon = ALL_COUPONS.find((candidate) => candidate.code === normalized);
+  if (!coupon) {
+    return { success: false, fee: null, orderDiscount: 0, message: "Invalid coupon code." };
+  }
+  if (subtotal < coupon.minOrder) {
     return {
       success: false,
       fee: null,
-      message: `FREESHIPPING needs a minimum order of ₹${FREE_SHIPPING_THRESHOLD}. You need ₹${FREE_SHIPPING_THRESHOLD - Math.ceil(subtotal)} more.`,
+      orderDiscount: 0,
+      message: `${normalized} needs a minimum order of Rs.${coupon.minOrder}. You need Rs.${coupon.minOrder - Math.ceil(subtotal)} more.`,
     };
   }
-
-  return { success: false, fee: null, message: "Invalid coupon code." };
+  if (normalized === "FLAT50") {
+    return { success: true, fee: null, orderDiscount: 50, message: "Rs.50 discount applied." };
+  }
+  if (normalized === "FLAT100") {
+    return { success: true, fee: null, orderDiscount: 100, message: "Rs.100 discount applied." };
+  }
+  return {
+    success: true,
+    fee: 0,
+    orderDiscount: 0,
+    message:
+      normalized === "FIRSTBUY"
+        ? "First-order eligibility will be verified securely before payment."
+        : "Free shipping applied!",
+  };
 }
 
-/**
- * Check if a subtotal qualifies for free shipping via coupon.
- * NOTE: This only indicates eligibility — it does NOT auto-apply.
- * Free shipping is only active when the user explicitly applies FREESHIPPING coupon.
- */
 export function isEligibleForFreeShipping(subtotal: number): boolean {
   return subtotal >= FREE_SHIPPING_THRESHOLD;
 }
 
-/**
- * Apply the Delhivery shipping business rule to a raw API charge.
- *   fee = max(49, roundUpToFive(rawCharge + 10))
- */
 export function applyShippingRule(rawCharge: number): number {
   const withMarkup = rawCharge + 10;
   const rounded = Math.ceil(withMarkup / 5) * 5;
   return Math.max(49, rounded);
 }
 
-// Legacy exports kept to avoid breaking any other imports
 export function calculateShipping(subtotal: number, coupon: string | null): ShippingResult {
-  // Free shipping only when coupon is explicitly applied AND eligible
-  if (coupon === "FREESHIPPING" && subtotal >= FREE_SHIPPING_THRESHOLD) {
-    return { fee: 0, isFree: true, isLoading: false, error: null };
-  }
-  // Dynamic — the real fee comes from /api/shipping/rate
+  const normalized = coupon?.toUpperCase();
+  const isFree =
+    (normalized === "FREESHIPPING" && subtotal >= FREE_SHIPPING_THRESHOLD) ||
+    (normalized === "FIRSTBUY" && subtotal >= FIRSTBUY_THRESHOLD);
+  if (isFree) return { fee: 0, isFree: true, isLoading: false, error: null };
   return { fee: 0, isFree: false, isLoading: true, error: null };
 }
 
 export function getShippingTier(_subtotal: number) {
+  void _subtotal;
   return { baseFee: 0, applicableCoupon: null, couponBenefit: null, discountedFee: 0 };
 }

@@ -1,10 +1,14 @@
 // GET  /api/admin/orders       — list shelf orders (with items), paginated
 // PATCH /api/admin/orders?id=X — update fulfillment_status
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { getDb } from "../../../lib/db";
 import { orders, orderItems } from "../../../drizzle/schema";
 import { eq, desc, and, gte, sql } from "drizzle-orm";
 import { isAdminRequest } from "../../../lib/security";
+import { releaseFirstBuy } from "../../../lib/shelf-firstbuy";
+import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
 
 const THREE_MONTHS_AGO = () =>
   Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
@@ -13,7 +17,6 @@ function verifyToken(request: Request, env: any): boolean {
   return isAdminRequest(request, env);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestGet = async (context: any) => {
   if (!verifyToken(context.request, context.env)) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
@@ -112,7 +115,6 @@ export const onRequestGet = async (context: any) => {
   }
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const onRequestPatch = async (context: any) => {
   if (!verifyToken(context.request, context.env)) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
@@ -136,6 +138,30 @@ export const onRequestPatch = async (context: any) => {
     }
 
     const db = getDb(d1);
+    const [current] = await db
+      .select({
+        fulfillmentStatus: orders.fulfillmentStatus,
+        couponCode: orders.couponCode,
+      })
+      .from(orders)
+      .where(eq(orders.id, id))
+      .limit(1);
+    if (!current) return Response.json({ error: "Order not found." }, { status: 404 });
+    if (current.fulfillmentStatus === fulfillmentStatus) {
+      return Response.json({ ok: true });
+    }
+    const allowedTransitions: Record<string, string[]> = {
+      upcoming: ["dispatched", "done", "cancelled"],
+      dispatched: ["done", "cancelled"],
+      done: [],
+      cancelled: [],
+    };
+    if (!(allowedTransitions[current.fulfillmentStatus] ?? []).includes(fulfillmentStatus)) {
+      return Response.json(
+        { error: `Cannot change a ${current.fulfillmentStatus} order to ${fulfillmentStatus}.` },
+        { status: 409 },
+      );
+    }
     await db
       .update(orders)
       .set({
@@ -143,6 +169,13 @@ export const onRequestPatch = async (context: any) => {
         updatedAt: Math.floor(Date.now() / 1000),
       } as any)
       .where(eq(orders.id, id));
+
+    if (fulfillmentStatus === "cancelled" && current.couponCode === "FIRSTBUY") {
+      await releaseFirstBuy(d1 as CheckoutDatabase, {
+        orderId: id,
+        reason: "Shelf order cancelled before delivery",
+      });
+    }
 
     return Response.json({ ok: true });
   } catch (err) {

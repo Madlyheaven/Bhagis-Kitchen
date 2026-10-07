@@ -12,6 +12,8 @@
 // Idempotent: checks paymentStatus before mutating — safe on webhook replay.
 
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
@@ -23,6 +25,8 @@ import {
   type FoodCouponDatabase,
   finalizeFoodOrderRewards,
 } from "../../../lib/food/reward-coupons";
+import { consumeFirstBuy } from "../../../lib/shelf-firstbuy";
+import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
 
 
 /** Verify Razorpay webhook signature (different from payment signature). */
@@ -154,6 +158,9 @@ export const onRequestPost = async (context: any) => {
 
         // Idempotency — webhook may arrive after verify already ran
         if (order.paymentStatus === "paid") {
+          if (order.couponCode === "FIRSTBUY") {
+            await consumeFirstBuy(d1 as CheckoutDatabase, order.id);
+          }
           console.log("[Webhook/Razorpay] Order already paid:", order.id);
           break;
         }
@@ -177,6 +184,10 @@ export const onRequestPost = async (context: any) => {
           note: `payment.captured. Payment ID: ${razorpayPaymentId}`,
           createdAt: nowEpoch,
         });
+
+        if (order.couponCode === "FIRSTBUY") {
+          await consumeFirstBuy(d1 as CheckoutDatabase, order.id);
+        }
 
         // ── 5. Post-payment background tasks ──────────────────────────────────────
         // The webhook does not block on background tasks, but context.waitUntil 

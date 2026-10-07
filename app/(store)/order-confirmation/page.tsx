@@ -57,6 +57,7 @@ interface Order {
   delhiveryTrackingUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  promotionSnapshotJson: string;
 }
 
 function formatIST(timestamp: number): string {
@@ -152,6 +153,17 @@ function OrderConfirmationContent() {
   const total = Number(order.total) || (subtotal - couponDiscount);
   const publicOrderId = order.publicOrderId ?? order.id;
   const orderNumber = `BK-${publicOrderId}`;
+  let promotionSnapshot: {
+    shippingBeforeDiscount?: number;
+    shippingCharged?: number;
+    merchandiseDiscount?: number;
+    totalSavings?: number;
+  } = {};
+  try {
+    promotionSnapshot = JSON.parse(order.promotionSnapshotJson || "{}");
+  } catch {
+    promotionSnapshot = {};
+  }
   const deliveryAddress = [
     order.shippingLine1,
     order.shippingLine2,
@@ -468,6 +480,18 @@ function OrderConfirmationContent() {
           instructions={[
             "Inspect the parcel when it arrives and report transit damage promptly.",
             "Tracking details will appear once the shipment is handed to Delhivery.",
+          ]}
+          promotionDetails={[
+            ...(order.couponCode
+              ? [`Coupon ${order.couponCode} applied`]
+              : ["No coupon applied"]),
+            ...(couponDiscount > 0
+              ? [`Total verified saving: ₹${couponDiscount}`]
+              : []),
+            ...(promotionSnapshot.shippingBeforeDiscount !== undefined &&
+            promotionSnapshot.shippingBeforeDiscount !== shippingFee
+              ? [`Shipping before coupon: ₹${promotionSnapshot.shippingBeforeDiscount}; charged: ₹${shippingFee}`]
+              : []),
           ]}
         />
 

@@ -3,6 +3,7 @@
 import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
 import { ShoppingBag, X, Tag, Truck, Info, Check, Loader2 } from "lucide-react";
@@ -87,11 +88,10 @@ export default function CheckoutPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const { lookup: lookupPincode, loading: pincodeLoading, warning: pincodeWarning, reset: resetPincode } = usePincodeAutofill();
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const activeCoupon =
-    appliedCoupon === "FREESHIPPING" &&
-    subtotal >= FREE_SHIPPING_THRESHOLD
-      ? appliedCoupon
-      : null;
+  const couponPreview = appliedCoupon
+    ? applyShippingCoupon(appliedCoupon, subtotal)
+    : null;
+  const activeCoupon = couponPreview?.success ? appliedCoupon : null;
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({
     firstName: "", lastName: "", mobile: "", addressLine1: "", pincode: "", state: "",
@@ -108,6 +108,7 @@ export default function CheckoutPage() {
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
   const shippingDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const checkoutAttemptKeyRef = useRef<string | null>(null);
 
   // Total cart weight (used for Delhivery rate query)
   const totalWeightKg = useMemo(() => calculateTotalWeightKg(
@@ -157,27 +158,46 @@ export default function CheckoutPage() {
       setAppliedCoupon(null);
       setCouponMessage({
         type: "error",
-        text: `Coupon removed. Add Rs.${Math.ceil(FREE_SHIPPING_THRESHOLD - subtotal)} more to use it again.`,
+        text: couponPreview?.message ?? "Coupon removed because the cart no longer qualifies.",
       });
       setShowSuccessOverlay(false);
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [activeCoupon, appliedCoupon, subtotal]);
+  }, [activeCoupon, appliedCoupon, couponPreview?.message]);
 
-  // Shipping is free only when FREESHIPPING coupon is explicitly applied
-  const shippingDisplay = activeCoupon === "FREESHIPPING" ? 0 : (shippingFee ?? 0);
+  const hasFreeShippingCoupon =
+    activeCoupon === "FREESHIPPING" || activeCoupon === "FIRSTBUY";
+  const orderDiscount = couponPreview?.success ? couponPreview.orderDiscount : 0;
+  const shippingDisplay = hasFreeShippingCoupon ? 0 : (shippingFee ?? 0);
 
   // Shipping saving = actual fee saved when FREESHIPPING coupon is applied
-  const shippingSaving = (activeCoupon === "FREESHIPPING" && shippingFee !== null)
+  const shippingSaving = (hasFreeShippingCoupon && shippingFee !== null)
     ? shippingFee
     : 0;
 
-  const totalSavings = shippingSaving;
+  const totalSavings = shippingSaving + orderDiscount;
+
+  const bestCouponCode = useMemo(() => {
+    const options = [
+      { code: "FLAT50", saving: subtotal >= 499 ? 50 : -1 },
+      { code: "FLAT100", saving: subtotal >= 999 ? 100 : -1 },
+      {
+        code: "FREESHIPPING",
+        saving:
+          subtotal >= FREE_SHIPPING_THRESHOLD && shippingFee !== null
+            ? shippingFee
+            : -1,
+      },
+    ];
+    return options.sort((a, b) => b.saving - a.saving)[0]?.saving >= 0
+      ? options.sort((a, b) => b.saving - a.saving)[0].code
+      : null;
+  }, [shippingFee, subtotal]);
 
   const grandTotal = useMemo(
-    () => Math.ceil(subtotal + shippingDisplay),
-    [subtotal, shippingDisplay]
+    () => Math.ceil(subtotal - orderDiscount + shippingDisplay),
+    [subtotal, orderDiscount, shippingDisplay]
   );
 
 
@@ -300,6 +320,9 @@ export default function CheckoutPage() {
     if (!isFormValid || items.length === 0 || isProcessing) return;
     setPaymentError(null);
     setIsProcessing(true);
+    const idempotencyKey =
+      checkoutAttemptKeyRef.current ?? crypto.randomUUID();
+    checkoutAttemptKeyRef.current = idempotencyKey;
 
     try {
       // 1. Load Razorpay SDK
@@ -337,6 +360,7 @@ export default function CheckoutPage() {
           })),
 
           couponCode: activeCoupon ?? null,
+          idempotencyKey,
         }),
       });
 
@@ -347,7 +371,13 @@ export default function CheckoutPage() {
         return;
       }
 
-      const { orderId, razorpayOrderId, amount, currency, keyId } = createData;
+      const {
+        orderId,
+        razorpayOrderId,
+        amount,
+        currency,
+        keyId,
+      } = createData;
 
       // 3. Open Razorpay modal
       const rzp = new window.Razorpay({
@@ -375,7 +405,7 @@ export default function CheckoutPage() {
             // Modal closed without completing payment (user cancelled or closed after failure).
             // This is the right place to reset state — NOT in payment.failed.
             setIsProcessing(false);
-            setPaymentError("Payment was cancelled. You can try again.");
+            setPaymentError("Payment window closed. You can safely retry this same order.");
           },
         },
         handler: async (response: {
@@ -404,6 +434,7 @@ export default function CheckoutPage() {
 
           // 5. Clear cart and redirect to confirmation using opaque Razorpay Order ID
           window.sessionStorage.removeItem("bhagis-kitchen-cart");
+          checkoutAttemptKeyRef.current = null;
           window.dispatchEvent(new Event("bhagis-cart-updated"));
           if (!verifyData.confirmationToken) {
             setPaymentError("Payment succeeded, but the confirmation link could not be created. Please contact support.");
@@ -731,7 +762,7 @@ export default function CheckoutPage() {
                     {!shippingLoading && (
                       <span className="font-bold text-[#1A2614]">
                         {/* Always show actual fee; never phantom ₹0 */}
-                        {activeCoupon === "FREESHIPPING" && shippingFee !== null ? (
+                        {hasFreeShippingCoupon && shippingFee !== null ? (
                           <span className="line-through text-[#AAAAAA] text-xs mr-1">₹{shippingFee}</span>
                         ) : shippingFee === null ? (
                           <span className="text-[10px] font-semibold text-[#7A9580] italic">Enter pincode ↑</span>
@@ -744,12 +775,21 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Coupon applied — free shipping savings line */}
-                {activeCoupon === "FREESHIPPING" && shippingFee !== null && (
+                {hasFreeShippingCoupon && shippingFee !== null && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-[#40916C] flex items-center gap-1">
                       🚚 Coupon Applied — Free Shipping
                     </span>
                     <span className="font-bold text-[#40916C]">-₹{shippingFee}</span>
+                  </div>
+                )}
+
+                {orderDiscount > 0 && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-semibold text-[#40916C]">
+                      Coupon discount ({activeCoupon})
+                    </span>
+                    <span className="font-bold text-[#40916C]">-₹{orderDiscount}</span>
                   </div>
                 )}
 
@@ -853,7 +893,7 @@ export default function CheckoutPage() {
           </div>
 
           <div className="absolute inset-0 z-[70] pointer-events-none flex items-center justify-center opacity-90">
-            <img src="/Confetti.svg" alt="Confetti" className="h-full w-full object-cover mix-blend-screen" />
+            <Image src="/Confetti.svg" alt="Confetti" fill sizes="100vw" className="object-cover mix-blend-screen" />
           </div>
         </div>
       )}
@@ -873,21 +913,32 @@ export default function CheckoutPage() {
             <div className="space-y-3">
               {ALL_COUPONS.map((coupon) => {
                 const isApplicable = subtotal >= coupon.minOrder;
-
+                const isBestOffer = coupon.code === bestCouponCode;
 
                 return (
                   <div
                     key={coupon.code}
-                    className={`rounded-2xl border p-4 ${coupon.highlight
+                    className={`relative rounded-2xl border p-4 ${isBestOffer
                       ? "border-[#40916C] bg-gradient-to-br from-[#D8F3DC] to-[#F0FAF3]"
                       : "border-[#D4E8DA] bg-[#F9F5ED]"
                       } ${!isApplicable ? "opacity-50" : ""}`}>
+                    {isBestOffer ? (
+                      <span className="absolute -top-2 right-4 rounded-full bg-[#1B4332] px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-white">
+                        Best saving
+                      </span>
+                    ) : null}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1">
                         <div className="mb-1 inline-block rounded-full bg-white px-4 py-1.5 text-sm font-black uppercase tracking-widest text-[#1B4332] shadow-sm">
                           {coupon.code}
                         </div>
                         <p className="mt-2 text-sm font-semibold text-[#40916C]">{coupon.title}</p>
+                        <p className="mt-1 text-[11px] leading-4 text-[#5A7059]">{coupon.description}</p>
+                        {coupon.code === "FIRSTBUY" && isApplicable ? (
+                          <p className="mt-1 text-[10px] font-semibold text-amber-700">
+                            Delivery history is verified securely before payment.
+                          </p>
+                        ) : null}
                         {!isApplicable && (
                           <p className="mt-1 text-[10px] font-bold text-red-400">
                             Requires min. order of ₹{coupon.minOrder}
@@ -918,7 +969,7 @@ export default function CheckoutPage() {
             </div>
 
             <p className="mt-5 text-center text-[10px] uppercase tracking-wider text-[#7A9580]">
-              All coupons apply to shipping only
+              One coupon per order. The server verifies the final saving before payment.
             </p>
           </div>
         </div>

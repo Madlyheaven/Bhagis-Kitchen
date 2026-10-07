@@ -11,6 +11,8 @@
 // 6. Return { ok, orderId } for redirect to /order-confirmation/[id]
 
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
@@ -18,6 +20,8 @@ import { orders, orderStatusHistory } from "../../../drizzle/schema";
 import { verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
 import { generateOrderToken } from "../../../lib/order-token";
 import { executePostPaymentTasks } from "../../../lib/post-payment";
+import { consumeFirstBuy } from "../../../lib/shelf-firstbuy";
+import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
 
 
 const verifySchema = z.object({
@@ -107,6 +111,9 @@ export const onRequestPost = async (context: any) => {
 
     // ── 3. Idempotency — already processed (e.g. webhook beat us here) ────────
     if (order.paymentStatus === "paid") {
+      if (order.couponCode === "FIRSTBUY") {
+        await consumeFirstBuy(d1 as CheckoutDatabase, order.id);
+      }
       return Response.json({
         ok: true,
         orderId: order.id,
@@ -150,6 +157,10 @@ export const onRequestPost = async (context: any) => {
       confirmationToken,
       trackingToken,
     });
+
+    if (order.couponCode === "FIRSTBUY") {
+      await consumeFirstBuy(d1 as CheckoutDatabase, orderId);
+    }
   } catch (err) {
     console.error("[/api/orders/verify] Error:", err);
     return Response.json(

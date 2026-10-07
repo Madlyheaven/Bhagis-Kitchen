@@ -23,6 +23,9 @@ interface FoodOrder {
   deliveryLon?: number | null;
   deliveryFee: number;
   subtotal: number;
+  discount: number;
+  couponCode?: string | null;
+  earnedCouponCode?: string | null;
   total: number;
   paymentOption: string; // "food_only" | "full"
   paymentStatus: string;
@@ -177,8 +180,8 @@ export default function AdminFoodOrdersPage() {
           throw new Error(data.error ?? "Failed to fetch.");
         setOrders(data.orders ?? []);
         setTotal(data.total ?? 0);
-      } catch (err: any) {
-        setError(err.message ?? "Failed to load orders.");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load orders.");
       } finally {
         setLoading(false);
       }
@@ -220,8 +223,8 @@ export default function AdminFoodOrdersPage() {
         prev.map((o) => (o.id === id ? { ...o, fulfillmentStatus } : o)),
       );
       showToast(`Order #BKF-${publicOrderId} marked as ${fulfillmentStatus}`, "success");
-    } catch (err: any) {
-      showToast(err.message ?? "Something went wrong.", "error");
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Something went wrong.", "error");
     } finally {
       setActionLoading(null);
     }
@@ -638,11 +641,23 @@ function FoodOrderCard({
           {order.deliveryFee > 0
             ? ` + Rs.${Math.round(order.deliveryFee)} delivery`
             : ""}
+          {order.discount > 0
+            ? ` - Rs.${Math.round(order.discount)} (${order.couponCode ?? "coupon"})`
+            : ""}
         </span>
         <span style={{ color: "#F59E0B", fontWeight: 700, fontSize: "14px" }}>
           Total Paid: Rs.{Math.round(order.total)}
         </span>
       </div>
+      {order.earnedCouponCode ? (
+        <div style={{ marginTop: "8px", color: "#FBBF24", fontSize: "11px", fontWeight: 700 }}>
+          {order.fulfillmentStatus === "done"
+            ? "Activated reward"
+            : order.fulfillmentStatus === "cancelled"
+              ? "Revoked reward"
+              : "Pending next-order reward"}: {order.earnedCouponCode}
+        </div>
+      ) : null}
 
       {/* Status changer */}
       <div style={s.statusRow}>

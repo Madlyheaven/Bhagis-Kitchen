@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -45,9 +45,9 @@ import {
 import {
   FOOD_FREE_DELIVERY_RADIUS_KM,
   FOOD_FREE_DELIVERY_THRESHOLD,
-  FOOD_FREE_LADDU_THRESHOLD,
+  FOOD_FREE_CHOCOLATE_THRESHOLD,
   FOOD_REWARD_EARNING_THRESHOLD,
-  FOOD_REWARD_MAX_DISCOUNT,
+  FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL,
   FOOD_REWARD_VALIDITY_DAYS,
 } from "@/lib/food/rewards";
 import { bookSlot } from "@/lib/food/slots";
@@ -59,8 +59,24 @@ import { PrintableInvoice } from "@/components/orders/PrintableInvoice";
 
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
+const REWARD_WALLET_TOKEN_KEY = "bhagis_food_reward_wallet_token";
+const REWARD_WALLET_PHONE_KEY = "bhagis_food_reward_wallet_phone";
 
 type PaymentOption = "food_only" | "full";
+
+type RewardWallet = {
+  qualifyingDeliveredThisMonth: number;
+  progressInCurrentMilestone: number;
+  ordersUntilNextLoyaltyReward: number;
+  coupons: Array<{
+    code: string;
+    rewardType: string;
+    status: "PENDING" | "ACTIVE" | "REDEEMED" | "REVOKED" | "EXPIRED";
+    expiresAt: number | null;
+    minSubtotal: number;
+    benefit: string;
+  }>;
+};
 
 type Confirmation = FoodOrderPaymentSummary & {
   ownerWhatsAppUrl: string;
@@ -73,22 +89,13 @@ type Confirmation = FoodOrderPaymentSummary & {
   distanceKm: number | null;
   items: FoodCartItem[];
   couponCode: string | null;
-  freeLaddu: boolean;
+  freeChocolates: boolean;
 };
 
 function formatPrice(value: number) {
   return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(
     value,
   );
-}
-
-function formatCouponExpiry(expiresAt: number | null) {
-  if (!expiresAt) return null;
-  return new Date(expiresAt * 1000).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
 }
 
 function SectionTitle({
@@ -142,6 +149,7 @@ export default function FoodCheckoutPage() {
     useState<PaymentOption>("food_only");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [appliedCouponType, setAppliedCouponType] = useState<string | null>(null);
   const [couponError, setCouponError] = useState("");
   const [isCouponChecking, setIsCouponChecking] = useState(false);
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
@@ -149,6 +157,8 @@ export default function FoodCheckoutPage() {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [showRewardModal, setShowRewardModal] = useState(false);
   const [couponCopied, setCouponCopied] = useState(false);
+  const [rewardWallet, setRewardWallet] = useState<RewardWallet | null>(null);
+  const checkoutAttemptKeyRef = useRef<string | null>(null);
 
   // Scroll to top when order is confirmed so the user sees the success message
   useEffect(() => {
@@ -156,6 +166,41 @@ export default function FoodCheckoutPage() {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [confirmation]);
+
+  useEffect(() => {
+    if (!/^\d{10}$/.test(customerPhone)) {
+      setRewardWallet(null);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const token = window.localStorage.getItem(REWARD_WALLET_TOKEN_KEY);
+        const tokenPhone = window.localStorage.getItem(REWARD_WALLET_PHONE_KEY);
+        if (!token || tokenPhone !== customerPhone) {
+          setRewardWallet(null);
+          return;
+        }
+        const response = await fetch("/api/food-rewards/summary", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ phone: customerPhone }),
+          signal: controller.signal,
+        });
+        const result = await response.json();
+        if (response.ok && result.ok) setRewardWallet(result);
+      } catch {
+        // The wallet is helpful context; checkout remains available if it cannot load.
+      }
+    }, 450);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [customerPhone]);
 
   const foodItems = items.filter((item) => !item.id.startsWith("addon--"));
   const addOnItems = items.filter((item) => item.id.startsWith("addon--"));
@@ -168,10 +213,11 @@ export default function FoodCheckoutPage() {
 
   const isRapido = deliverySelection.mode === "delivery";
   const activeCoupon = appliedCoupon;
-  const couponDiscount =
-    activeCoupon
-      ? Math.min(FOOD_REWARD_MAX_DISCOUNT, totalPrice * 0.5)
-      : 0;
+  const couponDiscount = activeCoupon
+    ? appliedCouponType === "LOYALTY_500"
+      ? Math.min(500, totalPrice)
+      : Math.min(100, totalPrice * 0.5)
+    : 0;
   const discountedSubtotal = totalPrice - couponDiscount;
   const freeDeliveryUnlocked =
     isRapido &&
@@ -203,9 +249,14 @@ export default function FoodCheckoutPage() {
 
   const applyCoupon = async () => {
     const normalized = couponInput.trim().toUpperCase();
-    if (!/^[A-Z0-9]{10}$/.test(normalized)) {
-      setCouponError("Enter the 10-character code from your previous order.");
+    if (!/^(?:BK-[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{10})$/.test(normalized)) {
+      setCouponError("Enter a valid Bhagi's Kitchen coupon code.");
       setAppliedCoupon(null);
+      setAppliedCouponType(null);
+      return;
+    }
+    if (!phoneValid) {
+      setCouponError("Enter the 10-digit mobile number linked to this reward first.");
       return;
     }
     setIsCouponChecking(true);
@@ -217,18 +268,22 @@ export default function FoodCheckoutPage() {
         body: JSON.stringify({
           code: normalized,
           subtotal: totalPrice,
+          phone: customerPhone,
         }),
       });
       const result = await response.json();
       if (!response.ok || !result.ok) {
         setAppliedCoupon(null);
+        setAppliedCouponType(null);
         setCouponError(result.error ?? "This coupon could not be applied.");
         return;
       }
       setAppliedCoupon(result.code);
+      setAppliedCouponType(result.rewardType);
       setCouponInput(result.code);
     } catch {
       setAppliedCoupon(null);
+      setAppliedCouponType(null);
       setCouponError("Could not validate the coupon. Please try again.");
     } finally {
       setIsCouponChecking(false);
@@ -292,10 +347,10 @@ export default function FoodCheckoutPage() {
             `Coupon ${activeCoupon}: -Rs.${formatPrice(couponDiscount)}`,
           ]
         : []),
-      ...(totalPrice >= FOOD_FREE_LADDU_THRESHOLD
-        ? ["Reward: Free Dry Fruit Laddu"]
+      ...(totalPrice >= FOOD_FREE_CHOCOLATE_THRESHOLD
+        ? ["Reward: 3 free Brown Chocolates"]
         : []),
-      ...(freeDeliveryUnlocked ? ["Reward: Free delivery within 5 km"] : []),
+      ...(freeDeliveryUnlocked ? ["Reward: Free delivery within 3 km"] : []),
       "",
       `Estimated order total: Rs.${formatPrice(finalTotal)}`,
       ...(isRapido && paymentOption === "food_only"
@@ -326,6 +381,10 @@ export default function FoodCheckoutPage() {
     const effectivePaymentOption =
       deliverySelection.mode === "pickup" ? "full" : paymentOption;
 
+    const idempotencyKey =
+      checkoutAttemptKeyRef.current ?? crypto.randomUUID();
+    checkoutAttemptKeyRef.current = idempotencyKey;
+
     await openFoodOrderCheckout({
       customer: { name: customerName.trim(), phone: customerPhone.trim() },
       items: items.map((item) => ({
@@ -343,8 +402,14 @@ export default function FoodCheckoutPage() {
       },
       delivery,
       paymentOption: effectivePaymentOption,
+      idempotencyKey,
       couponCode: activeCoupon ?? undefined,
       onSuccess: (paymentSummary) => {
+        checkoutAttemptKeyRef.current = null;
+        if (paymentSummary.rewardWalletToken) {
+          window.localStorage.setItem(REWARD_WALLET_TOKEN_KEY, paymentSummary.rewardWalletToken);
+          window.localStorage.setItem(REWARD_WALLET_PHONE_KEY, customerPhone.trim());
+        }
         const notifyParams: FoodOrderNotifyParams = {
           orderId: paymentSummary.publicOrderId,
           customerName: customerName.trim(),
@@ -379,13 +444,13 @@ export default function FoodCheckoutPage() {
             delivery.mode === "rapido"
               ? { lat: delivery.lat, lon: delivery.lon }
               : null,
-          distanceKm: delivery.mode === "rapido" ? delivery.distanceKm : null,
+          distanceKm: paymentSummary.deliveryDistanceKm,
           items: items.map((item) => ({
             ...item,
             addOns: item.addOns ? [...item.addOns] : undefined,
           })),
-          couponCode: activeCoupon,
-          freeLaddu: paymentSummary.subtotal >= FOOD_FREE_LADDU_THRESHOLD,
+          couponCode: paymentSummary.couponCode,
+          freeChocolates: paymentSummary.subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD,
         });
         if (paymentSummary.rewardCouponCode) {
           setShowRewardModal(true);
@@ -397,7 +462,9 @@ export default function FoodCheckoutPage() {
         setPaymentError(message);
         setIsPaymentLoading(false);
       },
-      onDismiss: () => setIsPaymentLoading(false),
+      onDismiss: () => {
+        setIsPaymentLoading(false);
+      },
     });
   };
 
@@ -462,14 +529,11 @@ export default function FoodCheckoutPage() {
                       Your next-order reward
                     </p>
                     <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1C1C1C]">
-                      50% off, up to Rs.50
+                      50% off, up to Rs.100
                     </h2>
                     <p className="mt-2 max-w-xl text-sm leading-6 text-[#696969]">
-                      No minimum order value. This shareable code is valid for
-                      one successful Pulavs &amp; Curries order within {FOOD_REWARD_VALIDITY_DAYS} days.
-                      {confirmation.rewardCouponExpiresAt
-                        ? ` Expires ${formatCouponExpiry(confirmation.rewardCouponExpiresAt)}.`
-                        : ""}
+                      Use it once on a food subtotal of Rs.{FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL} or more.
+                      It activates after this order is delivered, then remains valid for {FOOD_REWARD_VALIDITY_DAYS} days.
                     </p>
                   </div>
                 </div>
@@ -530,9 +594,9 @@ export default function FoodCheckoutPage() {
                     </div>
                   ))}
                 </div>
-                {confirmation.freeLaddu ? (
+                {confirmation.freeChocolates ? (
                   <div className="mt-4 flex items-center justify-between bg-[#FFF8F0] px-4 py-3 text-sm font-semibold text-[#7A3500]">
-                    <span>Reward: Dry Fruit Laddu</span>
+                    <span>Reward: 3 Brown Chocolates</span>
                     <span>FREE</span>
                   </div>
                 ) : null}
@@ -726,11 +790,11 @@ export default function FoodCheckoutPage() {
                 unitPrice: item.itemPrice,
                 total: item.itemPrice * item.quantity,
               })),
-              ...(confirmation.freeLaddu
+              ...(confirmation.freeChocolates
                 ? [{
-                    name: "Dry Fruit Laddu",
+                    name: "Brown Chocolates",
                     details: "Complimentary order reward",
-                    quantity: 1,
+                    quantity: 3,
                     unitPrice: 0,
                     total: 0,
                   }]
@@ -762,10 +826,26 @@ export default function FoodCheckoutPage() {
                   : [FOOD_DELIVERY_ESTIMATE_NOTICE]),
               ...(confirmation.rewardCouponCode
                 ? [
-                    `Next-order reward: use ${confirmation.rewardCouponCode} for 50% off up to Rs.50. No minimum order value; one successful use within ${FOOD_REWARD_VALIDITY_DAYS} days${confirmation.rewardCouponExpiresAt ? ` (expires ${formatCouponExpiry(confirmation.rewardCouponExpiresAt)})` : ""}.`,
+                    `Pending next-order reward: ${confirmation.rewardCouponCode} gives 50% off up to Rs.100 on a food subtotal of Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL} or more. It activates after this order is delivered and is then valid for ${FOOD_REWARD_VALIDITY_DAYS} days.`,
                   ]
                 : []),
             ]}
+            promotionDetails={[
+              ...(confirmation.couponCode
+                ? [`Coupon ${confirmation.couponCode}: Rs.${formatPrice(confirmation.discount)} saved`]
+                : []),
+              ...confirmation.automaticBenefits,
+              ...(confirmation.deliveryMode === "rapido" && confirmation.distanceKm !== null
+                ? [`Server-verified delivery distance: ${confirmation.distanceKm.toFixed(2)} km`]
+                : []),
+            ]}
+            rewardDetails={confirmation.rewardCouponCode
+              ? [
+                  `Pending code ${confirmation.rewardCouponCode}`,
+                  `50% off up to Rs.100; minimum food subtotal Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}`,
+                  `Activates only after delivery; valid ${FOOD_REWARD_VALIDITY_DAYS} days from activation; one use only`,
+                ]
+              : []}
           />
         </div>
 
@@ -792,7 +872,7 @@ export default function FoodCheckoutPage() {
                   <Gift className="h-8 w-8" />
                 </span>
                 <p className="mt-6 text-[10px] font-black uppercase tracking-[0.24em] text-[#E23744]">
-                  First qualifying order reward unlocked
+                  Next-order reward earned
                 </p>
                 <h2
                   id="food-reward-title"
@@ -801,9 +881,9 @@ export default function FoodCheckoutPage() {
                   Congratulations!
                 </h2>
                 <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#696969]">
-                  You are eligible for <strong className="text-[#1C1C1C]">50% off up to Rs.50</strong> on
-                  your next order. There is no minimum order value, and the code
-                  may be used by anyone who has it.
+                  You earned <strong className="text-[#1C1C1C]">50% off up to Rs.100</strong> for
+                  your next order. It is linked to this mobile number and activates
+                  after this order is marked delivered.
                 </p>
 
                 <button
@@ -825,10 +905,8 @@ export default function FoodCheckoutPage() {
                 </button>
 
                 <p className="mt-3 text-[11px] leading-5 text-[#9A9A9A]">
-                  One successful use only. Valid for {FOOD_REWARD_VALIDITY_DAYS} days
-                  {confirmation.rewardCouponExpiresAt
-                    ? `, until ${formatCouponExpiry(confirmation.rewardCouponExpiresAt)}`
-                    : ""}.
+                  One successful use only, minimum food subtotal Rs.{FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}.
+                  The {FOOD_REWARD_VALIDITY_DAYS}-day validity starts on delivery.
                 </p>
                 <button
                   type="button"
@@ -1129,6 +1207,67 @@ export default function FoodCheckoutPage() {
               <div className="border-t border-[#E9E9EB] p-5">
                 <OfferProgressBar store="food" collapsible />
 
+                {rewardWallet ? (
+                  <div className="mt-4 rounded-2xl border border-[#F0D7A4] bg-gradient-to-br from-[#FFF9E8] to-white p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#9A6700]">
+                          My reward trail
+                        </p>
+                        <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
+                          {rewardWallet.progressInCurrentMilestone} of 7 delivered orders toward Rs.500
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[#9A6700] shadow-sm">
+                        {rewardWallet.ordersUntilNextLoyaltyReward} to go
+                      </span>
+                    </div>
+                    <div className="relative mt-4 flex items-center justify-between before:absolute before:left-3 before:right-3 before:top-3 before:h-0.5 before:bg-[#F0D7A4]">
+                      {Array.from({ length: 7 }, (_, index) => {
+                        const reached = index < rewardWallet.progressInCurrentMilestone;
+                        return (
+                          <span
+                            key={index}
+                            className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border text-[9px] font-black ${reached ? "border-[#E23744] bg-[#E23744] text-white" : "border-[#E8D39E] bg-white text-[#9A6700]"}`}
+                            aria-label={`Reward checkpoint ${index + 1}${reached ? " completed" : ""}`}
+                          >
+                            {index + 1}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    {rewardWallet.coupons.length ? (
+                      <div className="mt-4 space-y-2 border-t border-[#F0E2BF] pt-3">
+                        {rewardWallet.coupons.map((coupon) => (
+                          <button
+                            key={coupon.code}
+                            type="button"
+                            disabled={coupon.status !== "ACTIVE"}
+                            onClick={() => {
+                              setCouponInput(coupon.code);
+                            }}
+                            className="flex w-full items-center justify-between rounded-xl bg-white px-3 py-2 text-left shadow-sm disabled:cursor-not-allowed disabled:opacity-65"
+                          >
+                            <span>
+                              <span className="block font-mono text-xs font-black tracking-wider text-[#1C1C1C]">{coupon.code}</span>
+                              <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-wider text-[#9A6700]">
+                                {coupon.benefit} · Min Rs.{coupon.minSubtotal}
+                              </span>
+                            </span>
+                            <span className={`rounded-full px-2 py-1 text-[9px] font-black ${coupon.status === "ACTIVE" ? "bg-[#E8F6EC] text-[#18864B]" : "bg-[#FFF1D6] text-[#9A6700]"}`}>
+                              {coupon.status === "ACTIVE"
+                                ? "Select"
+                                : coupon.status === "PENDING"
+                                  ? "After delivery"
+                                  : coupon.status.toLowerCase()}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 <div className="mt-5">
                   <label
                     htmlFor="food-checkout-coupon"
@@ -1137,9 +1276,8 @@ export default function FoodCheckoutPage() {
                     Coupon code
                   </label>
                   <p className="mt-1 text-xs leading-5 text-[#696969]">
-                    Complete your first qualifying full-price order of Rs.{FOOD_REWARD_EARNING_THRESHOLD} or
-                    more to receive a shareable 50% off code for your next order,
-                    up to Rs.50. The code is valid for {FOOD_REWARD_VALIDITY_DAYS} days.
+                    Spend Rs.{FOOD_REWARD_EARNING_THRESHOLD} or more to earn 50% off up to Rs.100
+                    for your next order. It activates after delivery and is valid for {FOOD_REWARD_VALIDITY_DAYS} days.
                   </p>
                   <div className="mt-2 flex gap-2">
                     <input
@@ -1151,8 +1289,8 @@ export default function FoodCheckoutPage() {
                       onKeyDown={(event) =>
                         event.key === "Enter" && applyCoupon()
                       }
-                      maxLength={10}
-                      placeholder="AB12CD34EF"
+                      maxLength={12}
+                      placeholder="BK-AB12-CD34"
                       className="min-w-0 flex-1 rounded-lg border border-[#DADADA] bg-[#F8F8F8] px-3 py-2.5 text-sm font-semibold uppercase outline-none focus:border-[#E23744]"
                     />
                     <button
@@ -1256,9 +1394,9 @@ export default function FoodCheckoutPage() {
                       <span>-Rs.{formatPrice(couponDiscount)}</span>
                     </div>
                   ) : null}
-                  {totalPrice >= FOOD_FREE_LADDU_THRESHOLD ? (
+                  {totalPrice >= FOOD_FREE_CHOCOLATE_THRESHOLD ? (
                     <div className="flex justify-between font-semibold text-[#E23744]">
-                      <span>Dry Fruit Laddu</span>
+                      <span>3 Brown Chocolates</span>
                       <span>FREE</span>
                     </div>
                   ) : null}
