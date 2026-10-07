@@ -17,6 +17,7 @@ export interface FoodOrderPaymentSummary {
   rewardWalletToken: string | null;
   couponCode: string | null;
   deliveryDistanceKm: number | null;
+  deliveryDistanceSource: "routing" | "conservative_estimate" | null;
   automaticBenefits: string[];
 }
 

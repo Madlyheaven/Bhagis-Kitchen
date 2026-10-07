@@ -16,14 +16,14 @@ export interface ShippingResult {
 export const ALL_COUPONS = [
   {
     code: "FLAT50",
-    title: "Rs.50 off",
+    title: "FLAT 50/- off",
     description: "Save Rs.50 on orders Rs.499 and above",
     minOrder: FLAT50_THRESHOLD,
     highlight: false,
   },
   {
     code: "FLAT100",
-    title: "Rs.100 off",
+    title: "FLAT 100/- off",
     description: "Save Rs.100 on orders Rs.999 and above",
     minOrder: FLAT100_THRESHOLD,
     highlight: true,
@@ -52,11 +52,21 @@ export const SHIPPING_COUPON_CODES: readonly string[] = ALL_COUPONS.map(
 export function applyShippingCoupon(
   code: string,
   subtotal: number,
-): { success: boolean; fee: number | null; orderDiscount: number; message: string } {
+): {
+  success: boolean;
+  fee: number | null;
+  orderDiscount: number;
+  message: string;
+} {
   const normalized = code.trim().toUpperCase();
   const coupon = ALL_COUPONS.find((candidate) => candidate.code === normalized);
   if (!coupon) {
-    return { success: false, fee: null, orderDiscount: 0, message: "Invalid coupon code." };
+    return {
+      success: false,
+      fee: null,
+      orderDiscount: 0,
+      message: "Invalid coupon code.",
+    };
   }
   if (subtotal < coupon.minOrder) {
     return {
@@ -67,10 +77,20 @@ export function applyShippingCoupon(
     };
   }
   if (normalized === "FLAT50") {
-    return { success: true, fee: null, orderDiscount: 50, message: "Rs.50 discount applied." };
+    return {
+      success: true,
+      fee: null,
+      orderDiscount: 50,
+      message: "Rs.50 discount applied.",
+    };
   }
   if (normalized === "FLAT100") {
-    return { success: true, fee: null, orderDiscount: 100, message: "Rs.100 discount applied." };
+    return {
+      success: true,
+      fee: null,
+      orderDiscount: 100,
+      message: "Rs.100 discount applied.",
+    };
   }
   return {
     success: true,
@@ -93,7 +113,10 @@ export function applyShippingRule(rawCharge: number): number {
   return Math.max(49, rounded);
 }
 
-export function calculateShipping(subtotal: number, coupon: string | null): ShippingResult {
+export function calculateShipping(
+  subtotal: number,
+  coupon: string | null,
+): ShippingResult {
   const normalized = coupon?.toUpperCase();
   const isFree =
     (normalized === "FREESHIPPING" && subtotal >= FREE_SHIPPING_THRESHOLD) ||
@@ -104,5 +127,10 @@ export function calculateShipping(subtotal: number, coupon: string | null): Ship
 
 export function getShippingTier(_subtotal: number) {
   void _subtotal;
-  return { baseFee: 0, applicableCoupon: null, couponBenefit: null, discountedFee: 0 };
+  return {
+    baseFee: 0,
+    applicableCoupon: null,
+    couponBenefit: null,
+    discountedFee: 0,
+  };
 }

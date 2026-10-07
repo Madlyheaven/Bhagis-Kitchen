@@ -81,6 +81,7 @@ export interface DeliverySelection {
   coordinates: { lat: number; lon: number } | null;
   isConfirmed: boolean;
   isTooFar: boolean;
+  distanceSource: DeliveryResult["source"] | null;
 }
 
 const MAX_DELIVERY_KM = 35;
@@ -117,6 +118,7 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
       coordinates: mode === "delivery" && isConfirmed ? userCoords : null,
       isConfirmed: mode === "pickup" ? true : mode === "delivery" ? isConfirmed : false,
       isTooFar: mode === "delivery" ? isTooFar : false,
+      distanceSource: mode === "delivery" ? (deliveryResult?.source ?? null) : null,
     });
   }, [mode, deliveryResult, userCoords, isConfirmed, isTooFar, onSelectionChange]);
 
@@ -255,6 +257,11 @@ export function DeliveryPicker({ onSelectionChange, isOpen }: DeliveryPickerProp
                 <span className="text-[#696969]">Distance</span>
                 <span className="font-bold text-[#1C1C1C]">{deliveryResult.distanceKm} km</span>
               </div>
+              {deliveryResult.source === "conservative_estimate" ? (
+                <p className="text-[10px] leading-4 text-[#7A5B00]">
+                  Live routing is temporarily unavailable. Distance and fee use a conservative road estimate.
+                </p>
+              ) : null}
               <div className="flex justify-between text-sm">
                 <span className="text-[#696969]">Est. Delivery Fee</span>
                 <span className="font-bold text-[#E23744]">₹{deliveryResult.feeRs}</span>

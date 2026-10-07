@@ -190,6 +190,7 @@ export const onRequestPost = async (context: any) => {
     let deliveryLat: number | null = null;
     let deliveryLon: number | null = null;
     let deliveryDistanceKm: number | null = null;
+    let deliveryDistanceSource: "routing" | "conservative_estimate" | null = null;
 
     if (delivery.mode === "rapido") {
       const straightLineDistance = getStraightLineDistance(
@@ -217,6 +218,7 @@ export const onRequestPost = async (context: any) => {
         );
       }
       deliveryDistanceKm = serverRoute.distanceKm;
+      deliveryDistanceSource = serverRoute.source;
       deliveryFee = calculateDeliveryFee(serverRoute.distanceKm);
       if (
         subtotal >= FOOD_FREE_DELIVERY_THRESHOLD &&
@@ -358,6 +360,7 @@ export const onRequestPost = async (context: any) => {
               : []),
           ],
           deliveryDistanceKm,
+          deliveryDistanceSource,
           paymentOption,
           remainingDue,
           rulesVersion: "2026-10-strict-v1",
@@ -404,6 +407,7 @@ export const onRequestPost = async (context: any) => {
             : [],
         couponCode: normalizedCoupon,
         deliveryDistanceKm,
+        deliveryDistanceSource,
         automaticBenefits: [
           ...(subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD ? ["3 Brown Chocolates"] : []),
           ...(delivery.mode === "rapido" && deliveryFee === 0 && subtotal >= FOOD_FREE_DELIVERY_THRESHOLD

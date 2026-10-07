@@ -13,6 +13,7 @@ export const BASE_LON = 78.5349562;
 export interface DeliveryResult {
   distanceKm: number;
   feeRs: number;
+  source: "routing" | "conservative_estimate";
 }
 
 export function calculateDeliveryFee(distanceKm: number): number {
@@ -49,26 +50,47 @@ export async function getDrivingDistance(
   userLat: number,
   userLon: number,
 ): Promise<DeliveryResult | null> {
-  try {
-    // OSRM expects coordinates as lon,lat
-    const response = await fetch(
-      `https://router.project-osrm.org/route/v1/driving/${userLon},${userLat};${BASE_LON},${BASE_LAT}?overview=false`
-    );
-    if (!response.ok) return null;
-    
-    const data = await response.json();
-    if (data.code !== "Ok" || !data.routes || data.routes.length === 0) {
-      return null;
+  if (!Number.isFinite(userLat) || !Number.isFinite(userLon)) return null;
+
+  const coordinates = `${userLon},${userLat};${BASE_LON},${BASE_LAT}`;
+  const routingUrls = [
+    `https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=false`,
+    `https://routing.openstreetmap.de/routed-car/route/v1/driving/${coordinates}?overview=false`,
+  ];
+
+  for (const url of routingUrls) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!response.ok) continue;
+      const data = await response.json() as {
+        code?: string;
+        routes?: Array<{ distance?: number }>;
+      };
+      const distanceMeters = data.routes?.[0]?.distance;
+      if (data.code !== "Ok" || !Number.isFinite(distanceMeters)) continue;
+      const distanceKm = Number(((distanceMeters as number) / 1000).toFixed(1));
+      return {
+        distanceKm,
+        feeRs: calculateDeliveryFee(distanceKm),
+        source: "routing",
+      };
+    } catch {
+      // Try the next provider. A public routing outage must not take checkout down.
     }
-
-    // Distance is returned in meters
-    const distanceMeters = data.routes[0].distance;
-    const distanceKm = Number((distanceMeters / 1000).toFixed(1));
-    const feeRs = calculateDeliveryFee(distanceKm);
-
-    return { distanceKm, feeRs };
-  } catch (error) {
-    console.error("Failed to calculate distance", error);
-    return null;
   }
+
+  // Both routing providers are unavailable. This value is calculated only from
+  // server-received coordinates (never from the browser's claimed distance).
+  // The 1.6 road factor plus 0.5 km buffer is intentionally conservative so a
+  // temporary map outage does not turn into systematic undercharging.
+  const straightLineKm = getStraightLineDistance(userLat, userLon);
+  const estimatedRoadKm = Number(Math.max(straightLineKm * 1.6, straightLineKm + 0.5).toFixed(1));
+  return {
+    distanceKm: estimatedRoadKm,
+    feeRs: calculateDeliveryFee(estimatedRoadKm),
+    source: "conservative_estimate",
+  };
 }
