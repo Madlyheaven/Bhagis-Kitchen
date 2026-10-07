@@ -8,6 +8,7 @@ export interface FoodOrderPaymentSummary {
   subtotal: number;
   discount: number;
   estimatedDeliveryFee: number;
+  originalEstimatedDeliveryFee: number;
   orderTotal: number;
   amountPaid: number;
   remainingDue: number;

@@ -138,6 +138,7 @@ export default function FoodCheckoutPage() {
       mode: null,
       fee: 0,
       distanceKm: null,
+      distanceMeters: null,
       coordinates: null,
       isConfirmed: false,
       isTooFar: false,
@@ -226,8 +227,8 @@ export default function FoodCheckoutPage() {
     isRapido &&
     deliverySelection.isConfirmed &&
     totalPrice >= FOOD_FREE_DELIVERY_THRESHOLD &&
-    deliverySelection.distanceKm !== null &&
-    deliverySelection.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM;
+    deliverySelection.distanceMeters !== null &&
+    deliverySelection.distanceMeters <= FOOD_FREE_DELIVERY_RADIUS_KM * 1000;
   const deliveryFee = freeDeliveryUnlocked ? 0 : deliverySelection.fee;
   const chargeNow = Math.ceil(
     isRapido && paymentOption === "food_only"
@@ -719,8 +720,17 @@ export default function FoodCheckoutPage() {
                 ) : null}
                 <div className="flex justify-between text-[#696969]">
                   <span>Est. Delivery Fee</span>
-                  <span className="font-semibold text-[#1C1C1C]">
-                    {confirmation.deliveryMode === "pickup"
+                  <span className={`font-semibold ${confirmation.estimatedDeliveryFee === 0 ? "text-[#18864B]" : "text-[#1C1C1C]"}`}>
+                    {confirmation.deliveryMode === "rapido" &&
+                    confirmation.estimatedDeliveryFee === 0 &&
+                    confirmation.originalEstimatedDeliveryFee > 0 ? (
+                      <span className="inline-flex items-center gap-2">
+                        <span className="text-[#8A8A8A] line-through">
+                          Rs.{formatPrice(confirmation.originalEstimatedDeliveryFee)}
+                        </span>
+                        <span>FREE</span>
+                      </span>
+                    ) : confirmation.deliveryMode === "pickup"
                       ? "FREE"
                       : `Rs.${formatPrice(confirmation.estimatedDeliveryFee)}`}
                   </span>
@@ -830,8 +840,16 @@ export default function FoodCheckoutPage() {
             subtotal={confirmation.subtotal}
             deliveryLabel="Estimated delivery"
             deliveryFee={confirmation.estimatedDeliveryFee}
+            originalDeliveryFee={confirmation.originalEstimatedDeliveryFee}
             couponCode={confirmation.couponCode}
-            savings={confirmation.discount}
+            savings={
+              confirmation.discount +
+              Math.max(
+                0,
+                confirmation.originalEstimatedDeliveryFee -
+                  confirmation.estimatedDeliveryFee,
+              )
+            }
             orderTotal={confirmation.orderTotal}
             amountPaid={confirmation.amountPaid}
             amountDue={confirmation.remainingDue}
@@ -1036,7 +1054,6 @@ export default function FoodCheckoutPage() {
                 />
                 <DeliveryPicker
                   onSelectionChange={setDeliverySelection}
-                  isOpen
                 />
               </section>
 
@@ -1471,7 +1488,14 @@ export default function FoodCheckoutPage() {
                           : !deliverySelection.isConfirmed
                             ? "Confirm location"
                             : freeDeliveryUnlocked
-                              ? "FREE"
+                              ? (
+                                <span className="inline-flex items-center gap-2">
+                                  <span className="text-[#8A8A8A] line-through">
+                                    Rs.{formatPrice(deliverySelection.fee)}
+                                  </span>
+                                  <span>FREE</span>
+                                </span>
+                              )
                               : `Rs.${formatPrice(deliveryFee)}`}
                     </span>
                   </div>

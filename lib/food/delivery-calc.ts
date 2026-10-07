@@ -3,22 +3,26 @@
 // Uses free OSRM (Open Source Routing Machine) API for driving distance.
 // Base coordinates: Bhagi's Kitchen — Ravi Prakash Plot (17.2854242° N, 78.5349562° E).
 //
-// Door-delivery fee formula:
-//   ≤ 2 km  → ₹35 (base fare)
-//   > 2 km  → ₹35 + (distance − 2) × ₹15  (rounded to nearest rupee)
+// Door-delivery fee slabs:
+//   0–1,000 m       → ₹35
+//   1,001–2,000 m   → ₹50
+//   2,001–3,000 m   → ₹65, and so on.
 
 export const BASE_LAT = 17.2854242;
 export const BASE_LON = 78.5349562;
 
 export interface DeliveryResult {
   distanceKm: number;
+  distanceMeters: number;
   feeRs: number;
   source: "routing" | "conservative_estimate";
 }
 
 export function calculateDeliveryFee(distanceKm: number): number {
-  if (distanceKm <= 2) return 35;
-  return Math.round(35 + (distanceKm - 2) * 15);
+  if (!Number.isFinite(distanceKm) || distanceKm < 0) return 0;
+  const distanceMeters = Math.max(0, Math.round(distanceKm * 1000));
+  const startedKilometres = Math.max(1, Math.ceil(distanceMeters / 1000));
+  return 35 + (startedKilometres - 1) * 15;
 }
 
 export function getStraightLineDistance(
@@ -38,7 +42,7 @@ export function getStraightLineDistance(
       Math.sin(longitudeDelta / 2) ** 2;
 
   return Number(
-    (2 * earthRadiusKm * Math.asin(Math.sqrt(haversine))).toFixed(1),
+    (2 * earthRadiusKm * Math.asin(Math.sqrt(haversine))).toFixed(3),
   );
 }
 
@@ -71,10 +75,12 @@ export async function getDrivingDistance(
       };
       const distanceMeters = data.routes?.[0]?.distance;
       if (data.code !== "Ok" || !Number.isFinite(distanceMeters)) continue;
-      const distanceKm = Number(((distanceMeters as number) / 1000).toFixed(1));
+      const verifiedDistanceMeters = Math.round(distanceMeters as number);
+      const exactDistanceKm = verifiedDistanceMeters / 1000;
       return {
-        distanceKm,
-        feeRs: calculateDeliveryFee(distanceKm),
+        distanceKm: Number(exactDistanceKm.toFixed(2)),
+        distanceMeters: verifiedDistanceMeters,
+        feeRs: calculateDeliveryFee(exactDistanceKm),
         source: "routing",
       };
     } catch {
@@ -87,10 +93,12 @@ export async function getDrivingDistance(
   // The 1.6 road factor plus 0.5 km buffer is intentionally conservative so a
   // temporary map outage does not turn into systematic undercharging.
   const straightLineKm = getStraightLineDistance(userLat, userLon);
-  const estimatedRoadKm = Number(Math.max(straightLineKm * 1.6, straightLineKm + 0.5).toFixed(1));
+  const estimatedRoadKm = Math.max(straightLineKm * 1.6, straightLineKm + 0.5);
+  const estimatedDistanceMeters = Math.round(estimatedRoadKm * 1000);
   return {
-    distanceKm: estimatedRoadKm,
-    feeRs: calculateDeliveryFee(estimatedRoadKm),
+    distanceKm: Number((estimatedDistanceMeters / 1000).toFixed(2)),
+    distanceMeters: estimatedDistanceMeters,
+    feeRs: calculateDeliveryFee(estimatedDistanceMeters / 1000),
     source: "conservative_estimate",
   };
 }

@@ -14,7 +14,6 @@ import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
 import {
-  calculateDeliveryFee,
   getDrivingDistance,
   getStraightLineDistance,
 } from "../../../lib/food/delivery-calc";
@@ -187,6 +186,7 @@ export const onRequestPost = async (context: any) => {
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
     // ── Server-side delivery fee (tamper-proof) ──────────────────────────────
     let deliveryFee = 0;
+    let originalDeliveryFee = 0;
     let deliveryLat: number | null = null;
     let deliveryLon: number | null = null;
     let deliveryDistanceKm: number | null = null;
@@ -211,7 +211,7 @@ export const onRequestPost = async (context: any) => {
           { status: 503 },
         );
       }
-      if (serverRoute.distanceKm > MAX_DELIVERY_KM) {
+      if (serverRoute.distanceMeters > MAX_DELIVERY_KM * 1000) {
         return Response.json(
           { error: `Door delivery is available within ${MAX_DELIVERY_KM} km.` },
           { status: 400 },
@@ -219,10 +219,11 @@ export const onRequestPost = async (context: any) => {
       }
       deliveryDistanceKm = serverRoute.distanceKm;
       deliveryDistanceSource = serverRoute.source;
-      deliveryFee = calculateDeliveryFee(serverRoute.distanceKm);
+      originalDeliveryFee = serverRoute.feeRs;
+      deliveryFee = originalDeliveryFee;
       if (
         subtotal >= FOOD_FREE_DELIVERY_THRESHOLD &&
-        serverRoute.distanceKm <= FOOD_FREE_DELIVERY_RADIUS_KM
+        serverRoute.distanceMeters <= FOOD_FREE_DELIVERY_RADIUS_KM * 1000
       ) {
         deliveryFee = 0;
       }
@@ -295,6 +296,7 @@ export const onRequestPost = async (context: any) => {
       subtotal_rs: String(subtotal),
       discount_rs: String(discount),
       delivery_fee_rs: String(deliveryFee),
+      original_delivery_fee_rs: String(originalDeliveryFee),
       grand_total_rs: String(grandTotal),
       order_number: String(publicOrderId),
     };
@@ -351,12 +353,14 @@ export const onRequestPost = async (context: any) => {
         promotionSnapshotJson: JSON.stringify({
           couponCode: normalizedCoupon,
           couponDiscount: discount,
+          originalDeliveryFee,
+          deliverySavings: originalDeliveryFee - deliveryFee,
           automaticBenefits: [
             ...(subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD
               ? [{ code: "FREE_BROWN_CHOCOLATES", description: "3 Brown Chocolates", value: 0 }]
               : []),
             ...(delivery.mode === "rapido" && deliveryFee === 0 && subtotal >= FOOD_FREE_DELIVERY_THRESHOLD
-              ? [{ code: "LOCAL_FREE_DELIVERY", description: `Free delivery within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`, value: 0 }]
+              ? [{ code: "LOCAL_FREE_DELIVERY", description: `Free delivery within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`, value: originalDeliveryFee }]
               : []),
           ],
           deliveryDistanceKm,
@@ -397,6 +401,7 @@ export const onRequestPost = async (context: any) => {
         subtotal,
         discount,
         estimatedDeliveryFee: deliveryFee,
+        originalEstimatedDeliveryFee: originalDeliveryFee,
         orderTotal,
         amountPaid: grandTotal,
         remainingDue,
@@ -411,7 +416,7 @@ export const onRequestPost = async (context: any) => {
         automaticBenefits: [
           ...(subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD ? ["3 Brown Chocolates"] : []),
           ...(delivery.mode === "rapido" && deliveryFee === 0 && subtotal >= FOOD_FREE_DELIVERY_THRESHOLD
-            ? [`Free delivery within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`]
+            ? [`Free delivery saved Rs.${originalDeliveryFee} within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`]
             : []),
         ],
       },

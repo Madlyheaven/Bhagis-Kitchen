@@ -23,6 +23,7 @@ interface PrintableInvoiceProps {
   subtotal: number;
   deliveryLabel: string;
   deliveryFee: number;
+  originalDeliveryFee?: number;
   couponCode?: string | null;
   savings: number;
   orderTotal: number;
@@ -55,6 +56,7 @@ export function PrintableInvoice({
   subtotal,
   deliveryLabel,
   deliveryFee,
+  originalDeliveryFee,
   couponCode,
   savings,
   orderTotal,
@@ -200,7 +202,19 @@ export function PrintableInvoice({
 
           <section className="ml-auto mt-6 w-[48%] min-w-[300px] text-xs">
             <div className="flex justify-between py-2"><span style={{ color: palette.muted }}>Subtotal</span><span className="font-semibold">{formatMoney(subtotal)}</span></div>
-            <div className="flex justify-between py-2"><span style={{ color: palette.muted }}>{deliveryLabel}</span><span className="font-semibold">{deliveryFee === 0 ? "FREE" : formatMoney(deliveryFee)}</span></div>
+            <div className="flex justify-between py-2">
+              <span style={{ color: palette.muted }}>{deliveryLabel}</span>
+              <span className="font-semibold">
+                {deliveryFee === 0 && originalDeliveryFee && originalDeliveryFee > 0 ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="line-through" style={{ color: palette.muted }}>
+                      {formatMoney(originalDeliveryFee)}
+                    </span>
+                    <span style={{ color: palette.accent }}>FREE</span>
+                  </span>
+                ) : deliveryFee === 0 ? "FREE" : formatMoney(deliveryFee)}
+              </span>
+            </div>
             {couponCode ? <div className="flex justify-between py-2"><span style={{ color: palette.muted }}>Coupon code</span><span className="font-mono font-bold" style={{ color: palette.accent }}>{couponCode}</span></div> : null}
             <div className="flex justify-between py-2"><span style={{ color: palette.muted }}>Total savings</span><span className="font-bold" style={{ color: palette.accent }}>− {formatMoney(savings)}</span></div>
             <div className="mt-1 flex justify-between border-y py-3 text-sm font-bold" style={{ borderColor: palette.line }}><span>Order total</span><span>{formatMoney(orderTotal)}</span></div>
