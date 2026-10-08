@@ -39,7 +39,11 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.12, duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
+    transition: {
+      delay: i * 0.12,
+      duration: 0.55,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
   }),
 };
 
@@ -59,13 +63,12 @@ export function AboutMeSection() {
           <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#7A9580]">
             The face behind the kitchen
           </span>
-          <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#1B4332] sm:text-4xl">
+          <h2 className="mt-2 font-serif text-2xl font-bold tracking-tight text-[#1B4332] sm:text-2xl">
             Meet <span className="italic text-[#40916C]">Bhagi</span> 👋
           </h2>
         </motion.div>
 
         <div className="flex flex-col items-center gap-12 lg:flex-row lg:items-start lg:gap-16">
-
           {/* LEFT � 3:4 photo */}
           <motion.div
             initial={{ opacity: 0, x: -32 }}
@@ -82,13 +85,21 @@ export function AboutMeSection() {
               {/* -- Placeholder (replace with <Image> once you have a real photo) -- */}
               <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center">
                 <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#C3DFC9] shadow-inner">
-                  <svg viewBox="0 0 24 24" className="h-14 w-14 text-[#40916C]/60" fill="currentColor">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-14 w-14 text-[#40916C]/60"
+                    fill="currentColor"
+                  >
                     <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
                   </svg>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold text-[#40916C]">Your Photo Here</p>
-                  <p className="text-[10px] leading-snug text-[#7A9580]">3 : 4 portrait � e.g. 900 � 1200 px</p>
+                  <p className="text-xs font-semibold text-[#40916C]">
+                    Your Photo Here
+                  </p>
+                  <p className="text-[10px] leading-snug text-[#7A9580]">
+                    3 : 4 portrait � e.g. 900 � 1200 px
+                  </p>
                 </div>
               </div>
               {/*
@@ -112,7 +123,9 @@ export function AboutMeSection() {
               className="absolute -bottom-5 left-4 flex items-center gap-2 rounded-full border border-[#D4E8DA] bg-white px-4 py-2 shadow-md"
             >
               <span className="text-lg">??</span>
-              <span className="text-[11px] font-bold text-[#1B4332]">Est. with Love</span>
+              <span className="text-[11px] font-bold text-[#1B4332]">
+                Est. with Love
+              </span>
             </motion.div>
           </motion.div>
 
@@ -139,21 +152,21 @@ export function AboutMeSection() {
               className="space-y-4 text-sm leading-relaxed text-[#4A6358]"
             >
               <p>
-                Hi, I'm <strong className="text-[#1B4332]">Bhagi</strong> — the heart
-                and hands behind every single product you see here. What started as a
-                passion for cooking clean, honest food for my own family slowly grew
-                into something I never could have imagined.
+                Hi, I'm <strong className="text-[#1B4332]">Bhagi</strong> — the
+                heart and hands behind every single product you see here. What
+                started as a passion for cooking clean, honest food for my own
+                family slowly grew into something I never could have imagined.
               </p>
               <p>
-                I've always believed that the best food comes from real ingredients,
-                real recipes, and real care — no shortcuts, no compromises. Every jar,
-                every blend, every snack is still made by me, the same way I'd make it
-                for the people I love most.
+                I've always believed that the best food comes from real
+                ingredients, real recipes, and real care — no shortcuts, no
+                compromises. Every jar, every blend, every snack is still made
+                by me, the same way I'd make it for the people I love most.
               </p>
               <p>
-                Building this kitchen-brand from scratch has been one of the proudest
-                chapters of my life, and I'm just getting started. Thank you for being
-                part of this journey. 🙏
+                Building this kitchen-brand from scratch has been one of the
+                proudest chapters of my life, and I'm just getting started.
+                Thank you for being part of this journey. 🙏
               </p>
             </motion.div>
 
@@ -178,12 +191,18 @@ export function AboutMeSection() {
                     viewport={{ once: true }}
                     className="flex items-start gap-3 rounded-xl border border-[#D4E8DA] bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md"
                   >
-                    <div className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${item.bg}`}>
+                    <div
+                      className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${item.bg}`}
+                    >
                       <Icon className={`h-4 w-4 ${item.color}`} />
                     </div>
                     <div>
-                      <p className="text-[12px] font-bold text-[#1B4332]">{item.label}</p>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[#7A9580]">{item.description}</p>
+                      <p className="text-[12px] font-bold text-[#1B4332]">
+                        {item.label}
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-[#7A9580]">
+                        {item.description}
+                      </p>
                     </div>
                   </motion.div>
                 );
@@ -207,4 +226,3 @@ export function AboutMeSection() {
     </section>
   );
 }
-

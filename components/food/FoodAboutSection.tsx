@@ -54,9 +54,8 @@ export function FoodAboutSection() {
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E23744]">
             Behind the kitchen
           </p>
-          <h2 className="mx-auto mt-2 max-w-2xl font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl">
-            Meet <span className="italic text-[#E23744]">Bhagi</span>, founder
-            of Bhagi&apos;s Kitchen
+          <h2 className="mx-auto mt-2 max-w-2xl font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-2xl">
+            Meet <span className="italic text-[#E23744]">Bhagi</span>
           </h2>
         </motion.header>
 

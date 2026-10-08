@@ -1,8 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { getDrivingDistance, DeliveryResult, BASE_LAT, BASE_LON } from "@/lib/food/delivery-calc";
-import { Store, MapPin, Loader2, CheckCircle2, AlertTriangle, XCircle, Navigation, LocateFixed, Search } from "lucide-react";
+import {
+  getDrivingDistance,
+  DeliveryResult,
+  BASE_LAT,
+  BASE_LON,
+} from "@/lib/food/delivery-calc";
+import {
+  Store,
+  MapPin,
+  Loader2,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Navigation,
+  LocateFixed,
+  Search,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import {
   FOOD_DELIVERY_ESTIMATE_NOTICE,
@@ -11,9 +26,17 @@ import {
 } from "@/lib/food/order-config";
 
 // Dynamically import all react-leaflet pieces (no SSR)
-const MapContainer = dynamic(() => import("react-leaflet").then((m) => m.MapContainer), { ssr: false });
-const TileLayer = dynamic(() => import("react-leaflet").then((m) => m.TileLayer), { ssr: false });
-const Marker = dynamic(() => import("react-leaflet").then((m) => m.Marker), { ssr: false });
+const MapContainer = dynamic(
+  () => import("react-leaflet").then((m) => m.MapContainer),
+  { ssr: false },
+);
+const TileLayer = dynamic(
+  () => import("react-leaflet").then((m) => m.TileLayer),
+  { ssr: false },
+);
+const Marker = dynamic(() => import("react-leaflet").then((m) => m.Marker), {
+  ssr: false,
+});
 
 type ViewportCommand = {
   lat: number;
@@ -61,21 +84,22 @@ const MapViewportController = dynamic(
 // Draggable marker — uses a ref so Leaflet can move it without React re-renders
 const DraggableMarker = dynamic(
   () =>
-    Promise.all([import("react-leaflet"), import("leaflet")]).then(([mod, L]) => {
-      const { useMapEvents } = mod;
-      return function DraggableMarkerInner({
-        position,
-        onDragEnd,
-        interactive,
-      }: {
-        position: [number, number];
-        onDragEnd: (lat: number, lng: number) => void;
-        interactive: boolean;
-      }) {
-        const markerRef = useRef<import("leaflet").Marker | null>(null);
-        const icon = L.divIcon({
-              className: "",
-              html: `<div style="
+    Promise.all([import("react-leaflet"), import("leaflet")]).then(
+      ([mod, L]) => {
+        const { useMapEvents } = mod;
+        return function DraggableMarkerInner({
+          position,
+          onDragEnd,
+          interactive,
+        }: {
+          position: [number, number];
+          onDragEnd: (lat: number, lng: number) => void;
+          interactive: boolean;
+        }) {
+          const markerRef = useRef<import("leaflet").Marker | null>(null);
+          const icon = L.divIcon({
+            className: "",
+            html: `<div style="
                 width:36px;height:36px;
                 background:#E23744;
                 border-radius:50% 50% 50% 0;
@@ -83,40 +107,40 @@ const DraggableMarker = dynamic(
                 border:3px solid white;
                 box-shadow:0 3px 10px rgba(0,0,0,0.35);
               "></div>`,
-              iconSize: [36, 36],
-              iconAnchor: [18, 36],
-            });
+            iconSize: [36, 36],
+            iconAnchor: [18, 36],
+          });
 
-        // Allow clicking on the map to move the pin
-        useMapEvents({
-          click(e) {
-            if (interactive) onDragEnd(e.latlng.lat, e.latlng.lng);
-          },
-        });
+          // Allow clicking on the map to move the pin
+          useMapEvents({
+            click(e) {
+              if (interactive) onDragEnd(e.latlng.lat, e.latlng.lng);
+            },
+          });
 
-        return (
-          <Marker
-            draggable={interactive}
-            position={position}
-            ref={markerRef}
-            icon={icon}
-            eventHandlers={{
-              dragend() {
-                if (!interactive) return;
-                const m = markerRef.current;
-                if (m) {
-                  const { lat, lng } = m.getLatLng();
-                  onDragEnd(lat, lng);
-                }
-              },
-            }}
-          />
-        );
-      };
-    }),
-  { ssr: false }
+          return (
+            <Marker
+              draggable={interactive}
+              position={position}
+              ref={markerRef}
+              icon={icon}
+              eventHandlers={{
+                dragend() {
+                  if (!interactive) return;
+                  const m = markerRef.current;
+                  if (m) {
+                    const { lat, lng } = m.getLatLng();
+                    onDragEnd(lat, lng);
+                  }
+                },
+              }}
+            />
+          );
+        };
+      },
+    ),
+  { ssr: false },
 );
-
 
 export type DeliveryMode = "pickup" | "delivery";
 
@@ -155,14 +179,21 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<LocationSearchResult[]>([]);
+  const [searchResults, setSearchResults] = useState<LocationSearchResult[]>(
+    [],
+  );
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
   // Pin starts near the restaurant so user just drags to their location
   const [pinCoords, setPinCoords] = useState<[number, number]>(DEFAULT_PIN);
-  const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
-  const [deliveryResult, setDeliveryResult] = useState<DeliveryResult | null>(null);
+  const [userCoords, setUserCoords] = useState<{
+    lat: number;
+    lon: number;
+  } | null>(null);
+  const [deliveryResult, setDeliveryResult] = useState<DeliveryResult | null>(
+    null,
+  );
   const [isConfirmed, setIsConfirmed] = useState(false);
   const [viewportCommand, setViewportCommand] = useState<ViewportCommand>({
     lat: DEFAULT_PIN[0],
@@ -184,15 +215,29 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
   useEffect(() => {
     onSelectionChange({
       mode,
-      fee: mode === "delivery" && isConfirmed && !isTooFar ? (deliveryResult?.feeRs ?? 0) : 0,
-      distanceKm: mode === "delivery" ? (deliveryResult?.distanceKm ?? null) : null,
-      distanceMeters: mode === "delivery" ? (deliveryResult?.distanceMeters ?? null) : null,
+      fee:
+        mode === "delivery" && isConfirmed && !isTooFar
+          ? (deliveryResult?.feeRs ?? 0)
+          : 0,
+      distanceKm:
+        mode === "delivery" ? (deliveryResult?.distanceKm ?? null) : null,
+      distanceMeters:
+        mode === "delivery" ? (deliveryResult?.distanceMeters ?? null) : null,
       coordinates: mode === "delivery" && isConfirmed ? userCoords : null,
-      isConfirmed: mode === "pickup" ? true : mode === "delivery" ? isConfirmed : false,
+      isConfirmed:
+        mode === "pickup" ? true : mode === "delivery" ? isConfirmed : false,
       isTooFar: mode === "delivery" ? isTooFar : false,
-      distanceSource: mode === "delivery" ? (deliveryResult?.source ?? null) : null,
+      distanceSource:
+        mode === "delivery" ? (deliveryResult?.source ?? null) : null,
     });
-  }, [mode, deliveryResult, userCoords, isConfirmed, isTooFar, onSelectionChange]);
+  }, [
+    mode,
+    deliveryResult,
+    userCoords,
+    isConfirmed,
+    isTooFar,
+    onSelectionChange,
+  ]);
 
   const moveViewport = (lat: number, lon: number, zoom: number) => {
     setViewportCommand((current) => ({
@@ -231,7 +276,9 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
-      setLocationError("Current location is not supported by this browser. Please place the pin manually.");
+      setLocationError(
+        "Current location is not supported by this browser. Please place the pin manually.",
+      );
       return;
     }
 
@@ -284,11 +331,14 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
         results?: LocationSearchResult[];
         error?: string;
       };
-      if (!response.ok) throw new Error(payload.error ?? "Location search failed.");
+      if (!response.ok)
+        throw new Error(payload.error ?? "Location search failed.");
       const results = payload.results ?? [];
       setSearchResults(results);
       if (results.length === 0) {
-        setSearchError("No nearby locations found. Try an area, landmark, or a shorter address.");
+        setSearchError(
+          "No nearby locations found. Try an area, landmark, or a shorter address.",
+        );
       }
     } catch (error) {
       setSearchError(
@@ -319,8 +369,12 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
       <div className="flex items-center gap-2 mb-2">
         <MapPin className="h-5 w-5 text-[#E23744]" />
         <div>
-          <p className="text-sm font-bold text-[#1C1C1C]">How would you like your order?</p>
-          <p className="mt-0.5 text-[10px] font-semibold text-[#E23744]">Selection required</p>
+          <p className="text-sm font-bold text-[#1C1C1C]">
+            How would you like your order?
+          </p>
+          <p className="mt-0.5 text-[10px] font-semibold text-[#E23744]">
+            Selection required
+          </p>
         </div>
       </div>
 
@@ -335,9 +389,13 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
               : "border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744]"
           }`}
         >
-          <Store className={`h-6 w-6 mb-1 ${mode === "pickup" ? "text-[#E23744]" : "text-[#696969]"}`} />
+          <Store
+            className={`h-6 w-6 mb-1 ${mode === "pickup" ? "text-[#E23744]" : "text-[#696969]"}`}
+          />
           <span className="text-sm font-bold">Pick Up Myself</span>
-          <span className="text-[10px] text-green-600 font-semibold mt-0.5">Free</span>
+          <span className="text-[10px] text-green-600 font-semibold mt-0.5">
+            Free
+          </span>
         </button>
 
         <button
@@ -349,7 +407,9 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
               : "border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744]"
           }`}
         >
-          <MapPin className={`h-6 w-6 mb-1 ${mode === "delivery" ? "text-[#E23744]" : "text-[#696969]"}`} />
+          <MapPin
+            className={`h-6 w-6 mb-1 ${mode === "delivery" ? "text-[#E23744]" : "text-[#696969]"}`}
+          />
           <span className="text-sm font-bold">Door Delivery</span>
         </button>
       </div>
@@ -359,8 +419,12 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
           <div className="flex items-start gap-3">
             <Store className="mt-0.5 h-5 w-5 shrink-0 text-[#E23744]" />
             <div>
-              <p className="text-sm font-bold text-[#1C1C1C]">Pickup from Bhagi&apos;s Kitchen</p>
-              <p className="mt-1 text-xs leading-5 text-[#696969]">{FOOD_PICKUP_READY_NOTICE}</p>
+              <p className="text-sm font-bold text-[#1C1C1C]">
+                Pickup from Bhagi&apos;s Kitchen
+              </p>
+              <p className="mt-1 text-xs leading-5 text-[#696969]">
+                {FOOD_PICKUP_READY_NOTICE}
+              </p>
               <a
                 href={FOOD_PICKUP_MAPS_URL}
                 target="_blank"
@@ -404,7 +468,11 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
                     disabled={isSearching || searchQuery.trim().length < 3}
                     className="flex h-11 min-w-20 items-center justify-center rounded-lg bg-[#1C1C1C] px-3 text-xs font-bold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-[#CFCFCF]"
                   >
-                    {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Search"}
+                    {isSearching ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      "Search"
+                    )}
                   </button>
                 </div>
               </form>
@@ -466,11 +534,6 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
 
           {!isConfirmed ? (
             <>
-              <div className="flex items-center justify-between gap-3 text-[10px] text-[#777777]">
-                <span>Search powered by OpenStreetMap</span>
-                <span>₹35 first km · +₹15 each started km</span>
-              </div>
-
               <button
                 type="button"
                 onClick={handleUseCurrentLocation}
@@ -482,7 +545,9 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
                 ) : (
                   <LocateFixed className="h-4 w-4" />
                 )}
-                {isLocating ? "Finding your location..." : "Use My Current Location"}
+                {isLocating
+                  ? "Finding your location..."
+                  : "Use My Current Location"}
               </button>
 
               {isLoadingDistance ? (
@@ -502,9 +567,13 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
                 <div className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3">
                   <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
                   <div>
-                    <p className="text-xs font-bold text-red-700">We don&apos;t deliver to this area</p>
+                    <p className="text-xs font-bold text-red-700">
+                      We don&apos;t deliver to this area
+                    </p>
                     <p className="mt-0.5 text-[11px] text-red-600">
-                      This location is {deliveryResult.distanceKm} km away — we deliver within {MAX_DELIVERY_KM} km. Move the pin closer or choose Self Pickup.
+                      This location is {deliveryResult.distanceKm} km away — we
+                      deliver within {MAX_DELIVERY_KM} km. Move the pin closer
+                      or choose Self Pickup.
                     </p>
                   </div>
                 </div>
@@ -514,12 +583,20 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between rounded-lg border border-[#E9E9EB] bg-white p-3">
                     <div className="flex flex-col">
-                      <span className="text-xs text-[#696969]">Driving Distance</span>
-                      <span className="text-sm font-bold text-[#1C1C1C]">{deliveryResult.distanceKm} km</span>
+                      <span className="text-xs text-[#696969]">
+                        Driving Distance
+                      </span>
+                      <span className="text-sm font-bold text-[#1C1C1C]">
+                        {deliveryResult.distanceKm} km
+                      </span>
                     </div>
                     <div className="flex flex-col text-right">
-                      <span className="text-xs text-[#696969]">Est. Delivery Fee</span>
-                      <span className="text-sm font-bold text-[#E23744]">₹{deliveryResult.feeRs}</span>
+                      <span className="text-xs text-[#696969]">
+                        Est. Delivery Fee
+                      </span>
+                      <span className="text-sm font-bold text-[#E23744]">
+                        ₹{deliveryResult.feeRs}
+                      </span>
                     </div>
                   </div>
 
@@ -529,7 +606,8 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
 
                   {deliveryResult.source === "conservative_estimate" ? (
                     <p className="rounded-lg bg-amber-50 p-2 text-[10px] leading-4 text-[#7A5B00]">
-                      Live routing is temporarily unavailable. Distance and fee use a conservative road estimate.
+                      Live routing is temporarily unavailable. Distance and fee
+                      use a conservative road estimate.
                     </p>
                   ) : null}
 
@@ -537,7 +615,10 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
                     <div className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                       <p className="text-[11px] text-amber-700">
-                        <span className="font-bold">Heads up!</span> Your location is {deliveryResult.distanceKm} km away — food may be slightly cooler on arrival. We&apos;ll pack it well!
+                        <span className="font-bold">Heads up!</span> Your
+                        location is {deliveryResult.distanceKm} km away — food
+                        may be slightly cooler on arrival. We&apos;ll pack it
+                        well!
                       </p>
                     </div>
                   ) : null}
@@ -560,19 +641,26 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
             <div className="space-y-2 rounded-xl border border-green-200 bg-green-50 p-3">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
-                <span className="text-xs font-bold text-green-700">Location confirmed</span>
+                <span className="text-xs font-bold text-green-700">
+                  Location confirmed
+                </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-[#696969]">Distance</span>
-                <span className="font-bold text-[#1C1C1C]">{deliveryResult.distanceKm} km</span>
+                <span className="font-bold text-[#1C1C1C]">
+                  {deliveryResult.distanceKm} km
+                </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-[#696969]">Est. Delivery Fee</span>
-                <span className="font-bold text-[#E23744]">₹{deliveryResult.feeRs}</span>
+                <span className="font-bold text-[#E23744]">
+                  ₹{deliveryResult.feeRs}
+                </span>
               </div>
               {deliveryResult.source === "conservative_estimate" ? (
                 <p className="text-[10px] leading-4 text-[#7A5B00]">
-                  Live routing is temporarily unavailable. Distance and fee use a conservative road estimate.
+                  Live routing is temporarily unavailable. Distance and fee use
+                  a conservative road estimate.
                 </p>
               ) : null}
               <div className="flex items-center justify-between gap-3 pt-1">
@@ -586,7 +674,9 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
                     <Navigation className="h-3 w-3" />
                     View pin
                   </a>
-                ) : <span />}
+                ) : (
+                  <span />
+                )}
                 <button
                   type="button"
                   onClick={handleChangeLocation}

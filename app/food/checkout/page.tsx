@@ -730,19 +730,26 @@ export default function FoodCheckoutPage() {
                 ) : null}
                 <div className="flex justify-between text-[#696969]">
                   <span>Est. Delivery Fee</span>
-                  <span className={`font-semibold ${confirmation.estimatedDeliveryFee === 0 ? "text-[#18864B]" : "text-[#1C1C1C]"}`}>
+                  <span
+                    className={`font-semibold ${confirmation.estimatedDeliveryFee === 0 ? "text-[#18864B]" : "text-[#1C1C1C]"}`}
+                  >
                     {confirmation.deliveryMode === "rapido" &&
                     confirmation.estimatedDeliveryFee === 0 &&
                     confirmation.originalEstimatedDeliveryFee > 0 ? (
                       <span className="inline-flex items-center gap-2">
                         <span className="text-[#8A8A8A] line-through">
-                          Rs.{formatPrice(confirmation.originalEstimatedDeliveryFee)}
+                          Rs.
+                          {formatPrice(
+                            confirmation.originalEstimatedDeliveryFee,
+                          )}
                         </span>
                         <span>FREE</span>
                       </span>
-                    ) : confirmation.deliveryMode === "pickup"
-                      ? "FREE"
-                      : `Rs.${formatPrice(confirmation.estimatedDeliveryFee)}`}
+                    ) : confirmation.deliveryMode === "pickup" ? (
+                      "FREE"
+                    ) : (
+                      `Rs.${formatPrice(confirmation.estimatedDeliveryFee)}`
+                    )}
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-dashed border-[#DADADA] pt-3 font-bold text-[#1C1C1C]">
@@ -899,7 +906,8 @@ export default function FoodCheckoutPage() {
               ...(confirmation.deliveryMode === "rapido" &&
               confirmation.distanceKm !== null
                 ? [
-                    confirmation.deliveryDistanceSource === "conservative_estimate"
+                    confirmation.deliveryDistanceSource ===
+                    "conservative_estimate"
                       ? `Server-calculated conservative delivery estimate: ${confirmation.distanceKm.toFixed(1)} km`
                       : `Server-verified routed delivery distance: ${confirmation.distanceKm.toFixed(1)} km`,
                   ]
@@ -1062,9 +1070,7 @@ export default function FoodCheckoutPage() {
                   title="Pickup or door delivery"
                   description="Pick up for free or confirm your door delivery location."
                 />
-                <DeliveryPicker
-                  onSelectionChange={setDeliverySelection}
-                />
+                <DeliveryPicker onSelectionChange={setDeliverySelection} />
               </section>
 
               <section className="border border-[#E9E9EB] bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6">
@@ -1358,13 +1364,8 @@ export default function FoodCheckoutPage() {
                     htmlFor="food-checkout-coupon"
                     className="text-xs font-bold uppercase tracking-[0.12em] text-[#696969]"
                   >
-                    Coupon code
+                    Have A Coupon code ?
                   </label>
-                  <p className="mt-1 text-xs leading-5 text-[#696969]">
-                    Spend Rs.{FOOD_REWARD_EARNING_THRESHOLD} or more to earn 50%
-                    off up to Rs.100 for your next order. It activates after
-                    delivery and is valid for {FOOD_REWARD_VALIDITY_DAYS} days.
-                  </p>
                   <div className="mt-2 flex gap-2">
                     <input
                       id="food-checkout-coupon"
@@ -1491,22 +1492,22 @@ export default function FoodCheckoutPage() {
                     <span
                       className={`font-semibold ${deliverySelection.mode === "pickup" || freeDeliveryUnlocked ? "text-[#18864B]" : "text-[#1C1C1C]"}`}
                     >
-                      {deliverySelection.mode === null
-                        ? "Select mode"
-                        : deliverySelection.mode === "pickup"
-                          ? "FREE"
-                          : !deliverySelection.isConfirmed
-                            ? "Confirm location"
-                            : freeDeliveryUnlocked
-                              ? (
-                                <span className="inline-flex items-center gap-2">
-                                  <span className="text-[#8A8A8A] line-through">
-                                    Rs.{formatPrice(deliverySelection.fee)}
-                                  </span>
-                                  <span>FREE</span>
-                                </span>
-                              )
-                              : `Rs.${formatPrice(deliveryFee)}`}
+                      {deliverySelection.mode === null ? (
+                        "Select mode"
+                      ) : deliverySelection.mode === "pickup" ? (
+                        "FREE"
+                      ) : !deliverySelection.isConfirmed ? (
+                        "Confirm location"
+                      ) : freeDeliveryUnlocked ? (
+                        <span className="inline-flex items-center gap-2">
+                          <span className="text-[#8A8A8A] line-through">
+                            Rs.{formatPrice(deliverySelection.fee)}
+                          </span>
+                          <span>FREE</span>
+                        </span>
+                      ) : (
+                        `Rs.${formatPrice(deliveryFee)}`
+                      )}
                     </span>
                   </div>
                   <div className="flex justify-between border-t border-[#EFEFEF] pt-3 text-base font-bold text-[#1C1C1C]">
