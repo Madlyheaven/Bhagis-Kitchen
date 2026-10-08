@@ -10,7 +10,6 @@ import { ShoppingBag, X, Tag, Truck, Info, Check, Loader2 } from "lucide-react";
 import {
   applyShippingCoupon,
   ALL_COUPONS,
-  FREE_SHIPPING_THRESHOLD,
   isEligibleForFreeShipping,
 } from "@/lib/services/shipping-fees";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
@@ -117,7 +116,7 @@ export default function CheckoutPage() {
 
   // Fetch Delhivery rate whenever pincode is complete (6 digits) or cart weight changes.
   // NOTE: shippingFee holds the customer-facing rate returned by our server.
-  // Free shipping (when coupon applied) is handled via shippingDisplay — never overwrite shippingFee with 0.
+  // Automatic rewards are reflected in shippingDisplay; shippingFee retains the quoted rate.
   useEffect(() => {
     const pincode = formData.pincode.trim();
 
@@ -166,13 +165,16 @@ export default function CheckoutPage() {
     return () => window.clearTimeout(timer);
   }, [activeCoupon, appliedCoupon, couponPreview?.message]);
 
-  const hasFreeShippingCoupon =
-    activeCoupon === "FREESHIPPING" || activeCoupon === "FIRSTBUY";
+  const hasAutomaticFreeShippingReward =
+    isEligibleForFreeShipping(subtotal);
+  const hasFirstBuyFreeShipping = activeCoupon === "FIRSTBUY";
+  const hasFreeShipping =
+    hasAutomaticFreeShippingReward || hasFirstBuyFreeShipping;
   const orderDiscount = couponPreview?.success ? couponPreview.orderDiscount : 0;
-  const shippingDisplay = hasFreeShippingCoupon ? 0 : (shippingFee ?? 0);
+  const shippingDisplay = hasFreeShipping ? 0 : (shippingFee ?? 0);
 
-  // Shipping saving = actual fee saved when FREESHIPPING coupon is applied
-  const shippingSaving = (hasFreeShippingCoupon && shippingFee !== null)
+  // Shipping rewards stack with an eligible merchandise discount coupon.
+  const shippingSaving = (hasFreeShipping && shippingFee !== null)
     ? shippingFee
     : 0;
 
@@ -182,18 +184,11 @@ export default function CheckoutPage() {
     const options = [
       { code: "FLAT50", saving: subtotal >= 499 ? 50 : -1 },
       { code: "FLAT100", saving: subtotal >= 999 ? 100 : -1 },
-      {
-        code: "FREESHIPPING",
-        saving:
-          subtotal >= FREE_SHIPPING_THRESHOLD && shippingFee !== null
-            ? shippingFee
-            : -1,
-      },
     ];
     return options.sort((a, b) => b.saving - a.saving)[0]?.saving >= 0
       ? options.sort((a, b) => b.saving - a.saving)[0].code
       : null;
-  }, [shippingFee, subtotal]);
+  }, [subtotal]);
 
   const grandTotal = useMemo(
     () => Math.ceil(subtotal - orderDiscount + shippingDisplay),
@@ -677,6 +672,19 @@ export default function CheckoutPage() {
               {/* Offer progress bar inside order summary */}
               <OfferProgressBar className="mt-4" collapsible />
 
+              {hasAutomaticFreeShippingReward && (
+                <div className="mt-4 rounded-2xl border border-[#A9D2B7] bg-[#F0FAF3] px-4 py-3">
+                  <p className="flex items-center gap-2 text-xs font-bold text-[#1B4332]">
+                    <Truck className="h-4 w-4 text-[#40916C]" />
+                    Free-shipping reward unlocked automatically
+                  </p>
+                  <p className="mt-1 text-[11px] leading-4 text-[#5A7059]">
+                    Your delivery is free, and you can still apply an eligible
+                    discount coupon to this order.
+                  </p>
+                </div>
+              )}
+
 
               {/* Coupon input */}
               <div className="mt-5 rounded-2xl border border-[#D4E8DA] bg-white p-4 shadow-sm">
@@ -727,12 +735,6 @@ export default function CheckoutPage() {
 
                   </label>
                 )}
-                {/* Eligible for free shipping — shown when qualified but coupon not applied */}
-                {!activeCoupon && isEligibleForFreeShipping(subtotal) && (
-                  <p className="mt-2 text-xs font-semibold text-[#40916C]">
-                    ✅ You&apos;re eligible for free shipping! Apply coupon <strong>FREESHIPPING</strong>.
-                  </p>
-                )}
                 <button
                   type="button"
                   onClick={() => setIsCouponModalOpen(true)}
@@ -762,8 +764,13 @@ export default function CheckoutPage() {
                     {!shippingLoading && (
                       <span className="font-bold text-[#1A2614]">
                         {/* Always show actual fee; never phantom ₹0 */}
-                        {hasFreeShippingCoupon && shippingFee !== null ? (
-                          <span className="line-through text-[#AAAAAA] text-xs mr-1">₹{shippingFee}</span>
+                        {hasFreeShipping && shippingFee !== null ? (
+                          <span className="inline-flex items-center gap-2">
+                            <span className="text-xs text-[#AAAAAA] line-through">
+                              ₹{shippingFee}
+                            </span>
+                            <span className="text-[#40916C]">FREE</span>
+                          </span>
                         ) : shippingFee === null ? (
                           <span className="text-[10px] font-semibold text-[#7A9580] italic">Enter pincode ↑</span>
                         ) : (
@@ -774,11 +781,13 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* Coupon applied — free shipping savings line */}
-                {hasFreeShippingCoupon && shippingFee !== null && (
+                {/* Free-shipping reward or first-order benefit */}
+                {hasFreeShipping && shippingFee !== null && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-[#40916C] flex items-center gap-1">
-                      🚚 Coupon Applied — Free Shipping
+                      🚚 {hasAutomaticFreeShippingReward
+                        ? "Reward Unlocked — Free Shipping"
+                        : "FIRSTBUY Applied — Free Shipping"}
                     </span>
                     <span className="font-bold text-[#40916C]">-₹{shippingFee}</span>
                   </div>

@@ -1,7 +1,7 @@
 // ─── POST /api/orders/create ──────────────────────────────────────────────────
 // 1. Validates the incoming cart + customer data
 // 2. Calculates shipping via Delhivery (server-side, tamper-proof)
-// 3. Applies FREESHIPPING coupon if subtotal ≥ ₹1499
+// 3. Applies the automatic free-shipping reward at Rs.1,299 and stacks coupons
 // 4. Creates a Razorpay order
 // 5. Saves a pending order record to Cloudflare D1
 // 6. Inserts first row in order_status_history (audit trail)
@@ -13,7 +13,10 @@ import { orders, orderItems, orderStatusHistory } from "../../../drizzle/schema"
 import { createRazorpayOrder } from "../../../lib/razorpay";
 import { getDelhiveryRate } from "../../../lib/delhivery";
 import { calculateTotalWeightKg } from "../../../lib/product-weights";
-import { applyShippingCoupon } from "../../../lib/services/shipping-fees";
+import {
+  applyShippingCoupon,
+  FREE_SHIPPING_THRESHOLD,
+} from "../../../lib/services/shipping-fees";
 import { reserveOrderNumber } from "../../../lib/order-number";
 import { getProductContentBySlug, slugifyProductName } from "../../../lib/product-content";
 import { getChocolateSalePrice } from "../../../lib/chocolate-sale";
@@ -118,7 +121,11 @@ export const onRequestPost = async (context: any) => {
 
     // ── Server-side subtotal ─────────────────────────────────────────────────
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const normalizedCoupon = couponCode?.trim().toUpperCase() || null;
+    const submittedCoupon = couponCode?.trim().toUpperCase() || null;
+    // Older open checkout tabs may still submit the retired code. Treat it as
+    // no coupon because the Rs.1,299 shipping reward is now automatic.
+    const normalizedCoupon =
+      submittedCoupon === "FREESHIPPING" ? null : submittedCoupon;
     let activeCoupon: string | null = null;
     let orderDiscount = 0;
     if (normalizedCoupon) {
@@ -132,8 +139,9 @@ export const onRequestPost = async (context: any) => {
 
     // ── Shipping fee (Delhivery, server-side, tamper-proof) ─────────────────
     let shippingFee = 0;
-    let couponDiscount = 0;
-    const isFreeShipping = activeCoupon === "FREESHIPPING" || activeCoupon === "FIRSTBUY";
+    const automaticFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+    const firstBuyFreeShipping = activeCoupon === "FIRSTBUY";
+    const isFreeShipping = automaticFreeShipping || firstBuyFreeShipping;
 
     const totalWeightKg = calculateTotalWeightKg(
       items.map((i) => ({
@@ -181,8 +189,9 @@ export const onRequestPost = async (context: any) => {
       firstBuyReservationToken = reservation.token;
     }
 
-    // Preserve the quoted fee as the coupon saving while charging zero shipping.
-    couponDiscount = isFreeShipping ? rateResult.fee : orderDiscount;
+    const shippingSaving = isFreeShipping ? rateResult.fee : 0;
+    const couponDiscount = orderDiscount;
+    const totalSavings = orderDiscount + shippingSaving;
     shippingFee = isFreeShipping ? 0 : rateResult.fee;
 
     // Charge the server-calculated delivery fee unless a valid free-shipping reward applies.
@@ -248,8 +257,13 @@ export const onRequestPost = async (context: any) => {
           merchandiseDiscount: orderDiscount,
           shippingBeforeDiscount: rateResult.fee,
           shippingCharged: shippingFee,
-          totalSavings: couponDiscount,
-          rulesVersion: "2026-10-strict-v1",
+          shippingReward: automaticFreeShipping
+            ? "AUTO_FREE_SHIPPING_1299"
+            : firstBuyFreeShipping
+              ? "FIRSTBUY"
+              : null,
+          totalSavings,
+          rulesVersion: "2026-10-auto-shipping-v2",
         }),
         razorpayOrderId: rzpOrder.id,
         paymentStatus: "pending",
@@ -307,7 +321,7 @@ export const onRequestPost = async (context: any) => {
         shippingFee,
         couponCode: activeCoupon,
         couponDiscount,
-        totalSavings: couponDiscount,
+        totalSavings,
         orderTotal: grandTotal,
       },
     };

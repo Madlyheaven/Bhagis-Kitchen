@@ -3,7 +3,7 @@
 import { useAppMode } from "@/lib/app-mode";
 
 const storeMessages = [
-  "🚚 Use FREESHIPPING on Shelf orders of Rs.1299+",
+  "🚚 Free shipping unlocks automatically on Shelf orders of Rs.1299+",
   "🌿 100% Natural & Homestyle",
   "🌍 PAN India Delivery",
   "🤗 Guilt Free Snacking",

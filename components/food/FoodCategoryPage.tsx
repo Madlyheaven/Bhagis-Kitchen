@@ -46,8 +46,10 @@ const categoryMeta: Record<
   },
 };
 
-function scrollTop() {
-  window.scrollTo({ top: 0, behavior: "smooth" });
+function resetPaginationScroll() {
+  // Reset synchronously before the shorter page replaces the current grid.
+  // A smooth scroll can be clamped to the new document bottom as it collapses.
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 export function FoodCategoryPage({ category }: { category: DishCategory }) {
@@ -216,8 +218,8 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
                 type="button"
                 aria-label="Previous page"
                 onClick={() => {
+                  resetPaginationScroll();
                   setPage((current) => current - 1);
-                  scrollTop();
                 }}
                 disabled={safePage === 1}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
@@ -233,8 +235,8 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
                     aria-label={`Page ${pageNumber}`}
                     aria-current={pageNumber === safePage ? "page" : undefined}
                     onClick={() => {
+                      resetPaginationScroll();
                       setPage(pageNumber);
-                      scrollTop();
                     }}
                     className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition ${
                       pageNumber === safePage
@@ -251,8 +253,8 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
                 type="button"
                 aria-label="Next page"
                 onClick={() => {
+                  resetPaginationScroll();
                   setPage((current) => current + 1);
-                  scrollTop();
                 }}
                 disabled={safePage === totalPages}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"

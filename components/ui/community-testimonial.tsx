@@ -7,24 +7,58 @@ interface TestimonialCardProps {
   authorName: string;
   authorTitle: string;
   avatarUrl: string;
+  theme?: "food" | "shelf";
 }
 
-export const TestimonialCard = ({ quote, authorName, authorTitle, avatarUrl }: TestimonialCardProps) => {
+export const TestimonialCard = ({
+  quote,
+  authorName,
+  authorTitle,
+  avatarUrl,
+  theme = "food",
+}: TestimonialCardProps) => {
+  const isShelf = theme === "shelf";
+
   return (
-    <div className="flex w-80 flex-shrink-0 flex-col items-start gap-4 rounded-lg border border-[#E9E9EB] bg-white p-6 shadow-sm">
-      <p className="text-[11px] leading-relaxed text-[#696969]">&ldquo;{quote}&rdquo;</p>
-      <div className="flex items-center gap-3 mt-2">
+    <article
+      className={`flex w-[17rem] flex-shrink-0 flex-col items-start gap-4 rounded-2xl border bg-white p-5 shadow-sm sm:w-80 sm:p-6 ${
+        isShelf ? "border-[#D4E8DA]" : "border-[#E9E9EB]"
+      }`}
+    >
+      <p
+        className={`text-xs font-bold italic leading-relaxed ${
+          isShelf ? "text-[#35533B]" : "text-[#4F4F4F]"
+        }`}
+      >
+        &ldquo;{quote}&rdquo;
+      </p>
+      <div className="mt-auto flex items-center gap-3 pt-2">
         <img
           src={avatarUrl}
           alt={authorName}
-          className="h-10 w-10 rounded-full border-2 border-[#E9E9EB] object-cover"
+          draggable={false}
+          className={`h-10 w-10 rounded-full border-2 object-cover ${
+            isShelf ? "border-[#D4E8DA]" : "border-[#E9E9EB]"
+          }`}
         />
         <div>
-          <h4 className="text-sm font-bold text-[#1C1C1C]">{authorName}</h4>
-          <p className="text-[11px] text-[#696969]">{authorTitle}</p>
+          <h4
+            className={`text-sm font-bold ${
+              isShelf ? "text-[#1B4332]" : "text-[#1C1C1C]"
+            }`}
+          >
+            {authorName}
+          </h4>
+          <p
+            className={`text-[11px] ${
+              isShelf ? "text-[#7A9580]" : "text-[#696969]"
+            }`}
+          >
+            {authorTitle}
+          </p>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -37,6 +71,13 @@ interface HorizontalScrollerProps {
 
 export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direction = "left" }: HorizontalScrollerProps) => {
   const [isMobile, setIsMobile] = React.useState(false);
+  const itemCount = React.Children.count(children);
+  const viewportRef = React.useRef<HTMLDivElement>(null);
+  const groupRef = React.useRef<HTMLDivElement>(null);
+  const isPausedRef = React.useRef(false);
+  const resumeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   React.useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
@@ -47,18 +88,117 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
   }, []);
 
   const activeDuration = isMobile && mobileSpeed ? mobileSpeed : speed;
-  const animationClass =
-    direction === "right" ? "animate-scroll-horizontal-reverse" : "animate-scroll-horizontal";
+
+  const clearResumeTimer = React.useCallback(() => {
+    if (resumeTimerRef.current) {
+      clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+  }, []);
+
+  const pause = React.useCallback(() => {
+    clearResumeTimer();
+    isPausedRef.current = true;
+  }, [clearResumeTimer]);
+
+  const resume = React.useCallback(
+    (delay = 0) => {
+      clearResumeTimer();
+      if (delay === 0) {
+        isPausedRef.current = false;
+        return;
+      }
+
+      resumeTimerRef.current = setTimeout(() => {
+        isPausedRef.current = false;
+        resumeTimerRef.current = null;
+      }, delay);
+    },
+    [clearResumeTimer],
+  );
+
+  const normalizeScrollPosition = React.useCallback(() => {
+    const viewport = viewportRef.current;
+    const groupWidth = groupRef.current?.offsetWidth ?? 0;
+    if (!viewport || groupWidth === 0) return;
+
+    if (viewport.scrollLeft >= groupWidth * 2) {
+      viewport.scrollLeft -= groupWidth;
+    } else if (viewport.scrollLeft <= 0) {
+      viewport.scrollLeft += groupWidth;
+    }
+  }, []);
+
+  React.useEffect(() => {
+    const viewport = viewportRef.current;
+    const groupWidth = groupRef.current?.offsetWidth ?? 0;
+    if (!viewport || groupWidth === 0) return;
+
+    viewport.scrollLeft = groupWidth;
+
+    const durationSeconds = Math.max(Number.parseFloat(activeDuration), 1);
+    const pixelsPerSecond = groupWidth / durationSeconds;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let previousTime = performance.now();
+    let frameId = 0;
+
+    const move = (time: number) => {
+      const elapsed = Math.min(time - previousTime, 64);
+      previousTime = time;
+
+      if (!isPausedRef.current && !motionQuery.matches) {
+        const distance = (pixelsPerSecond * elapsed) / 1000;
+        viewport.scrollLeft += direction === "right" ? -distance : distance;
+        normalizeScrollPosition();
+      }
+
+      frameId = window.requestAnimationFrame(move);
+    };
+
+    frameId = window.requestAnimationFrame(move);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [activeDuration, direction, itemCount, normalizeScrollPosition]);
+
+  React.useEffect(() => clearResumeTimer, [clearResumeTimer]);
 
   return (
-    <div className="w-full overflow-hidden group relative mask-fade">
+    <div className="group relative w-full overflow-hidden mask-fade">
       <div
-        className={`flex ${animationClass}`}
-        style={{ animationDuration: activeDuration }}
+        ref={viewportRef}
+        role="region"
+        aria-label="Customer reviews. Swipe or scroll horizontally to browse."
+        tabIndex={0}
+        onScroll={normalizeScrollPosition}
+        onPointerDown={pause}
+        onPointerUp={(event) => {
+          if (event.pointerType !== "mouse") resume(3000);
+        }}
+        onPointerCancel={() => resume(3000)}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") pause();
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") resume();
+        }}
+        onWheel={() => {
+          pause();
+          resume(3000);
+        }}
+        onFocus={pause}
+        onBlur={() => resume()}
+        className="cursor-grab select-none overflow-x-auto overscroll-x-contain pb-1 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="flex items-stretch justify-center gap-6 px-4">{children}</div>
-        <div className="flex items-stretch justify-center gap-6 px-4" aria-hidden="true">
-          {children}
+        <div className="flex w-max items-stretch">
+          {[0, 1, 2].map((copy) => (
+            <div
+              ref={copy === 0 ? groupRef : undefined}
+              key={copy}
+              className="flex items-stretch gap-4 px-2 sm:gap-6 sm:px-3"
+              aria-hidden={copy === 1 ? undefined : "true"}
+            >
+              {children}
+            </div>
+          ))}
         </div>
       </div>
     </div>

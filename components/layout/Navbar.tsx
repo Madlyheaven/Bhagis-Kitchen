@@ -437,9 +437,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
               <span
                 className={`text-[9px] uppercase tracking-[0.16em] ${t.logoSub}`}
               >
-                {isRedZone
-                  ? "Pulavs & Curries · Order Now"
-                  : "Shelf Collection · Shop Now"}
+                {isRedZone ? "Pulavs & Curries" : "Shelf Collection"}
               </span>
             </div>
           </div>

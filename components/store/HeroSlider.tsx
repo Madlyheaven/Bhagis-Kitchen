@@ -13,7 +13,7 @@ const ALL_SLIDES = [
     badge: "Current Offers",
     title: "Free Shipping Reward",
     description:
-      "Use code FREESHIPPING at checkout on Shelf Collection orders of Rs. 1,299 or more.",
+      "Free shipping unlocks automatically on Shelf Collection orders of Rs. 1,299 or more.",
     cta: "Shop Now",
     href: "/products",
     emoji: "🎊",

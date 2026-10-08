@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAppMode } from "@/lib/app-mode";
 import { categoryToSlug } from "@/data/food-menu";
 
@@ -21,11 +22,14 @@ export function Footer() {
 
 // ----------------------------------------------------------------------------------------------------
 function FoodFooter() {
+  const pathname = usePathname();
+  if (pathname === "/food/checkout") return null;
+
   return (
     <footer className="bg-[#F8F8F8] text-[13px] text-[#1C1C1C]">
       {/* Top CTA strip */}
       <div className="border-t border-[#F06570] bg-[#E23744]">
-        <div className="site-container flex flex-col items-start justify-between gap-4 py-8 md:flex-row md:items-center">
+        <div className="site-container flex flex-col items-start justify-between gap-4 py-6 md:flex-row md:items-center">
           <div>
             <h3 className="font-serif text-2xl font-semibold text-white">
               Order via WhatsApp
@@ -64,14 +68,8 @@ function FoodFooter() {
           <p className="mb-2 max-w-xs text-xs text-[#696969]">
             Fresh, hot meals made daily — Pulavs, Curries, Starters & Combos.
             Same-day delivery within our service area. Order before 10 AM for
-            lunch delivery, before 5 PM for dinner.
+            lunch, before 5 PM for dinner delivery.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <FoodPill href={foodWhatsappHref} external>
-              WhatsApp Order
-            </FoodPill>
-            <FoodPill href="/contact-us">Contact</FoodPill>
-          </div>
         </div>
 
         <div>
@@ -175,34 +173,6 @@ function FoodFooter() {
 function StoreFooter() {
   return (
     <footer className="bg-[#0D2117] text-[13px] text-white/80">
-      <div className="bg-[#1B4332]">
-        <div className="site-container flex flex-col items-start justify-between gap-4 py-8 md:flex-row md:items-center">
-          <div>
-            <h3 className="font-serif text-2xl font-semibold">
-              Join Our Wellness Community
-            </h3>
-            <p className="mt-1 text-xs text-white/70">
-              Get exclusive deals, homestyle food tips, and early access to new
-              dishes.
-            </p>
-          </div>
-          <form action="/contact-us" className="flex w-full max-w-md gap-2">
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email address..."
-              className="h-10 flex-1 rounded-full border border-white/30 bg-white/10 px-4 text-xs text-white placeholder:text-white/60 outline-none"
-            />
-            <button
-              type="submit"
-              className="h-10 rounded-full bg-[#E07B00] px-5 text-xs font-bold text-white"
-            >
-              Subscribe
-            </button>
-          </form>
-        </div>
-      </div>
-
       <div className="site-container footer-grid py-5">
         <div>
           <div className="mb-3 flex items-center gap-2 text-xl font-semibold">

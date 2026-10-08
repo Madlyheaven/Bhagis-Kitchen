@@ -29,13 +29,6 @@ export const ALL_COUPONS = [
     highlight: true,
   },
   {
-    code: "FREESHIPPING",
-    title: "Free Shipping",
-    description: "Free shipping on orders Rs.1,299 and above",
-    minOrder: FREE_SHIPPING_THRESHOLD,
-    highlight: true,
-  },
-  {
     code: "FIRSTBUY",
     title: "First-order shipping",
     description: "Free shipping on a first Shelf order of Rs.399 or more",
@@ -119,7 +112,7 @@ export function calculateShipping(
 ): ShippingResult {
   const normalized = coupon?.toUpperCase();
   const isFree =
-    (normalized === "FREESHIPPING" && subtotal >= FREE_SHIPPING_THRESHOLD) ||
+    subtotal >= FREE_SHIPPING_THRESHOLD ||
     (normalized === "FIRSTBUY" && subtotal >= FIRSTBUY_THRESHOLD);
   if (isFree) return { fee: 0, isFree: true, isLoading: false, error: null };
   return { fee: 0, isFree: false, isLoading: true, error: null };

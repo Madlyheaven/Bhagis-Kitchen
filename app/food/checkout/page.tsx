@@ -254,12 +254,13 @@ export default function FoodCheckoutPage() {
     deliverySelection.mode !== null &&
     deliverySelection.isConfirmed &&
     !deliverySelection.isTooFar;
-  const canPay =
+  const hasRequiredCheckoutDetails =
     selectedSlot !== null &&
     deliverySelection.mode !== null &&
     customerValid &&
     deliveryConfirmed &&
     foodItems.length > 0;
+  const canSubmitOrder = hasRequiredCheckoutDetails && !isPaymentLoading;
 
   const applyCoupon = async () => {
     const normalized = couponInput.trim().toUpperCase();
@@ -379,7 +380,13 @@ export default function FoodCheckoutPage() {
   };
 
   const handlePayNow = async () => {
-    if (!selectedSlot || !canPay || deliverySelection.mode === null) return;
+    if (
+      !selectedSlot ||
+      !hasRequiredCheckoutDetails ||
+      deliverySelection.mode === null
+    ) {
+      return;
+    }
     setIsPaymentLoading(true);
     setPaymentError(null);
 
@@ -1170,6 +1177,7 @@ export default function FoodCheckoutPage() {
                       <input
                         id="food-checkout-name"
                         type="text"
+                        required
                         autoComplete="name"
                         value={customerName}
                         onChange={(event) =>
@@ -1192,6 +1200,7 @@ export default function FoodCheckoutPage() {
                       <input
                         id="food-checkout-phone"
                         type="tel"
+                        required
                         inputMode="numeric"
                         autoComplete="tel"
                         maxLength={10}
@@ -1285,6 +1294,12 @@ export default function FoodCheckoutPage() {
                         Rs.{formatPrice(item.itemPrice * item.quantity)}
                       </span>
                     </div>
+                    <Link
+                      href="/food/all"
+                      className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E9E9EB] px-4 py-3 text-sm font-semibold text-[#696969] transition hover:border-[#E23744] hover:text-[#E23744]"
+                    >
+                      Add more items
+                    </Link>
                   </div>
                 ))}
               </div>
@@ -1535,27 +1550,24 @@ export default function FoodCheckoutPage() {
                 <button
                   type="button"
                   onClick={handlePayNow}
-                  disabled={!canPay || isPaymentLoading}
+                  disabled={!canSubmitOrder}
                   className={`mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-white transition active:scale-[0.99] ${
-                    canPay && !isPaymentLoading
+                    canSubmitOrder
                       ? "bg-[#E23744] shadow-[0_8px_20px_rgba(226,55,68,0.22)] hover:bg-[#C62835]"
                       : "cursor-not-allowed bg-[#B9B9B9]"
                   }`}
                 >
                   {isPaymentLoading
                     ? "Opening secure payment..."
-                    : !selectedSlot
-                      ? "Select a meal slot"
-                      : !customerValid
-                        ? "Enter your name and phone"
-                        : deliverySelection.mode === null
-                          ? "Choose pickup or door delivery"
-                          : deliverySelection.isTooFar
-                            ? "Delivery is unavailable here"
-                            : isRapido && !deliverySelection.isConfirmed
-                              ? "Confirm your location"
-                              : `Pay Rs.${formatPrice(chargeNow)} and place order`}
+                    : `Pay Rs.${formatPrice(chargeNow)} and place order`}
                 </button>
+
+                {!hasRequiredCheckoutDetails ? (
+                  <p className="mt-2 text-center text-[11px] font-medium leading-5 text-[#7A7A7A]">
+                    Complete all required checkout details above to enable
+                    ordering.
+                  </p>
+                ) : null}
 
                 <p className="mt-3 text-center text-[10px] leading-5 text-[#7A7A7A]">
                   By placing this order, you agree to our{" "}
@@ -1582,22 +1594,26 @@ export default function FoodCheckoutPage() {
                   .
                 </p>
 
-                <a
-                  href={buildWhatsAppMessage()}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#25D366] px-4 py-3 text-sm font-bold text-[#1A9D4C] transition hover:bg-[#F0FFF5]"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  Order via WhatsApp instead
-                </a>
-
-                <Link
-                  href="/food/all"
-                  className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#E9E9EB] px-4 py-3 text-sm font-semibold text-[#696969] transition hover:border-[#E23744] hover:text-[#E23744]"
-                >
-                  Add more items
-                </Link>
+                {canSubmitOrder ? (
+                  <a
+                    href={buildWhatsAppMessage()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#25D366] px-4 py-3 text-sm font-bold text-[#1A9D4C] transition hover:bg-[#F0FFF5]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Order via WhatsApp instead
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="mt-3 flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[#D1D1D1] bg-[#F7F7F7] px-4 py-3 text-sm font-bold text-[#9A9A9A]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Order via WhatsApp instead
+                  </button>
+                )}
               </div>
             </aside>
           </div>

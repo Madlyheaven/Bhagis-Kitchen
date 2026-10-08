@@ -2,14 +2,14 @@
 // Slots are tracked in sessionStorage (key per calendar date).
 // Replace with a server-side store once a backend is added.
 
-export const SLOTS_PER_MEAL = 5; // 5 lunch + 5 dinner = 10/day
-export const LUNCH_DEADLINE_HOUR = 11; // orders accepted until 11:00 AM
-export const DINNER_DEADLINE_HOUR = 18; // orders accepted until 6:00 PM
+export const SLOTS_PER_MEAL = 10; // 10 lunch + 10 dinner = 20/day
+export const LUNCH_DEADLINE_HOUR = 10; // orders accepted until 10:00 AM
+export const DINNER_DEADLINE_HOUR = 17; // orders accepted until 6:00 PM
 
 export type MealType = "lunch" | "dinner";
 
 export interface SlotData {
-  lunch: number;  // # of slots booked
+  lunch: number; // # of slots booked
   dinner: number;
 }
 
@@ -79,7 +79,9 @@ export function isOrderingOpen(dateStr: string, meal: MealType): boolean {
   if (dateStr < todayStr()) return false; // past date — closed
   // Today — check wall-clock time
   const hour = new Date().getHours();
-  return meal === "lunch" ? hour < LUNCH_DEADLINE_HOUR : hour < DINNER_DEADLINE_HOUR;
+  return meal === "lunch"
+    ? hour < LUNCH_DEADLINE_HOUR
+    : hour < DINNER_DEADLINE_HOUR;
 }
 
 // ── Countdown ─────────────────────────────────────────────────────────────────
@@ -98,7 +100,9 @@ export function getCountdown(meal: MealType): Countdown {
   const deadline = new Date(now);
   deadline.setHours(
     meal === "lunch" ? LUNCH_DEADLINE_HOUR : DINNER_DEADLINE_HOUR,
-    0, 0, 0,
+    0,
+    0,
+    0,
   );
   const diff = deadline.getTime() - now.getTime();
   if (diff <= 0) return { hours: 0, minutes: 0, seconds: 0, closed: true };
@@ -115,7 +119,7 @@ export function getCountdown(meal: MealType): Countdown {
 
 export interface DateOption {
   dateStr: string;
-  label: string;    // Human-readable label for the dropdown
+  label: string; // Human-readable label for the dropdown
   shortLabel: string; // Short version e.g. "Today" / "Tomorrow" / "Mon 21"
 }
 
@@ -129,7 +133,10 @@ export function getAvailableDates(): DateOption[] {
     d.setDate(base.getDate() + i);
     const dateStr = formatDateStr(d);
     const dayName = d.toLocaleDateString("en-IN", { weekday: "long" });
-    const dateNum = d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    const dateNum = d.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+    });
 
     let label: string;
     let shortLabel: string;
@@ -141,7 +148,11 @@ export function getAvailableDates(): DateOption[] {
       shortLabel = "Tomorrow";
     } else {
       label = `${dayName}, ${dateNum}`;
-      shortLabel = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+      shortLabel = d.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      });
     }
     result.push({ dateStr, label, shortLabel });
   }

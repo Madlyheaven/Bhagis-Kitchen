@@ -951,8 +951,16 @@ export const foodMenu: Dish[] = [
     isMustTry: true,
     comboServes: "3–4 hungry people",
     comboItems: [
-      { name: "Kaju Chicken Fry", detail: "Regular portion", referencePrice: 329 },
-      { name: "Ghee Roast Prawns Fry", detail: "Regular portion", referencePrice: 399 },
+      {
+        name: "Kaju Chicken Fry",
+        detail: "Regular portion",
+        referencePrice: 329,
+      },
+      {
+        name: "Ghee Roast Prawns Fry",
+        detail: "Regular portion",
+        referencePrice: 399,
+      },
       { name: "Mutton Fry", detail: "Regular portion", referencePrice: 499 },
     ],
   },
@@ -972,7 +980,11 @@ export const foodMenu: Dish[] = [
     comboItems: [
       { name: "Special Chicken Pulav", detail: "Regular", referencePrice: 419 },
       { name: "Chicken Fry Piece Pulav", detail: "Mini", referencePrice: 299 },
-      { name: "Ghee Roast Chicken Fry", detail: "Regular portion", referencePrice: 299 },
+      {
+        name: "Ghee Roast Chicken Fry",
+        detail: "Regular portion",
+        referencePrice: 299,
+      },
     ],
   },
   {
@@ -991,7 +1003,11 @@ export const foodMenu: Dish[] = [
     comboItems: [
       { name: "Special Mutton Pulav", detail: "Regular", referencePrice: 699 },
       { name: "Mutton Fry Piece Pulav", detail: "Mini", referencePrice: 399 },
-      { name: "Ghee Roast Mutton Fry", detail: "Regular portion", referencePrice: 539 },
+      {
+        name: "Ghee Roast Mutton Fry",
+        detail: "Regular portion",
+        referencePrice: 539,
+      },
     ],
   },
   {
@@ -1009,7 +1025,11 @@ export const foodMenu: Dish[] = [
     comboServes: "2 seafood believers",
     comboItems: [
       { name: "Special Prawn Pulav", detail: "Regular", referencePrice: 579 },
-      { name: "Ghee Roast Prawns Fry", detail: "Regular portion", referencePrice: 399 },
+      {
+        name: "Ghee Roast Prawns Fry",
+        detail: "Regular portion",
+        referencePrice: 399,
+      },
     ],
   },
   {
@@ -1046,13 +1066,17 @@ export const foodMenu: Dish[] = [
     comboServes: "1 very hungry person or 2 polite sharers",
     comboItems: [
       { name: "Cooker Chicken Pulav", detail: "Mini", referencePrice: 269 },
-      { name: "Chicken Joint Fry", detail: "Regular portion", referencePrice: 199 },
+      {
+        name: "Chicken Joint Fry",
+        detail: "Regular portion",
+        referencePrice: 199,
+      },
       { name: "Egg Bhurji", detail: "1 portion", referencePrice: 129 },
     ],
   },
   {
-    id: "mutton-to-worry-combo",
-    name: "Mutton to Worry About",
+    id: "mutton-maniac-combo",
+    name: "Mutton Maniac",
     category: "Combos",
     price: 959,
     originalPrice: 1038,
@@ -1101,7 +1125,11 @@ export const foodMenu: Dish[] = [
     comboServes: "2 egg-cited eaters",
     comboItems: [
       { name: "Bagara/Pulav Rice", detail: "Regular", referencePrice: 199 },
-      { name: "Onion Egg Curry", detail: "Regular portion", referencePrice: 179 },
+      {
+        name: "Onion Egg Curry",
+        detail: "Regular portion",
+        referencePrice: 179,
+      },
       { name: "Fluffy Omelette", detail: "1 portion", referencePrice: 99 },
     ],
   },

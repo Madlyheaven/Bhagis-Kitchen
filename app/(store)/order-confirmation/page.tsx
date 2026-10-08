@@ -158,12 +158,17 @@ function OrderConfirmationContent() {
     shippingCharged?: number;
     merchandiseDiscount?: number;
     totalSavings?: number;
+    shippingReward?: string | null;
+    rulesVersion?: string;
   } = {};
   try {
     promotionSnapshot = JSON.parse(order.promotionSnapshotJson || "{}");
   } catch {
     promotionSnapshot = {};
   }
+  const merchandiseDiscount =
+    promotionSnapshot.merchandiseDiscount ?? couponDiscount;
+  const totalSavings = promotionSnapshot.totalSavings ?? couponDiscount;
   const deliveryAddress = [
     order.shippingLine1,
     order.shippingLine2,
@@ -324,12 +329,12 @@ function OrderConfirmationContent() {
                   <span className="text-[#5A7059] font-medium">Subtotal</span>
                   <span className="font-semibold text-[#1A2614]">₹{subtotal}</span>
                 </div>
-                {couponDiscount > 0 && (
+                {merchandiseDiscount > 0 && (
                   <div className="flex justify-between">
                     <span className="text-[#40916C] font-medium">
                       Coupon Discount {order.couponCode ? `(${order.couponCode})` : ""}
                     </span>
-                    <span className="font-semibold text-[#40916C]">− ₹{couponDiscount}</span>
+                    <span className="font-semibold text-[#40916C]">− ₹{merchandiseDiscount}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
@@ -342,10 +347,18 @@ function OrderConfirmationContent() {
                     )}
                   </span>
                 </div>
-                {order.couponCode && shippingFee < 199 && shippingFee > 0 && (
+                {shippingFee === 0 &&
+                  Number(promotionSnapshot.shippingBeforeDiscount) > 0 && (
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-[#40916C] font-medium">Shipping Coupon ({order.couponCode})</span>
-                    <span className="text-[#40916C] font-medium">Applied ✓</span>
+                    <span className="text-[#40916C] font-medium">
+                      {promotionSnapshot.shippingReward ===
+                      "AUTO_FREE_SHIPPING_1299"
+                        ? "Free-shipping reward (Rs.1,299+)"
+                        : "Free-shipping benefit"}
+                    </span>
+                    <span className="text-[#40916C] font-medium">
+                      Unlocked ✓
+                    </span>
                   </div>
                 )}
                 <div className="flex justify-between border-t border-dashed border-[#D4E8DA] pt-3 text-base">
@@ -470,7 +483,7 @@ function OrderConfirmationContent() {
           deliveryLabel="Shipping"
           deliveryFee={shippingFee}
           couponCode={order.couponCode}
-          savings={couponDiscount}
+          savings={merchandiseDiscount}
           orderTotal={total}
           amountPaid={order.paymentStatus === "paid" ? total : 0}
           amountDue={order.paymentStatus === "paid" ? 0 : total}
@@ -485,12 +498,12 @@ function OrderConfirmationContent() {
             ...(order.couponCode
               ? [`Coupon ${order.couponCode} applied`]
               : ["No coupon applied"]),
-            ...(couponDiscount > 0
-              ? [`Total verified saving: ₹${couponDiscount}`]
+            ...(totalSavings > 0
+              ? [`Total verified saving: ₹${totalSavings}`]
               : []),
             ...(promotionSnapshot.shippingBeforeDiscount !== undefined &&
             promotionSnapshot.shippingBeforeDiscount !== shippingFee
-              ? [`Shipping before coupon: ₹${promotionSnapshot.shippingBeforeDiscount}; charged: ₹${shippingFee}`]
+              ? [`Shipping before reward: ₹${promotionSnapshot.shippingBeforeDiscount}; charged: ₹${shippingFee}`]
               : []),
           ]}
         />

@@ -1,6 +1,9 @@
 ﻿"use client";
 
-import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
+import {
+  HorizontalScroller,
+  TestimonialCard,
+} from "@/components/ui/community-testimonial";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { Send, Heart, Star, X } from "lucide-react";
@@ -181,18 +184,17 @@ export function Testimonials() {
     }
   };
 
-  // Re-calculate columns based on current state
-  const firstColumn = allTestimonials.slice(
-    0,
-    Math.ceil(allTestimonials.length / 3),
-  );
-  const secondColumn = allTestimonials.slice(
-    Math.ceil(allTestimonials.length / 3),
-    Math.ceil((2 * allTestimonials.length) / 3),
-  );
-  const thirdColumn = allTestimonials.slice(
-    Math.ceil((2 * allTestimonials.length) / 3),
-  );
+  const rowBreak = Math.max(1, Math.ceil(allTestimonials.length / 2));
+  const firstRow = allTestimonials.slice(0, rowBreak);
+  const remainingStories = allTestimonials.slice(rowBreak);
+  const testimonialRows = [
+    { id: "shelf-row-1", stories: firstRow, direction: "left" as const },
+    {
+      id: "shelf-row-2",
+      stories: remainingStories.length > 0 ? remainingStories : firstRow,
+      direction: "right" as const,
+    },
+  ];
 
   return (
     <section className="relative overflow-hidden bg-[#F9F5ED] pt-5 pb-0">
@@ -220,19 +222,36 @@ export function Testimonials() {
           </p>
         </motion.div>
 
-        {/* Testimonials columns */}
-        <div className="mt-8 flex max-h-[640px] justify-center gap-6 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]">
-          <TestimonialsColumn testimonials={firstColumn} duration={25} />
-          <TestimonialsColumn
-            testimonials={secondColumn}
-            className="hidden md:block"
-            duration={32}
-          />
-          <TestimonialsColumn
-            testimonials={thirdColumn}
-            className="hidden lg:block"
-            duration={28}
-          />
+        {/* Compact, independently interactive testimonial rows */}
+        <div className="mt-8 flex flex-col gap-5">
+          {testimonialRows.map((row, rowIndex) => (
+            <HorizontalScroller
+              key={row.id}
+              speed={rowIndex === 0 ? "34s" : "38s"}
+              mobileSpeed={rowIndex === 0 ? "22s" : "25s"}
+              direction={row.direction}
+            >
+              {row.stories.map((story, storyIndex) => {
+                const initials = story.name
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((part) => part[0]?.toUpperCase() ?? "")
+                  .join("");
+
+                return (
+                  <TestimonialCard
+                    key={`${row.id}-${storyIndex}-${story.name}`}
+                    quote={story.text}
+                    authorName={story.name}
+                    authorTitle={story.location}
+                    avatarUrl={`https://placehold.co/100x100/1B4332/F0FAF3?text=${encodeURIComponent(initials)}`}
+                    theme="shelf"
+                  />
+                );
+              })}
+            </HorizontalScroller>
+          ))}
         </div>
         {/* Share your story form */}
         <motion.div

@@ -76,6 +76,12 @@ function buildHref(query: string, page: number, categories: readonly string[]) {
   return `/products${qs ? `?${qs}` : ""}`;
 }
 
+function resetPaginationScroll() {
+  // Run before navigation so a shorter result page cannot clamp the viewport
+  // to the footer while the catalogue height changes.
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
 function CategoryDropdown({
   selected,
   onToggle,
@@ -502,6 +508,7 @@ export function ProductsClient() {
                 {/* Previous */}
                 <PaginationItem>
                   <PaginationPrevious
+                    onClick={resetPaginationScroll}
                     href={buildHref(
                       rawQuery,
                       safePage - 1,
@@ -523,6 +530,7 @@ export function ProductsClient() {
                   ) : (
                     <PaginationItem key={page}>
                       <PaginationLink
+                        onClick={resetPaginationScroll}
                         href={buildHref(rawQuery, page, selectedCategoryNames)}
                         isActive={page === safePage}
                         className={
@@ -540,6 +548,7 @@ export function ProductsClient() {
                 {/* Next */}
                 <PaginationItem>
                   <PaginationNext
+                    onClick={resetPaginationScroll}
                     href={buildHref(
                       rawQuery,
                       safePage + 1,

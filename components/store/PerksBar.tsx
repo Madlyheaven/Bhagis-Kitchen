@@ -1,5 +1,5 @@
 const perks = [
-  "🚚 Use FREESHIPPING on orders of Rs.1299+",
+  "🚚 Automatic free-shipping reward on orders of Rs.1299+",
   "🌿 100% Natural Ingredients",
   "🙅‍♀️ No Added Preservatives Or Artificial Colors",
   "🤗 Guilt Free Snacking",

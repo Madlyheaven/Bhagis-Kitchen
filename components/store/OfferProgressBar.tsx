@@ -34,7 +34,7 @@ const SHELF_REWARDS = [
   {
     threshold: FREE_SHIPPING_THRESHOLD,
     label: "Free shipping",
-    detail: "Use FREESHIPPING",
+    detail: "Automatic reward",
     icon: Truck,
   },
 ] as const;
