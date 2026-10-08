@@ -17,7 +17,10 @@ const ACTION_BUTTON_SIZE = 48;
 const EDGE_GAP = 12;
 const ARC_RADIUS = 87;
 const ARC_CENTER_DEGREES = 45;
-const ARC_STEP_DEGREES = 40;
+const TWO_ACTION_STEP_DEGREES = 64;
+const THREE_ACTION_STEP_DEGREES = 40;
+const TWO_ACTION_SCALE = 1.08;
+const THREE_ACTION_SCALE = 0.94;
 
 type ActionId = "menu" | "whatsapp" | "top";
 type ActionPoint = { x: number; y: number; orbit: number };
@@ -31,15 +34,19 @@ const ACTION_ORBITS: Record<ActionId, number> = {
 };
 
 function getArcPoints(actionCount: 2 | 3): ActionPoints {
+  const arcStep =
+    actionCount === 2
+      ? TWO_ACTION_STEP_DEGREES
+      : THREE_ACTION_STEP_DEGREES;
   const firstAngle =
-    ARC_CENTER_DEGREES - ((actionCount - 1) * ARC_STEP_DEGREES) / 2;
+    ARC_CENTER_DEGREES - ((actionCount - 1) * arcStep) / 2;
   const points = {} as ActionPoints;
 
   ACTION_IDS.forEach((id, index) => {
     const angle =
       id === "top" && actionCount === 2
-        ? ARC_CENTER_DEGREES + ARC_STEP_DEGREES
-        : firstAngle + index * ARC_STEP_DEGREES;
+        ? ARC_CENTER_DEGREES + THREE_ACTION_STEP_DEGREES
+        : firstAngle + index * arcStep;
     const radians = (angle * Math.PI) / 180;
     points[id] = {
       x: -Math.cos(radians) * ARC_RADIUS,
@@ -169,7 +176,7 @@ export function FloatingActions() {
   useEffect(() => {
     if (!expanded) return;
 
-    const closeOnOutsidePress = (event: PointerEvent) => {
+    const closeOnOutsideClick = (event: MouseEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) {
         setExpanded(false);
       }
@@ -178,10 +185,10 @@ export function FloatingActions() {
       if (event.key === "Escape") setExpanded(false);
     };
 
-    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("click", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("click", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [expanded]);
@@ -208,9 +215,9 @@ export function FloatingActions() {
         <Image
           src="/images/brand/whatsapp logo.png"
           alt=""
-          width={44}
-          height={44}
-          className="h-11 w-11 drop-shadow-[0_7px_14px_rgba(19,158,63,0.28)]"
+          width={48}
+          height={48}
+          className="h-12 w-12 drop-shadow-[0_7px_14px_rgba(19,158,63,0.28)]"
         />
       ),
       onSelect: () => setExpanded(false),
@@ -250,6 +257,8 @@ export function FloatingActions() {
           const point = actionPoints[action.id];
           const isActive = action.id !== "top" || showBackToTop;
           const isActionExpanded = expanded && isActive;
+          const expandedScale =
+            actionCount === 2 ? TWO_ACTION_SCALE : THREE_ACTION_SCALE;
           const openingDelay = prefersReducedMotion ? 0 : index * 0.045;
           const closingDelay = prefersReducedMotion
             ? 0
@@ -260,7 +269,7 @@ export function FloatingActions() {
               initial={{ y: 0, scale: 0.16, rotate: point.orbit, opacity: 0 }}
               animate={{
                 y: isActionExpanded ? point.y : 0,
-                scale: isActionExpanded ? 1 : 0.16,
+                scale: isActionExpanded ? expandedScale : 0.16,
                 rotate: isActionExpanded ? 0 : point.orbit,
                 opacity: isActionExpanded ? 1 : 0,
               }}
