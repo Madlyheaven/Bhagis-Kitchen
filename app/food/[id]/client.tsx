@@ -360,7 +360,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
             {hasBonelessToggle && !orderByKg ? (
               <div className="mt-7">
                 <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#696969]">
-                  Preparation
+                  Meat Type
                 </h2>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {(["bone", "boneless"] as const).map((option) => {

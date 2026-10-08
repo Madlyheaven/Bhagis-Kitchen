@@ -63,7 +63,7 @@ function FoodFooter() {
           </div>
           <p className="mb-2 max-w-xs text-xs text-[#696969]">
             Fresh, hot meals made daily — Pulavs, Curries, Starters & Combos.
-            Same-day delivery within our service area. Order before 12 PM for
+            Same-day delivery within our service area. Order before 10 AM for
             lunch delivery, before 5 PM for dinner.
           </p>
           <div className="flex flex-wrap gap-2">
