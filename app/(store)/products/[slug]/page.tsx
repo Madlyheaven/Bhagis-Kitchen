@@ -65,7 +65,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#40916C]">
                 {category}
               </p>
-              <h1 className="mt-2 font-serif text-3xl font-bold leading-tight text-[#101A0D] sm:text-4xl">
+              <h1 className="mt-2 font-serif text-2xl font-bold leading-tight text-[#101A0D] sm:text-2xl">
                 {name}
               </h1>
               <ExpandableDescription text={description} className="mt-4" />
@@ -78,16 +78,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <ProductAccordions
               healthBenefits={
-                <ul className="space-y-1.5">
-                  {(productContent.healthBenefits ?? []).map((b) => (
-                    <li key={b} className="flex gap-2">
-                      <span className="mt-0.5 shrink-0 text-[#1B4332]">
-                        &#8226;
-                      </span>
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
+                ["Chocolates", "Non Veg Pickles"].includes(category)
+                  ? null
+                  : (
+                      <ul className="space-y-1.5">
+                        {(productContent.healthBenefits ?? []).map((b) => (
+                          <li key={b} className="flex gap-2">
+                            <span className="mt-0.5 shrink-0 text-[#1B4332]">
+                              &#8226;
+                            </span>
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )
               }
               howToUse={
                 <ol className="space-y-3">

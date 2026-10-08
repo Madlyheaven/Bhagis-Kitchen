@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import type { Dish } from "@/data/food-menu";
+import { useDropdownDismiss } from "@/components/shared/useDropdownDismiss";
 
 export type MeatType = "Chicken" | "Mutton" | "Prawns" | "Egg" | "Veg";
 
@@ -21,16 +22,10 @@ export function getMeatType(dish: Dish): MeatType {
   if (searchableName.includes("mutton") || searchableName.includes("lamb")) {
     return "Mutton";
   }
-  if (
-    searchableName.includes("prawn") ||
-    searchableName.includes("seafood")
-  ) {
+  if (searchableName.includes("prawn") || searchableName.includes("seafood")) {
     return "Prawns";
   }
-  if (
-    searchableName.includes("egg") ||
-    searchableName.includes("omelette")
-  ) {
+  if (searchableName.includes("egg") || searchableName.includes("omelette")) {
     return "Egg";
   }
   return "Chicken";
@@ -50,16 +45,7 @@ export function FilterDropdown<T extends string>({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
+  useDropdownDismiss(open, ref, setOpen);
 
   return (
     <div ref={ref} className="relative">
@@ -108,7 +94,9 @@ export function FilterDropdown<T extends string>({
                       : "border-[#D8D8DC] bg-white"
                   }`}
                 >
-                  {checked ? <Check className="h-2.5 w-2.5 text-white" /> : null}
+                  {checked ? (
+                    <Check className="h-2.5 w-2.5 text-white" />
+                  ) : null}
                 </span>
                 {option}
               </button>

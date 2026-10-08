@@ -4,7 +4,10 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
 import { slugifyProductName } from "@/lib/product-content";
-import { getChocolateSalePrice, CHOCOLATE_SALE_BADGE } from "@/lib/chocolate-sale";
+import {
+  getChocolateSalePrice,
+  CHOCOLATE_SALE_BADGE,
+} from "@/lib/chocolate-sale";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 type PriceOption = {
@@ -55,14 +58,16 @@ export function ProductPurchasePanel({
               type="button"
               onClick={() => setSelectedIndex(index)}
               aria-pressed={isSelected}
-              className={`min-w-0 rounded-xl border px-3 py-2.5 text-left transition ${isSelected
+              className={`min-w-0 rounded-xl border px-3 py-2.5 text-left transition ${
+                isSelected
                   ? "border-[#1B4332] bg-[#1B4332] text-white shadow-[0_12px_30px_rgba(27,67,50,0.18)]"
                   : "border-[#D4E8DA] bg-[#F9F5ED] text-[#1A2614]"
-                }`}
+              }`}
             >
               <p
-                className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${isSelected ? "text-white/80" : "text-[#7A9580]"
-                  }`}
+                className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                  isSelected ? "text-white/80" : "text-[#7A9580]"
+                }`}
               >
                 {option.quantity}
               </p>
@@ -72,7 +77,11 @@ export function ProductPurchasePanel({
                   if (saleInfo.isOnSale) {
                     return (
                       <>
-                        <span className={`mr-1 text-[10px] line-through ${isSelected ? "text-white/60" : "text-red-400 opacity-70"}`}>Rs. {saleInfo.originalPrice}</span>
+                        <span
+                          className={`mr-1 text-[10px] line-through ${isSelected ? "text-white/60" : "text-red-400 opacity-70"}`}
+                        >
+                          Rs. {saleInfo.originalPrice}
+                        </span>
                         Rs. {saleInfo.price}
                       </>
                     );
@@ -95,16 +104,18 @@ export function ProductPurchasePanel({
         return (
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)_9.5rem] items-end gap-4">
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#7A9580]">
+              {/* <p className="text-[11px] uppercase tracking-[0.18em] text-[#7A9580]">
                 Selected Variant
               </p>
               <p className="mt-1 text-sm font-semibold text-[#35533B]">
                 {selectedOption.quantity}
-              </p>
+              </p> */}
               <p className="text-3xl font-extrabold text-[#101A0D]">
                 {saleInfo.isOnSale ? (
                   <>
-                    <span className="text-lg line-through text-red-500 mr-2 opacity-70">Rs. {saleInfo.originalPrice}</span>
+                    <span className="text-lg line-through text-red-500 mr-2 opacity-70">
+                      Rs. {saleInfo.originalPrice}
+                    </span>
                     Rs. {finalPrice}
                   </>
                 ) : (
@@ -154,7 +165,6 @@ export function ProductPurchasePanel({
                     weightGrams: selectedOption.weightGrams, // net product weight for shipping
                     slug: slugifyProductName(name),
                   })
-
                 }
                 className="h-11 w-full rounded-full bg-[#1B4332] px-4 text-xs font-bold uppercase tracking-[0.12em] text-white hover:bg-[#2D6A4F]"
               >

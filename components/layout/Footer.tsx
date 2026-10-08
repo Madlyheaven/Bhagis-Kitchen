@@ -221,7 +221,7 @@ function StoreFooter() {
           <div className="mb-1 flex gap-2">
             <FooterPill href="/products">Shop All</FooterPill>
             <FooterPill href="/contact-us">Contact</FooterPill>
-            <FooterPill href="/#faq">FAQ</FooterPill>
+            <FooterPill href="/faq">FAQ</FooterPill>
             <FooterPill href={whatsappHref} external>
               WhatsApp
             </FooterPill>
@@ -262,7 +262,7 @@ function StoreFooter() {
           <FooterLink href="https://www.delhivery.com/tracking" external>
             Track Your Order
           </FooterLink>
-          <FooterLink href="/#faq">FAQ</FooterLink>
+          <FooterLink href="/faq">FAQ</FooterLink>
           <FooterLink href={whatsappHref} external>
             WhatsApp Us
           </FooterLink>

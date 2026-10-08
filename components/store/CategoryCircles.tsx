@@ -25,14 +25,14 @@ export function CategoryCircles() {
           </p>
         </header>
 
-        <div className="grid grid-cols-4 gap-x-2 gap-y-3 px-1 sm:gap-x-4 sm:gap-y-4">
+        <div className="grid grid-cols-4 gap-x-1 gap-y-3 px-1 sm:gap-x-4 sm:gap-y-4">
           {categories.map((cat) => (
             <Link
               key={cat.title}
               href={`/products?q=${encodeURIComponent(cat.query)}`}
               className="flex flex-col items-center gap-1.5 text-center font-semibold text-[#1A2614]"
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#D4E8DA] bg-[#F9F5ED] text-xs transition-transform hover:scale-105 hover:border-[#2D6A4F] sm:h-16 sm:w-16 sm:text-sm lg:h-20 lg:w-20">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#D4E8DA] bg-[#F9F5ED] text-xs transition-transform hover:scale-105 hover:border-[#2D6A4F] sm:h-16 sm:w-16 sm:text-sm lg:h-20 lg:w-20">
                 {cat.badge}
               </span>
               <span className="w-full text-[9px] leading-tight sm:text-[10px]">

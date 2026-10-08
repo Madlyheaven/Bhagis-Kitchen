@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  BookOpenText,
   Check,
   ChefHat,
   Flower2,
@@ -34,11 +33,13 @@ import { useCart } from "@/components/store/CartProvider";
 
 const shelfCategoryOrder = [
   "Sugar Free Sweets",
-  "Dry Fruit Snacks",
+  "Mixtures",
   "Chocolates",
   "Non Veg Pickles",
   "Hair Oils",
 ];
+
+export const OPEN_MENU_CATALOG_EVENT = "bhagis-open-menu-catalog";
 
 const categoryIntroductions: Record<string, string> = {
   "Starters & Fry Items":
@@ -49,7 +50,7 @@ const categoryIntroductions: Record<string, string> = {
   Combos: "Thoughtfully paired meals for an effortless complete order.",
   "Sugar Free Sweets":
     "Traditional sweets made with wholesome ingredients and no refined sugar.",
-  "Dry Fruit Snacks":
+  Mixtures:
     "Premium nuts, seeds and house-made savoury blends for mindful snacking.",
   Chocolates: "Handcrafted chocolate treats for gifting and indulgence.",
   "Non Veg Pickles":
@@ -305,7 +306,6 @@ export function MenuCatalog() {
   const [open, setOpen] = useState(false);
   const { isRedZone } = useAppMode();
   const { isCartOpen } = useCart();
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -334,6 +334,12 @@ export function MenuCatalog() {
   const groups = isRedZone ? foodGroups : shelfGroups;
 
   useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener(OPEN_MENU_CATALOG_EVENT, openMenu);
+    return () => window.removeEventListener(OPEN_MENU_CATALOG_EVENT, openMenu);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
 
     const previousOverflow = document.body.style.overflow;
@@ -353,7 +359,11 @@ export function MenuCatalog() {
 
   const closeMenu = () => {
     setOpen(false);
-    window.requestAnimationFrame(() => triggerRef.current?.focus());
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLButtonElement>("[data-floating-actions-trigger]")
+        ?.focus();
+    });
   };
 
   const scrollToCategory = (category: string) => {
@@ -366,44 +376,7 @@ export function MenuCatalog() {
   return (
     <>
       <AnimatePresence>
-        {!isCartOpen && !open ? (
-          <motion.button
-            ref={triggerRef}
-            type="button"
-            onClick={() => setOpen(true)}
-            className={`fixed bottom-20 right-4 z-50 flex h-14 w-14 flex-col items-center justify-center rounded-full border text-white shadow-[0_12px_30px_rgba(0,0,0,0.24)] transition-shadow hover:shadow-[0_15px_34px_rgba(0,0,0,0.3)] sm:bottom-24 sm:right-6 sm:h-16 sm:w-16 ${
-              isRedZone
-                ? "border-[#FFB1B7] bg-gradient-to-br from-[#FF5A65] to-[#B91625]"
-                : "border-[#8EC5A1] bg-gradient-to-br from-[#40916C] to-[#123C2B]"
-            }`}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1, y: [0, -5, 0] }}
-            exit={{ scale: 0, opacity: 0 }}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            transition={{
-              y: {
-                duration: 3.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 0.35,
-              },
-              scale: { type: "spring", stiffness: 260, damping: 20 },
-              opacity: { duration: 0.2 },
-            }}
-            aria-label="Open menu catalog"
-          >
-            <span className="absolute inset-1 rounded-full border border-white/25" />
-            <BookOpenText className="relative h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-            <span className="relative mt-0.5 font-serif text-[8px] font-black tracking-[0.18em] sm:text-[9px]">
-              MENU
-            </span>
-          </motion.button>
-        ) : null}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {open ? (
+        {open && !isCartOpen ? (
           <motion.div
             className="fixed inset-0 z-[100] flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm sm:items-center sm:p-5"
             initial={{ opacity: 0 }}
@@ -531,41 +504,44 @@ export function MenuCatalog() {
                           duration: 0.35,
                         }}
                       >
-                      <div
-                        className={`flex items-end justify-between gap-4 border-b pb-4 ${
-                          isRedZone ? "border-[#E9C8CB]" : "border-[#CFE0D4]"
-                        }`}
-                      >
-                        <div>
-                          <p
-                            className={`text-[9px] font-black uppercase tracking-[0.22em] ${
-                              isRedZone ? "text-[#C62835]" : "text-[#2D6A4F]"
-                            }`}
-                          >
-                            Chapter {String(categoryIndex + 1).padStart(2, "0")}
-                          </p>
-                          <h3 className="mt-1 flex items-center gap-2 font-serif text-2xl font-bold text-[#21191A] sm:text-3xl">
-                            <span aria-hidden="true">
-                              {isRedZone
-                                ? categoryEmoji[group.category as DishCategory]
-                                : "✦"}
-                            </span>
-                            {group.category}
-                          </h3>
-                          <p className="mt-2 max-w-2xl text-[11px] leading-5 text-[#766B6C] sm:text-xs">
-                            {categoryIntroductions[group.category]}
-                          </p>
-                        </div>
-                        <span
-                          className={`shrink-0 rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-[0.12em] ${
-                            isRedZone
-                              ? "bg-[#FFF0F1] text-[#C62835]"
-                              : "bg-[#EAF5ED] text-[#2D6A4F]"
+                        <div
+                          className={`flex items-end justify-between gap-4 border-b pb-4 ${
+                            isRedZone ? "border-[#E9C8CB]" : "border-[#CFE0D4]"
                           }`}
                         >
-                          {group.items.length} items
-                        </span>
-                      </div>
+                          <div>
+                            <p
+                              className={`text-[9px] font-black uppercase tracking-[0.22em] ${
+                                isRedZone ? "text-[#C62835]" : "text-[#2D6A4F]"
+                              }`}
+                            >
+                              Chapter{" "}
+                              {String(categoryIndex + 1).padStart(2, "0")}
+                            </p>
+                            <h3 className="mt-1 flex items-center gap-2 font-serif text-2xl font-bold text-[#21191A] sm:text-3xl">
+                              <span aria-hidden="true">
+                                {isRedZone
+                                  ? categoryEmoji[
+                                      group.category as DishCategory
+                                    ]
+                                  : "✦"}
+                              </span>
+                              {group.category}
+                            </h3>
+                            <p className="mt-2 max-w-2xl text-[11px] leading-5 text-[#766B6C] sm:text-xs">
+                              {categoryIntroductions[group.category]}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full px-3 py-1 text-[9px] font-black uppercase tracking-[0.12em] ${
+                              isRedZone
+                                ? "bg-[#FFF0F1] text-[#C62835]"
+                                : "bg-[#EAF5ED] text-[#2D6A4F]"
+                            }`}
+                          >
+                            {group.items.length} items
+                          </span>
+                        </div>
 
                         <div className="mt-2 grid gap-x-10 md:grid-cols-2">
                           {isRedZone

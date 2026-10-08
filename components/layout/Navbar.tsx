@@ -4,13 +4,7 @@ import Link from "next/link";
 import { useCart } from "@/components/store/CartProvider";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import {
-  Menu,
-  Search,
-  ShoppingBag,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
+import { Menu, Search, ShoppingBag, UtensilsCrossed, X } from "lucide-react";
 import { CartDrawer } from "../store/CartDrawer";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food/cart";
@@ -21,7 +15,7 @@ const storeNavLinks = [
   { label: "All Products", href: "/products" },
   { label: "Sugar Free Sweets", href: "/products?q=Sugar%20Free%20Sweets" },
   { label: "Chocolates", href: "/products?q=Chocolates" },
-  { label: "Dry Fruit Snacks", href: "/products?q=Dry%20Fruit%20Snacks" },
+  { label: "Mixtures", href: "/products?q=Dry%20Fruit%20Snacks" },
   ...(SHOW_NON_VEG_PICKLES
     ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }]
     : []),
@@ -82,8 +76,6 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
       document.body.style.overflow = previous;
     };
   }, [menuOpen]);
-
-
 
   const closeMenu = () => {
     setMenuOpen(false);

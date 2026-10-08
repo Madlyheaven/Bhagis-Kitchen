@@ -1,44 +1,108 @@
-import { constantTimeEqual } from "../../../lib/security";
+import { z } from "zod";
+import {
+  adminSessionCookie,
+  clearAdminSessionCookie,
+  constantTimeEqual,
+  createAdminSessionToken,
+  isAdminRequest,
+  isSameOriginMutation,
+  type SecurityEnv,
+} from "../../../lib/security";
 
-// POST /api/admin/auth
-// Body: { adminId: string, adminPass: string }
-// Returns: { ok: true, token: string } on success
-// Secrets required (set via `wrangler secret put`):
-//   ADMIN_ID   – the admin username
-//   ADMIN_PASS – the admin password
-//   ADMIN_TOKEN – the long-lived bearer token returned on success
+const loginSchema = z.object({
+  adminId: z.string().trim().min(1).max(128),
+  adminPass: z.string().min(1).max(256),
+});
 
-export const onRequestPost = async (context: any) => {
+const noStoreHeaders = { "Cache-Control": "no-store" };
+
+type AdminAuthContext = {
+  request: Request;
+  env: SecurityEnv;
+};
+
+export const onRequestGet = async (context: AdminAuthContext) => {
+  const authenticated = await isAdminRequest(context.request, context.env);
+  return Response.json(
+    { ok: authenticated, authenticated },
+    { status: authenticated ? 200 : 401, headers: noStoreHeaders },
+  );
+};
+
+export const onRequestPost = async (context: AdminAuthContext) => {
   try {
-    const body = await context.request.json();
-    const { adminId, adminPass } = body ?? {};
+    if (!isSameOriginMutation(context.request)) {
+      return Response.json(
+        { error: "Invalid request origin." },
+        { status: 403, headers: noStoreHeaders },
+      );
+    }
 
     const expectedId = context.env.ADMIN_ID;
     const expectedPass = context.env.ADMIN_PASS;
-    const token = context.env.ADMIN_TOKEN;
+    const sessionSecret = context.env.ADMIN_TOKEN;
 
-    if (!expectedId || !expectedPass || !token) {
+    if (!expectedId || !expectedPass || !sessionSecret) {
       console.error("[POST /api/admin/auth] Admin secrets are not configured.");
-      return Response.json({ error: "Admin login is not configured." }, { status: 503 });
+      return Response.json(
+        { error: "Admin login is not configured." },
+        { status: 503, headers: noStoreHeaders },
+      );
     }
 
-    if (!adminId || !adminPass) {
-      return Response.json({ error: "adminId and adminPass are required." }, { status: 400 });
+    const parsed = loginSchema.safeParse(await context.request.json());
+    if (!parsed.success) {
+      return Response.json(
+        { error: "Admin ID and password are required." },
+        { status: 400, headers: noStoreHeaders },
+      );
     }
 
-    // Constant-time-ish comparison (good enough for a single-user internal tool)
-    const idOk = constantTimeEqual(String(adminId), expectedId);
-    const passOk = constantTimeEqual(String(adminPass), expectedPass);
+    const idOk = constantTimeEqual(parsed.data.adminId, expectedId);
+    const passOk = constantTimeEqual(parsed.data.adminPass, expectedPass);
 
     if (!idOk || !passOk) {
-      // Add a small delay to slow brute-force attempts
-      await new Promise((r) => setTimeout(r, 600));
-      return Response.json({ error: "Invalid credentials." }, { status: 401 });
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      return Response.json(
+        { error: "Invalid credentials." },
+        { status: 401, headers: noStoreHeaders },
+      );
     }
 
-    return Response.json({ ok: true, token });
-  } catch (err) {
-    console.error("[POST /api/admin/auth] Error:", err);
-    return Response.json({ error: "Server error." }, { status: 500 });
+    const sessionToken = await createAdminSessionToken(sessionSecret);
+    return Response.json(
+      { ok: true },
+      {
+        headers: {
+          ...noStoreHeaders,
+          "Set-Cookie": adminSessionCookie(sessionToken),
+        },
+      },
+    );
+  } catch (error) {
+    console.error("[POST /api/admin/auth] Error:", error);
+    return Response.json(
+      { error: "Server error." },
+      { status: 500, headers: noStoreHeaders },
+    );
   }
+};
+
+export const onRequestDelete = async (context: AdminAuthContext) => {
+  if (!isSameOriginMutation(context.request)) {
+    return Response.json(
+      { error: "Invalid request origin." },
+      { status: 403, headers: noStoreHeaders },
+    );
+  }
+
+  return Response.json(
+    { ok: true },
+    {
+      headers: {
+        ...noStoreHeaders,
+        "Set-Cookie": clearAdminSessionCookie(),
+      },
+    },
+  );
 };

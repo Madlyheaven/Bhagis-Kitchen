@@ -286,17 +286,24 @@ export async function releaseFoodCouponReservation(
   reservationToken: string,
   orderId?: number,
 ): Promise<void> {
-  const statement = db.prepare(
-    `UPDATE promotion_coupons
-     SET reservation_token = NULL, reserved_order_id = NULL, reserved_at = NULL
-     WHERE reservation_token = ?1 AND status = 'ACTIVE'${
-       orderId === undefined ? "" : " AND reserved_order_id = ?2"
-     }`,
-  );
-  await (orderId === undefined
-    ? statement.bind(reservationToken)
-    : statement.bind(reservationToken, orderId)
-  ).run();
+  const statement =
+    orderId === undefined
+      ? db
+          .prepare(
+            `UPDATE promotion_coupons
+             SET reservation_token = NULL, reserved_order_id = NULL, reserved_at = NULL
+             WHERE reservation_token = ?1 AND status = 'ACTIVE'`,
+          )
+          .bind(reservationToken)
+      : db
+          .prepare(
+            `UPDATE promotion_coupons
+             SET reservation_token = NULL, reserved_order_id = NULL, reserved_at = NULL
+             WHERE reservation_token = ?1 AND status = 'ACTIVE'
+               AND reserved_order_id = ?2`,
+          )
+          .bind(reservationToken, orderId);
+  await statement.run();
 }
 
 export async function redeemFoodRewardCoupon(
@@ -384,17 +391,22 @@ async function insertGeneratedCoupon(
       )
       .run();
 
-    const uniqueClause = values.milestoneKey
-      ? "milestone_key = ?1"
-      : "store = 'food' AND source_order_id = ?1 AND reward_type = 'NEXT_ORDER'";
-    const lookupValue = values.milestoneKey ?? values.sourceOrderId;
-    const issued = await db
-      .prepare(
-        `SELECT id, code, expires_at AS expiresAt FROM promotion_coupons
-         WHERE ${uniqueClause} LIMIT 1`,
-      )
-      .bind(lookupValue)
-      .first<{ id: number; code: string; expiresAt: number | null }>();
+    const issued = values.milestoneKey
+      ? await db
+          .prepare(
+            `SELECT id, code, expires_at AS expiresAt FROM promotion_coupons
+             WHERE milestone_key = ?1 LIMIT 1`,
+          )
+          .bind(values.milestoneKey)
+          .first<{ id: number; code: string; expiresAt: number | null }>()
+      : await db
+          .prepare(
+            `SELECT id, code, expires_at AS expiresAt FROM promotion_coupons
+             WHERE store = 'food' AND source_order_id = ?1
+               AND reward_type = 'NEXT_ORDER' LIMIT 1`,
+          )
+          .bind(values.sourceOrderId)
+          .first<{ id: number; code: string; expiresAt: number | null }>();
     if (issued) return issued;
   }
   throw new Error("Unable to generate a unique reward coupon.");

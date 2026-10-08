@@ -26,7 +26,7 @@ export const onRequestGet = async (context: any) => {
 
     // Admin mode: return ALL stories if token is valid
     if (isAdminRequest) {
-      if (!hasAdminAccess(context.request, context.env)) {
+      if (!(await hasAdminAccess(context.request, context.env))) {
         return Response.json({ error: "Unauthorized." }, { status: 401 });
       }
       const stories = await db
@@ -103,7 +103,7 @@ export const onRequestPost = async (context: any) => {
 // ─── PATCH /api/customer-stories?id=X&action=approve|reject  (admin) ─────────
 export const onRequestPatch = async (context: any) => {
   try {
-    if (!hasAdminAccess(context.request, context.env)) {
+    if (!(await hasAdminAccess(context.request, context.env))) {
       return Response.json({ error: "Unauthorized." }, { status: 401 });
     }
 

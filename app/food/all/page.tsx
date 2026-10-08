@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft, ChevronRight, Leaf } from "lucide-react";
 import { foodMenu, type DishCategory } from "@/data/food-menu";
 import { DishCard } from "@/components/food/DishCard";
 import { CartSheet } from "@/components/food/CartSheet";
@@ -27,13 +27,32 @@ function scrollTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────
-export default function AllFoodItemsPage() {
+function AllFoodItemsContent() {
+  const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [selectedMeats, setSelectedMeats] = useState<Set<MeatType>>(new Set());
-  const [selectedCats, setSelectedCats] = useState<Set<DishCategory>>(
-    new Set(),
+  const selectedMeats = useMemo(
+    () =>
+      new Set(
+        searchParams
+          .getAll("meat")
+          .filter((value): value is MeatType =>
+            MEAT_OPTIONS.includes(value as MeatType),
+          ),
+      ),
+    [searchParams],
+  );
+  const selectedCats = useMemo(
+    () =>
+      new Set(
+        searchParams
+          .getAll("category")
+          .filter((value): value is DishCategory =>
+            CATEGORY_OPTIONS.includes(value as DishCategory),
+          ),
+      ),
+    [searchParams],
   );
   const [page, setPage] = useState(1);
 
@@ -45,179 +64,240 @@ export default function AllFoodItemsPage() {
 
   const filtered = useMemo(
     () =>
-      foodMenu.filter((d) => {
-        const meatOk =
-          selectedMeats.size === 0 || selectedMeats.has(getMeatType(d));
-        const catOk = selectedCats.size === 0 || selectedCats.has(d.category);
-        return meatOk && catOk;
+      foodMenu.filter((dish) => {
+        const meatMatches =
+          selectedMeats.size === 0 || selectedMeats.has(getMeatType(dish));
+        const categoryMatches =
+          selectedCats.size === 0 || selectedCats.has(dish.category);
+        return meatMatches && categoryMatches;
       }),
     [selectedMeats, selectedCats],
   );
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
-  const paginated = filtered.slice(
-    (page - 1) * ITEMS_PER_PAGE,
-    page * ITEMS_PER_PAGE,
-  );
+  const safePage = Math.min(page, Math.max(totalPages, 1));
+  const pageStart = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginated = filtered.slice(pageStart, pageStart + ITEMS_PER_PAGE);
 
-  function toggleMeat(v: MeatType) {
-    setPage(1);
-    setSelectedMeats((prev) => {
-      const next = new Set(prev);
-      if (next.has(v)) next.delete(v);
-      else next.add(v);
-      return next;
-    });
+  function replaceFilters(
+    meats: ReadonlySet<MeatType>,
+    categories: ReadonlySet<DishCategory>,
+  ) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("meat");
+    params.delete("category");
+    meats.forEach((value) => params.append("meat", value));
+    categories.forEach((value) => params.append("category", value));
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${pathname}${query ? `?${query}` : ""}`,
+    );
   }
 
-  function toggleCat(v: DishCategory) {
+  function toggleMeat(value: MeatType) {
     setPage(1);
-    setSelectedCats((prev) => {
-      const next = new Set(prev);
-      if (next.has(v)) next.delete(v);
-      else next.add(v);
-      return next;
-    });
+    const next = new Set(selectedMeats);
+    if (next.has(value)) next.delete(value);
+    else next.add(value);
+    replaceFilters(next, selectedCats);
   }
 
-  function clearAll() {
+  function toggleCategory(value: DishCategory) {
     setPage(1);
-    setSelectedMeats(new Set());
-    setSelectedCats(new Set());
+    const next = new Set(selectedCats);
+    if (next.has(value)) next.delete(value);
+    else next.add(value);
+    replaceFilters(selectedMeats, next);
+  }
+
+  function clearFilters() {
+    setPage(1);
+    replaceFilters(new Set(), new Set());
   }
 
   const hasFilters = selectedMeats.size > 0 || selectedCats.size > 0;
 
   return (
-    <div className="min-h-screen bg-[#F8F8F8] pb-32 font-sans">
-      {/* ── Hero ── */}
-      <div className="border-b border-[#E9E9EB] bg-white px-4 py-8 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E23744]">
-          Pulavs & Curries
-        </p>
-        <h1 className="mt-1 text-2xl font-bold text-[#1C1C1C]">All Items 🍽️</h1>
-        <p className="mt-1 text-xs text-[#696969]">
-          {foodMenu.length} dishes — order before 10 AM for lunch · 5 PM for
-          dinner
-        </p>
-      </div>
-
-      <div className="site-container pt-5">
-        {/* ── Breadcrumb ── */}
-        <div className="mb-5 flex items-center gap-2">
+    <div className="min-h-screen bg-[#F8F8F8] pb-6 font-sans">
+      <div className="border-b border-[#EEE3E4] bg-white">
+        <div className="site-container py-3 sm:py-4">
           <button
+            type="button"
             onClick={() => router.push("/")}
             className="flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#C62835]"
           >
-            <ChevronLeft className="h-3.5 w-3.5" /> Back To Home
+            <ChevronLeft className="h-3.5 w-3.5" />
+            Back To Home
           </button>
+
+          <header className="relative mt-3 overflow-hidden rounded-2xl border border-[#F0D8DA] bg-[radial-gradient(circle_at_top,#FFF3E2_0,transparent_38%),linear-gradient(145deg,#FFFFFF,#FFF7F7)] px-4 py-5 text-center shadow-[0_10px_30px_rgba(102,30,38,0.06)] sm:py-6">
+            <div className="pointer-events-none absolute -left-8 -top-12 h-28 w-28 rounded-full bg-[#E23744]/5" />
+            <div className="pointer-events-none absolute -bottom-14 -right-7 h-32 w-32 rounded-full bg-[#FFB300]/10" />
+            <div className="relative mx-auto flex max-w-2xl flex-col items-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F2D3D5] bg-white text-xl shadow-sm">
+                🍽️
+              </span>
+              <p className="mt-2 text-[9px] font-black uppercase tracking-[0.24em] text-[#E23744]">
+                Full menu
+              </p>
+              <h1 className="mt-1 font-serif text-2xl font-bold leading-tight text-[#261A1B] sm:text-3xl">
+                All Items
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-[#8F4A51]">
+                Everyone&apos;s favourites. One delicious menu.
+              </p>
+            </div>
+          </header>
+        </div>
+      </div>
+
+      <main className="site-container pt-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterDropdown
+              label="Meat Type"
+              options={MEAT_OPTIONS}
+              selected={selectedMeats}
+              onToggle={toggleMeat}
+            />
+            <FilterDropdown
+              label="Category"
+              options={CATEGORY_OPTIONS}
+              selected={selectedCats}
+              onToggle={toggleCategory}
+            />
+            {hasFilters ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-semibold text-[#696969] underline underline-offset-2 transition hover:text-[#E23744]"
+              >
+                Clear filters
+              </button>
+            ) : null}
+          </div>
+
+          <p className="text-[11px] text-[#8A7E80]">
+            {filtered.length === 0
+              ? "No dishes match these filters"
+              : `Showing ${pageStart + 1}–${Math.min(
+                  pageStart + ITEMS_PER_PAGE,
+                  filtered.length,
+                )} of ${filtered.length} items`}
+          </p>
         </div>
 
-        {/* ── Offer progress bar ── */}
-        <OfferProgressBar store="food" className="mb-5" collapsible />
-
-        {/* ── Filter bar ── */}
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <FilterDropdown
-            label="Meat Type"
-            options={MEAT_OPTIONS}
-            selected={selectedMeats}
-            onToggle={toggleMeat}
-          />
-          <FilterDropdown
-            label="Category"
-            options={CATEGORY_OPTIONS}
-            selected={selectedCats}
-            onToggle={toggleCat}
-          />
-          {hasFilters && (
-            <button
-              onClick={clearAll}
-              className="text-xs font-semibold text-[#696969] underline underline-offset-2 transition hover:text-[#E23744]"
-            >
-              Clear all
-            </button>
-          )}
-        </div>
-
-        {/* ── Result count ── */}
-        <p className="mb-3 text-xs text-[#9A9A9A]">
-          {filtered.length === 0
-            ? "No dishes match your filters"
-            : `Showing ${(page - 1) * ITEMS_PER_PAGE + 1}–${Math.min(page * ITEMS_PER_PAGE, filtered.length)} of ${filtered.length} item${filtered.length !== 1 ? "s" : ""}`}
-        </p>
-
-        {/* ── Dish grid ── */}
         {paginated.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5 xl:grid-cols-5">
-            {paginated.map((dish) => (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {paginated.slice(0, 4).map((dish) => (
+              <DishCard key={dish.id} dish={dish} />
+            ))}
+
+            <div className="col-span-full my-1 sm:my-2">
+              <OfferProgressBar store="food" collapsible />
+            </div>
+
+            {paginated.slice(4).map((dish) => (
               <DishCard key={dish.id} dish={dish} />
             ))}
           </div>
         ) : (
-          <div className="mt-4 rounded-2xl bg-white py-12 text-center shadow-sm">
+          <div className="rounded-2xl border border-[#EFE5E6] bg-white py-10 text-center shadow-sm">
             <p className="text-4xl">🍽️</p>
             <p className="mt-3 text-sm font-semibold text-[#1C1C1C]">
               No dishes found
             </p>
             <p className="mt-1 text-xs text-[#9A9A9A]">
-              Try a different filter combination
+              Try another filter or clear your selections.
             </p>
           </div>
         )}
 
-        {/* ── Pagination ── */}
-        {totalPages > 1 && (
-          <div className="mt-8 flex items-center justify-center gap-2">
-            <button
-              onClick={() => {
-                setPage((p) => p - 1);
-                scrollTop();
-              }}
-              disabled={page === 1}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+        {totalPages > 1 ? (
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
               <button
-                key={n}
+                type="button"
+                aria-label="Previous page"
                 onClick={() => {
-                  setPage(n);
+                  setPage((current) => current - 1);
                   scrollTop();
                 }}
-                className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition ${
-                  n === page
-                    ? "bg-[#E23744] text-white shadow"
-                    : "border border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744] hover:text-[#E23744]"
-                }`}
+                disabled={safePage === 1}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
               >
-                {n}
+                <ChevronLeft className="h-4 w-4" />
               </button>
-            ))}
 
-            <button
-              onClick={() => {
-                setPage((p) => p + 1);
-                scrollTop();
-              }}
-              disabled={page === totalPages}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    aria-label={`Page ${pageNumber}`}
+                    aria-current={pageNumber === safePage ? "page" : undefined}
+                    onClick={() => {
+                      setPage(pageNumber);
+                      scrollTop();
+                    }}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition ${
+                      pageNumber === safePage
+                        ? "bg-[#E23744] text-white shadow"
+                        : "border border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744] hover:text-[#E23744]"
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                ),
+              )}
+
+              <button
+                type="button"
+                aria-label="Next page"
+                onClick={() => {
+                  setPage((current) => current + 1);
+                  scrollTop();
+                }}
+                disabled={safePage === totalPages}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E9E9EB] bg-white text-[#1C1C1C] transition hover:border-[#E23744] hover:text-[#E23744] disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-[11px] text-[#8A7E80]">
+              Page {safePage} of {totalPages}
+            </p>
           </div>
-        )}
+        ) : null}
 
-        <p className="mt-3 text-center text-xs font-medium text-[#8A7E80]">
-          {totalPages === 0
-            ? "0 pages · 0 products total"
-            : `Page ${page} of ${totalPages} · ${filtered.length} products total`}
-        </p>
-      </div>
+        <div className="mt-5 rounded-2xl border border-[#EFE9EA] bg-white p-4 text-center shadow-sm">
+          <div className="flex items-center justify-center gap-2 text-xs text-[#696969]">
+            <Leaf className="h-4 w-4 shrink-0 text-green-500" />
+            <span>
+              Every dish is made with care. Call us to customise your order.
+            </span>
+          </div>
+        </div>
+      </main>
 
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </div>
+  );
+}
+
+export default function AllFoodItemsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="min-h-screen bg-[#F8F8F8]"
+          aria-label="Loading food catalogue"
+        />
+      }
+    >
+      <AllFoodItemsContent />
+    </Suspense>
   );
 }

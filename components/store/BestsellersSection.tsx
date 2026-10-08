@@ -23,7 +23,7 @@ const BESTSELLER_META: Record<
   { emoji: string; subtitle: string; rating: string; badge: string }
 > = {
   "Dry Fruit Laddu": {
-    emoji: "DF",
+    emoji: "MX",
     subtitle: "Rich dry fruit goodness in a nourishing festive sweet",
     rating: "4.94",
     badge: "Best Seller",

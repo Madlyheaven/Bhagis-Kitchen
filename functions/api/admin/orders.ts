@@ -5,7 +5,7 @@
 
 import { getDb } from "../../../lib/db";
 import { orders, orderItems } from "../../../drizzle/schema";
-import { eq, desc, and, gte, sql } from "drizzle-orm";
+import { eq, desc, and, gte, inArray, sql } from "drizzle-orm";
 import { isAdminRequest } from "../../../lib/security";
 import { releaseFirstBuy } from "../../../lib/shelf-firstbuy";
 import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
@@ -13,12 +13,12 @@ import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
 const THREE_MONTHS_AGO = () =>
   Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
 
-function verifyToken(request: Request, env: any): boolean {
+function verifyToken(request: Request, env: any): Promise<boolean> {
   return isAdminRequest(request, env);
 }
 
 export const onRequestGet = async (context: any) => {
-  if (!verifyToken(context.request, context.env)) {
+  if (!(await verifyToken(context.request, context.env))) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
   const d1 = context.env.DB;
@@ -56,7 +56,7 @@ export const onRequestGet = async (context: any) => {
       itemRows = await db
         .select()
         .from(orderItems)
-        .where(sql`${orderItems.orderId} IN (${sql.raw(orderIds.join(","))})`);
+        .where(inArray(orderItems.orderId, orderIds));
     }
 
     const itemsByOrder: Record<number, any[]> = {};
@@ -116,7 +116,7 @@ export const onRequestGet = async (context: any) => {
 };
 
 export const onRequestPatch = async (context: any) => {
-  if (!verifyToken(context.request, context.env)) {
+  if (!(await verifyToken(context.request, context.env))) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
   const d1 = context.env.DB;

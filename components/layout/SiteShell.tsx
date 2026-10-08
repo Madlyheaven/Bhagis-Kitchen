@@ -4,9 +4,8 @@ import { type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import { WhatsAppButton } from "./WhatsAppButton";
 import { MenuCatalog } from "./MenuCatalog";
-import { BackToTopButton } from "./BackToTopButton";
+import { FloatingActions } from "./FloatingActions";
 import { CartProvider } from "@/components/store/CartProvider";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode";
 import { FoodCartProvider } from "@/lib/food/cart";
@@ -54,8 +53,7 @@ function ShellInner({ children }: Props) {
         </main>
         <Footer />
         <MenuCatalog />
-        <WhatsAppButton />
-        <BackToTopButton />
+        <FloatingActions />
       </div>
     </>
   );

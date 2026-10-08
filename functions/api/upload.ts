@@ -17,7 +17,7 @@ import { isAdminRequest, unauthorizedResponse } from "../../lib/security";
 export const onRequestPost = async (context: any) => {
   const req = context.request;
 
-  if (!isAdminRequest(req, context.env)) return unauthorizedResponse();
+  if (!(await isAdminRequest(req, context.env))) return unauthorizedResponse();
   
   try {
     // ── Parse multipart form ──────────────────────────────────────────────────

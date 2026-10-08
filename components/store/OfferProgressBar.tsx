@@ -433,7 +433,7 @@ export function OfferProgressBar({
 
               <div className="px-10 sm:px-14">
                 <div
-                  className="relative mt-5 h-36"
+                  className="relative mt-5 h-24 sm:h-28"
                   role="progressbar"
                   aria-label="Cart rewards progress"
                   aria-valuemin={0}
@@ -467,51 +467,36 @@ export function OfferProgressBar({
                         style={{ left: `${position}%` }}
                       >
                         <span
-                          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 bg-white shadow-sm ${
+                          className={`flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-sm ${
                             unlocked
                               ? theme.unlocked
                               : active
-                                ? "border-[#E6B656] text-[#946200]"
+                                ? "border-[#E6B656] bg-[#FFF8E7] text-[#946200]"
                                 : theme.locked
                           }`}
                         >
-                          {unlocked ? <Check className="h-2.5 w-2.5" /> : null}
+                          {unlocked ? (
+                            <Check className="h-3 w-3" />
+                          ) : (
+                            <Icon className="h-3 w-3" />
+                          )}
                         </span>
 
-                        <div
-                          className={`relative mt-3 w-20 rounded-xl border px-1.5 py-2.5 text-center sm:w-28 sm:px-2 ${
-                            unlocked
-                              ? isFood
-                                ? "border-[#F2B8BD] bg-[#FFF4F5]"
-                                : "border-[#BFD8C7] bg-[#F1F8F3]"
-                              : active
-                                ? "border-[#E6B656] bg-[#FFF9EB]"
-                                : `${theme.border} bg-white`
-                          }`}
-                        >
-                          {active ? (
-                            <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-[#F5C451] px-2 py-0.5 text-[7px] font-black uppercase tracking-[0.12em] text-[#614000]">
-                              Next
-                            </span>
-                          ) : null}
-                          <span
-                            className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full ${
-                              unlocked ? theme.unlocked : theme.icon
-                            }`}
-                          >
-                            {unlocked ? (
-                              <Check className="h-3.5 w-3.5" />
-                            ) : (
-                              <Icon className="h-3.5 w-3.5" />
-                            )}
-                          </span>
+                        <div className="relative mt-2 w-[4.75rem] text-center sm:w-28">
+                          <div className="mb-1 flex h-4 items-center justify-center">
+                            {active ? (
+                              <span className="inline-flex rounded-full bg-[#FFE8A3] px-2 py-0.5 text-[7px] font-black uppercase tracking-[0.12em] text-[#614000]">
+                                Next
+                              </span>
+                            ) : null}
+                          </div>
                           <p
-                            className={`mt-1.5 text-[9px] font-black sm:text-xs ${theme.title}`}
+                            className={`text-[9px] font-black leading-tight sm:text-xs ${theme.title}`}
                           >
                             {reward.label}
                           </p>
                           <p
-                            className={`mt-0.5 text-[8px] leading-snug sm:text-[10px] ${theme.muted}`}
+                            className={`mt-0.5 text-[8px] leading-tight sm:text-[10px] ${theme.muted}`}
                           >
                             {reward.detail}
                           </p>

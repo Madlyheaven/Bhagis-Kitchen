@@ -34,7 +34,7 @@ INSERT INTO customer_stories (name, location, text, rating, is_approved) VALUES
   ('Venkata Ramana', 'Nellore', 'Memu order chesina 3-4 days lo ne parcel recieve ayipothundi and fresh items untayi. Really liked the fast delivery.', 5, 1),
   ('Satya', 'Guntur', 'I love Bhagi''s Kitchen Sunnundaluuuuuuuuuuu! Full ghee...fresh smell. Chaala bagunnai. I have ordered 3 Kgs till now.', 5, 1),
   ('Keertahana', 'Hyderabad', 'Very professional and high quality. They delivered 10kgs of Dry Fruit laddu for my engagement party in my office in just 1 day notice. Everyone loved it.', 5, 1),
-  ('Priya', 'Bangalore', 'Price-quantity ratio is very good. I ordered dry fruit snacks for my kids and they loved it. Will order again.', 5, 1);
+  ('Priya', 'Bangalore', 'Price-quantity ratio is very good. I ordered Mixtures for my kids and they loved it. Will order again.', 5, 1);
 
 -- ── Seed: Pulavs & Curries stories (from FoodTestimonials.tsx) ───────────────────
 INSERT INTO customer_stories (name, location, text, rating, is_approved) VALUES

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { adminFetch } from "@/lib/admin-client";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 type Zone = "shelf" | "food";
@@ -74,12 +75,6 @@ function ZoneBadge({ zone }: { zone: Zone | null }) {
 
 // ─── Main Component ─────────────────────────────────────────────────────────────
 export default function AdminStoriesPage() {
-  const [token, setToken] = useState<string | null>(null);
-  const [adminId, setAdminId] = useState("");
-  const [adminPass, setAdminPass] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [loginLoading, setLoginLoading] = useState(false);
-
   const [allStories, setAllStories] = useState<Story[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -91,58 +86,25 @@ export default function AdminStoriesPage() {
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
-  // Restore token from sessionStorage on mount
-  useEffect(() => {
-    const stored = sessionStorage.getItem("bhagi_admin_token");
-    if (stored) setToken(stored);
-  }, []);
-
-  // ── Login ──
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setLoginLoading(true);
-    setLoginError("");
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ adminId, adminPass }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setLoginError(data.error ?? "Invalid credentials.");
-      } else {
-        sessionStorage.setItem("bhagi_admin_token", data.token);
-        setToken(data.token);
-      }
-    } catch {
-      setLoginError("Network error. Please try again.");
-    } finally {
-      setLoginLoading(false);
-    }
-  }
-
   // ── Fetch stories ──
-  const fetchStories = useCallback(async (tok: string) => {
+  const fetchStories = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/customer-stories?admin=1", {
-        headers: { Authorization: `Bearer ${tok}` },
-      });
+      const res = await adminFetch("/api/customer-stories?admin=1");
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Failed to fetch.");
       setAllStories(data.stories ?? []);
-    } catch (err: any) {
-      setError(err.message ?? "Failed to load stories.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to load stories.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (token) fetchStories(token);
-  }, [token, fetchStories]);
+    fetchStories();
+  }, [fetchStories]);
 
   // ── Toast ──
   function showToast(msg: string, type: "success" | "error") {
@@ -152,12 +114,10 @@ export default function AdminStoriesPage() {
 
   // ── Approve / Reject ──
   async function handleAction(id: number, action: "approve" | "reject") {
-    if (!token) return;
     setActionLoading(id);
     try {
-      const res = await fetch(`/api/customer-stories?id=${id}&action=${action}`, {
+      const res = await adminFetch(`/api/customer-stories?id=${id}&action=${action}`, {
         method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Action failed.");
@@ -170,18 +130,11 @@ export default function AdminStoriesPage() {
         action === "approve" ? "Story approved ✓" : "Story rejected and deleted.",
         "success"
       );
-    } catch (err: any) {
-      showToast(err.message ?? "Something went wrong.", "error");
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Something went wrong.", "error");
     } finally {
       setActionLoading(null);
     }
-  }
-
-  // ── Logout ──
-  function handleLogout() {
-    sessionStorage.removeItem("bhagi_admin_token");
-    setToken(null);
-    setAllStories([]);
   }
 
   // ── Derived data ──
@@ -196,54 +149,6 @@ export default function AdminStoriesPage() {
 
   // Reset page on tab/zone change
   useEffect(() => setPage(1), [activeTab, zoneFilter]);
-
-  // ──────────────────────────────────────────────────────────────────────────────
-  // LOGIN SCREEN
-  // ──────────────────────────────────────────────────────────────────────────────
-  if (!token) {
-    return (
-      <div style={styles.loginRoot}>
-        <div style={styles.loginCard}>
-          <div style={styles.loginLogo}>
-            <span style={{ fontSize: "32px" }}>🍱</span>
-          </div>
-          <h1 style={styles.loginTitle}>Bhagi&apos;s Kitchen</h1>
-          <p style={styles.loginSubtitle}>Admin Portal</p>
-
-          <form onSubmit={handleLogin} style={{ width: "100%" }}>
-            <div style={styles.fieldGroup}>
-              <label style={styles.label}>Admin ID</label>
-              <input
-                style={styles.input}
-                type="text"
-                value={adminId}
-                onChange={(e) => setAdminId(e.target.value)}
-                placeholder="Enter admin ID"
-                autoComplete="username"
-                required
-              />
-            </div>
-            <div style={styles.fieldGroup}>
-              <label style={styles.label}>Password</label>
-              <input
-                style={styles.input}
-                type="password"
-                value={adminPass}
-                onChange={(e) => setAdminPass(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-            {loginError && <p style={styles.errorText}>{loginError}</p>}
-            <button style={styles.loginBtn} type="submit" disabled={loginLoading}>
-              {loginLoading ? "Signing in…" : "Sign In →"}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
 
   // ──────────────────────────────────────────────────────────────────────────────
   // DASHBOARD
@@ -310,9 +215,6 @@ export default function AdminStoriesPage() {
               {allStories.length}
             </span>
           </div>
-          <button style={styles.logoutBtn} onClick={handleLogout}>
-            Sign Out
-          </button>
         </div>
       </aside>
 
@@ -332,7 +234,7 @@ export default function AdminStoriesPage() {
           </div>
           <button
             style={styles.refreshBtn}
-            onClick={() => token && fetchStories(token)}
+            onClick={() => fetchStories()}
             title="Refresh"
           >
             ↺ Refresh
@@ -368,7 +270,7 @@ export default function AdminStoriesPage() {
         ) : error ? (
           <div style={styles.stateBox}>
             <p style={{ color: "#FB7185" }}>⚠ {error}</p>
-            <button style={styles.retryBtn} onClick={() => token && fetchStories(token)}>
+            <button style={styles.retryBtn} onClick={() => fetchStories()}>
               Retry
             </button>
           </div>

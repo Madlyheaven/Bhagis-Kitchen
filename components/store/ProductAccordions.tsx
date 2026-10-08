@@ -12,7 +12,7 @@ type ProductAccordionItem = {
 };
 
 type ProductAccordionsProps = {
-  healthBenefits: ReactNode;
+  healthBenefits?: ReactNode | null;
   howToUse: ReactNode;
   ingredients: ReactNode;
   storageInfo: ReactNode;
@@ -51,7 +51,7 @@ export function ProductAccordions({
       icon: <PackageCheck className="h-4 w-4" />,
       content: storageInfo,
     },
-  ];
+  ].filter((item) => item.content != null);
 
   return (
     <div className="rounded-[30px] border border-[#D4E8DA] bg-white px-5 py-3 shadow-[0_18px_45px_rgba(27,67,50,0.06)] sm:px-7">

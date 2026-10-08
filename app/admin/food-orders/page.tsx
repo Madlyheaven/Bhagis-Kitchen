@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { adminFetch } from "@/lib/admin-client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface FoodOrderItem {
@@ -114,12 +115,6 @@ function statusColor(status: string): string {
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 export default function AdminFoodOrdersPage() {
-  const [token, setToken] = useState<string | null>(null);
-  const [adminId, setAdminId] = useState("");
-  const [adminPass, setAdminPass] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [loginLoading, setLoginLoading] = useState(false);
-
   const [orders, setOrders] = useState<FoodOrder[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -133,48 +128,15 @@ export default function AdminFoodOrdersPage() {
     type: "success" | "error";
   } | null>(null);
 
-  // Restore token
-  useEffect(() => {
-    const stored = sessionStorage.getItem("bhagi_admin_token");
-    if (stored) setToken(stored);
-  }, []);
-
-  // ── Login ──
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setLoginLoading(true);
-    setLoginError("");
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ adminId, adminPass }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setLoginError(data.error ?? "Invalid credentials.");
-      } else {
-        sessionStorage.setItem("bhagi_admin_token", data.token);
-        setToken(data.token);
-      }
-    } catch {
-      setLoginError("Network error. Please try again.");
-    } finally {
-      setLoginLoading(false);
-    }
-  }
-
   // ── Fetch orders ──
   const fetchOrders = useCallback(
-    async (tok: string, tab: TabKey, pg: number) => {
+    async (tab: TabKey, pg: number) => {
       setLoading(true);
       setError("");
       try {
         const params = new URLSearchParams({ page: String(pg) });
         if (tab !== "all") params.set("status", tab);
-        const res = await fetch(`/api/admin/food-orders?${params}`, {
-          headers: { Authorization: `Bearer ${tok}` },
-        });
+        const res = await adminFetch(`/api/admin/food-orders?${params}`);
         const data = await res.json();
         if (!res.ok || !data.ok)
           throw new Error(data.error ?? "Failed to fetch.");
@@ -190,8 +152,8 @@ export default function AdminFoodOrdersPage() {
   );
 
   useEffect(() => {
-    if (token) fetchOrders(token, activeTab, page);
-  }, [token, activeTab, page, fetchOrders]);
+    fetchOrders(activeTab, page);
+  }, [activeTab, page, fetchOrders]);
 
   useEffect(() => {
     setPage(1);
@@ -205,13 +167,11 @@ export default function AdminFoodOrdersPage() {
 
   // ── Update status ──
   async function handleStatusChange(id: number, fulfillmentStatus: string) {
-    if (!token) return;
     setActionLoading(id);
     try {
-      const res = await fetch(`/api/admin/food-orders?id=${id}`, {
+      const res = await adminFetch(`/api/admin/food-orders?id=${id}`, {
         method: "PATCH",
         headers: {
-          Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ fulfillmentStatus }),
@@ -230,58 +190,7 @@ export default function AdminFoodOrdersPage() {
     }
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem("bhagi_admin_token");
-    setToken(null);
-    setOrders([]);
-  }
-
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  // ─── LOGIN SCREEN ────────────────────────────────────────────────────────────
-  if (!token) {
-    return (
-      <div style={s.loginRoot}>
-        <div style={s.loginCard}>
-          <div style={s.loginLogo}>
-            <span style={{ fontSize: "32px" }}>🍜</span>
-          </div>
-          <h1 style={s.loginTitle}>Bhagi&apos;s Kitchen</h1>
-          <p style={s.loginSubtitle}>Food Orders — Admin</p>
-          <form onSubmit={handleLogin} style={{ width: "100%" }}>
-            <div style={s.fieldGroup}>
-              <label style={s.label}>Admin ID</label>
-              <input
-                style={s.input}
-                type="text"
-                value={adminId}
-                onChange={(e) => setAdminId(e.target.value)}
-                placeholder="Enter admin ID"
-                autoComplete="username"
-                required
-              />
-            </div>
-            <div style={s.fieldGroup}>
-              <label style={s.label}>Password</label>
-              <input
-                style={s.input}
-                type="password"
-                value={adminPass}
-                onChange={(e) => setAdminPass(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-            {loginError && <p style={s.errorText}>{loginError}</p>}
-            <button style={s.loginBtn} type="submit" disabled={loginLoading}>
-              {loginLoading ? "Signing in…" : "Sign In →"}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
 
   // ─── DASHBOARD ───────────────────────────────────────────────────────────────
   // Compute tab counts from current loaded data (client-side split for "all" tab)
@@ -367,9 +276,6 @@ export default function AdminFoodOrdersPage() {
               {total}
             </span>
           </div>
-          <button style={s.logoutBtn} onClick={handleLogout}>
-            Sign Out
-          </button>
         </div>
       </aside>
 
@@ -386,7 +292,7 @@ export default function AdminFoodOrdersPage() {
           </div>
           <button
             style={s.refreshBtn}
-            onClick={() => token && fetchOrders(token, activeTab, page)}
+            onClick={() => fetchOrders(activeTab, page)}
           >
             ↺ Refresh
           </button>
@@ -440,7 +346,7 @@ export default function AdminFoodOrdersPage() {
             <p style={{ color: "#FB7185" }}>⚠ {error}</p>
             <button
               style={s.retryBtn}
-              onClick={() => token && fetchOrders(token, activeTab, page)}
+              onClick={() => fetchOrders(activeTab, page)}
             >
               Retry
             </button>

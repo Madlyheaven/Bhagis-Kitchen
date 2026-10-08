@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { adminFetch } from "@/lib/admin-client";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -61,12 +62,6 @@ function statusColor(status: string): string {
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 export default function AdminOrdersPage() {
-  const [token, setToken] = useState<string | null>(null);
-  const [adminId, setAdminId] = useState("");
-  const [adminPass, setAdminPass] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [loginLoading, setLoginLoading] = useState(false);
-
   const [orders, setOrders] = useState<Order[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -77,47 +72,23 @@ export default function AdminOrdersPage() {
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
-  useEffect(() => {
-    const stored = sessionStorage.getItem("bhagi_admin_token");
-    if (stored) setToken(stored);
-  }, []);
-
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setLoginLoading(true);
-    setLoginError("");
-    try {
-      const res = await fetch("/api/admin/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ adminId, adminPass }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) { setLoginError(data.error ?? "Invalid credentials."); }
-      else { sessionStorage.setItem("bhagi_admin_token", data.token); setToken(data.token); }
-    } catch { setLoginError("Network error."); }
-    finally { setLoginLoading(false); }
-  }
-
-  const fetchOrders = useCallback(async (tok: string, tab: TabKey, pg: number) => {
+  const fetchOrders = useCallback(async (tab: TabKey, pg: number) => {
     setLoading(true);
     setError("");
     try {
       const params = new URLSearchParams({ page: String(pg) });
       if (tab !== "all") params.set("status", tab);
-      const res = await fetch(`/api/admin/orders?${params}`, {
-        headers: { Authorization: `Bearer ${tok}` },
-      });
+      const res = await adminFetch(`/api/admin/orders?${params}`);
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Failed to fetch.");
       setOrders(data.orders ?? []);
       setTotal(data.total ?? 0);
-    } catch (err: any) {
-      setError(err.message ?? "Failed to load orders.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to load orders.");
     } finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { if (token) fetchOrders(token, activeTab, page); }, [token, activeTab, page, fetchOrders]);
+  useEffect(() => { fetchOrders(activeTab, page); }, [activeTab, page, fetchOrders]);
   useEffect(() => { setPage(1); }, [activeTab]);
 
   function showToast(msg: string, type: "success" | "error") {
@@ -126,12 +97,11 @@ export default function AdminOrdersPage() {
   }
 
   async function handleStatusChange(id: number, fulfillmentStatus: string) {
-    if (!token) return;
     setActionLoading(id);
     try {
-      const res = await fetch(`/api/admin/orders?id=${id}`, {
+      const res = await adminFetch(`/api/admin/orders?id=${id}`, {
         method: "PATCH",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fulfillmentStatus }),
       });
       const data = await res.json();
@@ -139,48 +109,12 @@ export default function AdminOrdersPage() {
       const publicOrderId = orders.find((order) => order.id === id)?.publicOrderId ?? id;
       setOrders((prev) => prev.map((o) => o.id === id ? { ...o, fulfillmentStatus } : o));
       showToast(`Order #BK-${publicOrderId} marked as ${fulfillmentStatus}`, "success");
-    } catch (err: any) {
-      showToast(err.message ?? "Something went wrong.", "error");
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Something went wrong.", "error");
     } finally { setActionLoading(null); }
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem("bhagi_admin_token");
-    setToken(null);
-    setOrders([]);
-  }
-
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  if (!token) {
-    return (
-      <div style={s.loginRoot}>
-        <div style={s.loginCard}>
-          <div style={s.loginLogo}><span style={{ fontSize: "32px" }}>📦</span></div>
-          <h1 style={s.loginTitle}>Bhagi&apos;s Kitchen</h1>
-          <p style={s.loginSubtitle}>Shelf Orders — Admin</p>
-          <form onSubmit={handleLogin} style={{ width: "100%" }}>
-            <div style={s.fieldGroup}>
-              <label style={s.label}>Admin ID</label>
-              <input style={s.input} type="text" value={adminId}
-                onChange={(e) => setAdminId(e.target.value)}
-                placeholder="Enter admin ID" autoComplete="username" required />
-            </div>
-            <div style={s.fieldGroup}>
-              <label style={s.label}>Password</label>
-              <input style={s.input} type="password" value={adminPass}
-                onChange={(e) => setAdminPass(e.target.value)}
-                placeholder="••••••••" autoComplete="current-password" required />
-            </div>
-            {loginError && <p style={s.errorText}>{loginError}</p>}
-            <button style={s.loginBtn} type="submit" disabled={loginLoading}>
-              {loginLoading ? "Signing in…" : "Sign In →"}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div style={s.dashRoot}>
@@ -218,7 +152,6 @@ export default function AdminOrdersPage() {
             <span style={{ color: "#94A3B8", fontSize: "12px" }}>Total (this view)</span>
             <span style={{ color: "#F1F5F9", fontWeight: 700, fontSize: "20px" }}>{total}</span>
           </div>
-          <button style={s.logoutBtn} onClick={handleLogout}>Sign Out</button>
         </div>
       </aside>
 
@@ -231,7 +164,7 @@ export default function AdminOrdersPage() {
               Orders older than 3 months are automatically archived.
             </p>
           </div>
-          <button style={s.refreshBtn} onClick={() => token && fetchOrders(token, activeTab, page)}>
+          <button style={s.refreshBtn} onClick={() => fetchOrders(activeTab, page)}>
             ↺ Refresh
           </button>
         </div>
@@ -244,7 +177,7 @@ export default function AdminOrdersPage() {
         ) : error ? (
           <div style={s.stateBox}>
             <p style={{ color: "#FB7185" }}>⚠ {error}</p>
-            <button style={s.retryBtn} onClick={() => token && fetchOrders(token, activeTab, page)}>Retry</button>
+            <button style={s.retryBtn} onClick={() => fetchOrders(activeTab, page)}>Retry</button>
           </div>
         ) : orders.length === 0 ? (
           <div style={s.stateBox}>

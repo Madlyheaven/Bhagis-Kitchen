@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronDown, ChevronLeft, Leaf } from "lucide-react";
@@ -20,6 +20,7 @@ import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 import { getShelfCategoryMeta } from "@/lib/shelf-categories";
+import { useDropdownDismiss } from "@/components/shared/useDropdownDismiss";
 
 const allProducts = getAllProductContent();
 const CATEGORY_OPTIONS = Array.from(
@@ -66,9 +67,10 @@ const getProductMonogram = (name: string) =>
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-function buildHref(query: string, page: number) {
+function buildHref(query: string, page: number, categories: readonly string[]) {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
+  categories.forEach((category) => params.append("category", category));
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/products${qs ? `?${qs}` : ""}`;
@@ -84,16 +86,7 @@ function CategoryDropdown({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const closeOnOutsideClick = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", closeOnOutsideClick);
-    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
-  }, []);
+  useDropdownDismiss(open, ref, setOpen);
 
   return (
     <div ref={ref} className="relative">
@@ -161,15 +154,15 @@ export function ProductsClient() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [selectedCategories, setSelectedCategories] = useState<Set<string>>(
-    new Set(),
-  );
+  const selectedCategoryNames = searchParams
+    .getAll("category")
+    .filter((category) => CATEGORY_OPTIONS.includes(category));
+  const selectedCategories = new Set(selectedCategoryNames);
   const rawQuery = searchParams.get("q")?.trim() ?? "";
   const query = rawQuery.toLowerCase();
   const hasInvalidCharacters =
     rawQuery.length > 0 && !validQueryPattern.test(rawQuery);
   const isAllProductsPage = pathname === "/products" && !rawQuery;
-  const selectedCategoryNames = Array.from(selectedCategories);
   const activeCategoryName =
     rawQuery ||
     (selectedCategoryNames.length === 1 ? selectedCategoryNames[0] : "");
@@ -201,7 +194,7 @@ export function ProductsClient() {
     ? 1
     : Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
 
-  const filteredProducts = useMemo(() => {
+  const filteredProducts = (() => {
     if (hasInvalidCharacters) return [];
 
     let filtered = [...allProducts];
@@ -247,7 +240,7 @@ export function ProductsClient() {
     });
 
     return filtered;
-  }, [hasInvalidCharacters, query, selectedCategories]);
+  })();
 
   const totalPages = Math.max(
     1,
@@ -283,19 +276,15 @@ export function ProductsClient() {
   const pageNumbers = getPageNumbers(safePage, totalPages);
 
   function toggleCategory(category: string) {
-    setSelectedCategories((current) => {
-      const next = new Set(current);
-      if (next.has(category)) {
-        next.delete(category);
-      } else {
-        next.add(category);
-      }
-      return next;
-    });
+    const next = new Set(selectedCategories);
+    if (next.has(category)) next.delete(category);
+    else next.add(category);
 
-    if (currentPage !== 1) {
-      router.replace(buildHref(rawQuery, 1), { scroll: false });
-    }
+    window.history.replaceState(
+      null,
+      "",
+      buildHref(rawQuery, 1, Array.from(next)),
+    );
   }
 
   return (
@@ -349,10 +338,11 @@ export function ProductsClient() {
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedCategories(new Set());
-                  if (currentPage !== 1) {
-                    router.replace(buildHref(rawQuery, 1), { scroll: false });
-                  }
+                  window.history.replaceState(
+                    null,
+                    "",
+                    buildHref(rawQuery, 1, []),
+                  );
                 }}
                 className="text-xs font-semibold text-[#2D6A4F] underline underline-offset-2 transition hover:text-[#1B4332]"
               >
@@ -512,7 +502,11 @@ export function ProductsClient() {
                 {/* Previous */}
                 <PaginationItem>
                   <PaginationPrevious
-                    href={buildHref(rawQuery, safePage - 1)}
+                    href={buildHref(
+                      rawQuery,
+                      safePage - 1,
+                      selectedCategoryNames,
+                    )}
                     aria-disabled={safePage === 1}
                     className={
                       safePage === 1 ? "pointer-events-none opacity-40" : ""
@@ -529,7 +523,7 @@ export function ProductsClient() {
                   ) : (
                     <PaginationItem key={page}>
                       <PaginationLink
-                        href={buildHref(rawQuery, page)}
+                        href={buildHref(rawQuery, page, selectedCategoryNames)}
                         isActive={page === safePage}
                         className={
                           page === safePage
@@ -546,7 +540,11 @@ export function ProductsClient() {
                 {/* Next */}
                 <PaginationItem>
                   <PaginationNext
-                    href={buildHref(rawQuery, safePage + 1)}
+                    href={buildHref(
+                      rawQuery,
+                      safePage + 1,
+                      selectedCategoryNames,
+                    )}
                     aria-disabled={safePage === totalPages}
                     className={
                       safePage === totalPages

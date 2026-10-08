@@ -3,13 +3,15 @@
 // Protected by the same bearer token as the admin API.
 //
 // Usage:
-//   Authorization: Bearer <ADMIN_TOKEN>
+//   Cookie: a valid HttpOnly admin session
 
 import { notifyOwnerTelegram } from "../../lib/notify";
 import { isAdminRequest, unauthorizedResponse } from "../../lib/security";
 
 export const onRequestGet = async (context: any) => {
-  if (!isAdminRequest(context.request, context.env)) return unauthorizedResponse();
+  if (!(await isAdminRequest(context.request, context.env))) {
+    return unauthorizedResponse();
+  }
 
   const message = [
     "✅ <b>Telegram bot is working!</b>",

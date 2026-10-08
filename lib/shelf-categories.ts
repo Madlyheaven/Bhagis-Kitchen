@@ -18,9 +18,9 @@ export const SHELF_CATEGORIES: readonly ShelfCategoryMeta[] = [
     aliases: ["Sugar Free"],
   },
   {
-    title: "Dry Fruit Snacks",
-    query: "Dry Fruit Snacks",
-    badge: "DF",
+    title: "Mixtures",
+    query: "Mixtures",
+    badge: "MX",
     eyebrow: "Wholesome snacking",
     tagline:
       "Nuts, dry fruits, and familiar ingredients in every satisfying bite.",

@@ -22,7 +22,12 @@
 
   "assets": {
     "directory": "out",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/admin.*"
+    ]
   },
   "kv_namespaces": [
     {

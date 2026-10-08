@@ -9,7 +9,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Products | Bhagi's Kitchen",
   description:
-    "Browse Bhagi's Kitchen's full product catalog — handcrafted sweets, chocolates, dry fruit snacks, pickles and more. Filter by category or search for your favourite.",
+    "Browse Bhagi's Kitchen's full product catalog — handcrafted sweets, chocolates, Mixtures, pickles and more. Filter by category or search for your favourite.",
 };
 
 // ── Skeleton shown while the client component hydrates ──────────────────────

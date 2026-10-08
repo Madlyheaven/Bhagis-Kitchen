@@ -37,7 +37,7 @@ const ALL_SLIDES = [
   },
   {
     badge: "Snack Time",
-    title: "Dry Fruit Snacks",
+    title: "Mixtures",
     description:
       "Premium quality crunchy dry fruits packed with natural energy and daily goodness.",
     cta: "Shop Snacks",
@@ -90,7 +90,6 @@ const ALL_SLIDES = [
 ];
 
 const slides = ALL_SLIDES.filter((s) => s.flag);
-
 
 export function HeroSlider() {
   const [index, setIndex] = useState(0);
@@ -145,7 +144,9 @@ export function HeroSlider() {
       >
         <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
           {/* Full-bleed background */}
-          <div className={`absolute inset-0 bg-gradient-to-br ${active.gradient}`}>
+          <div
+            className={`absolute inset-0 bg-gradient-to-br ${active.gradient}`}
+          >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(116,198,157,0.18),transparent_60%)]" />
           </div>
 
@@ -165,7 +166,11 @@ export function HeroSlider() {
               <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
                 {active.description}
               </p>
-              <Button asChild size="lg" className="mt-2 rounded-full bg-[#E07B00] px-5 text-xs font-bold text-white hover:bg-[#c96f00] sm:px-6 sm:text-sm">
+              <Button
+                asChild
+                size="lg"
+                className="mt-2 rounded-full bg-[#E07B00] px-5 text-xs font-bold text-white hover:bg-[#c96f00] sm:px-6 sm:text-sm"
+              >
                 <Link href={active.href}>{active.cta} -&gt;</Link>
               </Button>
             </div>

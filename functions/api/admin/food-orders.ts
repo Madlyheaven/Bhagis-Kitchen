@@ -15,12 +15,12 @@ import {
 const THREE_MONTHS_AGO = () =>
   Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
 
-function verifyToken(request: Request, env: any): boolean {
+function verifyToken(request: Request, env: any): Promise<boolean> {
   return isAdminRequest(request, env);
 }
 
 export const onRequestGet = async (context: any) => {
-  if (!verifyToken(context.request, context.env)) {
+  if (!(await verifyToken(context.request, context.env))) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
   const d1 = context.env.DB;
@@ -101,7 +101,7 @@ export const onRequestGet = async (context: any) => {
 };
 
 export const onRequestPatch = async (context: any) => {
-  if (!verifyToken(context.request, context.env)) {
+  if (!(await verifyToken(context.request, context.env))) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
   const d1 = context.env.DB;

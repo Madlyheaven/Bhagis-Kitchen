@@ -106,7 +106,7 @@ const initialTestimonials = [
     location: "Hyderabad",
   },
   {
-    text: "Price-quantity ratio is very good. I ordered dry fruit snacks for my kids and they loved it. Will order again.",
+    text: "Price-quantity ratio is very good. I ordered Mixtures for my kids and they loved it. Will order again.",
     name: "Priya",
     location: "Banglore",
   },

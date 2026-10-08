@@ -25,7 +25,12 @@ import * as testTelegram from "../functions/api/test-telegram";
 // ── Shipping routes ───────────────────────────────────────────────────────────
 import * as shippingRate from "../functions/api/shipping/rate";
 import * as pincodeLookup from "../functions/api/pincode/[code]";
-import { bufferBodyWithinLimit, rejectOversizedBody, withSecurityHeaders } from "../lib/security";
+import {
+  bufferBodyWithinLimit,
+  isAdminRequest,
+  rejectOversizedBody,
+  withSecurityHeaders,
+} from "../lib/security";
 
 const JSON_BODY_LIMIT = 64 * 1024;
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
@@ -42,7 +47,9 @@ async function enforceRateLimit(
 ): Promise<Response | null> {
   let limiter: RateLimiter | undefined;
 
-  if (path === "/api/admin/auth") limiter = env.LOGIN_RATE_LIMITER;
+  if (path === "/api/admin/auth" && request.method === "POST") {
+    limiter = env.LOGIN_RATE_LIMITER;
+  }
   else if (["/api/orders/create", "/api/orders/verify", "/api/food-orders/create", "/api/food-orders/verify"].includes(path)) {
     limiter = env.ORDER_RATE_LIMITER;
   } else if (
@@ -61,6 +68,13 @@ async function enforceRateLimit(
     const { success } = await limiter.limit({ key: `${actor}:${path}` });
     if (success) return null;
   } catch (error) {
+    if (path === "/api/admin/auth" && request.method === "POST") {
+      console.error("[rate-limit] Admin login limiter unavailable; denying request.", error);
+      return Response.json(
+        { error: "Admin login is temporarily unavailable." },
+        { status: 503 },
+      );
+    }
     console.error("[rate-limit] Binding failure; allowing request.", error);
     return null;
   }
@@ -171,6 +185,38 @@ export default {
         return withSecurityHeaders(
           Response.json({ error: "Internal server error.", requestId }, { status: 500 }),
           requestId
+        );
+      }
+    }
+
+    // ── Protected admin pages ─────────────────────────────────────────────────
+    const isAdminPage =
+      path === "/admin" ||
+      path.startsWith("/admin/") ||
+      path.startsWith("/admin.");
+    const isAdminLoginPage =
+      path === "/admin/login" ||
+      path.startsWith("/admin/login/") ||
+      path.startsWith("/admin/login.");
+
+    if (isAdminPage && !isAdminLoginPage) {
+      const authenticated = await isAdminRequest(request, env);
+      if (!authenticated) {
+        const loginUrl = new URL("/admin/login", request.url);
+        const adminRoute = [
+          "/admin/food-orders",
+          "/admin/orders",
+          "/admin/stories",
+        ].find(
+          (route) =>
+            path === route ||
+            path.startsWith(`${route}.`) ||
+            path.startsWith(`${route}/`),
+        ) ?? "/admin";
+        loginUrl.searchParams.set("next", adminRoute);
+        return withSecurityHeaders(
+          Response.redirect(loginUrl.toString(), 302),
+          requestId,
         );
       }
     }

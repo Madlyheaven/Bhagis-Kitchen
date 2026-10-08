@@ -1,5 +1,9 @@
 const encoder = new TextEncoder();
 
+export const ADMIN_SESSION_COOKIE = "__Host-bhagi_admin_session";
+export const ADMIN_SESSION_MAX_AGE = 8 * 60 * 60;
+const ADMIN_SESSION_VERSION = "v1";
+
 export type SecurityEnv = Record<string, string | undefined>;
 
 export function constantTimeEqual(left: string, right: string): boolean {
@@ -15,16 +19,94 @@ export function constantTimeEqual(left: string, right: string): boolean {
   return difference === 0;
 }
 
-export function isAdminRequest(request: Request, env: SecurityEnv): boolean {
-  const configuredToken = env.ADMIN_TOKEN;
-  if (!configuredToken) return false;
+async function signAdminSession(payload: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
+  return Array.from(new Uint8Array(signature), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
 
-  const authorization = request.headers.get("Authorization") ?? "";
-  const suppliedToken = authorization.startsWith("Bearer ")
-    ? authorization.slice("Bearer ".length)
-    : "";
+function readCookie(request: Request, name: string): string {
+  const cookieHeader = request.headers.get("Cookie") ?? "";
+  for (const part of cookieHeader.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 0) continue;
+    if (part.slice(0, separator).trim() === name) {
+      return part.slice(separator + 1).trim();
+    }
+  }
+  return "";
+}
 
-  return constantTimeEqual(suppliedToken, configuredToken);
+export function isSameOriginMutation(request: Request): boolean {
+  if (["GET", "HEAD", "OPTIONS"].includes(request.method.toUpperCase())) {
+    return true;
+  }
+
+  const requestOrigin = new URL(request.url).origin;
+  const origin = request.headers.get("Origin");
+  if (origin) return origin === requestOrigin;
+
+  const referer = request.headers.get("Referer");
+  if (!referer) return false;
+
+  try {
+    return new URL(referer).origin === requestOrigin;
+  } catch {
+    return false;
+  }
+}
+
+export async function createAdminSessionToken(secret: string): Promise<string> {
+  const expiresAt = Math.floor(Date.now() / 1000) + ADMIN_SESSION_MAX_AGE;
+  const payload = `${ADMIN_SESSION_VERSION}.${expiresAt}.${crypto.randomUUID()}`;
+  const signature = await signAdminSession(payload, secret);
+  return `${payload}.${signature}`;
+}
+
+export async function verifyAdminSessionToken(
+  token: string,
+  secret: string,
+): Promise<boolean> {
+  const parts = token.split(".");
+  if (parts.length !== 4 || parts[0] !== ADMIN_SESSION_VERSION) return false;
+
+  const expiresAt = Number(parts[1]);
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now) return false;
+  if (expiresAt > now + ADMIN_SESSION_MAX_AGE + 60) return false;
+
+  const payload = parts.slice(0, 3).join(".");
+  const expectedSignature = await signAdminSession(payload, secret);
+  return constantTimeEqual(parts[3], expectedSignature);
+}
+
+export function adminSessionCookie(token: string): string {
+  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${ADMIN_SESSION_MAX_AGE}`;
+}
+
+export function clearAdminSessionCookie(): string {
+  return `${ADMIN_SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+}
+
+export async function isAdminRequest(
+  request: Request,
+  env: SecurityEnv,
+): Promise<boolean> {
+  const sessionSecret = env.ADMIN_TOKEN;
+  if (!sessionSecret || !isSameOriginMutation(request)) return false;
+
+  const sessionToken = readCookie(request, ADMIN_SESSION_COOKIE);
+  return sessionToken
+    ? verifyAdminSessionToken(sessionToken, sessionSecret)
+    : false;
 }
 
 export function unauthorizedResponse(): Response {

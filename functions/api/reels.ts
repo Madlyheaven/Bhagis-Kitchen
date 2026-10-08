@@ -72,7 +72,7 @@ export const onRequestGet = async (context: any) => {
 export const onRequestPost = async (context: any) => {
   const req = context.request;
 
-  if (!isAdminRequest(req, context.env)) return unauthorizedResponse();
+  if (!(await isAdminRequest(req, context.env))) return unauthorizedResponse();
   
   try {
 

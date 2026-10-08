@@ -199,7 +199,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E23744]">
               {dish.category}
             </p>
-            <h1 className="mt-2 text-3xl font-bold leading-tight text-[#1C1C1C] sm:text-4xl">
+            <h1 className="mt-2 text-2xl font-bold leading-tight text-[#1C1C1C] sm:text-2xl">
               {dish.name}
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[#696969] sm:text-base">

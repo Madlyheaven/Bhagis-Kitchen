@@ -4,7 +4,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   {
     name: "Masala Kaju",
     isTrending: true,
-    category: "Dry Fruit Snacks",
+    category: "Mixtures",
     priceOptions: [
       { quantity: "200g", price: 269, weightGrams: 200 },
       { quantity: "400g", price: 539, weightGrams: 400 },
@@ -30,7 +30,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   },
   {
     name: "Poha Mixture",
-    category: "Dry Fruit Snacks",
+    category: "Mixtures",
     priceOptions: [
       { quantity: "200g", price: 1, weightGrams: 200 },
       { quantity: "400g", price: 349, weightGrams: 400 },
@@ -57,7 +57,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   {
     name: "Dry Fruit Mix",
     isTrending: true,
-    category: "Dry Fruit Snacks",
+    category: "Mixtures",
     priceOptions: [
       { quantity: "200g", price: 329, weightGrams: 200 },
       { quantity: "400g", price: 649, weightGrams: 400 },
@@ -94,7 +94,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   },
   {
     name: "Masala Dry Fruit Mix",
-    category: "Dry Fruit Snacks",
+    category: "Mixtures",
     priceOptions: [
       { quantity: "200g", price: 309, weightGrams: 200 },
       { quantity: "400g", price: 599, weightGrams: 400 },
@@ -130,7 +130,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   {
     name: "Roasted & Salted Dry Fruit Mix",
     isTrending: true,
-    category: "Dry Fruit Snacks",
+    category: "Mixtures",
     priceOptions: [
       { quantity: "200g", price: 349, weightGrams: 200 },
       { quantity: "400g", price: 679, weightGrams: 400 },
@@ -165,7 +165,7 @@ export const dryFruitSnacks: ProductContentEntry[] = [
   },
   {
     name: "Premium Dry Fruit Mix",
-    category: "Dry Fruit Snacks",
+    category: "Mixtures",
     priceOptions: [
       { quantity: "200g", price: 359, weightGrams: 200 },
       { quantity: "400g", price: 669, weightGrams: 400 },

@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { FoodCategoryPage } from "@/components/food/FoodCategoryPage";
-import { foodCategories, type DishCategory } from "@/data/food-menu";
+import type { DishCategory } from "@/data/food-menu";
 
 // Slug → DishCategory mapping
 export const dynamicParams = false;
@@ -41,5 +42,16 @@ export default async function FoodCategoryRoute({
 
   if (!category) return notFound();
 
-  return <FoodCategoryPage category={category} />;
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="min-h-screen bg-[#F8F8F8]"
+          aria-label="Loading food category"
+        />
+      }
+    >
+      <FoodCategoryPage category={category} />
+    </Suspense>
+  );
 }

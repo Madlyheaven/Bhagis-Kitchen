@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Leaf } from "lucide-react";
 import { foodMenu, type DishCategory } from "@/data/food-menu";
 import { CartSheet } from "@/components/food/CartSheet";
@@ -51,9 +51,21 @@ function scrollTop() {
 }
 
 export function FoodCategoryPage({ category }: { category: DishCategory }) {
+  const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [selectedMeats, setSelectedMeats] = useState<Set<MeatType>>(new Set());
+  const selectedMeats = useMemo(
+    () =>
+      new Set(
+        searchParams
+          .getAll("meat")
+          .filter((value): value is MeatType =>
+            MEAT_OPTIONS.includes(value as MeatType),
+          ),
+      ),
+    [searchParams],
+  );
   const [page, setPage] = useState(1);
   const meta = categoryMeta[category];
 
@@ -86,12 +98,22 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
 
   function toggleMeat(meatType: MeatType) {
     setPage(1);
-    setSelectedMeats((current) => {
-      const next = new Set(current);
-      if (next.has(meatType)) next.delete(meatType);
-      else next.add(meatType);
-      return next;
-    });
+    const next = new Set(selectedMeats);
+    if (next.has(meatType)) next.delete(meatType);
+    else next.add(meatType);
+    replaceMeatFilters(next);
+  }
+
+  function replaceMeatFilters(meats: ReadonlySet<MeatType>) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("meat");
+    meats.forEach((value) => params.append("meat", value));
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${pathname}${query ? `?${query}` : ""}`,
+    );
   }
 
   return (
@@ -141,8 +163,8 @@ export function FoodCategoryPage({ category }: { category: DishCategory }) {
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedMeats(new Set());
                   setPage(1);
+                  replaceMeatFilters(new Set());
                 }}
                 className="text-xs font-semibold text-[#696969] underline underline-offset-2 transition hover:text-[#E23744]"
               >
