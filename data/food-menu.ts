@@ -20,7 +20,7 @@ export interface ComboVariant {
   price: number;
   servingQty?: string;
   rawMeatQty?: string;
-  /** Original total price if bought separately — used to show savings */
+  /** Reference total used for internal combo-pricing validation. */
   originalPrice?: number;
 }
 
@@ -944,7 +944,7 @@ export const foodMenu: Dish[] = [
     price: 1148,
     originalPrice: 1227,
     description:
-      "Three headline starters, one very quiet table. We keep ₹79 with you because sharing food should create arguments only about the last bite.",
+      "Three headline starters, one very quiet table. You are ordering more, so we keep the combo price kinder—our way of looking after a table that came hungry.",
     dietType: "non-veg",
     emoji: "🍽️",
     gradient: "from-[#FF6B35] to-[#C41E2E]",
@@ -963,7 +963,7 @@ export const foodMenu: Dish[] = [
     price: 938,
     originalPrice: 1017,
     description:
-      "You planned one chicken dish. The plot brought three. We trimmed ₹79, not the portions, because happy surprises should be kind to your wallet.",
+      "You planned one chicken dish. The plot brought three. When you order more together, we keep the combo price gentler without cutting the portions.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#E23744]",
@@ -982,7 +982,7 @@ export const foodMenu: Dish[] = [
     price: 1558,
     originalPrice: 1637,
     description:
-      "Serious mutton, zero serious decision-making. We take ₹79 off so the only heavy thing tonight is the satisfied silence after dinner.",
+      "Serious mutton, zero serious decision-making. When the table orders more, we bring the combo price down with the same care we put into dinner.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#E23744]",
@@ -1001,7 +1001,7 @@ export const foodMenu: Dish[] = [
     price: 899,
     originalPrice: 978,
     description:
-      "When life gets complicated, prawns should not. We pair two favourites and leave ₹79 in your pocket—less overthinking, more delicious peace.",
+      "When life gets complicated, prawns should not. Two favourites come together at a kinder combo price because a bigger order deserves thoughtful pricing.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#D4A017] to-[#005A7A]",
@@ -1019,7 +1019,7 @@ export const foodMenu: Dish[] = [
     price: 499,
     originalPrice: 557,
     description:
-      "When hunger says feed me and your wallet whispers be gentle. This proper comfort meal keeps ₹58 with you—because comfort food should comfort the budget too.",
+      "When hunger says feed me, this proper comfort meal answers. More food on the table means a gentler combo price—our little way of taking care of dinner.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#F2B134] to-[#A63A21]",
@@ -1038,7 +1038,7 @@ export const foodMenu: Dish[] = [
     price: 529,
     originalPrice: 597,
     description:
-      "Chicken, rice and egg walk into a box. Nobody leaves hungry. You save ₹68 because deciding less and eating better is our favourite life hack.",
+      "Chicken, rice and egg walk into a box. Nobody leaves hungry. You are ordering more in one go, so we keep the combo price lower and every portion satisfying.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#FF8A35] to-[#B71C1C]",
@@ -1057,7 +1057,7 @@ export const foodMenu: Dish[] = [
     price: 959,
     originalPrice: 1038,
     description:
-      "For days when something light was clearly a lie. This warm mutton double-act comes with ₹79 off—our way of caring for the craving without bullying your wallet.",
+      "For days when something light was clearly a lie. A bigger order gets a kinder combo price because caring for the craving also means caring about what you pay.",
     dietType: "non-veg",
     emoji: "🐐",
     gradient: "from-[#8B4513] to-[#4A1018]",
@@ -1075,7 +1075,7 @@ export const foodMenu: Dish[] = [
     price: 879,
     originalPrice: 948,
     description:
-      "Two prawn favourites, zero menu overthinking. We trimmed ₹69, not the portion, because seafood joy deserves fewer calculations.",
+      "Two prawn favourites, zero menu overthinking. Order more together and we keep the combo price lighter—with the same generous food and fewer calculations.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E1A928] to-[#006064]",
@@ -1093,7 +1093,7 @@ export const foodMenu: Dish[] = [
     price: 419,
     originalPrice: 477,
     description:
-      "Your emergency exit from boring meals: rice, onion egg curry and a fluffy omelette. ₹58 stays with you; the comfort comes home.",
+      "Your emergency exit from boring meals: rice, onion egg curry and a fluffy omelette. More comfort in one order comes with a gentler combo price because we care.",
     dietType: "non-veg",
     emoji: "🥚",
     gradient: "from-[#F5C542] to-[#D96C06]",

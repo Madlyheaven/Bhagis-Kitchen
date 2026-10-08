@@ -17,8 +17,6 @@ import {
   categoryEmoji,
   foodCategories,
   foodMenu,
-  getComboReferencePrice,
-  getDishSavings,
   type Dish,
   type DishCategory,
 } from "@/data/food-menu";
@@ -47,7 +45,7 @@ const categoryIntroductions: Record<string, string> = {
   Pulavs: "Fragrant rice, slow-cooked masalas and generous portions.",
   "Curries & Gravies":
     "Comforting gravies made for sharing with rice, pulav or roti.",
-  Combos: "Thoughtfully paired meals for an effortless complete order.",
+  Combos: "Thoughtfully paired meals, priced with care when you order more.",
   "Sugar Free Sweets":
     "Traditional sweets made with wholesome ingredients and no refined sugar.",
   Mixtures:
@@ -74,8 +72,6 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
         {dish.variants.map((variant) => {
           const bonelessPrice =
             dish.bonelessPricing?.variantBonelessPrices?.[variant.label];
-          const originalPrice =
-            "originalPrice" in variant ? variant.originalPrice : undefined;
 
           return (
             <div
@@ -92,11 +88,6 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
                   : ""}
               </span>
               <span className="shrink-0 font-bold text-[#C62835]">
-                {originalPrice ? (
-                  <span className="mr-1.5 font-normal text-[#A7A7A7] line-through">
-                    ₹{formatPrice(originalPrice)}
-                  </span>
-                ) : null}
                 ₹{formatPrice(variant.price)}
               </span>
             </div>
@@ -106,25 +97,12 @@ function FoodPriceRows({ dish }: { dish: Dish }) {
     );
   }
 
-  const originalPrice = getComboReferencePrice(dish);
-  const savings = getDishSavings(dish);
-
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
       <span className="font-bold text-[#C62835]">
-        {originalPrice && originalPrice > dish.price ? (
-          <span className="mr-1.5 font-normal text-[#A7A7A7] line-through">
-            ₹{formatPrice(originalPrice)}
-          </span>
-        ) : null}
         {dish.servingQty ? `${dish.servingQty} · ` : ""}₹
         {formatPrice(dish.price)}
       </span>
-      {savings > 0 ? (
-        <span className="rounded-full bg-[#EAF7ED] px-2 py-0.5 text-[9px] font-black text-[#287D40]">
-          Save ₹{formatPrice(savings)}
-        </span>
-      ) : null}
       {dish.pricePerKg ? (
         <span className="text-[#696969]">
           1 kg · ₹{formatPrice(dish.pricePerKg)}

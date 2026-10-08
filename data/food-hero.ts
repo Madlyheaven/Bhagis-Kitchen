@@ -78,7 +78,7 @@ export const heroSlides: HeroSlide[] = [
     badge: "🎁 Best Value",
     title: "Combo Cravings",
     description:
-      "Bagara Rice + Chicken Curry from ₹329. Bagara Rice + Mutton Curry from ₹429. Save more, eat more!",
+      "Order more together and we keep the combo price kinder—our way of caring for bigger appetites.",
     cta: "See Combos",
     emoji: "🎁",
     gradient: "from-[#1A1A2E] via-[#3D1030] to-[#8B1A40]",

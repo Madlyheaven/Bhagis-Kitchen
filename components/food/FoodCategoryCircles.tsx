@@ -8,28 +8,21 @@ import {
   type DishCategory,
 } from "@/data/food-menu";
 
-const categoryLinks: Record<
-  DishCategory,
-  { href: string; desc: string; color: string }
-> = {
+const categoryLinks: Record<DishCategory, { href: string; color: string }> = {
   "Starters & Fry Items": {
     href: "/food/category/starters-fry-items",
-    desc: "Crispy fries & ghee roasts",
     color: "from-[#E23744] to-[#FF6F3C]",
   },
   Pulavs: {
     href: "/food/category/pulavs",
-    desc: "Fragrant rice dishes",
     color: "from-[#FF9800] to-[#FFB300]",
   },
   "Curries & Gravies": {
     href: "/food/category/curries-gravies",
-    desc: "Bold slow-cooked curries",
     color: "from-[#D32F2F] to-[#FF9800]",
   },
   Combos: {
     href: "/food/category/combos",
-    desc: "Best value meal combos",
     color: "from-[#1C1C1C] to-[#E23744]",
   },
 };
@@ -86,23 +79,18 @@ export function FoodCategoryCircles() {
               >
                 <Link
                   href={meta.href}
-                  className="group flex h-full flex-col items-center gap-2 rounded-lg border border-[#E9E9EB] bg-white p-3 text-center transition-all hover:border-[#F0B4B9] hover:shadow-[0_10px_26px_rgba(226,55,68,0.1)]"
+                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#E9E9EB] bg-white text-center transition-all hover:border-[#F0B4B9] hover:shadow-[0_10px_26px_rgba(226,55,68,0.1)]"
                 >
                   <motion.span
-                    whileHover={{ scale: 1.12, rotate: 4 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 18 }}
-                    className={`flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br ${meta.color} text-2xl shadow-lg`}
+                    whileHover={{ scale: 1.06 }}
+                    transition={{ type: "spring", stiffness: 280, damping: 20 }}
+                    className={`flex aspect-square w-full items-center justify-center bg-gradient-to-br ${meta.color} text-3xl sm:text-4xl`}
                   >
                     {categoryEmoji[cat]}
                   </motion.span>
-                  <div>
-                    <p className="text-[10px] font-bold leading-tight text-[#1C1C1C] sm:text-xs">
-                      {cat}
-                    </p>
-                    <p className="mt-0.5 text-[9px] text-[#696969] sm:text-[10px]">
-                      {meta.desc}
-                    </p>
-                  </div>
+                  <p className="px-1 py-2 text-[10px] font-bold leading-tight text-[#1C1C1C] sm:text-xs">
+                    {cat}
+                  </p>
                 </Link>
               </motion.div>
             );

@@ -42,7 +42,7 @@ const categoryMeta: Record<
   Combos: {
     eyebrow: "Best value",
     emoji: "🎁",
-    tagline: "More food. More savings.",
+    tagline: "More on the table, priced with care.",
   },
 };
 

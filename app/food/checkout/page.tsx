@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -163,6 +163,16 @@ export default function FoodCheckoutPage() {
   const [couponCopied, setCouponCopied] = useState(false);
   const [rewardWallet, setRewardWallet] = useState<RewardWallet | null>(null);
   const checkoutAttemptKeyRef = useRef<string | null>(null);
+  const previousItemCountRef = useRef(items.length);
+
+  useLayoutEffect(() => {
+    const previousItemCount = previousItemCountRef.current;
+    previousItemCountRef.current = items.length;
+
+    if (previousItemCount > 0 && items.length === 0) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [items.length]);
 
   // Scroll to top when order is confirmed so the user sees the success message
   useEffect(() => {

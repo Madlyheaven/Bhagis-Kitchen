@@ -2,14 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  getComboReferencePrice,
-  getDishSavings,
-  type Dish,
-} from "@/data/food-menu";
+import { type Dish } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { ComboContents } from "@/components/food/ComboContents";
-
 
 function getProteinTag(name: string): string | null {
   const n = name.toLowerCase();
@@ -33,9 +28,6 @@ export function DishCard({ dish }: { dish: Dish }) {
 
   const proteinTag = getProteinTag(dish.name);
   const hasVariants = dish.variants && dish.variants.length > 0;
-  const originalPrice = getComboReferencePrice(dish);
-  const savings = getDishSavings(dish);
-
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (hasVariants) {
@@ -105,16 +97,10 @@ export function DishCard({ dish }: { dish: Dish }) {
         <div className="mt-auto pt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
-              {originalPrice && originalPrice > dish.price && (
-                <span className="text-[10px] text-[#9A9A9A] line-through">₹ {originalPrice}</span>
-              )}
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold text-[#1C1C1C]">₹ {dish.price}</span>
-                {savings > 0 && (
-                  <span className="rounded-full bg-[#E8F5E9] px-1.5 py-0.5 text-[9px] font-bold text-[#2E7D32]">
-                    Save ₹{savings}
-                  </span>
-                )}
+                <span className="text-sm font-bold text-[#1C1C1C]">
+                  ₹ {dish.price}
+                </span>
               </div>
             </div>
             {qty > 0 ? (

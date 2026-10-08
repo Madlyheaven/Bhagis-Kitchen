@@ -9,7 +9,7 @@ import { CartDrawer } from "../store/CartDrawer";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food/cart";
 
-import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
+import { SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const storeNavLinks = [
   { label: "All Products", href: "/products" },
@@ -79,6 +79,13 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
 
   const closeMenu = () => {
     setMenuOpen(false);
+  };
+
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname !== "/") return;
+
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -196,6 +203,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
             {/* Logo */}
             <Link
               href="/"
+              onClick={handleBrandClick}
               className="flex min-w-0 items-center gap-2 whitespace-nowrap"
             >
               <div

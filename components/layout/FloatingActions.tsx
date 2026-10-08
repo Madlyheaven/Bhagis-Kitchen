@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { ArrowUp, BookOpenText, X } from "lucide-react";
+import { ArrowUp, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/store/CartProvider";
 import { useFoodCart } from "@/lib/food/cart";
@@ -12,11 +12,113 @@ import { OPEN_MENU_CATALOG_EVENT } from "./MenuCatalog";
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 const WHATSAPP_MESSAGE = "Hi! I need help with my order";
+const MAIN_BUTTON_SIZE = 56;
+const ACTION_BUTTON_SIZE = 48;
+const EDGE_GAP = 12;
+const ARC_RADIUS = 87;
+const ARC_CENTER_DEGREES = 45;
+const ARC_STEP_DEGREES = 40;
+
+type ActionId = "menu" | "whatsapp" | "top";
+type ActionPoint = { x: number; y: number; orbit: number };
+type ActionPoints = Record<ActionId, ActionPoint>;
+
+const ACTION_IDS: ActionId[] = ["menu", "whatsapp", "top"];
+const ACTION_ORBITS: Record<ActionId, number> = {
+  menu: -12,
+  whatsapp: 14,
+  top: -10,
+};
+
+function getArcPoints(actionCount: 2 | 3): ActionPoints {
+  const firstAngle =
+    ARC_CENTER_DEGREES - ((actionCount - 1) * ARC_STEP_DEGREES) / 2;
+  const points = {} as ActionPoints;
+
+  ACTION_IDS.forEach((id, index) => {
+    const angle =
+      id === "top" && actionCount === 2
+        ? ARC_CENTER_DEGREES + ARC_STEP_DEGREES
+        : firstAngle + index * ARC_STEP_DEGREES;
+    const radians = (angle * Math.PI) / 180;
+    points[id] = {
+      x: -Math.cos(radians) * ARC_RADIUS,
+      y: -Math.sin(radians) * ARC_RADIUS,
+      orbit: ACTION_ORBITS[id],
+    };
+  });
+
+  return points;
+}
+
+const DEFAULT_POINTS = getArcPoints(2);
+
+function calculateActionPoints(
+  mainCenterX: number,
+  mainCenterY: number,
+  actionCount: 2 | 3,
+): ActionPoints {
+  const idealPoints = getArcPoints(actionCount);
+  const activeIds = ACTION_IDS.slice(0, actionCount);
+  const availableUp =
+    mainCenterY - ACTION_BUTTON_SIZE / 2 - EDGE_GAP;
+  const availableLeft =
+    mainCenterX - ACTION_BUTTON_SIZE / 2 - EDGE_GAP;
+  const requiredUp = Math.max(
+    ...activeIds.map((id) => Math.abs(idealPoints[id].y)),
+  );
+  const requiredLeft = Math.max(
+    ...activeIds.map((id) => Math.abs(idealPoints[id].x)),
+  );
+
+  if (availableUp < requiredUp) {
+    const spacing = Math.min(
+      52,
+      Math.max(ACTION_BUTTON_SIZE + 2, availableLeft / 3),
+    );
+    const firstSlot = actionCount === 2 ? 1.5 : 1;
+    return {
+      menu: { x: -spacing * firstSlot, y: -3, orbit: -8 },
+      whatsapp: {
+        x: -spacing * (firstSlot + 1),
+        y: -11,
+        orbit: 12,
+      },
+      top: { x: -spacing * 3, y: -3, orbit: -10 },
+    };
+  }
+
+  const verticalFit = Math.min(1, availableUp / requiredUp);
+  const horizontalFit = Math.min(1, availableLeft / requiredLeft);
+  const fit = Math.min(verticalFit, horizontalFit);
+
+  return {
+    menu: {
+      ...idealPoints.menu,
+      x: idealPoints.menu.x * fit,
+      y: idealPoints.menu.y * fit,
+    },
+    whatsapp: {
+      ...idealPoints.whatsapp,
+      x: idealPoints.whatsapp.x * fit,
+      y: idealPoints.whatsapp.y * fit,
+    },
+    top: {
+      ...idealPoints.top,
+      x: idealPoints.top.x * fit,
+      y: idealPoints.top.y * fit,
+    },
+  };
+}
 
 export function FloatingActions() {
   const [expanded, setExpanded] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [actionPoints, setActionPoints] =
+    useState<ActionPoints>(DEFAULT_POINTS);
   const containerRef = useRef<HTMLDivElement>(null);
+  const resizeFrameRef = useRef<number | null>(null);
+  const prefersReducedMotion = useReducedMotion();
   const { isCartOpen } = useCart();
   const { totalCount } = useFoodCart();
   const { isRedZone } = useAppMode();
@@ -25,6 +127,7 @@ export function FloatingActions() {
     WHATSAPP_MESSAGE,
   )}`;
   const sitsAboveFoodCart = isRedZone && totalCount > 0;
+  const actionCount = showBackToTop ? 3 : 2;
 
   useEffect(() => {
     const updateBackToTop = () => setShowBackToTop(window.scrollY > 400);
@@ -32,6 +135,36 @@ export function FloatingActions() {
     window.addEventListener("scroll", updateBackToTop, { passive: true });
     return () => window.removeEventListener("scroll", updateBackToTop);
   }, []);
+
+  useEffect(() => {
+    const updatePositions = () => {
+      if (resizeFrameRef.current !== null) {
+        cancelAnimationFrame(resizeFrameRef.current);
+      }
+      resizeFrameRef.current = requestAnimationFrame(() => {
+        const containerBounds = containerRef.current?.getBoundingClientRect();
+        if (containerBounds) {
+          setActionPoints(
+            calculateActionPoints(
+              containerBounds.left + MAIN_BUTTON_SIZE / 2,
+              containerBounds.top + MAIN_BUTTON_SIZE / 2,
+              actionCount,
+            ),
+          );
+        }
+        resizeFrameRef.current = null;
+      });
+    };
+
+    updatePositions();
+    window.addEventListener("resize", updatePositions, { passive: true });
+    return () => {
+      window.removeEventListener("resize", updatePositions);
+      if (resizeFrameRef.current !== null) {
+        cancelAnimationFrame(resizeFrameRef.current);
+      }
+    };
+  }, [actionCount, sitsAboveFoodCart]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -55,88 +188,227 @@ export function FloatingActions() {
 
   if (isCartOpen) return null;
 
-  const actionClass = isRedZone
-    ? "text-[#B91625] hover:bg-[#FFF0F1] focus-visible:bg-[#FFF0F1]"
-    : "text-[#1B4332] hover:bg-[#EDF7F0] focus-visible:bg-[#EDF7F0]";
+  const actions = [
+    {
+      id: "menu" as const,
+      label: "Open menu catalog",
+      icon: (
+        <span className="text-[11px] font-black tracking-[0.04em]">Menu</span>
+      ),
+      onSelect: () => {
+        setExpanded(false);
+        window.dispatchEvent(new Event(OPEN_MENU_CATALOG_EVENT));
+      },
+    },
+    {
+      id: "whatsapp" as const,
+      label: "Open WhatsApp",
+      href: whatsappHref,
+      icon: (
+        <Image
+          src="/images/brand/whatsapp logo.png"
+          alt=""
+          width={44}
+          height={44}
+          className="h-11 w-11 drop-shadow-[0_7px_14px_rgba(19,158,63,0.28)]"
+        />
+      ),
+      onSelect: () => setExpanded(false),
+    },
+    {
+      id: "top" as const,
+      label: "Back to top",
+      icon: <ArrowUp className="h-5 w-5" strokeWidth={2.2} />,
+      onSelect: () => {
+        setExpanded(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+    },
+  ];
+
+  const dropletClass = isRedZone
+    ? "border-[#F4BBC0] bg-white text-[#B91625] shadow-[0_8px_20px_rgba(185,22,37,0.2)] hover:bg-[#FFF0F1] focus-visible:ring-[#E23744]"
+    : "border-[#A9D2B7] bg-white text-[#1B4332] shadow-[0_8px_20px_rgba(27,67,50,0.2)] hover:bg-[#EDF7F0] focus-visible:ring-[#2D6A4F]";
 
   return (
-    <motion.div
+    <div
       ref={containerRef}
       data-floating-actions
-      className={`fixed right-3 z-50 sm:right-6 ${
-        sitsAboveFoodCart ? "bottom-24 sm:bottom-28" : "bottom-4 sm:bottom-6"
+      className={`fixed right-3 z-50 h-14 w-14 sm:right-6 ${
+        sitsAboveFoodCart
+          ? "bottom-[calc(6rem+env(safe-area-inset-bottom))] sm:bottom-[calc(7rem+env(safe-area-inset-bottom))]"
+          : "bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
       }`}
     >
-      <AnimatePresence initial={false}>
-        {expanded ? (
-          <motion.div
-            key="action-tray"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-            className="absolute right-[calc(100%+0.5rem)] top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-full border border-black/10 bg-white/95 p-1.5 shadow-[0_10px_32px_rgba(0,0,0,0.18)] backdrop-blur-md"
-            aria-label="Quick actions"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setExpanded(false);
-                window.dispatchEvent(new Event(OPEN_MENU_CATALOG_EVENT));
+      <div
+        role="group"
+        aria-label="Quick actions"
+        aria-hidden={!expanded}
+        className="absolute inset-0"
+      >
+        {actions.map((action, index) => {
+          const point = actionPoints[action.id];
+          const isActive = action.id !== "top" || showBackToTop;
+          const isActionExpanded = expanded && isActive;
+          const openingDelay = prefersReducedMotion ? 0 : index * 0.045;
+          const closingDelay = prefersReducedMotion
+            ? 0
+            : Math.max(0, actionCount - index - 1) * 0.028;
+          const actionContent = (
+            <motion.span
+              data-floating-action-droplet={action.id}
+              initial={{ y: 0, scale: 0.16, rotate: point.orbit, opacity: 0 }}
+              animate={{
+                y: isActionExpanded ? point.y : 0,
+                scale: isActionExpanded ? 1 : 0.16,
+                rotate: isActionExpanded ? 0 : point.orbit,
+                opacity: isActionExpanded ? 1 : 0,
               }}
-              className={`flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/30 ${actionClass}`}
-              aria-label="Open menu catalog"
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.08, ease: "linear" }
+                  : isActionExpanded
+                    ? {
+                        y: {
+                          type: "spring",
+                          stiffness: 300,
+                          damping: 20,
+                          mass: 0.72,
+                          delay: openingDelay,
+                        },
+                        scale: {
+                          type: "spring",
+                          stiffness: 390,
+                          damping: 17,
+                          mass: 0.58,
+                          delay: openingDelay,
+                        },
+                        rotate: {
+                          type: "spring",
+                          stiffness: 360,
+                          damping: 22,
+                          delay: openingDelay,
+                        },
+                        opacity: {
+                          duration: 0.1,
+                          delay: openingDelay,
+                        },
+                      }
+                    : {
+                        y: {
+                          duration: 0.27,
+                          ease: [0.55, 0.02, 0.88, 0.45],
+                          delay: closingDelay,
+                        },
+                        scale: {
+                          duration: 0.29,
+                          ease: [0.6, 0, 1, 0.5],
+                          delay: closingDelay,
+                        },
+                        rotate: {
+                          duration: 0.29,
+                          ease: [0.55, 0.02, 0.88, 0.45],
+                          delay: closingDelay,
+                        },
+                        opacity: {
+                          duration: 0.08,
+                          delay: closingDelay + 0.19,
+                        },
+                      }
+              }
+              className="block h-12 w-12 transform-gpu"
             >
-              <BookOpenText className="h-4 w-4" />
-              Menu
-            </button>
-
-            <span className="h-5 w-px bg-black/10" aria-hidden="true" />
-
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setExpanded(false)}
-              className={`flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/30 ${actionClass}`}
-              aria-label="Chat on WhatsApp"
-            >
-              <Image
-                src="/images/brand/whatsapp logo.png"
-                alt=""
-                width={16}
-                height={16}
-                className="h-4 w-4"
-              />
-              WhatsApp
-            </a>
-
-            {showBackToTop ? (
-              <>
-                <span className="h-5 w-px bg-black/10" aria-hidden="true" />
+              {action.href ? (
+                <a
+                  href={action.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={action.onSelect}
+                  aria-label={action.label}
+                  title={action.label}
+                  tabIndex={isActionExpanded ? 0 : -1}
+                  className="flex h-12 w-12 items-center justify-center rounded-[14px] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+                >
+                  {action.icon}
+                </a>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    setExpanded(false);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className={`flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/30 ${actionClass}`}
-                  aria-label="Back to top"
+                  onClick={action.onSelect}
+                  aria-label={action.label}
+                  title={action.label}
+                  tabIndex={isActionExpanded ? 0 : -1}
+                  disabled={!isActive}
+                  className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dropletClass}`}
                 >
-                  <ArrowUp className="h-4 w-4" />
-                  Top
+                  {action.icon}
                 </button>
-              </>
-            ) : null}
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+              )}
+            </motion.span>
+          );
+
+          return (
+            <motion.div
+              key={action.id}
+              data-floating-action={action.id}
+              aria-hidden={!isActive}
+              initial={{ x: 0 }}
+              animate={{ x: isActionExpanded ? point.x : 0 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.08, ease: "linear" }
+                  : isActionExpanded
+                    ? {
+                        type: "spring",
+                        stiffness: 360,
+                        damping: 23,
+                        mass: 0.68,
+                        delay: openingDelay,
+                      }
+                    : {
+                        duration: 0.32,
+                        ease: [0.58, 0, 1, 0.5],
+                        delay: closingDelay,
+                      }
+              }
+              className={`absolute left-1 top-1 z-10 h-12 w-12 transform-gpu ${
+                isActionExpanded
+                  ? "pointer-events-auto"
+                  : "pointer-events-none"
+              }`}
+            >
+              {actionContent}
+            </motion.div>
+          );
+        })}
+      </div>
 
       <motion.button
         data-floating-actions-trigger
         type="button"
+        initial={false}
+        animate={
+          prefersReducedMotion
+            ? { scale: 1 }
+            : expanded
+              ? { scale: 1 }
+              : { scale: [1, 0.965, 1] }
+        }
+        transition={
+          prefersReducedMotion
+            ? { duration: 0.08 }
+            : expanded
+              ? { duration: 0.14 }
+              : {
+                  delay: 0.3,
+                  duration: 0.18,
+                  times: [0, 0.45, 1],
+                  ease: [0.22, 1, 0.36, 1],
+                }
+        }
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
         onClick={() => setExpanded((current) => !current)}
-        className={`relative flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border text-white shadow-[0_10px_28px_rgba(0,0,0,0.24)] transition-shadow hover:shadow-[0_12px_32px_rgba(0,0,0,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
+        className={`relative z-20 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border text-white shadow-[0_10px_28px_rgba(0,0,0,0.24)] transition-shadow hover:shadow-[0_12px_32px_rgba(0,0,0,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
           isRedZone
             ? "border-[#FFB1B7] bg-gradient-to-br from-[#FF5A65] to-[#B91625] focus-visible:ring-[#E23744]"
             : "border-[#8EC5A1] bg-gradient-to-br from-[#40916C] to-[#123C2B] focus-visible:ring-[#2D6A4F]"
@@ -149,10 +421,10 @@ export function FloatingActions() {
           {expanded ? (
             <motion.span
               key="close"
-              initial={{ opacity: 0, rotate: -45, scale: 0.75 }}
+              initial={{ opacity: 0, rotate: -35, scale: 0.82 }}
               animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 45, scale: 0.75 }}
-              transition={{ duration: 0.14 }}
+              exit={{ opacity: 0, rotate: 35, scale: 0.82 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
               className="relative"
             >
               <X className="h-5 w-5" />
@@ -160,10 +432,10 @@ export function FloatingActions() {
           ) : (
             <motion.span
               key="ask-bhagi"
-              initial={{ opacity: 0, rotate: -45, scale: 0.75 }}
+              initial={{ opacity: 0, rotate: -35, scale: 0.82 }}
               animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 45, scale: 0.75 }}
-              transition={{ duration: 0.14 }}
+              exit={{ opacity: 0, rotate: 35, scale: 0.82 }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
               className="relative flex flex-col items-center"
             >
               <span className="text-[7px] font-bold uppercase leading-none tracking-[0.18em] text-white/85">
@@ -176,6 +448,6 @@ export function FloatingActions() {
           )}
         </AnimatePresence>
       </motion.button>
-    </motion.div>
+    </div>
   );
 }

@@ -11,7 +11,7 @@ import {
   ShoppingBag,
   UtensilsCrossed,
 } from "lucide-react";
-import { foodMenu, getComboReferencePrice } from "@/data/food-menu";
+import { foodMenu } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
 import { CartSheet } from "@/components/food/CartSheet";
@@ -96,19 +96,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
     currentVariant?.servingQty ?? dish.servingQty ?? null;
   const resolvedRawMeatQty =
     currentVariant?.rawMeatQty ?? dish.rawMeatQty ?? null;
-  const variantOriginalPrice =
-    currentVariant &&
-    "originalPrice" in currentVariant &&
-    typeof currentVariant.originalPrice === "number"
-      ? currentVariant.originalPrice
-      : undefined;
-  const resolvedOriginalPrice = orderByKg
-    ? null
-    : (variantOriginalPrice ?? getComboReferencePrice(dish));
-  const savings =
-    resolvedOriginalPrice && resolvedOriginalPrice > unitPrice
-      ? resolvedOriginalPrice - unitPrice
-      : null;
   const boneNote = hasBonelessToggle
     ? bonePreference === "boneless"
       ? "[Boneless]"
@@ -344,11 +331,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
                   {dish.variants!.map((variant, index) => {
                     const selected = selectedVariantIdx === index;
-                    const originalPrice =
-                      "originalPrice" in variant &&
-                      typeof variant.originalPrice === "number"
-                        ? variant.originalPrice
-                        : undefined;
                     return (
                       <button
                         key={variant.label}
@@ -367,11 +349,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                           <span className="text-lg font-black text-[#1C1C1C]">
                             Rs.{variant.price}
                           </span>
-                          {originalPrice ? (
-                            <span className="text-xs text-[#8B968F] line-through">
-                              Rs.{originalPrice}
-                            </span>
-                          ) : null}
                         </div>
                       </button>
                     );
@@ -454,20 +431,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   <span className="text-3xl font-black text-[#1C1C1C]">
                     Rs.{unitPrice}
                   </span>
-                  {resolvedOriginalPrice &&
-                  resolvedOriginalPrice > unitPrice ? (
-                    <span className="text-sm text-[#8B968F] line-through">
-                      Rs.{resolvedOriginalPrice}
-                    </span>
-                  ) : null}
                 </div>
-                {savings ? (
-                  <p className="mt-1 text-xs font-bold text-[#43A047]">
-                    {dish.comboItems?.length
-                      ? `You save Rs.${savings} on this combo`
-                      : `Save Rs.${savings} per serving`}
-                  </p>
-                ) : null}
               </div>
 
               {cartQty === 0 ? (
