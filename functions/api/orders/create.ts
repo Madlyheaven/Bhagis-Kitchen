@@ -49,7 +49,7 @@ const createOrderSchema = z.object({
     firstName: z.string().trim().min(1).max(80),
     lastName: z.string().trim().min(1).max(80),
     email: z.string().email().optional(),
-    phone: z.string().length(10),
+    phone: z.string().regex(/^\d{10}$/),
     addressLine1: z.string().trim().min(1).max(240),
     addressLine2: z.string().trim().max(240).optional().default(""),
     landmark: z.string().trim().max(160).optional().default(""),

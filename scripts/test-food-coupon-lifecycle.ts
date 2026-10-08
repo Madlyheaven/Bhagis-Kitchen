@@ -7,9 +7,13 @@ import {
   reserveFoodRewardCoupon,
   validateFoodRewardCoupon,
 } from "../lib/food/reward-coupons";
-import { applyShippingCoupon } from "../lib/services/shipping-fees";
+import {
+  applyShippingCoupon,
+  isEligibleForFreeShipping,
+} from "../lib/services/shipping-fees";
 import {
   attachFirstBuy,
+  checkFirstBuyEligibility,
   consumeFirstBuy,
   releaseFirstBuy,
   reserveFirstBuy,
@@ -19,6 +23,7 @@ import {
   createRewardWalletToken,
   verifyRewardWalletToken,
 } from "../lib/food/reward-wallet-token";
+import { onRequestPost as checkShelfCouponEligibility } from "../functions/api/shelf-coupons/eligibility";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -46,7 +51,7 @@ async function main() {
     .filter(Boolean)) {
     await db.prepare(statement).run();
   }
-  await db.prepare("CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_phone TEXT NOT NULL, normalized_phone TEXT, fulfillment_status TEXT NOT NULL)").run();
+  await db.prepare("CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_phone TEXT NOT NULL, normalized_phone TEXT, payment_status TEXT NOT NULL, fulfillment_status TEXT NOT NULL)").run();
   await db.prepare("CREATE TABLE checkout_idempotency (idempotency_key TEXT PRIMARY KEY, store TEXT NOT NULL, request_hash TEXT NOT NULL, status TEXT NOT NULL, order_id INTEGER, response_json TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
   await db.prepare("CREATE TABLE shelf_firstbuy_claims (normalized_phone TEXT PRIMARY KEY, reservation_token TEXT UNIQUE NOT NULL, idempotency_key TEXT UNIQUE NOT NULL, order_id INTEGER UNIQUE, status TEXT NOT NULL, reserved_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER, released_at INTEGER, release_reason TEXT)").run();
 
@@ -115,9 +120,51 @@ async function main() {
   assert(repeatedMilestone.loyaltyCodes.length === 0, "Loyalty milestone was issued twice");
 
   assert(applyShippingCoupon("FLAT50", 499).orderDiscount === 50, "FLAT50 rule failed");
+  assert(!applyShippingCoupon("FLAT50", 498).success, "FLAT50 minimum was bypassed");
   assert(applyShippingCoupon("FLAT100", 999).orderDiscount === 100, "FLAT100 rule failed");
-  assert(applyShippingCoupon("FREESHIPPING", 1299).fee === 0, "FREESHIPPING rule failed");
   assert(!applyShippingCoupon("FLAT100", 998).success, "Shelf minimum order was bypassed");
+  assert(applyShippingCoupon("FIRSTBUY", 399).fee === 0, "FIRSTBUY minimum failed");
+  assert(!applyShippingCoupon("FIRSTBUY", 398).success, "FIRSTBUY minimum was bypassed");
+  assert(isEligibleForFreeShipping(1299), "Automatic free shipping threshold failed");
+  assert(!isEligibleForFreeShipping(1298), "Automatic free shipping started below threshold");
+
+  const invalidFirstBuyPhone = await checkFirstBuyEligibility(db, "");
+  assert(!invalidFirstBuyPhone.eligible, "FIRSTBUY accepted an empty phone number");
+  const freshFirstBuyPhone = await checkFirstBuyEligibility(db, "9000000001");
+  assert(freshFirstBuyPhone.eligible, "A new phone number was not eligible for FIRSTBUY");
+  const invalidEligibilityResponse = await checkShelfCouponEligibility({
+    request: new Request("https://example.test/api/shelf-coupons/eligibility", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: "" }),
+    }),
+    env: { DB: db },
+  });
+  assert(invalidEligibilityResponse.status === 400, "Eligibility API accepted an empty phone");
+  const freshEligibilityResponse = await checkShelfCouponEligibility({
+    request: new Request("https://example.test/api/shelf-coupons/eligibility", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: "9000000001" }),
+    }),
+    env: { DB: db },
+  });
+  const freshEligibilityBody = await freshEligibilityResponse.json() as { eligible?: boolean };
+  assert(freshEligibilityResponse.ok && freshEligibilityBody.eligible, "Eligibility API rejected a new phone");
+
+  await db.prepare("INSERT INTO orders (id, customer_phone, normalized_phone, payment_status, fulfillment_status) VALUES (100, '9000000003', '+919000000003', 'paid', 'upcoming')").run();
+  const returningCustomer = await checkFirstBuyEligibility(db, "9000000003");
+  assert(returningCustomer.eligible === false, "A returning paid customer received FIRSTBUY");
+  const returningEligibilityResponse = await checkShelfCouponEligibility({
+    request: new Request("https://example.test/api/shelf-coupons/eligibility", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: "9000000003" }),
+    }),
+    env: { DB: db },
+  });
+  const returningEligibilityBody = await returningEligibilityResponse.json() as { eligible?: boolean };
+  assert(returningEligibilityBody.eligible === false, "Eligibility API exposed FIRSTBUY to a returning customer");
 
   const concurrentClaims = await Promise.all([
     reserveFirstBuy(db, "9000000001", crypto.randomUUID()),
@@ -129,7 +176,7 @@ async function main() {
   );
   const firstBuy = concurrentClaims.find((claim) => claim.reserved);
   assert(firstBuy?.reserved, "FIRSTBUY was not reserved");
-  await db.prepare("INSERT INTO orders (id, customer_phone, normalized_phone, fulfillment_status) VALUES (101, '9000000001', '+919000000001', 'upcoming')").run();
+  await db.prepare("INSERT INTO orders (id, customer_phone, normalized_phone, payment_status, fulfillment_status) VALUES (101, '9000000001', '+919000000001', 'pending', 'upcoming')").run();
   assert(await attachFirstBuy(db, firstBuy.token, 101), "FIRSTBUY reservation did not attach");
   await consumeFirstBuy(db, 101);
   const consumedRetry = await reserveFirstBuy(db, "9000000001", crypto.randomUUID());
@@ -174,9 +221,12 @@ async function main() {
     loyaltyRejectedBelow500: !loyalty.valid,
     loyaltyDiscountAt500: eligibleLoyalty.valid ? eligibleLoyalty.discount : null,
     idempotent: true,
+    firstBuyRequiresPhone: true,
+    firstBuyRequiresNewCustomer: true,
     firstBuyConcurrencySafe: true,
     walletPrivacyToken: true,
-    shelfPublicCoupons: ["FLAT50", "FLAT100", "FREESHIPPING", "FIRSTBUY"],
+    shelfPublicCoupons: ["FLAT50", "FLAT100", "FIRSTBUY"],
+    shelfAutomaticFreeShippingThreshold: 1299,
   }, null, 2));
   await mf.dispose();
 }

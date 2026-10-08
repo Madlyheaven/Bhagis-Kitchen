@@ -415,17 +415,14 @@ export function FloatingActions() {
                   ease: [0.22, 1, 0.36, 1],
                 }
         }
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+        whileTap={prefersReducedMotion ? undefined : { scale: 0.96, y: 2 }}
         onClick={() => setExpanded((current) => !current)}
-        className={`relative z-20 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border text-white shadow-[0_10px_28px_rgba(0,0,0,0.24)] transition-shadow hover:shadow-[0_12px_32px_rgba(0,0,0,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-          isRedZone
-            ? "border-[#FFB1B7] bg-gradient-to-br from-[#FF5A65] to-[#B91625] focus-visible:ring-[#E23744]"
-            : "border-[#8EC5A1] bg-gradient-to-br from-[#40916C] to-[#123C2B] focus-visible:ring-[#2D6A4F]"
-        }`}
+        className="relative z-20 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border border-[#69B8FF] bg-[#1769D2] bg-gradient-to-b from-[#55B5FF] via-[#1769D2] to-[#073A88] text-white shadow-[0_5px_0_#052D6A,0_11px_24px_rgba(7,58,136,0.38),inset_0_2px_2px_rgba(255,255,255,0.58),inset_0_-4px_5px_rgba(3,30,76,0.46)] transition-shadow hover:shadow-[0_5px_0_#052D6A,0_13px_28px_rgba(7,58,136,0.48),inset_0_2px_2px_rgba(255,255,255,0.66),inset_0_-4px_5px_rgba(3,30,76,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2491F3] focus-visible:ring-offset-2"
         aria-label={expanded ? "Close quick actions" : "Open quick actions"}
         aria-expanded={expanded}
       >
-        <span className="absolute inset-1 rounded-full border border-white/20" />
+        <span className="pointer-events-none absolute inset-1 rounded-full border border-white/30 shadow-[inset_0_1px_2px_rgba(255,255,255,0.38)]" />
+        <span className="pointer-events-none absolute inset-x-2 top-1 h-[42%] rounded-[999px_999px_70%_70%] bg-gradient-to-b from-white/70 via-white/25 to-transparent opacity-90" />
         <AnimatePresence initial={false} mode="wait">
           {expanded ? (
             <motion.span

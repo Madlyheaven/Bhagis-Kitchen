@@ -7,6 +7,70 @@ export function normalizeShelfPhone(rawPhone: string): string {
   return digits.length === 10 ? `+91${digits}` : "";
 }
 
+export type FirstBuyEligibility =
+  | { eligible: true; phone: string; message: string }
+  | { eligible: false; phone: string; message: string };
+
+export async function checkFirstBuyEligibility(
+  db: CheckoutDatabase,
+  rawPhone: string,
+): Promise<FirstBuyEligibility> {
+  const phone = normalizeShelfPhone(rawPhone);
+  if (!phone) {
+    return {
+      eligible: false,
+      phone: "",
+      message: "Enter a valid 10-digit mobile number.",
+    };
+  }
+
+  const priorOrder = await db
+    .prepare(
+      `SELECT id FROM orders
+       WHERE (payment_status = 'paid' OR fulfillment_status = 'done')
+         AND COALESCE(normalized_phone,
+           '+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)
+         ) = ?1
+       LIMIT 1`,
+    )
+    .bind(phone)
+    .first<{ id: number }>();
+  if (priorOrder) {
+    return {
+      eligible: false,
+      phone,
+      message: "FIRSTBUY is not available for this mobile number.",
+    };
+  }
+
+  const existingClaim = await db
+    .prepare(
+      `SELECT status, expires_at AS expiresAt
+       FROM shelf_firstbuy_claims
+       WHERE normalized_phone = ?1
+       LIMIT 1`,
+    )
+    .bind(phone)
+    .first<{ status: string; expiresAt: number }>();
+  const now = Math.floor(Date.now() / 1000);
+  if (
+    existingClaim?.status === "CONSUMED" ||
+    (existingClaim?.status === "RESERVED" && existingClaim.expiresAt > now)
+  ) {
+    return {
+      eligible: false,
+      phone,
+      message: "FIRSTBUY is not available for this mobile number.",
+    };
+  }
+
+  return {
+    eligible: true,
+    phone,
+    message: "New-customer number verified. FIRSTBUY is available.",
+  };
+}
+
 async function audit(
   db: CheckoutDatabase,
   input: { orderId?: number | null; phone: string; action: string; reason: string },
@@ -32,24 +96,6 @@ export async function reserveFirstBuy(
   const phone = normalizeShelfPhone(rawPhone);
   if (!phone) return { reserved: false, message: "Enter a valid 10-digit mobile number." };
 
-  const priorDelivered = await db
-    .prepare(
-      `SELECT id FROM orders
-       WHERE fulfillment_status = 'done'
-         AND COALESCE(normalized_phone,
-           '+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)
-         ) = ?1
-       LIMIT 1`,
-    )
-    .bind(phone)
-    .first<{ id: number }>();
-  if (priorDelivered) {
-    return {
-      reserved: false,
-      message: "FIRSTBUY is available only before your first delivered Shelf Collection order.",
-    };
-  }
-
   const existingForCheckout = await db
     .prepare(
       `SELECT reservation_token AS token, status, expires_at AS expiresAt
@@ -63,6 +109,11 @@ export async function reserveFirstBuy(
     existingForCheckout.expiresAt > now
   ) {
     return { reserved: true, token: existingForCheckout.token, phone };
+  }
+
+  const eligibility = await checkFirstBuyEligibility(db, phone);
+  if (!eligibility.eligible) {
+    return { reserved: false, message: eligibility.message };
   }
 
   const token = crypto.randomUUID();

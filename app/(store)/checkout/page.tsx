@@ -10,6 +10,7 @@ import { ShoppingBag, X, Tag, Truck, Info, Check, Loader2 } from "lucide-react";
 import {
   applyShippingCoupon,
   ALL_COUPONS,
+  FIRSTBUY_THRESHOLD,
   isEligibleForFreeShipping,
 } from "@/lib/services/shipping-fees";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
@@ -50,6 +51,12 @@ const defaultCheckoutForm = {
 
 type CheckoutForm = typeof defaultCheckoutForm;
 
+type FirstBuyEligibilityState = {
+  phone: string;
+  status: "idle" | "checking" | "eligible" | "ineligible" | "error";
+  message: string;
+};
+
 function getStoredCheckoutForm(): CheckoutForm {
   if (typeof window === "undefined") return defaultCheckoutForm;
   try {
@@ -82,6 +89,12 @@ export default function CheckoutPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponMessage, setCouponMessage] = useState({ type: "", text: "" });
   const [isCouponModalOpen, setIsCouponModalOpen] = useState(false);
+  const [firstBuyEligibility, setFirstBuyEligibility] =
+    useState<FirstBuyEligibilityState>({
+      phone: "",
+      status: "idle",
+      message: "",
+    });
   const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
   const [successOverlayMessage, setSuccessOverlayMessage] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -101,6 +114,62 @@ export default function CheckoutPage() {
   useEffect(() => {
     setFormData(getStoredCheckoutForm());
   }, []);
+
+  useEffect(() => {
+    const phone = formData.mobile.trim();
+    if (!/^\d{10}$/.test(phone)) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setFirstBuyEligibility({
+        phone,
+        status: "checking",
+        message: "Checking first-order eligibility...",
+      });
+
+      try {
+        const response = await fetch("/api/shelf-coupons/eligibility", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone }),
+          signal: controller.signal,
+        });
+        const result = (await response.json()) as {
+          eligible?: boolean;
+          message?: string;
+          error?: string;
+        };
+        if (!response.ok) {
+          throw new Error(result.error ?? "Could not verify this number.");
+        }
+
+        setFirstBuyEligibility({
+          phone,
+          status: result.eligible ? "eligible" : "ineligible",
+          message:
+            result.message ??
+            (result.eligible
+              ? "New-customer number verified."
+              : "FIRSTBUY is unavailable for this number."),
+        });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setFirstBuyEligibility({
+          phone,
+          status: "error",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Could not verify this number.",
+        });
+      }
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [formData.mobile]);
 
   // ── Delhivery live shipping rate ────────────────────────────────────────────
   const [shippingFee, setShippingFee] = useState<number | null>(null);
@@ -167,6 +236,22 @@ export default function CheckoutPage() {
 
   const hasAutomaticFreeShippingReward =
     isEligibleForFreeShipping(subtotal);
+  const firstBuyPhone = formData.mobile.trim();
+  const hasCompleteFirstBuyPhone = /^\d{10}$/.test(firstBuyPhone);
+  const firstBuyStatusMatchesPhone =
+    firstBuyEligibility.phone === firstBuyPhone;
+  const isFirstBuyVerified =
+    hasCompleteFirstBuyPhone &&
+    firstBuyStatusMatchesPhone &&
+    firstBuyEligibility.status === "eligible";
+  const isFirstBuyChecking =
+    hasCompleteFirstBuyPhone &&
+    (!firstBuyStatusMatchesPhone || firstBuyEligibility.status === "checking");
+  const firstBuyStatusMessage = !hasCompleteFirstBuyPhone
+    ? "Enter a complete 10-digit mobile number to check eligibility."
+    : isFirstBuyChecking
+      ? "Checking first-order eligibility..."
+      : firstBuyEligibility.message;
   const hasFirstBuyFreeShipping = activeCoupon === "FIRSTBUY";
   const hasFreeShipping =
     hasAutomaticFreeShippingReward || hasFirstBuyFreeShipping;
@@ -194,6 +279,12 @@ export default function CheckoutPage() {
     () => Math.ceil(subtotal - orderDiscount + shippingDisplay),
     [subtotal, orderDiscount, shippingDisplay]
   );
+  const normalizedCouponInput = couponCode.trim().toUpperCase();
+  const isFirstBuyInputBlocked =
+    normalizedCouponInput === "FIRSTBUY" &&
+    (!isFirstBuyVerified || subtotal < FIRSTBUY_THRESHOLD);
+  const isCouponApplyDisabled =
+    normalizedCouponInput.length === 0 || isFirstBuyInputBlocked;
 
 
   // ── Coupon handlers ───────────────────────────────────────────────────────
@@ -202,6 +293,14 @@ export default function CheckoutPage() {
     const rawCode = typeof codeToApply === "string" ? codeToApply : couponCode;
     const code = rawCode.trim().toUpperCase();
     if (!code) return;
+
+    if (code === "FIRSTBUY" && !isFirstBuyVerified) {
+      setCouponMessage({
+        type: "error",
+        text: firstBuyStatusMessage,
+      });
+      return;
+    }
 
     const result = applyShippingCoupon(code, subtotal);
     if (result.success) {
@@ -216,7 +315,7 @@ export default function CheckoutPage() {
     } else {
       setCouponMessage({ type: "error", text: result.message });
     }
-  }, [couponCode, subtotal]);
+  }, [couponCode, firstBuyStatusMessage, isFirstBuyVerified, subtotal]);
 
   const handleRemoveCoupon = useCallback(() => {
     setAppliedCoupon(null);
@@ -265,6 +364,19 @@ export default function CheckoutPage() {
         return updated;
       });
 
+      if (name === "mobile") {
+        setFirstBuyEligibility({ phone: "", status: "idle", message: "" });
+        if (appliedCoupon === "FIRSTBUY") {
+          setAppliedCoupon(null);
+          setCouponCode("");
+          setCouponMessage({
+            type: "error",
+            text: "FIRSTBUY was removed because the mobile number changed.",
+          });
+          setShowSuccessOverlay(false);
+        }
+      }
+
       // Pincode autofill — called OUTSIDE setFormData (side-effect safe)
       if (name === "pincode" && newValue.length === 6) {
         lookupPincode(newValue, (data) => {
@@ -282,7 +394,7 @@ export default function CheckoutPage() {
 
       if (formErrors[name]) setFormErrors((prev) => ({ ...prev, [name]: "" }));
     },
-    [formErrors, lookupPincode, resetPincode]
+    [appliedCoupon, formErrors, lookupPincode, resetPincode]
   );
 
   const handleBlur = useCallback(
@@ -698,17 +810,32 @@ export default function CheckoutPage() {
                         type="text"
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !isCouponApplyDisabled) {
+                            handleApplyCoupon();
+                          }
+                        }}
                         placeholder="Enter code here"
                         className="flex-1 rounded-xl border border-[#D4E8DA] bg-[#F9F5ED] px-4 py-2 text-sm uppercase text-[#1A2614] outline-none transition focus:border-[#40916C] focus:bg-white focus:ring-2 focus:ring-[#E6F3EA]"
                       />
                       <Button
-                        disabled={!couponCode.trim()}
+                        disabled={isCouponApplyDisabled}
                         onClick={handleApplyCoupon}
                         className="rounded-xl bg-[#1B4332] px-5 font-semibold text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed">
                         Apply
                       </Button>
                     </div>
+                    {normalizedCouponInput === "FIRSTBUY" ? (
+                      <p
+                        className={`text-xs font-semibold ${
+                          isFirstBuyVerified
+                            ? "text-[#40916C]"
+                            : "text-amber-700"
+                        }`}
+                      >
+                        {firstBuyStatusMessage}
+                      </p>
+                    ) : null}
                     {couponMessage.text && (
                       <p className={`text-xs font-semibold ${couponMessage.type === "success" ? "text-[#40916C]" : "text-red-500"}`}>
                         {couponMessage.text}
@@ -921,7 +1048,10 @@ export default function CheckoutPage() {
 
             <div className="space-y-3">
               {ALL_COUPONS.map((coupon) => {
-                const isApplicable = subtotal >= coupon.minOrder;
+                const meetsMinimum = subtotal >= coupon.minOrder;
+                const isFirstBuy = coupon.code === "FIRSTBUY";
+                const isApplicable =
+                  meetsMinimum && (!isFirstBuy || isFirstBuyVerified);
                 const isBestOffer = coupon.code === bestCouponCode;
 
                 return (
@@ -943,12 +1073,18 @@ export default function CheckoutPage() {
                         </div>
                         <p className="mt-2 text-sm font-semibold text-[#40916C]">{coupon.title}</p>
                         <p className="mt-1 text-[11px] leading-4 text-[#5A7059]">{coupon.description}</p>
-                        {coupon.code === "FIRSTBUY" && isApplicable ? (
-                          <p className="mt-1 text-[10px] font-semibold text-amber-700">
-                            Delivery history is verified securely before payment.
+                        {isFirstBuy ? (
+                          <p
+                            className={`mt-1 text-[10px] font-semibold ${
+                              isFirstBuyVerified
+                                ? "text-[#40916C]"
+                                : "text-amber-700"
+                            }`}
+                          >
+                            {firstBuyStatusMessage}
                           </p>
                         ) : null}
-                        {!isApplicable && (
+                        {!meetsMinimum && (
                           <p className="mt-1 text-[10px] font-bold text-red-400">
                             Requires min. order of ₹{coupon.minOrder}
                           </p>

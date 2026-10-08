@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState } from "react";
 import {
-  Check,
   ChevronDown,
   ChevronUp,
   Gift,
@@ -133,7 +132,8 @@ export function OfferProgressBar({
         strong: "text-[#1C1C1C]",
         track: "bg-[#F5F5F6]",
         fill: "bg-[#E23744]",
-        unlocked: "border-[#E23744] bg-[#E23744] text-white",
+        unlocked:
+          "border-[#FF7A84] bg-[#E23744] text-white shadow-[0_0_0_3px_rgba(226,55,68,0.14),0_0_14px_rgba(226,55,68,0.72),inset_0_1px_1px_rgba(255,255,255,0.48)]",
         locked: "border-[#E9E9EB] bg-white text-[#9A9A9A]",
         threshold: "text-[#E23744]",
       }
@@ -149,7 +149,8 @@ export function OfferProgressBar({
         strong: "text-[#1B4332]",
         track: "bg-[#E8EFEA]",
         fill: "bg-[#1B4332]",
-        unlocked: "border-[#1B4332] bg-[#1B4332] text-white",
+        unlocked:
+          "border-[#62B98B] bg-[#1B4332] text-white shadow-[0_0_0_3px_rgba(64,145,108,0.16),0_0_14px_rgba(64,145,108,0.72),inset_0_1px_1px_rgba(255,255,255,0.48)]",
         locked: "border-[#DDE7E0] bg-white text-[#8AA08E]",
         threshold: "text-[#40916C]",
       };
@@ -265,11 +266,13 @@ export function OfferProgressBar({
                           : theme.locked
                     }`}
                   >
-                    {unlocked ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      <Icon className="h-4 w-4" />
-                    )}
+                    <Icon
+                      className={`h-4 w-4 ${
+                        unlocked
+                          ? "drop-shadow-[0_0_4px_rgba(255,255,255,0.95)]"
+                          : ""
+                      }`}
+                    />
                   </span>
 
                   <div className="mt-2 w-20 text-center sm:w-36">
@@ -386,11 +389,13 @@ export function OfferProgressBar({
                             : theme.locked
                       }`}
                     >
-                      {unlocked ? (
-                        <Check className="h-3 w-3" />
-                      ) : (
-                        <Icon className="h-3 w-3" />
-                      )}
+                      <Icon
+                        className={`h-3 w-3 ${
+                          unlocked
+                            ? "drop-shadow-[0_0_4px_rgba(255,255,255,0.95)]"
+                            : ""
+                        }`}
+                      />
                     </span>
                     <span
                       className={`truncate text-[10px] font-bold sm:text-xs ${theme.title}`}
@@ -475,11 +480,13 @@ export function OfferProgressBar({
                                 : theme.locked
                           }`}
                         >
-                          {unlocked ? (
-                            <Check className="h-3 w-3" />
-                          ) : (
-                            <Icon className="h-3 w-3" />
-                          )}
+                          <Icon
+                            className={`h-3 w-3 ${
+                              unlocked
+                                ? "drop-shadow-[0_0_4px_rgba(255,255,255,0.95)]"
+                                : ""
+                            }`}
+                          />
                         </span>
 
                         <div className="relative mt-2 w-[4.75rem] text-center sm:w-28">
@@ -605,11 +612,13 @@ export function OfferProgressBar({
                               : theme.locked
                         }`}
                       >
-                        {unlocked ? (
-                          <Check className="h-3 w-3" />
-                        ) : (
-                          <Icon className="h-3 w-3" />
-                        )}
+                        <Icon
+                          className={`h-3 w-3 ${
+                            unlocked
+                              ? "drop-shadow-[0_0_4px_rgba(255,255,255,0.95)]"
+                              : ""
+                          }`}
+                        />
                       </span>
                     </div>
                   );
@@ -750,11 +759,13 @@ export function OfferProgressBar({
                             : theme.locked
                       }`}
                     >
-                      {unlocked ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Icon className="h-3.5 w-3.5" />
-                      )}
+                      <Icon
+                        className={`h-3.5 w-3.5 ${
+                          unlocked
+                            ? "drop-shadow-[0_0_4px_rgba(255,255,255,0.95)]"
+                            : ""
+                        }`}
+                      />
                     </span>
 
                     <div className="mt-1.5 w-20 text-center sm:w-28">

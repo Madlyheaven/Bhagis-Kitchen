@@ -19,6 +19,7 @@ import * as foodCouponsRelease from "../functions/api/food-coupons/release";
 import * as foodRewardsSummary from "../functions/api/food-rewards/summary";
 import * as foodLocationSearch from "../functions/api/food-location/search";
 import * as shelfCouponsRelease from "../functions/api/shelf-coupons/release";
+import * as shelfCouponsEligibility from "../functions/api/shelf-coupons/eligibility";
 import * as testTelegram from "../functions/api/test-telegram";
 
 
@@ -54,7 +55,7 @@ async function enforceRateLimit(
     limiter = env.ORDER_RATE_LIMITER;
   } else if (
     request.method !== "GET" &&
-    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release", "/api/food-rewards/summary", "/api/shelf-coupons/release"].includes(path)
+    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release", "/api/food-rewards/summary", "/api/shelf-coupons/eligibility", "/api/shelf-coupons/release"].includes(path)
   ) {
     limiter = env.PUBLIC_WRITE_RATE_LIMITER;
   } else if (path === "/api/shipping/rate" || path === "/api/food-location/search" || path.startsWith("/api/pincode/")) {
@@ -160,6 +161,7 @@ export default {
     else if (!response && path === "/api/food-coupons/release") response = await call(foodCouponsRelease, request, env, ctx, {});
     else if (!response && path === "/api/food-rewards/summary") response = await call(foodRewardsSummary, request, env, ctx, {});
     else if (!response && path === "/api/food-location/search") response = await call(foodLocationSearch, request, env, ctx, {});
+    else if (!response && path === "/api/shelf-coupons/eligibility") response = await call(shelfCouponsEligibility, request, env, ctx, {});
     else if (!response && path === "/api/shelf-coupons/release") response = await call(shelfCouponsRelease, request, env, ctx, {});
 
     // ── Shipping ──────────────────────────────────────────────────────────────
