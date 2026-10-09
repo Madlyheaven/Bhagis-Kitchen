@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowUp, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/store/CartProvider";
+import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { useFoodCart } from "@/lib/food/cart";
 import { useAppMode } from "@/lib/app-mode";
 import { OPEN_MENU_CATALOG_EVENT } from "./MenuCatalog";
@@ -12,7 +13,7 @@ import { OPEN_MENU_CATALOG_EVENT } from "./MenuCatalog";
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 const WHATSAPP_MESSAGE = "Hi! I need help with my order";
-const MAIN_BUTTON_SIZE = 56;
+const MAIN_BUTTON_SIZE = 60;
 const ACTION_BUTTON_SIZE = 48;
 const EDGE_GAP = 12;
 const ARC_RADIUS = 87;
@@ -134,6 +135,7 @@ export function FloatingActions() {
     WHATSAPP_MESSAGE,
   )}`;
   const sitsAboveFoodCart = isRedZone && totalCount > 0;
+  const buttonTone = isRedZone ? "red" : "green";
   const actionCount = showBackToTop ? 3 : 2;
 
   useEffect(() => {
@@ -200,7 +202,9 @@ export function FloatingActions() {
       id: "menu" as const,
       label: "Open menu catalog",
       icon: (
-        <span className="text-[11px] font-black tracking-[0.04em]">Menu</span>
+        <span className="text-[9px] font-black uppercase tracking-[0.06em]">
+          Menu
+        </span>
       ),
       onSelect: () => {
         setExpanded(false);
@@ -210,22 +214,24 @@ export function FloatingActions() {
     {
       id: "whatsapp" as const,
       label: "Open WhatsApp",
-      href: whatsappHref,
       icon: (
         <Image
           src="/images/brand/whatsapp logo.png"
           alt=""
-          width={48}
-          height={48}
-          className="h-12 w-12 drop-shadow-[0_7px_14px_rgba(19,158,63,0.28)]"
+          width={28}
+          height={28}
+          className="h-7 w-7 drop-shadow-[0_3px_6px_rgba(0,0,0,0.42)]"
         />
       ),
-      onSelect: () => setExpanded(false),
+      onSelect: () => {
+        setExpanded(false);
+        window.open(whatsappHref, "_blank", "noopener,noreferrer");
+      },
     },
     {
       id: "top" as const,
       label: "Back to top",
-      icon: <ArrowUp className="h-5 w-5" strokeWidth={2.2} />,
+      icon: <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.4} />,
       onSelect: () => {
         setExpanded(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -233,15 +239,11 @@ export function FloatingActions() {
     },
   ];
 
-  const dropletClass = isRedZone
-    ? "border-[#F4BBC0] bg-white text-[#B91625] shadow-[0_8px_20px_rgba(185,22,37,0.2)] hover:bg-[#FFF0F1] focus-visible:ring-[#E23744]"
-    : "border-[#A9D2B7] bg-white text-[#1B4332] shadow-[0_8px_20px_rgba(27,67,50,0.2)] hover:bg-[#EDF7F0] focus-visible:ring-[#2D6A4F]";
-
   return (
     <div
       ref={containerRef}
       data-floating-actions
-      className={`fixed right-3 z-50 h-14 w-14 sm:right-6 ${
+      className={`fixed right-3 z-50 h-[60px] w-[60px] sm:right-6 ${
         sitsAboveFoodCart
           ? "bottom-[calc(6rem+env(safe-area-inset-bottom))] sm:bottom-[calc(7rem+env(safe-area-inset-bottom))]"
           : "bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
@@ -327,32 +329,20 @@ export function FloatingActions() {
               }
               className="block h-12 w-12 transform-gpu"
             >
-              {action.href ? (
-                <a
-                  href={action.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={action.onSelect}
-                  aria-label={action.label}
-                  title={action.label}
-                  tabIndex={isActionExpanded ? 0 : -1}
-                  className="flex h-12 w-12 items-center justify-center rounded-[14px] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
-                >
-                  {action.icon}
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={action.onSelect}
-                  aria-label={action.label}
-                  title={action.label}
-                  tabIndex={isActionExpanded ? 0 : -1}
-                  disabled={!isActive}
-                  className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${dropletClass}`}
-                >
-                  {action.icon}
-                </button>
-              )}
+              <LiquidMetalButton
+                type="button"
+                size="sm"
+                tone={buttonTone}
+                enabled={isActionExpanded}
+                reducedMotion={Boolean(prefersReducedMotion)}
+                onClick={action.onSelect}
+                aria-label={action.label}
+                title={action.label}
+                tabIndex={isActionExpanded ? 0 : -1}
+                disabled={!isActive}
+              >
+                {action.icon}
+              </LiquidMetalButton>
             </motion.span>
           );
 
@@ -380,7 +370,7 @@ export function FloatingActions() {
                         delay: closingDelay,
                       }
               }
-              className={`absolute left-1 top-1 z-10 h-12 w-12 transform-gpu ${
+              className={`absolute left-[6px] top-[6px] z-10 h-12 w-12 transform-gpu ${
                 isActionExpanded
                   ? "pointer-events-auto"
                   : "pointer-events-none"
@@ -392,9 +382,7 @@ export function FloatingActions() {
         })}
       </div>
 
-      <motion.button
-        data-floating-actions-trigger
-        type="button"
+      <motion.div
         initial={false}
         animate={
           prefersReducedMotion
@@ -415,45 +403,50 @@ export function FloatingActions() {
                   ease: [0.22, 1, 0.36, 1],
                 }
         }
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.96, y: 2 }}
-        onClick={() => setExpanded((current) => !current)}
-        className="relative z-20 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border border-[#69B8FF] bg-[#1769D2] bg-gradient-to-b from-[#55B5FF] via-[#1769D2] to-[#073A88] text-white shadow-[0_5px_0_#052D6A,0_11px_24px_rgba(7,58,136,0.38),inset_0_2px_2px_rgba(255,255,255,0.58),inset_0_-4px_5px_rgba(3,30,76,0.46)] transition-shadow hover:shadow-[0_5px_0_#052D6A,0_13px_28px_rgba(7,58,136,0.48),inset_0_2px_2px_rgba(255,255,255,0.66),inset_0_-4px_5px_rgba(3,30,76,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2491F3] focus-visible:ring-offset-2"
-        aria-label={expanded ? "Close quick actions" : "Open quick actions"}
-        aria-expanded={expanded}
+        className="relative z-20 h-[60px] w-[60px] shrink-0"
       >
-        <span className="pointer-events-none absolute inset-1 rounded-full border border-white/30 shadow-[inset_0_1px_2px_rgba(255,255,255,0.38)]" />
-        <span className="pointer-events-none absolute inset-x-2 top-1 h-[42%] rounded-[999px_999px_70%_70%] bg-gradient-to-b from-white/70 via-white/25 to-transparent opacity-90" />
-        <AnimatePresence initial={false} mode="wait">
-          {expanded ? (
-            <motion.span
-              key="close"
-              initial={{ opacity: 0, rotate: -35, scale: 0.82 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 35, scale: 0.82 }}
-              transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
-              className="relative"
-            >
-              <X className="h-5 w-5" />
-            </motion.span>
-          ) : (
-            <motion.span
-              key="ask-bhagi"
-              initial={{ opacity: 0, rotate: -35, scale: 0.82 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 35, scale: 0.82 }}
-              transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
-              className="relative flex flex-col items-center"
-            >
-              <span className="text-[7px] font-bold uppercase leading-none tracking-[0.18em] text-white/85">
-                Ask
-              </span>
-              <span className="mt-0.5 font-serif text-[12px] font-black leading-none tracking-[0.02em]">
-                BHAGI
-              </span>
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
+        <LiquidMetalButton
+          data-floating-actions-trigger
+          type="button"
+          size="md"
+          tone={buttonTone}
+          onClick={() => setExpanded((current) => !current)}
+          aria-label={expanded ? "Close quick actions" : "Open quick actions"}
+          aria-expanded={expanded}
+          reducedMotion={Boolean(prefersReducedMotion)}
+        >
+          <AnimatePresence initial={false} mode="wait">
+            {expanded ? (
+              <motion.span
+                key="close"
+                initial={{ opacity: 0, rotate: -35, scale: 0.82 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 35, scale: 0.82 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+                className="relative"
+              >
+                <X className="h-5 w-5" strokeWidth={2.4} />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="ask-bhagi"
+                initial={{ opacity: 0, rotate: -35, scale: 0.82 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 35, scale: 0.82 }}
+                transition={{ duration: prefersReducedMotion ? 0.01 : 0.14 }}
+                className="relative flex flex-col items-center"
+              >
+                <span className="text-[8px] font-black uppercase leading-none tracking-[0.2em] opacity-85">
+                  Ask
+                </span>
+                <span className="mt-1 font-serif text-[12px] font-black leading-none tracking-[0.07em]">
+                  BHAGI
+                </span>
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </LiquidMetalButton>
+      </motion.div>
     </div>
   );
 }

@@ -15,7 +15,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButton";
-import { getChocolateSalePrice } from "@/lib/chocolate-sale";
+
 import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
@@ -212,7 +212,7 @@ export function ProductsClient() {
           product.category,
           product.description,
           ...product.ingredients,
-          ...product.healthBenefits,
+          ...(product.healthBenefits ?? []),
           ...(product.tags ?? []),
         ].join(" ");
         return matchesQuery(searchableText, query);
@@ -414,26 +414,9 @@ export function ProductsClient() {
                     {/* Price + Add to Cart */}
                     <div className="mt-auto pt-2 flex items-center justify-between gap-2">
                       <div className="flex flex-col">
-                        {(() => {
-                          const saleInfo = getChocolateSalePrice(
-                            startingPrice,
-                            product.name,
-                          );
-                          return saleInfo.isOnSale ? (
-                            <>
-                              <span className="text-[10px] text-[#9A9A9A] line-through">
-                                Rs. {saleInfo.originalPrice}
-                              </span>
-                              <span className="text-sm font-bold text-[#1A2614]">
-                                Rs. {saleInfo.price}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-sm font-bold text-[#1A2614]">
-                              Rs. {startingPrice}
-                            </span>
-                          );
-                        })()}
+                        <span className="text-sm font-bold text-[#1A2614]">
+                          Rs. {startingPrice}
+                        </span>
                       </div>
                       {(() => {
                         const defaultOption =
@@ -450,12 +433,7 @@ export function ProductsClient() {
                           <ProductAddToCartButton
                             id={`${productSlug}-${variantSlug}`}
                             name={`${product.name} - ${defaultOption.quantity}`}
-                            price={
-                              getChocolateSalePrice(
-                                defaultOption.price,
-                                product.name,
-                              ).price
-                            }
+                            price={defaultOption.price}
                             category={product.category}
                             quantityLabel={defaultOption.quantity}
                             weightGrams={defaultOption.weightGrams}

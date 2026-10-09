@@ -4,10 +4,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
 import { slugifyProductName } from "@/lib/product-content";
-import {
-  getChocolateSalePrice,
-  CHOCOLATE_SALE_BADGE,
-} from "@/lib/chocolate-sale";
+
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 
 type PriceOption = {
@@ -72,22 +69,7 @@ export function ProductPurchasePanel({
                 {option.quantity}
               </p>
               <p className="mt-1 whitespace-nowrap text-base font-extrabold">
-                {(() => {
-                  const saleInfo = getChocolateSalePrice(option.price, name);
-                  if (saleInfo.isOnSale) {
-                    return (
-                      <>
-                        <span
-                          className={`mr-1 text-[10px] line-through ${isSelected ? "text-white/60" : "text-red-400 opacity-70"}`}
-                        >
-                          Rs. {saleInfo.originalPrice}
-                        </span>
-                        Rs. {saleInfo.price}
-                      </>
-                    );
-                  }
-                  return <>Rs. {option.price}</>;
-                })()}
+                Rs. {option.price}
               </p>
             </button>
           );
@@ -98,35 +80,14 @@ export function ProductPurchasePanel({
       {(() => {
         const cartItem = items.find((entry) => entry.id === cartId);
         const inCartQty = cartItem?.quantity ?? 0;
-        const saleInfo = getChocolateSalePrice(selectedOption.price, name);
-        const finalPrice = saleInfo.price;
+        const finalPrice = selectedOption.price;
 
         return (
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)_9.5rem] items-end gap-4">
             <div className="min-w-0">
-              {/* <p className="text-[11px] uppercase tracking-[0.18em] text-[#7A9580]">
-                Selected Variant
-              </p>
-              <p className="mt-1 text-sm font-semibold text-[#35533B]">
-                {selectedOption.quantity}
-              </p> */}
               <p className="text-3xl font-extrabold text-[#101A0D]">
-                {saleInfo.isOnSale ? (
-                  <>
-                    <span className="text-lg line-through text-red-500 mr-2 opacity-70">
-                      Rs. {saleInfo.originalPrice}
-                    </span>
-                    Rs. {finalPrice}
-                  </>
-                ) : (
-                  <>Rs. {selectedOption.price}</>
-                )}
+                Rs. {finalPrice}
               </p>
-              {saleInfo.isOnSale && (
-                <div className="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-600">
-                  {CHOCOLATE_SALE_BADGE}
-                </div>
-              )}
             </div>
 
             {inCartQty > 0 ? (

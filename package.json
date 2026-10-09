@@ -20,6 +20,7 @@
     "@aws-sdk/client-s3": "^3.670.0",
     "@aws-sdk/s3-request-presigner": "^3.1097.0",
     "@lucia-auth/adapter-drizzle": "^1.1.0",
+    "@paper-design/shaders": "0.0.81",
     "@radix-ui/react-slot": "^1.2.4",
     "@types/canvas-confetti": "^1.9.0",
     "@types/leaflet": "^1.9.21",

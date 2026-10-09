@@ -19,7 +19,7 @@ import {
 } from "../../../lib/services/shipping-fees";
 import { reserveOrderNumber } from "../../../lib/order-number";
 import { getProductContentBySlug, slugifyProductName } from "../../../lib/product-content";
-import { getChocolateSalePrice } from "../../../lib/chocolate-sale";
+
 import {
   abandonCheckout,
   claimCheckout,
@@ -103,7 +103,7 @@ export const onRequestPost = async (context: any) => {
       return {
         ...item,
         name: `${product.name} - ${option.quantity}`,
-        price: getChocolateSalePrice(option.price, product.name).price,
+        price: option.price,
         category: product.category,
         quantityLabel: option.quantity,
         weightGrams: option.weightGrams,
