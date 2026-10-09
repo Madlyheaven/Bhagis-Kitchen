@@ -29,7 +29,7 @@ const testimonialsData = {
       id: "row1",
       speed: "30s",
       mobileSpeed: "50s",
-      direction: "left" as const,
+      direction: "right" as const,
       testimonials: [
         {
           id: "t1",
@@ -63,14 +63,6 @@ const testimonialsData = {
           authorTitle: "Dilsukhnagar, Hyderabad",
           avatarUrl: "https://placehold.co/100x100/3D0000/FF9999?text=SR",
         },
-      ],
-    },
-    {
-      id: "row2",
-      speed: "30s",
-      mobileSpeed: "50s",
-      direction: "right" as const,
-      testimonials: [
         {
           id: "t5",
           quote:
@@ -129,7 +121,7 @@ export function FoodTestimonials() {
     newStory.name.trim().length > 0 &&
     newStory.location.trim().length > 0;
 
-  // Fetch live approved stories and reshape into the scrolling rows format
+  // Fetch live approved stories and reshape them into the single scrolling row.
   useEffect(() => {
     fetch("/api/customer-stories?zone=food")
       .then((r) => r.json())
@@ -137,27 +129,16 @@ export function FoodTestimonials() {
         if (
           data.ok &&
           Array.isArray(data.stories) &&
-          data.stories.length >= 4
+          data.stories.length > 0
         ) {
           const stories = data.stories;
-          const half = Math.ceil(stories.length / 2);
           setLiveData({
             ...testimonialsData,
             rows: [
               {
                 ...testimonialsData.rows[0],
-                testimonials: stories.slice(0, half).map((story) => ({
+                testimonials: stories.map((story) => ({
                   id: `live-${story.id}`,
-                  quote: story.text,
-                  authorName: story.name,
-                  authorTitle: story.location,
-                  avatarUrl: `https://placehold.co/100x100/3D0000/FF9999?text=${encodeURIComponent(story.name.slice(0, 2).toUpperCase())}`,
-                })),
-              },
-              {
-                ...testimonialsData.rows[1],
-                testimonials: stories.slice(half).map((story) => ({
-                  id: `live2-${story.id}`,
                   quote: story.text,
                   authorName: story.name,
                   authorTitle: story.location,

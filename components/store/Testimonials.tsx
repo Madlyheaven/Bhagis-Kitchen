@@ -184,18 +184,6 @@ export function Testimonials() {
     }
   };
 
-  const rowBreak = Math.max(1, Math.ceil(allTestimonials.length / 2));
-  const firstRow = allTestimonials.slice(0, rowBreak);
-  const remainingStories = allTestimonials.slice(rowBreak);
-  const testimonialRows = [
-    { id: "shelf-row-1", stories: firstRow, direction: "left" as const },
-    {
-      id: "shelf-row-2",
-      stories: remainingStories.length > 0 ? remainingStories : firstRow,
-      direction: "right" as const,
-    },
-  ];
-
   return (
     <section className="relative overflow-hidden bg-[#F9F5ED] pt-5 pb-0">
       <div className="site-container relative z-10">
@@ -222,36 +210,33 @@ export function Testimonials() {
           </p>
         </motion.div>
 
-        {/* Compact, independently interactive testimonial rows */}
-        <div className="mt-8 flex flex-col gap-5">
-          {testimonialRows.map((row, rowIndex) => (
-            <HorizontalScroller
-              key={row.id}
-              speed={rowIndex === 0 ? "38s" : "38s"}
-              mobileSpeed={rowIndex === 0 ? "58s" : "58s"}
-              direction={row.direction}
-            >
-              {row.stories.map((story, storyIndex) => {
-                const initials = story.name
-                  .split(/\s+/)
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((part) => part[0]?.toUpperCase() ?? "")
-                  .join("");
+        {/* One continuous testimonial row, moving left to right. */}
+        <div className="mt-8">
+          <HorizontalScroller
+            speed="38s"
+            mobileSpeed="58s"
+            direction="right"
+          >
+            {allTestimonials.map((story, storyIndex) => {
+              const initials = story.name
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase() ?? "")
+                .join("");
 
-                return (
-                  <TestimonialCard
-                    key={`${row.id}-${storyIndex}-${story.name}`}
-                    quote={story.text}
-                    authorName={story.name}
-                    authorTitle={story.location}
-                    avatarUrl={`https://placehold.co/100x100/1B4332/F0FAF3?text=${encodeURIComponent(initials)}`}
-                    theme="shelf"
-                  />
-                );
-              })}
-            </HorizontalScroller>
-          ))}
+              return (
+                <TestimonialCard
+                  key={`shelf-story-${storyIndex}-${story.name}`}
+                  quote={story.text}
+                  authorName={story.name}
+                  authorTitle={story.location}
+                  avatarUrl={`https://placehold.co/100x100/1B4332/F0FAF3?text=${encodeURIComponent(initials)}`}
+                  theme="shelf"
+                />
+              );
+            })}
+          </HorizontalScroller>
         </div>
         {/* Share your story form */}
         <motion.div

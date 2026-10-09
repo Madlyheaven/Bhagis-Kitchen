@@ -7,6 +7,7 @@ import {
   Gift,
   Sparkles,
   Truck,
+  Ticket,
 } from "lucide-react";
 import { useCart } from "@/components/store/CartProvider";
 import { useFoodCart } from "@/lib/food/cart";
@@ -28,7 +29,7 @@ const SHELF_REWARDS = [
     threshold: 999,
     label: "Rs.100 off",
     detail: "Use FLAT100",
-    icon: Sparkles,
+    icon: Ticket,
   },
   {
     threshold: FREE_SHIPPING_THRESHOLD,
@@ -41,15 +42,15 @@ const SHELF_REWARDS = [
 const FOOD_REWARDS = [
   {
     threshold: FOOD_FREE_CHOCOLATE_THRESHOLD,
-    label: "3 chocolates",
-    detail: "Added free",
+    label: "3 Brown Chocolates",
+    detail: "Free Reward",
     icon: Gift,
   },
   {
     threshold: FOOD_REWARD_EARNING_THRESHOLD,
-    label: "Next-order coupon",
+    label: "Rs. 100 Off on Next order",
     detail: "50% off, up to Rs.100",
-    icon: Sparkles,
+    icon: Ticket,
   },
   {
     threshold: FOOD_FREE_DELIVERY_THRESHOLD,
