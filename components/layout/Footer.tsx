@@ -154,13 +154,16 @@ function FoodFooter() {
           </p>
           <div className="flex items-center gap-2">
             <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
-              🔴 SAME DAY
+              🔴 SAME DAY - DELIVERY
             </span>
             <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
               UPI
             </span>
             <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
-              CASH
+              CARD
+            </span>
+            <span className="rounded-md border border-[#E9E9EB] bg-white px-2 py-1 text-[10px] font-semibold">
+              NET BANKING
             </span>
           </div>
         </div>

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { foodMenu } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
+import { getFoodCartItemId } from "@/lib/food/cart-identity";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
 import { CartSheet } from "@/components/food/CartSheet";
 import { ProductReviews } from "@/components/shared/ProductReviews";
@@ -99,7 +100,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   const boneNote = hasBonelessToggle
     ? bonePreference === "boneless"
       ? "[Boneless]"
-      : "[With Bone]"
+      : ""
     : "";
   const orderModeNote = orderByKg ? "[1 kg order]" : "";
   const selectedVariantLabel = orderByKg
@@ -107,14 +108,12 @@ export function FreshFoodProductClient({ id }: { id: string }) {
       ? `1 kg · ${bonePreference === "boneless" ? "Boneless" : "With bone"}`
       : "1 kg"
     : currentVariant?.label;
-  const customId = [
-    dish.id,
-    orderByKg ? "1kg" : currentVariant?.label,
-    boneNote,
+  const customId = getFoodCartItemId(dish.id, {
+    variantLabel: orderByKg ? null : currentVariant?.label,
+    bonePreference: hasBonelessToggle ? bonePreference : undefined,
+    orderByKg,
     customization,
-  ]
-    .filter(Boolean)
-    .join("--");
+  });
   const selectedCartItem = items.find((item) => item.id === customId);
   const cartQty = selectedCartItem?.quantity ?? 0;
 
@@ -206,11 +205,8 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h2 className="text-sm font-bold text-[#1C1C1C]">
-                      Would you like to order by kilogram?
+                      Would you like to order by KG ?
                     </h2>
-                    <p className="mt-1 text-xs leading-5 text-[#696969]">
-                      Turn this on to purchase a full 1 kg portion.
-                    </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2.5">
                     <span
@@ -296,10 +292,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                           </button>
                         ) : null}
                       </div>
-                      <p className="mt-3 text-xs leading-5 text-[#696969]">
-                        Cart quantity represents kilograms. For example,
-                        quantity 2 means 2 kg.
-                      </p>
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
@@ -402,26 +394,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               </div>
             ) : null}
 
-            <div className="mt-7">
-              <label
-                htmlFor="special-instructions"
-                className="text-xs font-bold uppercase tracking-[0.14em] text-[#696969]"
-              >
-                Special instructions
-              </label>
-              <p className="mt-1 text-xs text-[#696969]">
-                Spice level, allergies, or preparation requests.
-              </p>
-              <textarea
-                id="special-instructions"
-                value={customization}
-                onChange={(event) => setCustomization(event.target.value)}
-                placeholder="Example: mild spice, no onions"
-                rows={3}
-                className="mt-3 w-full resize-none rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] p-4 text-sm text-[#1C1C1C] outline-none transition placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-2 focus:ring-[#E23744]/10"
-              />
-            </div>
-
             <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 border-t border-[#E9E9EB] pt-4">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#696969]">
@@ -470,6 +442,26 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   </button>
                 </div>
               )}
+            </div>
+
+            <div className="mt-7">
+              <label
+                htmlFor="special-instructions"
+                className="text-xs font-bold uppercase tracking-[0.14em] text-[#696969]"
+              >
+                Special instructions
+              </label>
+              <p className="mt-1 text-xs text-[#696969]">
+                Spice level, allergies, or preparation requests.
+              </p>
+              <textarea
+                id="special-instructions"
+                value={customization}
+                onChange={(event) => setCustomization(event.target.value)}
+                placeholder="Example: mild spice, no onions"
+                rows={2}
+                className="mt-3 w-full resize-none rounded-lg border border-[#E9E9EB] bg-[#F8F8F8] p-4 text-sm text-[#1C1C1C] outline-none transition placeholder:text-[#9A9A9A] focus:border-[#E23744] focus:ring-2 focus:ring-[#E23744]/10"
+              />
             </div>
           </section>
         </div>

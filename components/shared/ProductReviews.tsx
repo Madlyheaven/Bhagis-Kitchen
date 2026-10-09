@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -182,14 +182,14 @@ export function ProductReviews({
               Product reviews
             </p>
             <h2
-              className={`mt-2 text-2xl font-bold sm:text-3xl ${
+              className={`mt-1.5 text-lg font-bold sm:text-2xl ${
                 isFood ? "text-[#1C1C1C]" : "font-serif text-[#1A2614]"
               }`}
             >
               What customers say about {productName}
             </h2>
             <p
-              className={`mt-2 max-w-2xl text-sm leading-6 ${
+              className={`mt-1 max-w-2xl text-xs sm:text-sm leading-5 sm:leading-6 ${
                 isFood ? "text-[#696969]" : "text-[#5A7059]"
               }`}
             >
@@ -238,7 +238,7 @@ export function ProductReviews({
           ) : null}
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
+        <div className="mt-5 sm:mt-8 grid gap-5 sm:gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
           <div>
             {isLoading ? (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -321,24 +321,24 @@ export function ProductReviews({
               </div>
             ) : (
               <div
-                className={`flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed bg-white px-6 text-center ${
+                className={`flex flex-col items-center justify-center rounded-lg border border-dashed bg-white px-4 py-6 text-center sm:px-6 sm:py-8 ${
                   isFood ? "border-[#D7D7DA]" : "border-[#BBD7C3]"
                 }`}
               >
                 <MessageSquareQuote
-                  className={`h-7 w-7 ${isFood ? "text-[#9A9A9A]" : "text-[#40916C]"}`}
+                  className={`h-6 w-6 ${isFood ? "text-[#9A9A9A]" : "text-[#40916C]"}`}
                 />
                 <p
                   className={
                     isFood
-                      ? "mt-4 text-base font-bold text-[#1C1C1C]"
-                      : "mt-4 font-serif text-lg font-bold text-[#1A2614]"
+                      ? "mt-2 text-sm font-bold text-[#1C1C1C]"
+                      : "mt-2 font-serif text-base font-bold text-[#1A2614]"
                   }
                 >
                   No reviews yet
                 </p>
                 <p
-                  className={`mt-1 max-w-sm text-sm leading-6 ${
+                  className={`mt-1 max-w-sm text-xs leading-relaxed ${
                     isFood ? "text-[#696969]" : "text-[#5A7059]"
                   }`}
                 >

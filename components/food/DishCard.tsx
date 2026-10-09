@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { type Dish } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
+import { getFoodCartItemId } from "@/lib/food/cart-identity";
 import { ComboContents } from "@/components/food/ComboContents";
 
 function getProteinTag(name: string): string | null {
@@ -33,7 +34,11 @@ export function DishCard({ dish }: { dish: Dish }) {
     if (hasVariants) {
       router.push(`/food/${dish.id}`);
     } else {
-      addItem({ id: dish.id, dish, itemPrice: dish.price });
+      addItem({
+        id: getFoodCartItemId(dish.id),
+        dish,
+        itemPrice: dish.price,
+      });
     }
   };
 

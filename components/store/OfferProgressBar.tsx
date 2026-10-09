@@ -452,7 +452,7 @@ export function OfferProgressBar({
                   }
                 >
                   <div
-                    className={`absolute left-0 right-0 top-2 h-2 -translate-y-1/2 overflow-hidden rounded-full ${theme.track}`}
+                    className={`absolute left-0 right-0 top-3 h-2 -translate-y-1/2 overflow-hidden rounded-full ${theme.track}`}
                   >
                     <div
                       className={`h-full rounded-full transition-[width] duration-500 ease-out ${theme.fill}`}

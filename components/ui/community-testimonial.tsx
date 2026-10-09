@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { createPortal } from "react-dom";
@@ -586,6 +586,9 @@ export default function TestimonialsSection({
           </HorizontalScroller>
         ))}
       </div>
+      <p className="mt-1 text-center text-[10px] text-[#696969]">
+        👆 Press &amp; hold a card to read the full review
+      </p>
     </section>
   );
 }

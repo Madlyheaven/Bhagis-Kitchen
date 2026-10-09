@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   HorizontalScroller,
@@ -238,6 +238,10 @@ export function Testimonials() {
             })}
           </HorizontalScroller>
         </div>
+        <p className="mt-3 text-center text-[10px] text-[#7A9580]">
+          👆 Press &amp; hold a card to read the full review
+        </p>
+
         {/* Share your story form */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
