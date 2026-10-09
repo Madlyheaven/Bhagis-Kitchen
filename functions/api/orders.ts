@@ -5,7 +5,7 @@ const createOrderSchema = z.object({
   cartId: z.string(),
 });
 
-export const onRequestPost = async (context: any) => {
+export const onRequestPost: PagesFunction<Env> = async (context) => {
   const req = context.request;
   
   const body = await req.json();

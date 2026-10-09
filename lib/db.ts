@@ -14,9 +14,11 @@
 import { drizzle as drizzleD1 } from "drizzle-orm/d1";
 import * as schema from "../drizzle/schema";
 
+type D1DatabaseBinding = Parameters<typeof drizzleD1>[0];
+
 // ── Cloudflare D1 helper ──────────────────────────────────────────────────────
 // Call this inside any API route that receives a Cloudflare request env
-export function getDb(d1: any) {
+export function getDb(d1: D1DatabaseBinding) {
   return drizzleD1(d1, { schema });
 }
 
@@ -25,8 +27,4 @@ export type Db = ReturnType<typeof getDb>;
 
 // ── Cloudflare env type augmentation ─────────────────────────────────────────
 // This tells TypeScript about the D1 binding name we set in wrangler.json
-export interface CloudflareEnv {
-  DB: any;
-  MEDIA: any;
-  NEXT_CACHE_WORKERS_KV: any;
-}
+export type CloudflareEnv = Env;

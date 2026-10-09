@@ -7,7 +7,7 @@ const productsQuerySchema = z.object({
   category: z.string().optional(),
 });
 
-export const onRequestGet = async (context: any) => {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   const req = context.request;
   const d1 = context.env.DB;
   

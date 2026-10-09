@@ -4,7 +4,11 @@ export const ADMIN_SESSION_COOKIE = "__Host-bhagi_admin_session";
 export const ADMIN_SESSION_MAX_AGE = 8 * 60 * 60;
 const ADMIN_SESSION_VERSION = "v1";
 
-export type SecurityEnv = Record<string, string | undefined>;
+export type SecurityEnv = {
+  ADMIN_ID?: string;
+  ADMIN_PASS?: string;
+  ADMIN_TOKEN?: string;
+};
 
 export function constantTimeEqual(left: string, right: string): boolean {
   const leftBytes = encoder.encode(left);

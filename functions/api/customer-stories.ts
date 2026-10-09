@@ -14,7 +14,7 @@ const submitSchema = z.object({
 });
 
 // ─── GET /api/customer-stories ────────────────────────────────────────────────
-export const onRequestGet = async (context: any) => {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
     const d1 = context.env.DB;
     if (!d1) return Response.json({ error: "Database not available" }, { status: 503 });
@@ -60,7 +60,7 @@ export const onRequestGet = async (context: any) => {
 };
 
 // ─── POST /api/customer-stories ───────────────────────────────────────────────
-export const onRequestPost = async (context: any) => {
+export const onRequestPost: PagesFunction<Env> = async (context) => {
   try {
     const d1 = context.env.DB;
     if (!d1) return Response.json({ error: "Database not available" }, { status: 503 });
@@ -101,7 +101,7 @@ export const onRequestPost = async (context: any) => {
 };
 
 // ─── PATCH /api/customer-stories?id=X&action=approve|reject  (admin) ─────────
-export const onRequestPatch = async (context: any) => {
+export const onRequestPatch: PagesFunction<Env> = async (context) => {
   try {
     if (!(await hasAdminAccess(context.request, context.env))) {
       return Response.json({ error: "Unauthorized." }, { status: 401 });

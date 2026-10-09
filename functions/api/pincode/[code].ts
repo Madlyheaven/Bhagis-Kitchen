@@ -17,7 +17,7 @@ const CACHE_TTL_CONFIRMED   = 60 * 60 * 24 * 30; // 30 days  (Delhivery-sourced)
 const CACHE_TTL_UNCONFIRMED = 60 * 60 * 24 * 7;  //  7 days  (India Post fallback)
 const FETCH_TIMEOUT_MS = 3000;
 
-export const onRequestGet = async (context: any) => {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   const { params, env } = context;
   const code: string = Array.isArray(params.code) ? params.code[0] : params.code;
 
@@ -97,11 +97,23 @@ export const onRequestGet = async (context: any) => {
 
 // ─── Parse Delhivery response ─────────────────────────────────────────────────
 // NOTE: If wrangler tail shows different field names, fix them here only.
-function parseDelhiveryResponse(code: string, data: any) {
+function parseDelhiveryResponse(code: string, data: unknown) {
+  const response = data as {
+    delivery_codes?: Array<{
+      postal_code?: {
+        district?: string;
+        city?: string;
+        state_code?: string;
+        state?: string;
+        is_oda?: string;
+        cod?: string;
+      };
+    }>;
+  } | null;
   // Delhivery returns [] for non-serviceable pincodes
-  if (!data?.delivery_codes?.length) return null;
+  if (!response?.delivery_codes?.length) return null;
 
-  const entry = data.delivery_codes[0]?.postal_code;
+  const entry = response.delivery_codes[0]?.postal_code;
   if (!entry) return null;
 
   const city = titleCase(entry.district || entry.city || "");

@@ -22,7 +22,7 @@ const submitReviewSchema = z.object({
 });
 
 // ─── GET /api/reviews?productId=X ────────────────────────────────────────────
-export const onRequestGet = async (context: any) => {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   const req = context.request;
   
   try {
@@ -91,7 +91,7 @@ export const onRequestGet = async (context: any) => {
 }
 
 // ─── POST /api/reviews ────────────────────────────────────────────────────────
-export const onRequestPost = async (context: any) => {
+export const onRequestPost: PagesFunction<Env> = async (context) => {
   const req = context.request;
   
   try {
@@ -157,7 +157,7 @@ export const onRequestPost = async (context: any) => {
 }
 
 // ─── PATCH /api/reviews?id=X&action=approve|reject  (admin) ──────────────────
-export const onRequestPatch = async (context: any) => {
+export const onRequestPatch: PagesFunction<Env> = async (context) => {
   const req = context.request;
   
   try {

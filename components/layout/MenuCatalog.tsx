@@ -28,6 +28,7 @@ import {
 } from "@/lib/product-content";
 import { useAppMode } from "@/lib/app-mode";
 import { useCart } from "@/components/store/CartProvider";
+import { formatWholeIndianAmount as formatPrice } from "@/lib/formatters/currency";
 
 const shelfCategoryOrder = [
   "Sugar Free Sweets",
@@ -58,9 +59,6 @@ const categoryIntroductions: Record<string, string> = {
 };
 
 const shelfProducts = getAllProductContent();
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(price);
 
 const categoryId = (category: string) =>
   `menu-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;

@@ -18,130 +18,18 @@ import {
   LocateFixed,
   Search,
 } from "lucide-react";
-import dynamic from "next/dynamic";
 import {
   FOOD_DELIVERY_ESTIMATE_NOTICE,
   FOOD_PICKUP_MAPS_URL,
   FOOD_PICKUP_READY_NOTICE,
 } from "@/lib/food/order-config";
+import {
+  DeliveryLocationMap,
+  type DeliveryMapViewport,
+} from "@/features/food-delivery/components/DeliveryLocationMap";
 
 // Dynamically import all react-leaflet pieces (no SSR)
-const MapContainer = dynamic(
-  () => import("react-leaflet").then((m) => m.MapContainer),
-  { ssr: false },
-);
-const TileLayer = dynamic(
-  () => import("react-leaflet").then((m) => m.TileLayer),
-  { ssr: false },
-);
-const Marker = dynamic(() => import("react-leaflet").then((m) => m.Marker), {
-  ssr: false,
-});
-
-type ViewportCommand = {
-  lat: number;
-  lon: number;
-  zoom: number;
-  revision: number;
-};
-
-const MapViewportController = dynamic(
-  () =>
-    import("react-leaflet").then((mod) => {
-      const { useMap, useMapEvents } = mod;
-      return function MapViewportControllerInner({
-        command,
-        onZoomChange,
-      }: {
-        command: ViewportCommand;
-        onZoomChange: (zoom: number) => void;
-      }) {
-        const map = useMap();
-
-        useMapEvents({
-          zoomend() {
-            onZoomChange(map.getZoom());
-          },
-        });
-
-        useEffect(() => {
-          const timer = window.setTimeout(() => {
-            map.invalidateSize();
-            map.flyTo([command.lat, command.lon], command.zoom, {
-              animate: true,
-              duration: 0.55,
-            });
-          }, 40);
-          return () => window.clearTimeout(timer);
-        }, [command, map]);
-
-        return null;
-      };
-    }),
-  { ssr: false },
-);
-
 // Draggable marker — uses a ref so Leaflet can move it without React re-renders
-const DraggableMarker = dynamic(
-  () =>
-    Promise.all([import("react-leaflet"), import("leaflet")]).then(
-      ([mod, L]) => {
-        const { useMapEvents } = mod;
-        return function DraggableMarkerInner({
-          position,
-          onDragEnd,
-          interactive,
-        }: {
-          position: [number, number];
-          onDragEnd: (lat: number, lng: number) => void;
-          interactive: boolean;
-        }) {
-          const markerRef = useRef<import("leaflet").Marker | null>(null);
-          const icon = L.divIcon({
-            className: "",
-            html: `<div style="
-                width:36px;height:36px;
-                background:#E23744;
-                border-radius:50% 50% 50% 0;
-                transform:rotate(-45deg);
-                border:3px solid white;
-                box-shadow:0 3px 10px rgba(0,0,0,0.35);
-              "></div>`,
-            iconSize: [36, 36],
-            iconAnchor: [18, 36],
-          });
-
-          // Allow clicking on the map to move the pin
-          useMapEvents({
-            click(e) {
-              if (interactive) onDragEnd(e.latlng.lat, e.latlng.lng);
-            },
-          });
-
-          return (
-            <Marker
-              draggable={interactive}
-              position={position}
-              ref={markerRef}
-              icon={icon}
-              eventHandlers={{
-                dragend() {
-                  if (!interactive) return;
-                  const m = markerRef.current;
-                  if (m) {
-                    const { lat, lng } = m.getLatLng();
-                    onDragEnd(lat, lng);
-                  }
-                },
-              }}
-            />
-          );
-        };
-      },
-    ),
-  { ssr: false },
-);
-
 export type DeliveryMode = "pickup" | "delivery";
 
 export interface DeliverySelection {
@@ -195,7 +83,7 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
     null,
   );
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const [viewportCommand, setViewportCommand] = useState<ViewportCommand>({
+  const [viewportCommand, setViewportCommand] = useState<DeliveryMapViewport>({
     lat: DEFAULT_PIN[0],
     lon: DEFAULT_PIN[1],
     zoom: DEFAULT_EDIT_ZOOM,
@@ -505,32 +393,17 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
             </>
           ) : null}
 
-          <div
-            className={`relative z-0 w-full overflow-hidden rounded-xl border border-[#E9E9EB] transition-[height] duration-300 ${isConfirmed ? "h-36" : "h-56"}`}
-          >
-            <MapContainer
-              center={DEFAULT_PIN}
-              zoom={DEFAULT_EDIT_ZOOM}
-              scrollWheelZoom={false}
-              style={{ height: "100%", width: "100%" }}
-            >
-              <TileLayer
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              />
-              <MapViewportController
-                command={viewportCommand}
-                onZoomChange={(zoom) => {
-                  if (!isConfirmed) editingZoomRef.current = zoom;
-                }}
-              />
-              <DraggableMarker
-                position={pinCoords}
-                onDragEnd={handlePinMove}
-                interactive={!isConfirmed}
-              />
-            </MapContainer>
-          </div>
+          <DeliveryLocationMap
+            defaultCenter={DEFAULT_PIN}
+            defaultZoom={DEFAULT_EDIT_ZOOM}
+            viewport={viewportCommand}
+            pinPosition={pinCoords}
+            isConfirmed={isConfirmed}
+            onZoomChange={(zoom) => {
+              if (!isConfirmed) editingZoomRef.current = zoom;
+            }}
+            onPinMove={handlePinMove}
+          />
 
           {!isConfirmed ? (
             <>

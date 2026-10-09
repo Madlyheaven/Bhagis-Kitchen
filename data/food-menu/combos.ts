@@ -1,0 +1,201 @@
+import type { Dish } from "./types";
+
+export const comboDishes: Dish[] = [
+{
+    id: "starter-trio-combo",
+    name: "The Fry-Day Night Trio",
+    category: "Combos",
+    price: 1148,
+    originalPrice: 1227,
+    description:
+      "Three headline starters, one very quiet table. You are ordering more, so we keep the combo price kinder—our way of looking after a table that came hungry.",
+    dietType: "non-veg",
+    emoji: "🍽️",
+    gradient: "from-[#FF6B35] to-[#C41E2E]",
+    isMustTry: true,
+    comboServes: "3–4 hungry people",
+    comboItems: [
+      {
+        name: "Kaju Chicken Fry",
+        detail: "Regular portion",
+        referencePrice: 329,
+      },
+      {
+        name: "Ghee Roast Prawns Fry",
+        detail: "Regular portion",
+        referencePrice: 399,
+      },
+      { name: "Mutton Fry", detail: "Regular portion", referencePrice: 499 },
+    ],
+  },
+  {
+    id: "chicken-pulav-feast",
+    name: "The Chicken Plot Twist",
+    category: "Combos",
+    price: 938,
+    originalPrice: 1017,
+    description:
+      "You planned one chicken dish. The plot brought three. When you order more together, we keep the combo price gentler without cutting the portions.",
+    dietType: "non-veg",
+    emoji: "🍚",
+    gradient: "from-[#E07B00] to-[#E23744]",
+    isChefSpecial: true,
+    comboServes: "2–3 chicken loyalists",
+    comboItems: [
+      { name: "Special Chicken Pulav", detail: "Regular", referencePrice: 419 },
+      { name: "Chicken Fry Piece Pulav", detail: "Mini", referencePrice: 299 },
+      {
+        name: "Ghee Roast Chicken Fry",
+        detail: "Regular portion",
+        referencePrice: 299,
+      },
+    ],
+  },
+  {
+    id: "mutton-pulav-feast",
+    name: "Mutton Says Relax",
+    category: "Combos",
+    price: 1558,
+    originalPrice: 1637,
+    description:
+      "Serious mutton, zero serious decision-making. When the table orders more, we bring the combo price down with the same care we put into dinner.",
+    dietType: "non-veg",
+    emoji: "🍚",
+    gradient: "from-[#E07B00] to-[#E23744]",
+    isChefSpecial: true,
+    comboServes: "3–4 dedicated foodies",
+    comboItems: [
+      { name: "Special Mutton Pulav", detail: "Regular", referencePrice: 699 },
+      { name: "Mutton Fry Piece Pulav", detail: "Mini", referencePrice: 399 },
+      {
+        name: "Ghee Roast Mutton Fry",
+        detail: "Regular portion",
+        referencePrice: 539,
+      },
+    ],
+  },
+  {
+    id: "seafood-combo",
+    name: "Prawns Before Problems",
+    category: "Combos",
+    price: 899,
+    originalPrice: 978,
+    description:
+      "When life gets complicated, prawns should not. Two favourites come together at a kinder combo price because a bigger order deserves thoughtful pricing.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#D4A017] to-[#005A7A]",
+    isPremium: true,
+    comboServes: "2 seafood believers",
+    comboItems: [
+      { name: "Special Prawn Pulav", detail: "Regular", referencePrice: 579 },
+      {
+        name: "Ghee Roast Prawns Fry",
+        detail: "Regular portion",
+        referencePrice: 399,
+      },
+    ],
+  },
+  {
+    id: "rice-rice-baby-combo",
+    name: "Rice Rice Baby",
+    category: "Combos",
+    price: 499,
+    originalPrice: 557,
+    description:
+      "When hunger says feed me, this proper comfort meal answers. More food on the table means a gentler combo price—our little way of taking care of dinner.",
+    dietType: "non-veg",
+    emoji: "🍚",
+    gradient: "from-[#F2B134] to-[#A63A21]",
+    isPopular: true,
+    comboServes: "2 comfort-food fans",
+    comboItems: [
+      { name: "Bagara/Pulav Rice", detail: "Regular", referencePrice: 199 },
+      { name: "Chicken Curry", detail: "Regular portion", referencePrice: 259 },
+      { name: "Fluffy Omelette", detail: "1 portion", referencePrice: 99 },
+    ],
+  },
+  {
+    id: "cluck-rice-roll-combo",
+    name: "Cluck, Rice & Roll",
+    category: "Combos",
+    price: 529,
+    originalPrice: 597,
+    description:
+      "Chicken, rice and egg walk into a box. Nobody leaves hungry. You are ordering more in one go, so we keep the combo price lower and every portion satisfying.",
+    dietType: "non-veg",
+    emoji: "🍗",
+    gradient: "from-[#FF8A35] to-[#B71C1C]",
+    isMustTry: true,
+    comboServes: "1 very hungry person or 2 polite sharers",
+    comboItems: [
+      { name: "Cooker Chicken Pulav", detail: "Mini", referencePrice: 269 },
+      {
+        name: "Chicken Joint Fry",
+        detail: "Regular portion",
+        referencePrice: 199,
+      },
+      { name: "Egg Bhurji", detail: "1 portion", referencePrice: 129 },
+    ],
+  },
+  {
+    id: "mutton-maniac-combo",
+    name: "Mutton Maniac",
+    category: "Combos",
+    price: 959,
+    originalPrice: 1038,
+    description:
+      "For days when something light was clearly a lie. A bigger order gets a kinder combo price because caring for the craving also means caring about what you pay.",
+    dietType: "non-veg",
+    emoji: "🐐",
+    gradient: "from-[#8B4513] to-[#4A1018]",
+    isChefSpecial: true,
+    comboServes: "2 committed mutton lovers",
+    comboItems: [
+      { name: "Cooker Mutton Pulav", detail: "Regular", referencePrice: 589 },
+      { name: "Mutton Curry", detail: "Regular portion", referencePrice: 449 },
+    ],
+  },
+  {
+    id: "prawn-this-way-combo",
+    name: "Prawn This Way",
+    category: "Combos",
+    price: 879,
+    originalPrice: 948,
+    description:
+      "Two prawn favourites, zero menu overthinking. Order more together and we keep the combo price lighter—with the same generous food and fewer calculations.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E1A928] to-[#006064]",
+    isPremium: true,
+    comboServes: "2 seafood adventurers",
+    comboItems: [
+      { name: "Special Prawn Pulav", detail: "Regular", referencePrice: 579 },
+      { name: "Prawns Fry", detail: "Regular portion", referencePrice: 369 },
+    ],
+  },
+  {
+    id: "eggxit-plan-combo",
+    name: "The Eggxit Plan",
+    category: "Combos",
+    price: 419,
+    originalPrice: 477,
+    description:
+      "Your emergency exit from boring meals: rice, onion egg curry and a fluffy omelette. More comfort in one order comes with a gentler combo price because we care.",
+    dietType: "non-veg",
+    emoji: "🥚",
+    gradient: "from-[#F5C542] to-[#D96C06]",
+    isPopular: true,
+    comboServes: "2 egg-cited eaters",
+    comboItems: [
+      { name: "Bagara/Pulav Rice", detail: "Regular", referencePrice: 199 },
+      {
+        name: "Onion Egg Curry",
+        detail: "Regular portion",
+        referencePrice: 179,
+      },
+      { name: "Fluffy Omelette", detail: "1 portion", referencePrice: 99 },
+    ],
+  },
+];
+

@@ -10,7 +10,7 @@ const createUserSchema = z.object({
   password: z.string().min(8),
 });
 
-export const onRequestPost = async (context: any) => {
+export const onRequestPost: PagesFunction<Env> = async (context) => {
   const req = context.request;
   
 

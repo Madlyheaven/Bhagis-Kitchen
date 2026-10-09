@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+
 const fs = require('fs');
 const path = require('path');
 
@@ -8,7 +10,7 @@ function migrateRoute(routePath) {
     let content = fs.readFileSync(fullPath, 'utf8');
 
     // 1. Remove next/server imports
-    content = content.replace(/import\s+{([^}]*)}\s+from\s+['"]next\/server['"];?\n?/g, (match, p1) => {
+    content = content.replace(/import\s+{([^}]*)}\s+from\s+['"]next\/server['"];?\n?/g, () => {
         // If there were other things, we might need them, but it's usually just NextRequest, NextResponse
         return '';
     });

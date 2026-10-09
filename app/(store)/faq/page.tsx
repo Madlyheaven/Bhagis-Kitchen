@@ -81,13 +81,11 @@ export default function FaqPage() {
 
   const accent = isRedZone ? "#E23744" : "#1B4332";
   const accentLight = isRedZone ? "#FFF1F2" : "#D8F3DC";
-  const accentBorder = isRedZone ? "#F06570" : "#2D6A4F";
   const bg = isRedZone ? "#F8F8F8" : "#FFFDF7";
   const cardBg = isRedZone ? "#FFFFFF" : "#FFFFFF";
   const textPrimary = isRedZone ? "#1C1C1C" : "#1A2614";
   const textMuted = isRedZone ? "#696969" : "#5A7059";
   const borderColor = isRedZone ? "#E9E9EB" : "#D4E8DA";
-  const tagColor = isRedZone ? "#E23744" : "#40916C";
   const heroBg = isRedZone
     ? "from-[#E23744] to-[#FF6B6B]"
     : "from-[#1B4332] via-[#2D6A4F] to-[#40916C]";

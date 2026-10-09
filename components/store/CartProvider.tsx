@@ -6,7 +6,6 @@ import {
   useEffect,
   useMemo,
   useState,
-  useCallback,
   type ReactNode,
 } from "react";
 import { CART_STORAGE_KEY, getStoredCart, type CartItem } from "@/lib/store/cart";
@@ -42,11 +41,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const handleStorageChange = () => {
       setItems(getStoredCart());
     };
-    handleStorageChange();
-    setIsHydrated(true);
+    const hydrationFrame = window.requestAnimationFrame(() => {
+      handleStorageChange();
+      setIsHydrated(true);
+    });
 
     window.addEventListener("bhagis-cart-updated", handleStorageChange);
-    return () => window.removeEventListener("bhagis-cart-updated", handleStorageChange);
+    return () => {
+      window.cancelAnimationFrame(hydrationFrame);
+      window.removeEventListener("bhagis-cart-updated", handleStorageChange);
+    };
   }, []);
 
   // ── Persist to sessionStorage whenever items change (after hydration) ───────

@@ -37,34 +37,32 @@ export function SlotPicker({
   whatsappNumber,
   onSelectionChange,
 }: SlotPickerProps) {
-  const dates = useRef<DateOption[]>(getAvailableDates()).current;
-  const [dateStr, setDateStr] = useState(dates[0].dateStr);
-  const [meal, setMeal] = useState<MealType>("lunch");
+  const [dates] = useState<DateOption[]>(() => getAvailableDates());
+  const [requestedDateStr, setDateStr] = useState(dates[0].dateStr);
+  const [requestedMeal, setMeal] = useState<MealType>("lunch");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const requestedDateIsToday = requestedDateStr === todayStr();
+  const requestedLunchOpen = isOrderingOpen(requestedDateStr, "lunch");
+  const requestedDinnerOpen = isOrderingOpen(requestedDateStr, "dinner");
+  const shouldAdvanceDate =
+    requestedDateIsToday &&
+    !requestedLunchOpen &&
+    !requestedDinnerOpen &&
+    dates.length > 1;
+  const dateStr = shouldAdvanceDate ? dates[1].dateStr : requestedDateStr;
   const isToday = dateStr === todayStr();
   const lunchOpen = isOrderingOpen(dateStr, "lunch");
   const dinnerOpen = isOrderingOpen(dateStr, "dinner");
-  const bothClosedToday = isToday && !lunchOpen && !dinnerOpen;
+  const meal =
+    isToday && requestedMeal === "lunch" && !lunchOpen && dinnerOpen
+      ? "dinner"
+      : requestedMeal;
   const currentMealOpen = meal === "lunch" ? lunchOpen : dinnerOpen;
   const countdownToday = useCountdown(meal);
 
   const selectedDate = dates.find((d) => d.dateStr === dateStr)!;
-
-  // Auto-advance to tomorrow when both today's slots are closed
-  useEffect(() => {
-    if (bothClosedToday && dates.length > 1) {
-      setDateStr(dates[1].dateStr);
-    }
-  }, [bothClosedToday]);
-
-  // Auto-switch to dinner if lunch is closed today
-  useEffect(() => {
-    if (isToday && !lunchOpen && meal === "lunch" && dinnerOpen) {
-      setMeal("dinner");
-    }
-  }, [isToday, lunchOpen, dinnerOpen, meal]);
 
   // Notify parent whenever selection changes
   useEffect(() => {
@@ -237,7 +235,7 @@ export function SlotPicker({
       )}
 
       {/* ── Notifications ── */}
-      {!currentMealOpen && isToday && !bothClosedToday && (
+      {!currentMealOpen && isToday && !shouldAdvanceDate && (
         <UrgentOrderBanner
           meal={meal}
           dateLabel={selectedDate.shortLabel}

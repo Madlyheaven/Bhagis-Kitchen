@@ -14,7 +14,7 @@ import { verifyOrderToken } from "../../../../lib/order-token";
 const CACHE_TTL_SECONDS = 300; // 5 minutes
 const KV_KEY_PREFIX = "delhivery_track:";
 
-export const onRequestGet = async (context: any) => {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   const req = context.request;
   const env = context.env;
 
@@ -22,7 +22,8 @@ export const onRequestGet = async (context: any) => {
     return Response.json({ error: "Database not available." }, { status: 503 });
   }
 
-  const orderId = parseInt(context.params.id, 10);
+  const rawOrderId = context.params.id;
+  const orderId = parseInt(Array.isArray(rawOrderId) ? rawOrderId[0] : rawOrderId, 10);
   if (isNaN(orderId)) {
     return Response.json({ error: "Invalid order ID." }, { status: 400 });
   }

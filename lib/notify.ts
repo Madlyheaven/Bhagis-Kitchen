@@ -11,7 +11,7 @@ import { FOOD_FREE_CHOCOLATE_THRESHOLD } from "./food/rewards";
 
 export async function notifyOwnerTelegram(
   message: string,
-  env: Record<string, string | undefined>
+  env: { TELEGRAM_BOT_TOKEN?: string; TELEGRAM_CHAT_ID?: string },
 ): Promise<void> {
   const token = env.TELEGRAM_BOT_TOKEN;
   const chatId = env.TELEGRAM_CHAT_ID;

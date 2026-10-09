@@ -8,7 +8,7 @@
 import { notifyOwnerTelegram } from "../../lib/notify";
 import { isAdminRequest, unauthorizedResponse } from "../../lib/security";
 
-export const onRequestGet = async (context: any) => {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   if (!(await isAdminRequest(context.request, context.env))) {
     return unauthorizedResponse();
   }

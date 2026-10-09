@@ -12,10 +12,10 @@ const extractVariantLabel = (productName: string) => {
 
 export async function executePostPaymentTasks(
   orderId: number,
-  env: Record<string, string | undefined>
+  env: Env,
 ) {
   try {
-    const db = getDb(env.DB as any);
+    const db = getDb(env.DB);
     
     // Fetch the latest order state
     const [order] = await db

@@ -1,5 +1,10 @@
 const DELHIVERY_BASE_URL = "https://track.delhivery.com";
 
+type DelhiveryEnvironment = {
+  DELHIVERY_API_TOKEN?: string;
+  DELHIVERY_CLIENT_NAME?: string;
+};
+
 // ── Shipping rule ─────────────────────────────────────────────────────────────
 const MARKUP = 12; // ₹12 handling margin added to the carrier rate
 const MIN_SHIPPING = 59; // floor: never less than ₹59
@@ -42,7 +47,7 @@ function getBoxDimensions(grams: number): { l: number; b: number; h: number } {
 
 export async function getDelhiveryRate(
   params: RateParams,
-  env: Record<string, string | undefined>,
+  env: DelhiveryEnvironment,
 ): Promise<{
   ok: boolean;
   fee: number;
@@ -132,7 +137,7 @@ export async function getDelhiveryRate(
 
 export async function checkPincodeServiceability(
   pincode: string,
-  env: Record<string, string | undefined>,
+  env: DelhiveryEnvironment,
 ): Promise<{ serviceable: boolean; embargo: boolean; error?: string }> {
   const token = env.DELHIVERY_API_TOKEN;
   if (!token) {
@@ -154,7 +159,7 @@ export async function checkPincodeServiceability(
       return { serviceable: true, embargo: false }; // fail open
     }
 
-    const data: any[] = await res.json();
+    const data = (await res.json()) as Array<{ remark?: string }>;
 
     if (!Array.isArray(data) || data.length === 0) {
       // Empty array = pincode not in Delhivery network (NSZ)
@@ -200,7 +205,7 @@ export interface ShipmentResult {
 
 export async function createDelhiveryShipment(
   params: CreateShipmentParams,
-  env: Record<string, string | undefined>,
+  env: DelhiveryEnvironment,
 ): Promise<ShipmentResult> {
   const token = env.DELHIVERY_API_TOKEN;
   if (!token) {
@@ -303,7 +308,7 @@ export async function createDelhiveryShipment(
 
 export async function trackDelhiveryShipment(
   waybill: string,
-  env?: Record<string, string | undefined>,
+  env?: DelhiveryEnvironment,
 ): Promise<{
   stage: string;
   label: string;

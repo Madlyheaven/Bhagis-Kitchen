@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronUp } from "lucide-react";
 import { useFoodCart } from "@/lib/food/cart";
@@ -13,10 +13,6 @@ const WHATSAPP_NUMBER =
 export function FloatingCartBar() {
   const { items, totalCount, totalPrice, incrementQuantity, removeOne } = useFoodCart();
   const [isExpanded, setIsExpanded] = useState(false);
-
-  useEffect(() => {
-    if (totalCount === 0) setIsExpanded(false);
-  }, [totalCount]);
 
   const buildWhatsAppMessage = () => {
     const lines = items.map(({ dish, variantLabel, quantity, itemPrice }) => {
@@ -37,7 +33,7 @@ export function FloatingCartBar() {
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setIsExpanded(false)}>
       {totalCount > 0 && (
         <motion.div
           initial={{ y: 100, opacity: 0 }}

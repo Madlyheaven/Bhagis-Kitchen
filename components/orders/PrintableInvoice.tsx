@@ -2,6 +2,7 @@
 
 import { Download, Printer } from "lucide-react";
 import Image from "next/image";
+import { formatInr as formatMoney } from "@/lib/formatters/currency";
 
 export interface InvoiceItem {
   name: string;
@@ -36,13 +37,6 @@ interface PrintableInvoiceProps {
   promotionDetails?: string[];
   rewardDetails?: string[];
 }
-
-const formatMoney = (value: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(value);
 
 export function PrintableInvoice({
   theme,

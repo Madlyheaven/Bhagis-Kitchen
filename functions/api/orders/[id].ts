@@ -11,7 +11,7 @@ import { getDb } from "../../../lib/db";
 import { orders, orderItems, products } from "../../../drizzle/schema";
 import { verifyOrderToken } from "../../../lib/order-token";
 
-export const onRequestGet = async (context: any) => {
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   const { request, env, params } = context;
 
   const d1 = env.DB;

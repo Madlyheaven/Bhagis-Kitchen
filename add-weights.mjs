@@ -1,22 +1,6 @@
 // add-weights.mjs — adds weightGrams to all product data files
 import { readFileSync, writeFileSync } from "fs";
 
-function patch(filePath, replacements) {
-  let src = readFileSync(filePath, "utf8");
-  for (const [from, to] of replacements) {
-    src = src.split(from).join(to);
-  }
-  writeFileSync(filePath, src);
-  console.log(`✅ ${filePath}`);
-}
-
-// ── guilt-free-sweets.ts & non-veg-pickles.ts: weight = quantity label ──────
-const gramReplacements = [
-  [`{ quantity: "100g", price: `, `{ quantity: "100g",  price: `],  // normalise spacing
-  [`{ quantity: "250g", price: `, `{ quantity: "250g",  price: `],
-  [`{ quantity: "500g", price: `, `{ quantity: "500g",  price: `],
-];
-
 // We do per-file targeted replacements to avoid collisions
 const sweetsFile = "data/products/guilt-free-sweets.ts";
 let s = readFileSync(sweetsFile, "utf8");

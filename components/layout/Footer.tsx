@@ -171,7 +171,6 @@ function FoodFooter() {
     </footer>
   );
 }
-
 // â”€â”€â”€ Store Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function StoreFooter() {
   return (
@@ -366,31 +365,6 @@ function FoodLink({
       href={targetHref}
       className="mb-1.5 block text-xs text-[#696969] transition hover:text-[#E23744]"
     >
-      {children}
-    </Link>
-  );
-}
-
-function FoodPill({
-  href,
-  children,
-  external = false,
-}: {
-  href: string;
-  children: React.ReactNode;
-  external?: boolean;
-}) {
-  const cls =
-    "inline-flex h-9 items-center justify-center rounded-full border border-[#F0B4B9] bg-white px-3 text-xs font-semibold text-[#E23744] transition hover:border-[#E23744] hover:bg-[#FFF1F2]";
-  if (external) {
-    return (
-      <a href={href} target="_blank" rel="noreferrer" className={cls}>
-        {children}
-      </a>
-    );
-  }
-  return (
-    <Link href={href} className={cls}>
       {children}
     </Link>
   );

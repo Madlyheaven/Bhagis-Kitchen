@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { foodMenu } from "@/data/food-menu";
 

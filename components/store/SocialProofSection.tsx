@@ -2,7 +2,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Instagram, Play, ChevronLeft, ChevronRight } from "lucide-react";
+import { Instagram, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import {

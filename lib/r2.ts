@@ -21,6 +21,14 @@ const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100 MB
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
+type R2Environment = {
+  R2_ACCOUNT_ID?: string;
+  R2_ACCESS_KEY_ID?: string;
+  R2_SECRET_ACCESS_KEY?: string;
+  R2_BUCKET_NAME?: string;
+  R2_PUBLIC_URL?: string;
+};
+
 // ── Public URL helper ─────────────────────────────────────────────────────────
 /**
  * Returns the public CDN URL for a given R2 key.
@@ -28,7 +36,7 @@ const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
  */
 export function getPublicUrl(
   key: string,
-  env?: Record<string, string | undefined>
+  env?: R2Environment,
 ): string {
   const base = env?.R2_PUBLIC_URL ?? process.env.R2_PUBLIC_URL ?? "";
   if (!base) {
@@ -94,7 +102,7 @@ export async function uploadToR2(
   key: string,
   body: Buffer | Uint8Array,
   contentType: string,
-  env?: Record<string, string | undefined>
+  env?: R2Environment,
 ): Promise<string> {
   const accountId = env?.R2_ACCOUNT_ID ?? process.env.R2_ACCOUNT_ID ?? "";
   const accessKeyId = env?.R2_ACCESS_KEY_ID ?? process.env.R2_ACCESS_KEY_ID ?? "";
@@ -115,7 +123,8 @@ export async function uploadToR2(
   const region = "auto";
   const service = "s3";
 
-  const bodyHash = await sha256Hex(new Uint8Array(body.buffer instanceof ArrayBuffer ? body.buffer : body.buffer));
+  const requestBody = Uint8Array.from(body).buffer;
+  const bodyHash = await sha256Hex(new Uint8Array(requestBody));
 
 
   const headers: Record<string, string> = {
@@ -168,7 +177,7 @@ export async function uploadToR2(
   const res = await fetch(url, {
     method: "PUT",
     headers: { ...headers, Authorization: authHeader },
-    body: body as any,
+    body: requestBody,
     signal: AbortSignal.timeout(20_000),
 
   });
@@ -183,16 +192,23 @@ export async function uploadToR2(
 
 // ── Crypto helpers ────────────────────────────────────────────────────────────
 async function sha256Hex(data: Uint8Array | string): Promise<string> {
-  const input = typeof data === "string" ? new TextEncoder().encode(data) : data;
-  const buf = await crypto.subtle.digest("SHA-256", input as any);
+  const input =
+    typeof data === "string"
+      ? new TextEncoder().encode(data).buffer
+      : Uint8Array.from(data).buffer;
+  const buf = await crypto.subtle.digest("SHA-256", input);
   return bufToHex(buf as ArrayBuffer);
 }
 
 
 /** Returns raw HMAC-SHA256 signature bytes as ArrayBuffer */
 async function hmacRaw(keyMaterial: ArrayBuffer | Uint8Array, data: string): Promise<ArrayBuffer> {
+  const rawKey =
+    keyMaterial instanceof ArrayBuffer
+      ? keyMaterial
+      : Uint8Array.from(keyMaterial).buffer;
   const k = await crypto.subtle.importKey(
-    "raw", keyMaterial as any, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+    "raw", rawKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
   return crypto.subtle.sign("HMAC", k, new TextEncoder().encode(data)) as Promise<ArrayBuffer>;
 

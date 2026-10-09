@@ -14,7 +14,7 @@
 import { uploadToR2, validateUpload, buildR2Key, getPublicUrl } from "../../lib/r2";
 import { isAdminRequest, unauthorizedResponse } from "../../lib/security";
 
-export const onRequestPost = async (context: any) => {
+export const onRequestPost: PagesFunction<Env> = async (context) => {
   const req = context.request;
 
   if (!(await isAdminRequest(req, context.env))) return unauthorizedResponse();

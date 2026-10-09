@@ -1,0 +1,193 @@
+import type { Dish } from "./types";
+
+export const prawnAndVegetarianPulavDishes: Dish[] = [
+{
+    id: "kaju-prawns-pulav",
+    name: "Kaju Prawns Pulav",
+    category: "Pulavs",
+    price: 359,
+    description:
+      "Premium pulav with plump prawns and crunchy cashews slow-cooked in a rich spice blend with basmati rice.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#D4A017] to-[#8B1A1A]",
+    isPremium: true,
+    variants: [
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 359,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "150 gms of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 599,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "250 gms of De-shelled & De-veined Prawns ",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1299,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "500 gms of De-shelled & De-veined Prawns",
+      },
+    ],
+  },
+  {
+    id: "fry-piece-prawns-pulav",
+    name: "Prawns Fry Piece Pulav",
+    category: "Pulavs",
+    price: 319,
+    description:
+      "Plump prawns tossed with basmati rice in a coastal-style spice base with curry leaves.",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E05A00] to-[#7A2D00]",
+    variants: [
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 319,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "150 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 529,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1049,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "500 gms of De-shelled & De-veined Prawns",
+      },
+    ],
+  },
+  {
+    id: "special-prawn-pulav",
+    name: "Special Prawn Pulav",
+    category: "Pulavs",
+    price: 329,
+    description:
+      "Our signature prawn pulav made with a secret spice blend. The one everyone can't stop talking about!",
+    dietType: "non-veg",
+    emoji: "🦐",
+    gradient: "from-[#E23744] to-[#7A0000]",
+    isMustTry: true,
+    variants: [
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 329,
+        servingQty: "650ml of Pulav Rice",
+        rawMeatQty: "150 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 579,
+        servingQty: "1100 ml of Pulav Rice",
+        rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 1119,
+        servingQty: "2500 ml of Pulav Rice",
+        rawMeatQty: "500 gms Of De-shelled & De-veined Prawns",
+      },
+    ],
+  },
+  {
+    id: "bagara-rice",
+    name: "Bagara/Pulav Rice",
+    category: "Pulavs",
+    price: 119,
+    description:
+      "Fragrant Hyderabadi-style bagara rice tempered with whole spices, fried onions, and fresh herbs.",
+    dietType: "veg",
+    emoji: "🌾",
+    gradient: "from-[#C8A200] to-[#6B5600]",
+    variants: [
+      {
+        label: "Mini",
+        serves: "Serves - 1",
+        price: 1,
+        servingQty: "650ml of Pulav Rice",
+      },
+      {
+        label: "Regular",
+        serves: "Serves - 2",
+        price: 199,
+        servingQty: "1100 ml of Pulav Rice",
+      },
+      {
+        label: "Family",
+        serves: "Serves - 3-4",
+        price: 389,
+        servingQty: "2500 ml of Pulav Rice",
+      },
+    ],
+  },
+  {
+    id: "curd-rice",
+    name: "Curd Rice",
+    category: "Pulavs",
+    price: 129,
+    servingQty: "450-500 ml",
+    rawMeatQty: "0 gms",
+    pricePerKg: 249,
+    description:
+      "Creamy curd mixed with soft rice, tempered with mustard seeds, curry leaves, and fresh pomegranate.",
+    dietType: "veg",
+    emoji: "🍚",
+    gradient: "from-[#D4E8DA] to-[#7A9580]",
+  },
+  {
+    id: "pongali",
+    name: "Pongali",
+    category: "Pulavs",
+    price: 0,
+    pricePerKg: 0,
+    kgOnly: true,
+    description:
+      "A rich, festive Pongali made with pure buffalo milk, rice, ghee, bellam (jaggery), kishmish, cashews, and badam flakes.",
+    dietType: "veg",
+    emoji: "🥣",
+    gradient: "from-[#F8D77A] to-[#C58A16]",
+  },
+  {
+    id: "semya-payasam",
+    name: "Semya Payasam",
+    category: "Pulavs",
+    price: 0,
+    pricePerKg: 0,
+    kgOnly: true,
+    description:
+      "Creamy Semya Payasam prepared with pure buffalo milk, vermicelli, ghee, bellam (jaggery), kishmish, cashews, and badam flakes.",
+    dietType: "veg",
+    emoji: "🥛",
+    gradient: "from-[#FFF1BF] to-[#D8A83D]",
+  },
+  {
+    id: "pulihora",
+    name: "Pulihora",
+    category: "Pulavs",
+    price: 0,
+    pricePerKg: 0,
+    kgOnly: true,
+    description:
+      "Traditional tangy Pulihora finished with crunchy cashews and groundnuts.",
+    dietType: "veg",
+    emoji: "🍋",
+    gradient: "from-[#F6D84A] to-[#A88D16]",
+  },
+];
+

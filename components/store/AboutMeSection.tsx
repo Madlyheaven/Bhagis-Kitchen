@@ -152,20 +152,20 @@ export function AboutMeSection() {
               className="space-y-4 text-sm leading-relaxed text-[#4A6358]"
             >
               <p>
-                Hi, I'm <strong className="text-[#1B4332]">Bhagi</strong> — the
+                Hi, I&apos;m <strong className="text-[#1B4332]">Bhagi</strong> — the
                 heart and hands behind every single product you see here. What
                 started as a passion for cooking clean, honest food for my own
                 family slowly grew into something I never could have imagined.
               </p>
               <p>
-                I've always believed that the best food comes from real
+                I&apos;ve always believed that the best food comes from real
                 ingredients, real recipes, and real care — no shortcuts, no
                 compromises. Every jar, every blend, every snack is still made
-                by me, the same way I'd make it for the people I love most.
+                by me, the same way I&apos;d make it for the people I love most.
               </p>
               <p>
                 Building this kitchen-brand from scratch has been one of the
-                proudest chapters of my life, and I'm just getting started.
+                proudest chapters of my life, and I&apos;m just getting started.
                 Thank you for being part of this journey. 🙏
               </p>
             </motion.div>

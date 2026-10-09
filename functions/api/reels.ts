@@ -28,13 +28,10 @@ const createReelSchema = z.object({
 });
 
 // ─── GET /api/reels ───────────────────────────────────────────────────────────
-export const onRequestGet = async (context: any) => {
-  const req = context.request;
-  
+export const onRequestGet: PagesFunction<Env> = async (context) => {
   try {
 
-    const env = (req as any).cf?.env ?? process.env;
-    const d1 = (env as any).DB as any | undefined;
+    const d1 = context.env.DB;
 
     if (!d1) {
       return Response.json(
@@ -69,7 +66,7 @@ export const onRequestGet = async (context: any) => {
 }
 
 // ─── POST /api/reels ──────────────────────────────────────────────────────────
-export const onRequestPost = async (context: any) => {
+export const onRequestPost: PagesFunction<Env> = async (context) => {
   const req = context.request;
 
   if (!(await isAdminRequest(req, context.env))) return unauthorizedResponse();
