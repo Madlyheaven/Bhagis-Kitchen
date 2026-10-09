@@ -259,17 +259,17 @@ export function Testimonials() {
           whileInView={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-[2.5rem] border border-[#D4E8DA] bg-white p-6 shadow-[0_20px_60px_rgba(27,67,50,0.08)] sm:p-10"
+          className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-[2rem] border border-[#D4E8DA] bg-white p-4 shadow-[0_20px_60px_rgba(27,67,50,0.08)] sm:p-6"
         >
-          <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FAF3] text-[#1B4332]">
-              <Heart className="h-6 w-6" />
+          <div className="mb-4 flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F0FAF3] text-[#1B4332]">
+              <Heart className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-[#1A2614]">
+              <h3 className="text-lg font-bold text-[#1A2614]">
                 Share your feedback
               </h3>
-              <p className="text-sm text-[#7A9580]">
+              <p className="text-xs text-[#7A9580]">
                 Your feedback keeps us cooking with love!
               </p>
             </div>
@@ -277,11 +277,11 @@ export function Testimonials() {
 
           <form
             onSubmit={handleSubmit}
-            className="grid grid-cols-1 gap-6 md:grid-cols-4"
+            className="grid grid-cols-1 gap-4 md:grid-cols-4"
           >
-            <div className="md:col-span-2 space-y-4">
+            <div className="space-y-3 md:col-span-2">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#40916C]">
                   Your Rating
                 </label>
                 <div className="flex flex-wrap items-center gap-1">
@@ -295,12 +295,12 @@ export function Testimonials() {
                       className="transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB300]"
                     >
                       <Star
-                        className={`h-7 w-7 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-[#C8D8C8]"}`}
+                        className={`h-6 w-6 ${newStory.rating >= star ? "fill-yellow-400 text-yellow-400" : "text-[#C8D8C8]"}`}
                       />
                     </button>
                   ))}
                   {newStory.rating === 0 && (
-                    <span className="ml-2 self-center text-xs text-[#A6B8A9]">
+                    <span className="ml-2 self-center text-[11px] text-[#A6B8A9]">
                       Tap a star
                     </span>
                   )}
@@ -311,7 +311,7 @@ export function Testimonials() {
                         setNewStory((current) => ({ ...current, rating: 0 }))
                       }
                       aria-label="Clear rating"
-                      className="ml-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#5A7059] transition hover:bg-[#EEF7F0] hover:text-[#D32F2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB300]"
+                      className="ml-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-[#5A7059] transition hover:bg-[#EEF7F0] hover:text-[#D32F2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFB300]"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                       Clear
@@ -320,7 +320,7 @@ export function Testimonials() {
                 </div>
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#40916C]">
                   Your Experience
                 </label>
                 <div className="relative">
@@ -334,11 +334,11 @@ export function Testimonials() {
                       setNewStory({ ...newStory, text: e.target.value })
                     }
                     placeholder="What did you love about Bhagi's Kitchen?"
-                    className="h-28 w-full resize-none rounded-2xl border border-[#EEF4EF] bg-[#F9F5ED] p-4 pb-9 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                    className="h-24 w-full resize-none rounded-xl border border-[#EEF4EF] bg-[#F9F5ED] p-3 pb-7 text-xs text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                   />
                   <span
                     id="shelf-story-text-count"
-                    className={`pointer-events-none absolute bottom-3 right-3 text-[11px] font-semibold ${
+                    className={`pointer-events-none absolute bottom-2 right-3 text-[9px] font-semibold ${
                       remainingStoryCharacters === 0
                         ? "text-[#2D6A4F]"
                         : "text-[#7A9580]"
@@ -352,9 +352,9 @@ export function Testimonials() {
               </div>
             </div>
 
-            <div className="space-y-6 md:col-span-1">
+            <div className="space-y-4 md:col-span-1">
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#40916C]">
                   Name
                 </label>
                 <input
@@ -365,11 +365,11 @@ export function Testimonials() {
                     setNewStory({ ...newStory, name: e.target.value })
                   }
                   placeholder="Your Name"
-                  className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                  className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-3.5 py-2.5 text-xs text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                 />
               </div>
               <div>
-                <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#40916C]">
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-[#40916C]">
                   Area / Location
                 </label>
                 <input
@@ -380,7 +380,7 @@ export function Testimonials() {
                     setNewStory({ ...newStory, location: e.target.value })
                   }
                   placeholder="e.g. Madhapur, Hyderabad"
-                  className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-4 py-3 text-sm text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
+                  className="w-full rounded-full border border-[#EEF4EF] bg-[#F9F5ED] px-3.5 py-2.5 text-xs text-[#1A2614] outline-none transition-all placeholder:text-[#A6B8A9] focus:border-[#74C69D] focus:ring-4 focus:ring-[#74C69D]/10"
                 />
               </div>
             </div>
@@ -389,7 +389,7 @@ export function Testimonials() {
               <button
                 type="submit"
                 disabled={isSubmitting || !canSubmit}
-                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#1B4332] py-4 text-sm font-bold text-white transition-all hover:bg-[#2D6A4F] disabled:opacity-50"
+                className="group relative flex min-h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#1B4332] px-3 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#2D6A4F] disabled:opacity-50"
               >
                 <span
                   className={

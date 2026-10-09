@@ -5,8 +5,9 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import BeamBorder from "@/components/ui/border-beam";
 
-const HOLD_TO_READ_MS = 1000;
+const HOLD_TO_READ_MS = 600;
 const HOLD_MOVE_TOLERANCE = 10;
+const AUTO_RESUME_DELAY_MS = 1000;
 
 const SpotlightContext = React.createContext({
   pause: () => {},
@@ -228,7 +229,7 @@ export const TestimonialCard = ({
         ref={cardRef}
         role="button"
         tabIndex={0}
-        aria-label={`Review from ${authorName}. Press and hold for one second to read the full review.`}
+        aria-label={`Review from ${authorName}. Press and hold briefly to read the full review.`}
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
           beginHold(event.clientX, event.clientY);
@@ -245,10 +246,7 @@ export const TestimonialCard = ({
         onPointerCancel={releaseCard}
         onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => {
-          if (
-            !event.repeat &&
-            (event.key === "Enter" || event.key === " ")
-          ) {
+          if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
             beginHold(0, 0);
           }
@@ -323,8 +321,14 @@ interface HorizontalScrollerProps {
   direction?: "left" | "right";
 }
 
-export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direction = "left" }: HorizontalScrollerProps) => {
+export const HorizontalScroller = ({
+  children,
+  speed = "30s",
+  mobileSpeed,
+  direction = "left",
+}: HorizontalScrollerProps) => {
   const [isMobile, setIsMobile] = React.useState(false);
+  const [copyCount, setCopyCount] = React.useState(3);
   const itemCount = React.Children.count(children);
   const viewportRef = React.useRef<HTMLDivElement>(null);
   const groupRef = React.useRef<HTMLDivElement>(null);
@@ -343,6 +347,33 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
   }, []);
 
   const activeDuration = isMobile && mobileSpeed ? mobileSpeed : speed;
+
+  React.useEffect(() => {
+    const viewport = viewportRef.current;
+    const group = groupRef.current;
+    if (!viewport || !group) return;
+
+    const updateCopyCount = () => {
+      const groupWidth = group.offsetWidth;
+      if (groupWidth === 0) return;
+
+      // Keep enough repeated groups beyond the loop boundary to cover even a
+      // wide viewport when a row contains only one or two live stories.
+      const requiredCopies = Math.max(
+        3,
+        Math.ceil(viewport.clientWidth / groupWidth) + 3,
+      );
+      setCopyCount((current) =>
+        current === requiredCopies ? current : requiredCopies,
+      );
+    };
+
+    updateCopyCount();
+    const resizeObserver = new ResizeObserver(updateCopyCount);
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(group);
+    return () => resizeObserver.disconnect();
+  }, [itemCount]);
 
   const clearResumeTimer = React.useCallback(() => {
     if (resumeTimerRef.current) {
@@ -427,7 +458,13 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
 
     frameId = window.requestAnimationFrame(move);
     return () => window.cancelAnimationFrame(frameId);
-  }, [activeDuration, direction, itemCount, normalizeScrollPosition]);
+  }, [
+    activeDuration,
+    copyCount,
+    direction,
+    itemCount,
+    normalizeScrollPosition,
+  ]);
 
   React.useEffect(() => clearResumeTimer, [clearResumeTimer]);
 
@@ -437,14 +474,14 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
         <div
           ref={viewportRef}
           role="region"
-          aria-label="Customer reviews. Swipe or scroll horizontally to browse. Press and hold a review for one second to read it in full."
+          aria-label="Customer reviews. Swipe or scroll horizontally to browse. Press and hold a review briefly to read it in full."
           tabIndex={0}
           onScroll={normalizeScrollPosition}
           onPointerDown={pause}
           onPointerUp={(event) => {
-            if (event.pointerType !== "mouse") resume(3000);
+            if (event.pointerType !== "mouse") resume(AUTO_RESUME_DELAY_MS);
           }}
-          onPointerCancel={() => resume(3000)}
+          onPointerCancel={() => resume(AUTO_RESUME_DELAY_MS)}
           onPointerEnter={(event) => {
             if (event.pointerType === "mouse") pause();
           }}
@@ -453,14 +490,14 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
           }}
           onWheel={() => {
             pause();
-            resume(3000);
+            resume(AUTO_RESUME_DELAY_MS);
           }}
           onFocus={pause}
           onBlur={() => resume()}
           className="cursor-grab select-none overflow-x-auto overscroll-x-contain pb-1 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div className="flex w-max items-stretch">
-            {[0, 1, 2].map((copy) => (
+            {Array.from({ length: copyCount }, (_, copy) => (
               <div
                 ref={copy === 0 ? groupRef : undefined}
                 key={copy}
@@ -504,7 +541,9 @@ interface TestimonialsSectionProps {
   data: TestimonialsSectionData;
 }
 
-export default function TestimonialsSection({ data }: TestimonialsSectionProps) {
+export default function TestimonialsSection({
+  data,
+}: TestimonialsSectionProps) {
   return (
     <section className="relative flex w-full flex-col items-center gap-4 overflow-hidden bg-[#F8F8F8] py-4 sm:py-5">
       <div className="flex flex-col items-center gap-3 text-center z-10 max-w-2xl px-4">
@@ -513,16 +552,23 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
         </div>
         <h2
           className="font-serif text-3xl font-semibold text-[#1C1C1C] sm:text-4xl"
-          style={{ opacity: 0, animation: "fadeInUp 0.7s ease-out 0.2s forwards" }}
+          style={{
+            opacity: 0,
+            animation: "fadeInUp 0.7s ease-out 0.2s forwards",
+          }}
         >
-          {data.title}{data.titleAccent ? " " : null}
+          {data.title}
+          {data.titleAccent ? " " : null}
           {data.titleAccent ? (
             <span className="italic text-[#E23744]">{data.titleAccent}</span>
           ) : null}
         </h2>
         <p
           className="text-[11px] leading-relaxed text-[#696969]"
-          style={{ opacity: 0, animation: "fadeInUp 0.7s ease-out 0.4s forwards" }}
+          style={{
+            opacity: 0,
+            animation: "fadeInUp 0.7s ease-out 0.4s forwards",
+          }}
         >
           {data.subtitle}
         </p>
@@ -530,7 +576,12 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
 
       <div className="site-container flex flex-col gap-6 z-10 w-full">
         {data.rows.map((row) => (
-          <HorizontalScroller key={row.id} speed={row.speed} mobileSpeed={row.mobileSpeed} direction={row.direction}>
+          <HorizontalScroller
+            key={row.id}
+            speed={row.speed}
+            mobileSpeed={row.mobileSpeed}
+            direction={row.direction}
+          >
             {row.testimonials.map((t) => (
               <TestimonialCard
                 key={t.id}
@@ -543,7 +594,6 @@ export default function TestimonialsSection({ data }: TestimonialsSectionProps) 
           </HorizontalScroller>
         ))}
       </div>
-
     </section>
   );
 }
