@@ -412,7 +412,7 @@ export const HorizontalScroller = ({
       },
       resume: () => {
         isSpotlightLockedRef.current = false;
-        resume();
+        resume(AUTO_RESUME_DELAY_MS);
       },
     }),
     [pause, resume],
@@ -478,16 +478,8 @@ export const HorizontalScroller = ({
           tabIndex={0}
           onScroll={normalizeScrollPosition}
           onPointerDown={pause}
-          onPointerUp={(event) => {
-            if (event.pointerType !== "mouse") resume(AUTO_RESUME_DELAY_MS);
-          }}
+          onPointerUp={() => resume(AUTO_RESUME_DELAY_MS)}
           onPointerCancel={() => resume(AUTO_RESUME_DELAY_MS)}
-          onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") pause();
-          }}
-          onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") resume();
-          }}
           onWheel={() => {
             pause();
             resume(AUTO_RESUME_DELAY_MS);
