@@ -1,4 +1,13 @@
-﻿import type { DishCategory } from "@/data/food-menu";
+import type { DishCategory } from "@/data/food-menu";
+import {
+  FOOD_FREE_CHOCOLATE_THRESHOLD,
+  FOOD_FREE_DELIVERY_RADIUS_KM,
+  FOOD_FREE_DELIVERY_THRESHOLD,
+  FOOD_REWARD_DISCOUNT_PERCENT,
+  FOOD_REWARD_EARNING_THRESHOLD,
+  FOOD_REWARD_MAX_DISCOUNT,
+  FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL,
+} from "@/lib/food/rewards";
 
 export interface HeroSlide {
   badge: string;
@@ -7,9 +16,14 @@ export interface HeroSlide {
   cta: string;
   emoji: string;
   gradient: string;
-  barBg: string;     // hex — announcement bar background synced with slide
-  barBullet: string; // hex — bullet separator color in the bar
-  category: DishCategory | null;
+  barBg: string;
+  barBullet: string;
+  kind: "offer" | "category";
+  stat: string;
+  statLabel: string;
+  finePrint: string;
+  category?: DishCategory;
+  href?: string;
 }
 
 export interface CategoryPill {
@@ -22,69 +36,97 @@ export interface CategoryPill {
 
 export const heroSlides: HeroSlide[] = [
   {
-    // Brand red — signature Bhagi's Kitchen slide
-    badge: "🔥 Today's Special",
-    title: "Free Dry Fruit Laddu on Orders Above Rs.499",
-    description:
-      "Order your favourite Pulavs, Curries & Starters — hot and fresh, straight to your door.",
-    cta: "Order Now",
+    badge: "🍫 Dessert just invited itself",
+    title: "Your Pulav Brought Chocolates",
+    description: `Build a Rs.${FOOD_FREE_CHOCOLATE_THRESHOLD}+ food cart and 3 Brown Chocolates join the party — free.`,
+    cta: "Build My Feast",
+    emoji: "🍫",
+    gradient: "from-[#3A1115] via-[#7A1722] to-[#D43B49]",
+    barBg: "#321015",
+    barBullet: "#F7A7AF",
+    kind: "offer",
+    stat: "3 FREE",
+    statLabel: "Brown Chocolates",
+    finePrint: `Added automatically at Rs.${FOOD_FREE_CHOCOLATE_THRESHOLD}`,
+    href: "/food/all",
+  },
+  {
+    badge: "🎟️ A gift for future you",
+    title: "Eat Today. Save on the Sequel.",
+    description: `Spend Rs.${FOOD_REWARD_EARNING_THRESHOLD}+ and earn ${FOOD_REWARD_DISCOUNT_PERCENT}% off — up to Rs.${FOOD_REWARD_MAX_DISCOUNT} — on your next food order after delivery.`,
+    cta: "Earn My Reward",
+    emoji: "🎟️",
+    gradient: "from-[#28113F] via-[#661A5C] to-[#B22C69]",
+    barBg: "#241034",
+    barBullet: "#F29AC1",
+    kind: "offer",
+    stat: `${FOOD_REWARD_DISCOUNT_PERCENT}% OFF`,
+    statLabel: "Your next order",
+    finePrint: `Up to Rs.${FOOD_REWARD_MAX_DISCOUNT} · next order min Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}`,
+    href: "/food/all",
+  },
+  {
+    badge: "🛵 Delivery fee? We ate it",
+    title: "We’ll Carry It. You Just Get Hungry.",
+    description: `Food orders of Rs.${FOOD_FREE_DELIVERY_THRESHOLD}+ get free delivery within ${FOOD_FREE_DELIVERY_RADIUS_KM} km. No code. No treasure hunt.`,
+    cta: "Order Without The Fee",
     emoji: "🛵",
-    gradient: "from-[#7C0A14] via-[#B51220] to-[#E23744]",
-    barBg: "#5A0810",
-    barBullet: "#E23744",
-    category: null,
+    gradient: "from-[#123B33] via-[#0B6A59] to-[#16A085]",
+    barBg: "#10342E",
+    barBullet: "#65E0C4",
+    kind: "offer",
+    stat: "FREE",
+    statLabel: "Delivery",
+    finePrint: `Rs.${FOOD_FREE_DELIVERY_THRESHOLD}+ · within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`,
+    href: "/food/all",
   },
   {
-    // Tandoor / charcoal-orange — starters feel
-    badge: "🍗 Must Try",
-    title: "Starters & Fry Items",
+    badge: "🍚 Main-character energy",
+    title: "The Rice Is Not a Side Character",
     description:
-      "Ghee Roast Chicken Fry, Kaju Prawns Fry, Mutton Fry & more crispy delights. Starting ₹99.",
-    cta: "Explore Starters",
-    emoji: "🍗",
-    gradient: "from-[#5C1F00] via-[#A83C00] to-[#E07020]",
-    barBg: "#4A1800",
-    barBullet: "#E07020",
-    category: "Starters & Fry Items",
-  },
-  {
-    // Saffron / golden — pulavs feel
-    badge: "🍚 Fan Favourite",
-    title: "Freshly Made Pulavs",
-    description:
-      "Special Chicken Pulav, Kaju Prawns Pulav, Mutton Pulav — served Mini, Regular & Family.",
-    cta: "Explore Pulavs",
+      "From Mini to Family, our Pulavs arrive fragrant, generous, and fully prepared to steal the table.",
+    cta: "Meet The Pulavs",
     emoji: "🍚",
     gradient: "from-[#4A2E00] via-[#8C6000] to-[#D4A017]",
     barBg: "#3A2200",
-    barBullet: "#D4A017",
+    barBullet: "#F4C95D",
+    kind: "category",
+    stat: "MINI → FAMILY",
+    statLabel: "Pick your appetite",
+    finePrint: "Freshly made for lunch and dinner",
     category: "Pulavs",
   },
   {
-    // Deep masala brown-red — rich curries feel
-    badge: "🍛 Chef's Selection",
-    title: "Rich Curries & Gravies",
+    badge: "🔥 Crispy decisions only",
+    title: "Zero Regrets. Maybe Extra Napkins.",
     description:
-      "Green Chicken, Guntur Chicken, Gongura Chicken & Mutton Curry — single serving, big flavours.",
-    cta: "Explore Curries",
+      "Ghee roast, chicken fry, prawns and more — hot, bold starters made to disappear suspiciously fast.",
+    cta: "Find The Crunch",
+    emoji: "🍗",
+    gradient: "from-[#5C1F00] via-[#A83C00] to-[#E07020]",
+    barBg: "#4A1800",
+    barBullet: "#F6A35B",
+    kind: "category",
+    stat: "CRUNCH",
+    statLabel: "Served hot",
+    finePrint: "Starters and fry items",
+    category: "Starters & Fry Items",
+  },
+  {
+    badge: "🍛 Gravy with opinions",
+    title: "Not Here to Be Background Curry",
+    description:
+      "Gongura, green chicken, mutton and homestyle favourites with enough flavour to start a family debate.",
+    cta: "Scoop The Gravies",
     emoji: "🍛",
     gradient: "from-[#3A1200] via-[#7A2C10] to-[#C04822]",
     barBg: "#2C0E00",
-    barBullet: "#C04822",
+    barBullet: "#E9865F",
+    kind: "category",
+    stat: "RICH",
+    statLabel: "Homestyle gravies",
+    finePrint: "Made fresh for your order",
     category: "Curries & Gravies",
-  },
-  {
-    // Dark premium charcoal — combo/value slide
-    badge: "🎁 Best Value",
-    title: "Combo Cravings",
-    description:
-      "Order more together and we keep the combo price kinder—our way of caring for bigger appetites.",
-    cta: "See Combos",
-    emoji: "🎁",
-    gradient: "from-[#1A1A2E] via-[#3D1030] to-[#8B1A40]",
-    barBg: "#140A1A",
-    barBullet: "#C62858",
-    category: "Combos",
   },
 ];
 

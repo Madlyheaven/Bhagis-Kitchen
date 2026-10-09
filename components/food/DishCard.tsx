@@ -29,9 +29,14 @@ export function DishCard({ dish }: { dish: Dish }) {
 
   const proteinTag = getProteinTag(dish.name);
   const hasVariants = dish.variants && dish.variants.length > 0;
+  const kilogramPrice = dish.pricePerKg ?? 0;
+  const priceAvailable = dish.kgOnly
+    ? kilogramPrice > 0
+    : dish.price > 0;
+  const requiresDetails = Boolean(hasVariants || dish.kgOnly || !priceAvailable);
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (hasVariants) {
+    if (requiresDetails) {
       router.push(`/food/${dish.id}`);
     } else {
       addItem({
@@ -103,8 +108,14 @@ export function DishCard({ dish }: { dish: Dish }) {
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold text-[#1C1C1C]">
-                  ₹ {dish.price}
+                <span
+                  className={`${priceAvailable ? "text-sm" : "text-[11px]"} font-bold text-[#1C1C1C]`}
+                >
+                  {priceAvailable
+                    ? dish.kgOnly
+                      ? `₹ ${kilogramPrice} / kg`
+                      : `₹ ${dish.price}`
+                    : "Price coming soon"}
                 </span>
               </div>
             </div>
@@ -134,7 +145,9 @@ export function DishCard({ dish }: { dish: Dish }) {
                 onClick={handleAdd}
                 className="flex h-8 w-[72px] items-center justify-center rounded-md border-2 border-[#E23744] bg-white text-[#E23744] shadow-sm transition-all hover:bg-[#E23744] hover:text-white active:scale-95"
               >
-                <span className="text-[10px] font-bold">ADD</span>
+                <span className="text-[10px] font-bold">
+                  {requiresDetails ? "DETAILS" : "ADD"}
+                </span>
               </button>
             )}
           </div>

@@ -60,6 +60,8 @@ export interface Dish {
   servingQty?: string;
   rawMeatQty?: string;
   pricePerKg?: number;
+  /** When true, this dish can only be purchased in one-kilogram increments. */
+  kgOnly?: boolean;
   originalPrice?: number;
   comboItems?: ComboItem[];
   comboServes?: string;
@@ -677,9 +679,61 @@ export const foodMenu: Dish[] = [
     emoji: "🍚",
     gradient: "from-[#D4E8DA] to-[#7A9580]",
   },
+  {
+    id: "pongali",
+    name: "Pongali",
+    category: "Pulavs",
+    price: 0,
+    pricePerKg: 0,
+    kgOnly: true,
+    description:
+      "A rich, festive Pongali made with pure buffalo milk, rice, ghee, bellam (jaggery), kishmish, cashews, and badam flakes.",
+    dietType: "veg",
+    emoji: "🥣",
+    gradient: "from-[#F8D77A] to-[#C58A16]",
+  },
+  {
+    id: "semya-payasam",
+    name: "Semya Payasam",
+    category: "Pulavs",
+    price: 0,
+    pricePerKg: 0,
+    kgOnly: true,
+    description:
+      "Creamy Semya Payasam prepared with pure buffalo milk, vermicelli, ghee, bellam (jaggery), kishmish, cashews, and badam flakes.",
+    dietType: "veg",
+    emoji: "🥛",
+    gradient: "from-[#FFF1BF] to-[#D8A83D]",
+  },
+  {
+    id: "pulihora",
+    name: "Pulihora",
+    category: "Pulavs",
+    price: 0,
+    pricePerKg: 0,
+    kgOnly: true,
+    description:
+      "Traditional tangy Pulihora finished with crunchy cashews and groundnuts.",
+    dietType: "veg",
+    emoji: "🍋",
+    gradient: "from-[#F6D84A] to-[#A88D16]",
+  },
 
   // ─── Curries & Gravies ──────────────────────────────────────────────────────
   //Chicken Curries--------------------------------------//
+  {
+    id: "sambar",
+    name: "Sambar",
+    category: "Curries & Gravies",
+    price: 0,
+    pricePerKg: 0,
+    kgOnly: true,
+    description:
+      "Homestyle vegetarian sambar, slow-cooked as a comforting accompaniment to rice and Pulihora.",
+    dietType: "veg",
+    emoji: "🍲",
+    gradient: "from-[#EFA342] to-[#A64219]",
+  },
   {
     id: "chicken-curry",
     name: "Chicken Curry",

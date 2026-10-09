@@ -94,10 +94,17 @@ function resolveCatalogPrice(
   const dish = foodMenu.find((candidate) => candidate.id === dishId);
   if (!dish) return null;
 
-  const isOneKg = item.id.includes("--1kg") || item.variantLabel?.startsWith("1 kg");
+  const isOneKg =
+    item.id.includes("--size:1kg") ||
+    item.id.includes("--1kg") ||
+    item.variantLabel?.startsWith("1 kg");
   const isBoneless =
-    item.id.includes("[Boneless]") || item.variantLabel?.includes("Boneless");
+    item.id.includes("--meat:boneless") ||
+    item.id.includes("[Boneless]") ||
+    item.variantLabel?.includes("Boneless");
   let price: number | undefined;
+
+  if (dish.kgOnly && !isOneKg) return null;
 
   if (isOneKg) {
     price = isBoneless

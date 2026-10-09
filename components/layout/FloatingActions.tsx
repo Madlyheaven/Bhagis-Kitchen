@@ -6,7 +6,6 @@ import { ArrowUp, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/store/CartProvider";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
-import { useFoodCart } from "@/lib/food/cart";
 import { useAppMode } from "@/lib/app-mode";
 import { OPEN_MENU_CATALOG_EVENT } from "./MenuCatalog";
 
@@ -128,13 +127,11 @@ export function FloatingActions() {
   const resizeFrameRef = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const { isCartOpen } = useCart();
-  const { totalCount } = useFoodCart();
   const { isRedZone } = useAppMode();
 
   const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     WHATSAPP_MESSAGE,
   )}`;
-  const sitsAboveFoodCart = isRedZone && totalCount > 0;
   const buttonTone = isRedZone ? "red" : "green";
   const actionCount = showBackToTop ? 3 : 2;
 
@@ -173,7 +170,7 @@ export function FloatingActions() {
         cancelAnimationFrame(resizeFrameRef.current);
       }
     };
-  }, [actionCount, sitsAboveFoodCart]);
+  }, [actionCount]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -243,11 +240,7 @@ export function FloatingActions() {
     <div
       ref={containerRef}
       data-floating-actions
-      className={`fixed right-3 z-50 h-[60px] w-[60px] sm:right-6 ${
-        sitsAboveFoodCart
-          ? "bottom-[calc(6rem+env(safe-area-inset-bottom))] sm:bottom-[calc(7rem+env(safe-area-inset-bottom))]"
-          : "bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
-      }`}
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3 z-50 h-[60px] w-[60px] sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] sm:right-6"
     >
       <div
         role="group"

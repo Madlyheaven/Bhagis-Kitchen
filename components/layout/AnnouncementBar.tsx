@@ -1,9 +1,14 @@
 "use client";
 
 import { useAppMode } from "@/lib/app-mode";
+import {
+  FOOD_FREE_DELIVERY_RADIUS_KM,
+  FOOD_FREE_DELIVERY_THRESHOLD,
+} from "@/lib/food/rewards";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/services/shipping-fees";
 
 const storeMessages = [
-  "🚚 Free shipping unlocks automatically on Shelf orders of Rs.1299+",
+  `🚚 Free shipping unlocks automatically on Shelf orders of Rs.${FREE_SHIPPING_THRESHOLD}+`,
   "🌿 100% Natural & Homestyle",
   "🌍 PAN India Delivery",
   "🤗 Guilt Free Snacking",
@@ -12,7 +17,7 @@ const storeMessages = [
 const foodMessages = [
   "🔥 Fresh made daily — order by 10 AM for lunch &  5 PM for dinner",
   "🛵 Same-day delivery within service area",
-  "🎉 Free delivery on orders above ₹1299 · within 3 km only",
+  `🎉 Free delivery on food orders of Rs.${FOOD_FREE_DELIVERY_THRESHOLD}+ · within ${FOOD_FREE_DELIVERY_RADIUS_KM} km`,
   "🍜 Pulavs · Curries · Starters · Combos",
   "📲 Order via WhatsApp - 8978298392 · No minimum order",
 ];

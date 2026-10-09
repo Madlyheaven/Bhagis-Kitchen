@@ -6,10 +6,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   Minus,
+  Package,
   Plus,
   Scale,
   ShoppingBag,
-  UtensilsCrossed,
 } from "lucide-react";
 import { foodMenu } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
@@ -54,7 +54,7 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   const [bonePreference, setBonePreference] = useState<"bone" | "boneless">(
     "bone",
   );
-  const [orderByKg, setOrderByKg] = useState(false);
+  const [orderByKg, setOrderByKg] = useState(Boolean(dish?.kgOnly));
 
   useEffect(() => {
     const handler = () => setIsCartOpen(true);
@@ -80,7 +80,8 @@ export function FreshFoodProductClient({ id }: { id: string }) {
   const bonelessPriceTBD = bonelessPrice === 0;
   const kgBonePrice = dish.pricePerKg ?? 0;
   const kgBonelessPrice = bonelessPricing?.bonelessPricePerKg ?? 0;
-  const hasKgPricing = kgBonePrice > 0 || kgBonelessPrice > 0;
+  const hasKgPricing =
+    Boolean(dish.kgOnly) || kgBonePrice > 0 || kgBonelessPrice > 0;
   const selectedBonelessPrice = orderByKg ? kgBonelessPrice : bonelessPrice;
   const needsBonelessQuote =
     hasBonelessToggle &&
@@ -97,6 +98,46 @@ export function FreshFoodProductClient({ id }: { id: string }) {
     currentVariant?.servingQty ?? dish.servingQty ?? null;
   const resolvedRawMeatQty =
     currentVariant?.rawMeatQty ?? dish.rawMeatQty ?? null;
+  const rawMeatDisplay = (() => {
+    if (
+      !resolvedRawMeatQty ||
+      resolvedRawMeatQty.trim() === "" ||
+      resolvedRawMeatQty.trim() === "0 gms"
+    ) {
+      return null;
+    }
+    const lower = dish.name.toLowerCase();
+    let meat = "";
+    if (lower.includes("chicken")) meat = "chicken";
+    else if (lower.includes("mutton")) meat = "mutton";
+    else if (lower.includes("prawn")) meat = "prawns";
+    else if (lower.includes("fish")) meat = "fish";
+    else if (lower.includes("egg")) meat = "eggs";
+    else if (dish.dietType === "non-veg") meat = "meat";
+
+    let label = meat ? `Raw ${meat} used` : "Raw meat used";
+    if (meat === "prawns") {
+      label = "Raw de-shelled prawns used";
+    }
+
+    let value = resolvedRawMeatQty.trim();
+    if (meat === "prawns") {
+      const weightMatch = value.match(/^\d+(?:-\d+)?\s*(?:gms|g|kg)/i);
+      if (weightMatch) {
+        value = weightMatch[0];
+      }
+    } else if (meat) {
+      const regex = new RegExp(
+        `(?:\\s*of)?\\s*(?:boneless-?)?\\b${meat}s?\\b`,
+        "gi",
+      );
+      const cleaned = value.replace(regex, "").trim().replace(/\s+/g, " ");
+      if (cleaned.length >= 2) {
+        value = cleaned;
+      }
+    }
+    return { label, value };
+  })();
   const boneNote = hasBonelessToggle
     ? bonePreference === "boneless"
       ? "[Boneless]"
@@ -202,29 +243,45 @@ export function FreshFoodProductClient({ id }: { id: string }) {
 
             {hasKgPricing ? (
               <div className="mt-3 border-y border-[#E9E9EB] py-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-sm font-bold text-[#1C1C1C]">
-                      Would you like to order by KG ?
-                    </h2>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2.5">
-                    <span
-                      className={`min-w-5 text-right text-xs font-bold transition-colors ${
-                        orderByKg ? "text-[#E23744]" : "text-[#696969]"
-                      }`}
-                    >
-                      {orderByKg ? "Yes" : "No"}
+                {dish.kgOnly ? (
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-sm font-bold text-[#1C1C1C]">
+                        Sold by kilogram
+                      </h2>
+                      <p className="mt-1 text-xs text-[#696969]">
+                        This item is available only in 1 kg increments.
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-[#F0B4B9] bg-[#FFF1F2] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#E23744]">
+                      1 kg minimum
                     </span>
-                    <GooeyFilter />
-                    <Toggle
-                      checked={orderByKg}
-                      onCheckedChange={handleKgToggle}
-                      variant="danger"
-                      ariaLabel="Order this dish by kilogram"
-                    />
                   </div>
-                </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <h2 className="text-sm font-bold text-[#1C1C1C]">
+                        Would you like to order by KG ?
+                      </h2>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span
+                        className={`min-w-5 text-right text-xs font-bold transition-colors ${
+                          orderByKg ? "text-[#E23744]" : "text-[#696969]"
+                        }`}
+                      >
+                        {orderByKg ? "Yes" : "No"}
+                      </span>
+                      <GooeyFilter />
+                      <Toggle
+                        checked={orderByKg}
+                        onCheckedChange={handleKgToggle}
+                        variant="danger"
+                        ariaLabel="Order this dish by kilogram"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <AnimatePresence initial={false}>
                   {orderByKg ? (
@@ -255,7 +312,9 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                           <span className="mt-2 block text-lg font-black text-[#1C1C1C]">
                             {kgBonePrice > 0
                               ? `Rs.${kgBonePrice}`
-                              : "Unavailable"}
+                              : dish.kgOnly
+                                ? "Price coming soon"
+                                : "Unavailable"}
                           </span>
                           {kgBonePrice > 0 ? (
                             <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#696969]">
@@ -298,18 +357,28 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               </div>
             ) : null}
 
-            {!orderByKg && (resolvedServingQty || resolvedRawMeatQty) && (
-              <div className="mt-5 flex flex-wrap gap-2">
+            {!orderByKg && (resolvedServingQty || rawMeatDisplay) && (
+              <div className="mt-5 flex flex-wrap gap-2.5">
                 {resolvedServingQty ? (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#E9E9EB] bg-[#FFF1F2] px-3 py-1.5 text-xs font-semibold text-[#E23744]">
-                    <UtensilsCrossed className="h-3.5 w-3.5" />
-                    Serves {resolvedServingQty}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E9E9EB] bg-[#FFF1F2] px-3.5 py-1.5 text-xs font-medium text-[#696969]">
+                    <Package className="h-3.5 w-3.5 text-[#E23744]" />
+                    <span>
+                      Parcel Quantity :{" "}
+                      <span className="font-bold text-[#1C1C1C]">
+                        {resolvedServingQty}
+                      </span>
+                    </span>
                   </span>
                 ) : null}
-                {resolvedRawMeatQty ? (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#E9DFD5] bg-[#FCF7F1] px-3 py-1.5 text-xs font-semibold text-[#855038]">
-                    <Scale className="h-3.5 w-3.5" />
-                    {resolvedRawMeatQty}
+                {rawMeatDisplay ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E9DFD5] bg-[#FCF7F1] px-3.5 py-1.5 text-xs font-medium text-[#696969]">
+                    <Scale className="h-3.5 w-3.5 text-[#855038]" />
+                    <span>
+                      {rawMeatDisplay.label} :{" "}
+                      <span className="font-bold text-[#1C1C1C]">
+                        {rawMeatDisplay.value}
+                      </span>
+                    </span>
                   </span>
                 ) : null}
               </div>
@@ -400,8 +469,10 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   {orderByKg ? "Price per kilogram" : "Your price"}
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-[#1C1C1C]">
-                    Rs.{unitPrice}
+                  <span
+                    className={`${unitPrice > 0 ? "text-3xl" : "text-lg sm:text-xl"} font-black text-[#1C1C1C]`}
+                  >
+                    {unitPrice > 0 ? `Rs.${unitPrice}` : "Price coming soon"}
                   </span>
                 </div>
               </div>
@@ -414,7 +485,11 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   className="inline-flex h-12 min-w-[148px] items-center justify-center gap-2 rounded-lg bg-[#E23744] px-5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(226,55,68,0.24)] transition hover:bg-[#C62835] disabled:cursor-not-allowed disabled:bg-[#9A9A9A] sm:min-w-44"
                 >
                   <ShoppingBag className="h-4 w-4" />
-                  {needsBonelessQuote ? "Price required" : "Add to cart"}
+                  {needsBonelessQuote
+                    ? "Price required"
+                    : unitPrice <= 0
+                      ? "Coming soon"
+                      : "Add to cart"}
                 </button>
               ) : (
                 <div className="flex h-12 shrink-0 items-center overflow-hidden rounded-lg border border-[#E23744] bg-white">

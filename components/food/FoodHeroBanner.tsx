@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { DishCategory } from "@/data/food-menu";
 import { heroSlides } from "@/data/food-hero";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+
+const SLIDE_INTERVAL_MS = 5500;
 
 export function FoodHeroBanner({
   onCategoryClick,
@@ -14,36 +17,56 @@ export function FoodHeroBanner({
 }) {
   const [index, setIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
   const reduceMotion = useReducedMotion();
 
   const showPrev = () =>
-    setIndex((p) => (p - 1 + heroSlides.length) % heroSlides.length);
-  const showNext = () => setIndex((p) => (p + 1) % heroSlides.length);
+    setIndex((current) =>
+      (current - 1 + heroSlides.length) % heroSlides.length,
+    );
+  const showNext = () =>
+    setIndex((current) => (current + 1) % heroSlides.length);
 
   useEffect(() => {
-    const id = setInterval(showNext, 4000);
-    return () => clearInterval(id);
-  }, [index]);
+    if (isPaused) return;
+    const id = window.setInterval(
+      () =>
+        setIndex((current) => (current + 1) % heroSlides.length),
+      SLIDE_INTERVAL_MS,
+    );
+    return () => window.clearInterval(id);
+  }, [isPaused]);
 
   const slide = heroSlides[index];
+  const ctaClassName =
+    "group mt-1 inline-flex h-11 items-center rounded-full bg-white px-5 text-xs font-black text-[#54141B] shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:bg-[#FFF7ED] active:translate-y-0 sm:px-6 sm:text-sm";
 
   return (
     <>
       <section
+        aria-label="Bhagi's Kitchen highlights"
+        aria-roledescription="carousel"
         className="relative overflow-hidden bg-[#1C1C1C] text-white"
-        onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
-        onTouchEnd={(e) => {
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocusCapture={() => setIsPaused(true)}
+        onBlurCapture={() => setIsPaused(false)}
+        onTouchStart={(event) =>
+          setTouchStartX(event.touches[0]?.clientX ?? null)
+        }
+        onTouchEnd={(event) => {
           if (touchStartX === null) return;
-          const dx = touchStartX - (e.changedTouches[0]?.clientX ?? touchStartX);
-          if (Math.abs(dx) > 40) {
-            if (dx > 0) showNext();
+          const deltaX =
+            touchStartX -
+            (event.changedTouches[0]?.clientX ?? touchStartX);
+          if (Math.abs(deltaX) > 40) {
+            if (deltaX > 0) showNext();
             else showPrev();
           }
           setTouchStartX(null);
         }}
       >
-        <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
-          {/* Full-bleed background */}
+        <div className="relative min-h-[390px] w-full sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
           <AnimatePresence initial={false}>
             <motion.div
               key={slide.gradient}
@@ -53,29 +76,12 @@ export function FoodHeroBanner({
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               className={`absolute inset-0 bg-gradient-to-br ${slide.gradient}`}
             >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(255,231,185,0.16),transparent_60%)]" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_38%,rgba(255,255,255,0.18),transparent_34%),radial-gradient(circle_at_82%_50%,rgba(255,202,128,0.16),transparent_30%)]" />
+              <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:42px_42px]" />
             </motion.div>
           </AnimatePresence>
 
-          {/* Constrained content container */}
-          <div className="site-container relative h-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`emoji-${index}`}
-                initial={
-                  reduceMotion
-                    ? false
-                    : { opacity: 0, x: 52, scale: 0.72, rotate: 8 }
-                }
-                animate={{ opacity: 0.2, x: 0, scale: 1, rotate: 0 }}
-                exit={{ opacity: 0, x: -28, scale: 0.86 }}
-                transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 select-none text-5xl sm:right-8 sm:text-6xl md:right-12 md:text-7xl lg:right-16 lg:text-8xl xl:right-20 xl:text-9xl"
-              >
-                {slide.emoji}
-              </motion.div>
-            </AnimatePresence>
-
+          <div className="site-container relative min-h-[390px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`copy-${index}`}
@@ -83,32 +89,84 @@ export function FoodHeroBanner({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -16 }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute left-4 top-1/2 z-10 max-w-[18rem] -translate-y-1/2 space-y-3 sm:left-8 sm:max-w-sm sm:space-y-4 md:left-12 md:max-w-md lg:left-16 lg:max-w-lg lg:space-y-5 xl:left-20 xl:max-w-xl"
+                className="absolute left-4 top-1/2 z-10 max-w-[20rem] -translate-y-1/2 space-y-3 sm:left-8 sm:max-w-lg sm:space-y-4 md:left-12 md:max-w-[48%] lg:left-16 lg:max-w-[52%] xl:left-20"
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFB300] sm:text-sm">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/15 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#FFE29A] backdrop-blur-md sm:text-xs">
+                  <Sparkles className="h-3.5 w-3.5" />
                   {slide.badge}
-                </p>
-                <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
+                </div>
+                <h2 className="font-serif text-3xl font-semibold leading-[1.05] sm:text-4xl md:text-[2.65rem] lg:text-5xl xl:text-[3.4rem]">
                   {slide.title}
                 </h2>
-                <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
+                <p className="max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm lg:text-base">
                   {slide.description}
                 </p>
-                {slide.category ? (
-                  <button
-                    onClick={() => onCategoryClick(slide.category!)}
-                    className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
-                  >
-                    {slide.cta} <ChevronRight className="ml-1 h-3.5 w-3.5" />
-                  </button>
+
+                <div className="flex flex-wrap items-center gap-2 md:hidden">
+                  <span className="rounded-full bg-white px-3 py-1.5 text-[10px] font-black text-[#54141B]">
+                    {slide.stat}
+                  </span>
+                  <span className="text-[10px] font-bold text-white/75">
+                    {slide.statLabel}
+                  </span>
+                </div>
+
+                {slide.href ? (
+                  <Link href={slide.href} className={ctaClassName}>
+                    {slide.cta}
+                    <ChevronRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
                 ) : (
                   <button
-                    onClick={() => onCategoryClick("Starters & Fry Items")}
-                    className="mt-2 inline-flex h-11 items-center rounded-lg bg-[#E23744] px-5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95 sm:px-6 sm:text-sm"
+                    type="button"
+                    onClick={() =>
+                      slide.category && onCategoryClick(slide.category)
+                    }
+                    className={ctaClassName}
                   >
-                    {slide.cta} <ChevronRight className="ml-1 h-3.5 w-3.5" />
+                    {slide.cta}
+                    <ChevronRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </button>
                 )}
+              </motion.div>
+            </AnimatePresence>
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`visual-${index}`}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, x: 48, rotate: 5, scale: 0.9 }
+                }
+                animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -24, scale: 0.94 }}
+                transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute right-[5%] top-1/2 hidden w-[250px] -translate-y-1/2 md:block lg:right-[7%] lg:w-[300px] xl:right-[9%] xl:w-[330px]"
+              >
+                <div className="relative rotate-2 rounded-[2rem] border border-white/25 bg-white/[0.12] p-5 shadow-[0_28px_80px_rgba(0,0,0,0.28)] backdrop-blur-xl lg:p-7">
+                  <div className="absolute -right-3 -top-3 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white backdrop-blur-xl">
+                    {slide.kind === "offer" ? "Live offer" : "Discover"}
+                  </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-black/15 text-4xl shadow-inner lg:h-20 lg:w-20 lg:text-5xl">
+                      {slide.emoji}
+                    </span>
+                    <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/75">
+                      Bhagi&apos;s Kitchen
+                    </span>
+                  </div>
+                  <p className="mt-7 text-3xl font-black tracking-tight lg:text-4xl">
+                    {slide.stat}
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-white/90">
+                    {slide.statLabel}
+                  </p>
+                  <div className="my-4 border-t border-dashed border-white/25" />
+                  <p className="text-[10px] font-semibold leading-relaxed text-white/65 lg:text-xs">
+                    {slide.finePrint}
+                  </p>
+                </div>
               </motion.div>
             </AnimatePresence>
 
@@ -132,21 +190,22 @@ export function FoodHeroBanner({
           </div>
         </div>
 
-        <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 sm:bottom-4">
-          {heroSlides.map((_, i) => (
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-4">
+          {heroSlides.map((item, slideIndex) => (
             <button
-              key={i}
+              key={item.title}
               type="button"
-              onClick={() => setIndex(i)}
+              onClick={() => setIndex(slideIndex)}
+              aria-label={`Show slide ${slideIndex + 1}: ${item.title}`}
+              aria-current={slideIndex === index ? "true" : undefined}
               className={`pointer-events-auto h-1.5 rounded-full bg-white/50 transition-all ${
-                i === index ? "w-6 bg-white" : "w-2"
+                slideIndex === index ? "w-7 bg-white" : "w-2 hover:bg-white/80"
               }`}
             />
           ))}
         </div>
       </section>
 
-      {/* Announcement bar — synced with active slide color */}
       <AnnouncementBar bgColor={slide.barBg} bulletColor={slide.barBullet} />
     </>
   );

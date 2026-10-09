@@ -1,114 +1,179 @@
 "use client";
 
 import Link from "next/link";
-import { TouchEvent, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState, type TouchEvent } from "react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
-
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
+import {
+  FIRSTBUY_THRESHOLD,
+  FLAT100_THRESHOLD,
+  FLAT50_THRESHOLD,
+  FREE_SHIPPING_THRESHOLD,
+} from "@/lib/services/shipping-fees";
+
+const SLIDE_INTERVAL_MS = 5500;
 
 const ALL_SLIDES = [
   {
-    badge: "Current Offers",
-    title: "Free Shipping Reward",
-    description:
-      "Free shipping unlocks automatically on Shelf Collection orders of Rs. 1,299 or more.",
-    cta: "Shop Now",
+    badge: "👋 New here? We brought a gift",
+    title: "First Cart. Zero Shipping Drama.",
+    description: `New Shelf customers can spend Rs.${FIRSTBUY_THRESHOLD}+ and use FIRSTBUY after mobile verification. We’ll take care of the shipping.`,
+    cta: "Start My First Cart",
     href: "/products",
-    emoji: "🎊",
-    gradient: "from-[#1B4332] via-[#2D6A4F] to-[#52B788]",
-    barBg: "#1A3D2B",
-    barBullet: "#74C69D",
+    emoji: "📦",
+    gradient: "from-[#12372A] via-[#1F6A4A] to-[#52B788]",
+    barBg: "#12372A",
+    barBullet: "#95D5B2",
+    kind: "offer",
+    stat: "FREE",
+    statLabel: "First-order shipping",
+    finePrint: `Code FIRSTBUY · Rs.${FIRSTBUY_THRESHOLD}+ · new customers`,
+    code: "FIRSTBUY",
     flag: true,
   },
   {
-    badge: "Healthy Indulgence",
-    title: "Guilt Free Sweets",
+    badge: "🧮 Your cart did the maths",
+    title: "Stock More. Knock More Off.",
+    description: `Use FLAT50 for Rs.50 off at Rs.${FLAT50_THRESHOLD}+, or let a Rs.${FLAT100_THRESHOLD}+ cart graduate to Rs.100 off with FLAT100.`,
+    cta: "Fill The Shelf",
+    href: "/products",
+    emoji: "🏷️",
+    gradient: "from-[#293B24] via-[#4F772D] to-[#90A955]",
+    barBg: "#273820",
+    barBullet: "#C7D59F",
+    kind: "offer",
+    stat: "Rs.50 → Rs.100",
+    statLabel: "Cart discounts",
+    finePrint: `FLAT50 at Rs.${FLAT50_THRESHOLD}+ · FLAT100 at Rs.${FLAT100_THRESHOLD}+`,
+    code: "FLAT50 · FLAT100",
+    flag: true,
+  },
+  {
+    badge: "🚚 Shipping fee left the chat",
+    title: "You Pick the Goodies. We’ll Handle the Journey.",
+    description: `Shelf orders of Rs.${FREE_SHIPPING_THRESHOLD}+ unlock free shipping automatically. No coupon archaeology required.`,
+    cta: "Unlock Free Shipping",
+    href: "/products",
+    emoji: "🚚",
+    gradient: "from-[#073B4C] via-[#167D8D] to-[#3AAFA9]",
+    barBg: "#073541",
+    barBullet: "#7FDBD5",
+    kind: "offer",
+    stat: "FREE",
+    statLabel: "Shipping",
+    finePrint: `Automatic on Shelf orders of Rs.${FREE_SHIPPING_THRESHOLD}+`,
+    flag: true,
+  },
+  {
+    badge: "🍯 Traditional sweetness, clever choice",
+    title: "Sweet Tooth, Meet Your Sensible Adult",
     description:
-      "Enjoy our authentic, sugar-free, perfectly sweetened treats made fully without guilt.",
-    cta: "Shop Sweets",
-    href: "/products?q=sweet",
+      "Traditional sweets made without refined sugar, using familiar ingredients such as jaggery for deeply satisfying flavour.",
+    cta: "Shop Sugar Free Sweets",
+    href: "/products?q=Sugar%20Free%20Sweets",
     emoji: "🍯",
-    gradient: "from-[#7A3B00] via-[#BF6000] to-[#E8920C]",
-    barBg: "#6B3400",
-    barBullet: "#E8920C",
+    gradient: "from-[#5C3608] via-[#9C6615] to-[#D99A2B]",
+    barBg: "#513006",
+    barBullet: "#F4C76B",
+    kind: "category",
+    stat: "NO",
+    statLabel: "Refined sugar used",
+    finePrint: "Traditional sweeteners · homestyle recipes",
     flag: true,
   },
   {
-    badge: "Snack Time",
-    title: "Mixtures",
+    badge: "🥜 Tea-time has standards now",
+    title: "Your Tea Called. It Wants Better Company.",
     description:
-      "Premium quality crunchy dry fruits packed with natural energy and daily goodness.",
-    cta: "Shop Snacks",
-    href: "/products?q=dry",
+      "Crunchy mixtures with nuts, dry fruits and familiar spices — built for one more handful than you planned.",
+    cta: "Meet The Mixtures",
+    href: "/products?q=Mixtures",
     emoji: "🥜",
-    gradient: "from-[#003B6F] via-[#005FA3] to-[#1A8BD1]",
-    barBg: "#013060",
-    barBullet: "#1A8BD1",
+    gradient: "from-[#5A2800] via-[#9A4C0B] to-[#D77A1D]",
+    barBg: "#4A2304",
+    barBullet: "#F1AD62",
+    kind: "category",
+    stat: "CRUNCH",
+    statLabel: "Tea-time approved",
+    finePrint: "Wholesome snacking · familiar ingredients",
     flag: true,
   },
   {
-    badge: "Kids Special",
-    title: "Chocolates",
+    badge: "🍫 Pure indulgence, no judgement",
+    title: "Sharing Is a Suggestion, Not a Rule",
     description:
-      "Handcrafted, irresistible chocolates specially made with fine quality ingredients and rich flavours.",
-    cta: "Shop Chocolates",
-    href: "/products?q=chocolate",
+      "Handcrafted chocolates for gifting, celebrating, or quietly hiding in the good-snacks cupboard.",
+    cta: "Enter Chocolate Mode",
+    href: "/products?q=Chocolates",
     emoji: "🍫",
-    gradient: "from-[#4E342E] via-[#6D4C41] to-[#8D6E63]",
-    barBg: "#3D2A26",
-    barBullet: "#8D6E63",
+    gradient: "from-[#2F1B17] via-[#5D382E] to-[#9C6644]",
+    barBg: "#2B1915",
+    barBullet: "#D8A47F",
+    kind: "category",
+    stat: "SHARE?",
+    statLabel: "Entirely optional",
+    finePrint: "Handcrafted treats · gifting favourites",
     flag: true,
   },
   {
-    badge: "Spicy & Savory",
-    title: "Non Veg Pickles",
+    badge: "🌶️ Bold, homestyle, unapologetic",
+    title: "A Little Pickle. A Lot of Personality.",
     description:
-      "Premium meaty, intensely flavored non-vegetarian pickles marinated in traditional spices.",
+      "Slow-crafted meat pickles layered with deep spice and the kind of flavour that refuses to whisper.",
     cta: "Shop Non Veg Pickles",
-    href: "/products?q=pickle",
+    href: "/products?q=Non%20Veg%20Pickles",
     emoji: "🌶️",
-    gradient: "from-[#6F0000] via-[#A30000] to-[#D11A1A]",
-    barBg: "#5C0000",
-    barBullet: "#D11A1A",
+    gradient: "from-[#520A0A] via-[#8E1717] to-[#C83333]",
+    barBg: "#480808",
+    barBullet: "#EF7777",
+    kind: "category",
+    stat: "BOLD",
+    statLabel: "Homestyle flavour",
+    finePrint: "Slow-crafted · richly spiced",
     flag: SHOW_NON_VEG_PICKLES,
   },
   {
-    badge: "Natural Care",
-    title: "Hair Oils",
+    badge: "🌿 Your hair asked for backup",
+    title: "Good Hair Days Need a Good Ritual",
     description:
-      "Herb-infused natural oils - only nature's best for your vibrant, healthy hair.",
-    cta: "Explore Hair Care",
-    href: "/products?q=hair",
-    emoji: "🥥",
-    gradient: "from-[#3B006F] via-[#5F00A3] to-[#8B1AD1]",
-    barBg: "#300060",
-    barBullet: "#8B1AD1",
+      "Traditional botanical oil blends made for deeply nourishing, unhurried hair-care routines.",
+    cta: "Explore Hair Oils",
+    href: "/products?q=Hair%20Oils",
+    emoji: "🌿",
+    gradient: "from-[#263B1F] via-[#496D38] to-[#7FA866]",
+    barBg: "#22351C",
+    barBullet: "#A8CF8D",
+    kind: "category",
+    stat: "ROOTED",
+    statLabel: "Botanical care",
+    finePrint: "Traditional blends · mindful routines",
     flag: SHOW_HAIR_OILS,
   },
-];
+] as const;
 
-const slides = ALL_SLIDES.filter((s) => s.flag);
+const slides = ALL_SLIDES.filter((slide) => slide.flag);
 
 export function HeroSlider() {
   const [index, setIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
 
-  const showPrevious = () => {
-    setIndex((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const showNext = () => {
-    setIndex((prev) => (prev + 1) % slides.length);
-  };
+  const showPrevious = () =>
+    setIndex((current) => (current - 1 + slides.length) % slides.length);
+  const showNext = () =>
+    setIndex((current) => (current + 1) % slides.length);
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setIndex((prev) => (prev + 1) % slides.length);
-    }, 3500);
-    return () => clearInterval(id);
-  }, [index]);
+    if (isPaused) return;
+    const id = window.setInterval(
+      () => setIndex((current) => (current + 1) % slides.length),
+      SLIDE_INTERVAL_MS,
+    );
+    return () => window.clearInterval(id);
+  }, [isPaused]);
 
   const active = slides[index];
 
@@ -117,63 +182,128 @@ export function HeroSlider() {
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
-    if (touchStartX === null) {
-      return;
-    }
-
+    if (touchStartX === null) return;
     const touchEndX = event.changedTouches[0]?.clientX ?? touchStartX;
     const deltaX = touchStartX - touchEndX;
 
     if (Math.abs(deltaX) > 40) {
-      if (deltaX > 0) {
-        showNext();
-      } else {
-        showPrevious();
-      }
+      if (deltaX > 0) showNext();
+      else showPrevious();
     }
-
     setTouchStartX(null);
   };
 
   return (
     <>
       <section
+        aria-label="Shelf Collection highlights"
+        aria-roledescription="carousel"
         className="relative overflow-hidden bg-[#1B4332] text-white"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocusCapture={() => setIsPaused(true)}
+        onBlurCapture={() => setIsPaused(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="relative w-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
-          {/* Full-bleed background */}
-          <div
-            className={`absolute inset-0 bg-gradient-to-br ${active.gradient}`}
-          >
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(116,198,157,0.18),transparent_60%)]" />
-          </div>
+        <div className="relative min-h-[390px] w-full sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={active.gradient}
+              initial={reduceMotion ? false : { opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className={`absolute inset-0 bg-gradient-to-br ${active.gradient}`}
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_38%,rgba(255,255,255,0.2),transparent_34%),radial-gradient(circle_at_82%_50%,rgba(216,243,220,0.16),transparent_30%)]" />
+              <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:42px_42px]" />
+            </motion.div>
+          </AnimatePresence>
 
-          {/* Constrained content container */}
-          <div className="site-container relative h-full min-h-[260px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[500px]">
-            <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-5xl opacity-20 sm:right-8 sm:text-6xl md:right-12 md:text-7xl lg:right-16 lg:text-8xl xl:right-20 xl:text-9xl">
-              {active.emoji}
-            </div>
-
-            <div className="absolute left-4 top-1/2 z-10 -translate-y-1/2 max-w-[18rem] space-y-3 sm:left-8 sm:max-w-sm sm:space-y-4 md:left-12 md:max-w-md lg:left-16 lg:max-w-lg lg:space-y-5 xl:left-20 xl:max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D8F3DC] sm:text-sm">
-                {active.badge}
-              </p>
-              <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl md:text-[2.8rem] lg:text-5xl xl:text-6xl">
-                {active.title}
-              </h2>
-              <p className="text-xs leading-relaxed text-white/75 sm:text-sm">
-                {active.description}
-              </p>
-              <Button
-                asChild
-                size="lg"
-                className="mt-2 rounded-full bg-[#E07B00] px-5 text-xs font-bold text-white hover:bg-[#c96f00] sm:px-6 sm:text-sm"
+          <div className="site-container relative min-h-[390px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`copy-${index}`}
+                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-4 top-1/2 z-10 max-w-[20rem] -translate-y-1/2 space-y-3 sm:left-8 sm:max-w-lg sm:space-y-4 md:left-12 md:max-w-[48%] lg:left-16 lg:max-w-[52%] xl:left-20"
               >
-                <Link href={active.href}>{active.cta} -&gt;</Link>
-              </Button>
-            </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/15 px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-[#D8F3DC] backdrop-blur-md sm:text-xs">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {active.badge}
+                </div>
+                <h2 className="font-serif text-3xl font-semibold leading-[1.05] sm:text-4xl md:text-[2.65rem] lg:text-5xl xl:text-[3.4rem]">
+                  {active.title}
+                </h2>
+                <p className="max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm lg:text-base">
+                  {active.description}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-2 md:hidden">
+                  <span className="rounded-full bg-white px-3 py-1.5 text-[10px] font-black text-[#1B4332]">
+                    {active.stat}
+                  </span>
+                  <span className="text-[10px] font-bold text-white/75">
+                    {active.statLabel}
+                  </span>
+                </div>
+
+                <Link
+                  href={active.href}
+                  className="group mt-1 inline-flex h-11 items-center rounded-full bg-[#FFE7A3] px-5 text-xs font-black text-[#1B4332] shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:bg-white active:translate-y-0 sm:px-6 sm:text-sm"
+                >
+                  {active.cta}
+                  <ChevronRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              </motion.div>
+            </AnimatePresence>
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`visual-${index}`}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { opacity: 0, x: 48, rotate: 5, scale: 0.9 }
+                }
+                animate={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -24, scale: 0.94 }}
+                transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute right-[5%] top-1/2 hidden w-[250px] -translate-y-1/2 md:block lg:right-[7%] lg:w-[300px] xl:right-[9%] xl:w-[330px]"
+              >
+                <div className="relative -rotate-2 rounded-[2rem] border border-white/25 bg-white/[0.12] p-5 shadow-[0_28px_80px_rgba(0,0,0,0.28)] backdrop-blur-xl lg:p-7">
+                  <div className="absolute -right-3 -top-3 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white backdrop-blur-xl">
+                    {active.kind === "offer" ? "Live offer" : "Discover"}
+                  </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-black/15 text-4xl shadow-inner lg:h-20 lg:w-20 lg:text-5xl">
+                      {active.emoji}
+                    </span>
+                    <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/75">
+                      Shelf Collection
+                    </span>
+                  </div>
+                  <p className="mt-7 text-3xl font-black tracking-tight lg:text-4xl">
+                    {active.stat}
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-white/90">
+                    {active.statLabel}
+                  </p>
+                  {"code" in active && active.code ? (
+                    <div className="mt-4 inline-flex rounded-lg border border-dashed border-white/40 bg-black/15 px-3 py-1.5 font-mono text-[10px] font-black tracking-[0.12em] text-[#FFF1B8]">
+                      {active.code}
+                    </div>
+                  ) : null}
+                  <div className="my-4 border-t border-dashed border-white/25" />
+                  <p className="text-[10px] font-semibold leading-relaxed text-white/65 lg:text-xs">
+                    {active.finePrint}
+                  </p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
 
             <button
               type="button"
@@ -195,18 +325,22 @@ export function HeroSlider() {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 sm:bottom-4">
-          {slides.map((_, i) => (
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-4">
+          {slides.map((slide, slideIndex) => (
             <button
-              key={i}
+              key={slide.title}
               type="button"
-              onClick={() => setIndex(i)}
-              className={`pointer-events-auto h-1.5 rounded-full bg-white/50 transition-all ${i === index ? "w-6 bg-white" : "w-2"}`}
+              onClick={() => setIndex(slideIndex)}
+              aria-label={`Show slide ${slideIndex + 1}: ${slide.title}`}
+              aria-current={slideIndex === index ? "true" : undefined}
+              className={`pointer-events-auto h-1.5 rounded-full bg-white/50 transition-all ${
+                slideIndex === index ? "w-7 bg-white" : "w-2 hover:bg-white/80"
+              }`}
             />
           ))}
         </div>
       </section>
-      {/* Announcement bar synced with active slide color */}
+
       <AnnouncementBar bgColor={active.barBg} bulletColor={active.barBullet} />
     </>
   );
