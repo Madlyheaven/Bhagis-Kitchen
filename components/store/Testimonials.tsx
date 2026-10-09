@@ -227,8 +227,8 @@ export function Testimonials() {
           {testimonialRows.map((row, rowIndex) => (
             <HorizontalScroller
               key={row.id}
-              speed={rowIndex === 0 ? "34s" : "38s"}
-              mobileSpeed={rowIndex === 0 ? "22s" : "25s"}
+              speed={rowIndex === 0 ? "38s" : "38s"}
+              mobileSpeed={rowIndex === 0 ? "58s" : "58s"}
               direction={row.direction}
             >
               {row.stories.map((story, storyIndex) => {

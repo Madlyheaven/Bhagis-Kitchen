@@ -5,7 +5,7 @@ export const chocolates: ProductContentEntry[] = [
     name: "Mixed Dry Fruit Choclates",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 139, weightGrams: 175 },
+      { quantity: "10 Piece", price: 149, weightGrams: 175 },
       { quantity: "15 Piece", price: 189, weightGrams: 265 },
       { quantity: "20 Piece", price: 249, weightGrams: 350 },
     ],
@@ -89,7 +89,7 @@ export const chocolates: ProductContentEntry[] = [
     tags: ["kids"],
   },
   {
-    name: "Milky Hearts ( White Chocolates)",
+    name: "White Chocolates",
     category: "Chocolates",
     priceOptions: [
       { quantity: "10 Piece", price: 119, weightGrams: 175 },
@@ -97,9 +97,36 @@ export const chocolates: ProductContentEntry[] = [
       { quantity: "20 Piece", price: 199, weightGrams: 350 },
     ],
     description:
-      "Milky Hearts (White Chocolates) are soft, creamy, and sweet white chocolate treats shaped for gifting and celebrations. Their smooth texture and gentle sweetness make them especially appealing for festive hampers and return gifts.",
+      "White Chocolates are soft, creamy, and sweet white chocolate treats shaped for gifting and celebrations. Their smooth texture and gentle sweetness make them especially appealing for festive hampers and return gifts.",
     healthBenefits: [
       "Creamy white chocolate gives a smooth melt-in-the-mouth texture.",
+      "A visually appealing option for gifting and celebration boxes.",
+      "Easy to portion and serve for parties and events.",
+      "A sweet treat for those who enjoy milder chocolate flavors.",
+      "Works well for festive assortments and dessert platters.",
+    ],
+    howToUse: [
+      "Enjoy directly as a ready-to-eat chocolate.",
+      "Serve chilled or at room temperature for parties and gifting.",
+      "Can be included in festive chocolate assortments.",
+    ],
+    ingredients: ["White Chocolate"],
+    storageInformation:
+      "Store in a cool, dry place away from heat and sunlight. Refrigerate in warm weather and keep sealed to preserve texture.",
+    tags: ["kids"],
+  },
+  {
+    name: "Brown Chocolates",
+    category: "Chocolates",
+    priceOptions: [
+      { quantity: "10 Piece", price: 119, weightGrams: 175 },
+      { quantity: "15 Piece", price: 159, weightGrams: 265 },
+      { quantity: "20 Piece", price: 199, weightGrams: 350 },
+    ],
+    description:
+      "Brown Chocolates are soft, creamy, and sweet brown chocolate treats shaped for gifting and celebrations. Their smooth texture and gentle sweetness make them especially appealing for festive hampers and return gifts.",
+    healthBenefits: [
+      "Creamy brown chocolate gives a smooth melt-in-the-mouth texture.",
       "A visually appealing option for gifting and celebration boxes.",
       "Easy to portion and serve for parties and events.",
       "A sweet treat for those who enjoy milder chocolate flavors.",

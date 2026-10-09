@@ -28,7 +28,7 @@ const testimonialsData = {
     {
       id: "row1",
       speed: "30s",
-      mobileSpeed: "15s",
+      mobileSpeed: "50s",
       direction: "left" as const,
       testimonials: [
         {
@@ -68,7 +68,7 @@ const testimonialsData = {
     {
       id: "row2",
       speed: "30s",
-      mobileSpeed: "15s",
+      mobileSpeed: "50s",
       direction: "right" as const,
       testimonials: [
         {

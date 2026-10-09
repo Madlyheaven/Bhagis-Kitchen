@@ -1,6 +1,17 @@
 ﻿"use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import BeamBorder from "@/components/ui/border-beam";
+
+const HOLD_TO_READ_MS = 1000;
+const HOLD_MOVE_TOLERANCE = 10;
+
+const SpotlightContext = React.createContext({
+  pause: () => {},
+  resume: () => {},
+});
 
 interface TestimonialCardProps {
   quote: string;
@@ -18,47 +29,290 @@ export const TestimonialCard = ({
   theme = "food",
 }: TestimonialCardProps) => {
   const isShelf = theme === "shelf";
+  const cardRef = React.useRef<HTMLElement>(null);
+  const holdTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdStartRef = React.useRef({ x: 0, y: 0 });
+  const spotlightActiveRef = React.useRef(false);
+  const [isSpotlighted, setIsSpotlighted] = React.useState(false);
+  const [sourceRect, setSourceRect] = React.useState<DOMRect | null>(null);
+  const spotlight = React.useContext(SpotlightContext);
+  const showReadMore = quote.length > 96;
+
+  const clearHoldTimer = React.useCallback(() => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  }, []);
+
+  const liftCard = React.useCallback(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    holdTimerRef.current = null;
+    spotlightActiveRef.current = true;
+    setSourceRect(card.getBoundingClientRect());
+    setIsSpotlighted(true);
+    spotlight.pause();
+  }, [spotlight]);
+
+  const beginHold = React.useCallback(
+    (x: number, y: number) => {
+      clearHoldTimer();
+      holdStartRef.current = { x, y };
+      holdTimerRef.current = setTimeout(liftCard, HOLD_TO_READ_MS);
+    },
+    [clearHoldTimer, liftCard],
+  );
+
+  const releaseCard = React.useCallback(() => {
+    clearHoldTimer();
+    if (!spotlightActiveRef.current) return;
+
+    spotlightActiveRef.current = false;
+    setIsSpotlighted(false);
+  }, [clearHoldTimer]);
+
+  React.useEffect(() => {
+    if (!isSpotlighted) return;
+
+    window.addEventListener("pointerup", releaseCard);
+    window.addEventListener("pointercancel", releaseCard);
+    window.addEventListener("blur", releaseCard);
+    return () => {
+      window.removeEventListener("pointerup", releaseCard);
+      window.removeEventListener("pointercancel", releaseCard);
+      window.removeEventListener("blur", releaseCard);
+    };
+  }, [isSpotlighted, releaseCard]);
+
+  React.useEffect(
+    () => () => {
+      clearHoldTimer();
+      if (spotlightActiveRef.current) spotlight.resume();
+    },
+    [clearHoldTimer, spotlight],
+  );
+
+  const sourceToCenter = sourceRect
+    ? {
+        x:
+          sourceRect.left +
+          sourceRect.width / 2 -
+          (typeof window === "undefined" ? 0 : window.innerWidth / 2),
+        y:
+          sourceRect.top +
+          sourceRect.height / 2 -
+          (typeof window === "undefined" ? 0 : window.innerHeight / 2),
+        scale: Math.min(
+          1,
+          sourceRect.width /
+            Math.min(
+              420,
+              typeof window === "undefined" ? 420 : window.innerWidth - 32,
+            ),
+        ),
+      }
+    : { x: 0, y: 18, scale: 0.88 };
+
+  const promotedCard =
+    sourceRect && typeof document !== "undefined"
+      ? createPortal(
+          <AnimatePresence
+            onExitComplete={() => {
+              setSourceRect(null);
+              spotlight.resume();
+            }}
+          >
+            {isSpotlighted ? (
+              <motion.div
+                key="testimonial-spotlight"
+                className="pointer-events-none fixed inset-0 z-[140] flex items-center justify-center p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <motion.div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[#102218]/38 backdrop-blur-[2px]"
+                />
+                <motion.div
+                  initial={{
+                    opacity: 0.72,
+                    x: sourceToCenter.x,
+                    y: sourceToCenter.y,
+                    scale: sourceToCenter.scale,
+                  }}
+                  animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                  exit={{
+                    opacity: 0.72,
+                    x: sourceToCenter.x,
+                    y: sourceToCenter.y,
+                    scale: sourceToCenter.scale,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 330,
+                    damping: 28,
+                    mass: 0.72,
+                  }}
+                  className="relative w-full max-w-[420px]"
+                >
+                  <BeamBorder
+                    size="pulse-outside"
+                    colorVariant="colorful"
+                    theme="light"
+                    strength={1.75}
+                    duration={3.3}
+                    beamWidth={2}
+                    borderRadius={24}
+                    className="w-full"
+                  >
+                    <article
+                      role="dialog"
+                      aria-label={`Full review from ${authorName}`}
+                      className={`max-h-[72vh] overflow-y-auto rounded-[22px] bg-white p-6 shadow-[0_24px_70px_rgba(7,30,20,0.3)] sm:p-7 ${
+                        isShelf ? "text-[#35533B]" : "text-[#4F4F4F]"
+                      }`}
+                    >
+                      <p className="text-sm font-bold italic leading-7 sm:text-base">
+                        &ldquo;{quote}&rdquo;
+                      </p>
+                      <div className="mt-6 flex items-center gap-3 border-t border-current/10 pt-4">
+                        <img
+                          src={avatarUrl}
+                          alt=""
+                          draggable={false}
+                          className={`h-11 w-11 rounded-full border-2 object-cover ${
+                            isShelf ? "border-[#D4E8DA]" : "border-[#F2C8CC]"
+                          }`}
+                        />
+                        <div>
+                          <h4
+                            className={`text-sm font-bold ${
+                              isShelf ? "text-[#1B4332]" : "text-[#1C1C1C]"
+                            }`}
+                          >
+                            {authorName}
+                          </h4>
+                          <p
+                            className={`text-[11px] ${
+                              isShelf ? "text-[#7A9580]" : "text-[#696969]"
+                            }`}
+                          >
+                            {authorTitle}
+                          </p>
+                        </div>
+                      </div>
+                      <p
+                        className={`mt-4 text-center text-[10px] font-bold uppercase tracking-[0.14em] ${
+                          isShelf ? "text-[#40916C]" : "text-[#D32F2F]"
+                        }`}
+                      >
+                        Release to continue
+                      </p>
+                    </article>
+                  </BeamBorder>
+                </motion.div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>,
+          document.body,
+        )
+      : null;
 
   return (
-    <article
-      className={`flex w-[17rem] flex-shrink-0 flex-col items-start gap-4 rounded-2xl border bg-white p-5 shadow-sm sm:w-80 sm:p-6 ${
-        isShelf ? "border-[#D4E8DA]" : "border-[#E9E9EB]"
-      }`}
-    >
-      <p
-        className={`text-xs font-bold italic leading-relaxed ${
-          isShelf ? "text-[#35533B]" : "text-[#4F4F4F]"
+    <>
+      <article
+        ref={cardRef}
+        role="button"
+        tabIndex={0}
+        aria-label={`Review from ${authorName}. Press and hold for one second to read the full review.`}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          beginHold(event.clientX, event.clientY);
+        }}
+        onPointerMove={(event) => {
+          if (!holdTimerRef.current) return;
+          const moved = Math.hypot(
+            event.clientX - holdStartRef.current.x,
+            event.clientY - holdStartRef.current.y,
+          );
+          if (moved > HOLD_MOVE_TOLERANCE) clearHoldTimer();
+        }}
+        onPointerUp={releaseCard}
+        onPointerCancel={releaseCard}
+        onContextMenu={(event) => event.preventDefault()}
+        onKeyDown={(event) => {
+          if (
+            !event.repeat &&
+            (event.key === "Enter" || event.key === " ")
+          ) {
+            event.preventDefault();
+            beginHold(0, 0);
+          }
+        }}
+        onKeyUp={(event) => {
+          if (event.key === "Enter" || event.key === " ") releaseCard();
+        }}
+        onBlur={releaseCard}
+        className={`flex h-[11.5rem] w-[17rem] flex-shrink-0 flex-col items-start gap-4 rounded-2xl border bg-white p-5 shadow-sm outline-none transition-opacity focus-visible:ring-2 sm:h-48 sm:w-80 sm:p-6 ${
+          sourceRect ? "opacity-0" : "opacity-100"
+        } ${
+          isShelf
+            ? "border-[#D4E8DA] focus-visible:ring-[#40916C]"
+            : "border-[#E9E9EB] focus-visible:ring-[#E23744]"
         }`}
       >
-        &ldquo;{quote}&rdquo;
-      </p>
-      <div className="mt-auto flex items-center gap-3 pt-2">
-        <img
-          src={avatarUrl}
-          alt={authorName}
-          draggable={false}
-          className={`h-10 w-10 rounded-full border-2 object-cover ${
-            isShelf ? "border-[#D4E8DA]" : "border-[#E9E9EB]"
-          }`}
-        />
-        <div>
-          <h4
-            className={`text-sm font-bold ${
-              isShelf ? "text-[#1B4332]" : "text-[#1C1C1C]"
-            }`}
-          >
-            {authorName}
-          </h4>
+        <div className="relative h-[3.9rem] w-full overflow-hidden">
           <p
-            className={`text-[11px] ${
-              isShelf ? "text-[#7A9580]" : "text-[#696969]"
+            className={`line-clamp-3 text-xs font-bold italic leading-[1.3rem] ${
+              isShelf ? "text-[#35533B]" : "text-[#4F4F4F]"
             }`}
           >
-            {authorTitle}
+            &ldquo;{quote}&rdquo;
           </p>
+          {showReadMore ? (
+            <span
+              aria-hidden="true"
+              className={`absolute bottom-0 right-0 bg-gradient-to-l from-white from-75% via-white via-85% to-transparent pl-5 text-[11px] font-extrabold italic leading-[1.3rem] ${
+                isShelf ? "text-[#40916C]" : "text-[#D32F2F]"
+              }`}
+            >
+              …read more
+            </span>
+          ) : null}
         </div>
-      </div>
-    </article>
+        <div className="mt-auto flex items-center gap-3 pt-2">
+          <img
+            src={avatarUrl}
+            alt={authorName}
+            draggable={false}
+            className={`h-10 w-10 rounded-full border-2 object-cover ${
+              isShelf ? "border-[#D4E8DA]" : "border-[#E9E9EB]"
+            }`}
+          />
+          <div>
+            <h4
+              className={`text-sm font-bold ${
+                isShelf ? "text-[#1B4332]" : "text-[#1C1C1C]"
+              }`}
+            >
+              {authorName}
+            </h4>
+            <p
+              className={`text-[11px] ${
+                isShelf ? "text-[#7A9580]" : "text-[#696969]"
+              }`}
+            >
+              {authorTitle}
+            </p>
+          </div>
+        </div>
+      </article>
+      {promotedCard}
+    </>
   );
 };
 
@@ -75,6 +329,7 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
   const viewportRef = React.useRef<HTMLDivElement>(null);
   const groupRef = React.useRef<HTMLDivElement>(null);
   const isPausedRef = React.useRef(false);
+  const isSpotlightLockedRef = React.useRef(false);
   const resumeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -104,6 +359,7 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
   const resume = React.useCallback(
     (delay = 0) => {
       clearResumeTimer();
+      if (isSpotlightLockedRef.current) return;
       if (delay === 0) {
         isPausedRef.current = false;
         return;
@@ -115,6 +371,20 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
       }, delay);
     },
     [clearResumeTimer],
+  );
+
+  const spotlightControls = React.useMemo(
+    () => ({
+      pause: () => {
+        isSpotlightLockedRef.current = true;
+        pause();
+      },
+      resume: () => {
+        isSpotlightLockedRef.current = false;
+        resume();
+      },
+    }),
+    [pause, resume],
   );
 
   const normalizeScrollPosition = React.useCallback(() => {
@@ -162,46 +432,48 @@ export const HorizontalScroller = ({ children, speed = "30s", mobileSpeed, direc
   React.useEffect(() => clearResumeTimer, [clearResumeTimer]);
 
   return (
-    <div className="group relative w-full overflow-hidden mask-fade">
-      <div
-        ref={viewportRef}
-        role="region"
-        aria-label="Customer reviews. Swipe or scroll horizontally to browse."
-        tabIndex={0}
-        onScroll={normalizeScrollPosition}
-        onPointerDown={pause}
-        onPointerUp={(event) => {
-          if (event.pointerType !== "mouse") resume(3000);
-        }}
-        onPointerCancel={() => resume(3000)}
-        onPointerEnter={(event) => {
-          if (event.pointerType === "mouse") pause();
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === "mouse") resume();
-        }}
-        onWheel={() => {
-          pause();
-          resume(3000);
-        }}
-        onFocus={pause}
-        onBlur={() => resume()}
-        className="cursor-grab select-none overflow-x-auto overscroll-x-contain pb-1 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <div className="flex w-max items-stretch">
-          {[0, 1, 2].map((copy) => (
-            <div
-              ref={copy === 0 ? groupRef : undefined}
-              key={copy}
-              className="flex items-stretch gap-4 px-2 sm:gap-6 sm:px-3"
-              aria-hidden={copy === 1 ? undefined : "true"}
-            >
-              {children}
-            </div>
-          ))}
+    <SpotlightContext.Provider value={spotlightControls}>
+      <div className="group relative w-full overflow-hidden mask-fade">
+        <div
+          ref={viewportRef}
+          role="region"
+          aria-label="Customer reviews. Swipe or scroll horizontally to browse. Press and hold a review for one second to read it in full."
+          tabIndex={0}
+          onScroll={normalizeScrollPosition}
+          onPointerDown={pause}
+          onPointerUp={(event) => {
+            if (event.pointerType !== "mouse") resume(3000);
+          }}
+          onPointerCancel={() => resume(3000)}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") pause();
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") resume();
+          }}
+          onWheel={() => {
+            pause();
+            resume(3000);
+          }}
+          onFocus={pause}
+          onBlur={() => resume()}
+          className="cursor-grab select-none overflow-x-auto overscroll-x-contain pb-1 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <div className="flex w-max items-stretch">
+            {[0, 1, 2].map((copy) => (
+              <div
+                ref={copy === 0 ? groupRef : undefined}
+                key={copy}
+                className="flex items-stretch gap-4 px-2 sm:gap-6 sm:px-3"
+                aria-hidden={copy === 1 ? undefined : "true"}
+              >
+                {children}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </SpotlightContext.Provider>
   );
 };
 

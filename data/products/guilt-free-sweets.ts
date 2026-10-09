@@ -10,7 +10,7 @@ export type ProductContentEntry = {
   description: string;
   /** Product gallery images shown in the swipeable detail-page card. */
   images?: string[];
-  healthBenefits: string[];
+  healthBenefits?: string[];
   howToUse: string[];
   ingredients: string[];
   storageInformation: string;

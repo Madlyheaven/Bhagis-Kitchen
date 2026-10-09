@@ -37,9 +37,13 @@ const PRODUCT_WEIGHTS: Record<string, number> = {
   "cashew chocolates|15 piece": 225,
   "cashew chocolates|20 piece": 300,
 
-  "milky hearts ( white chocolates)|10 piece": 150,
-  "milky hearts ( white chocolates)|15 piece": 225,
-  "milky hearts ( white chocolates)|20 piece": 300,
+  "white chocolates|10 piece": 150,
+  "white chocolates|15 piece": 225,
+  "white chocolates|20 piece": 300,
+
+  "brown chocolates|10 piece": 150,
+  "brown chocolates|15 piece": 225,
+  "brown chocolates|20 piece": 300,
 
   "white and brown layers|10 piece": 150,
   "white and brown layers|15 piece": 225,

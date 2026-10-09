@@ -5,7 +5,7 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Chicken Bone Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 269, weightGrams: 250 },
+      { quantity: "250g", price: 289, weightGrams: 250 },
       { quantity: "500g", price: 499, weightGrams: 500 },
       { quantity: "1kg", price: 969, weightGrams: 1000 },
     ],
@@ -130,9 +130,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Mutton Boneless Pickle",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 499, weightGrams: 250 },
-      { quantity: "500g", price: 989, weightGrams: 500 },
-      { quantity: "1kg", price: 1969, weightGrams: 1000 },
+      { quantity: "250g", price: 549, weightGrams: 250 },
+      { quantity: "500g", price: 1019, weightGrams: 500 },
+      { quantity: "1kg", price: 1999, weightGrams: 1000 },
     ],
     description:
       "Mutton Boneless Pickle is prepared with boneless mutton cubes, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, lemon juice, curry leaves, garlic cloves, mustard seeds, and groundnut oil. It offers a rich, meaty, and spicy pickle experience with the ease of boneless pieces.",
@@ -171,9 +171,9 @@ export const nonVegPickles: ProductContentEntry[] = [
     name: "Gongura Mutton Pickle (Boneless)",
     category: "Non Veg Pickles",
     priceOptions: [
-      { quantity: "250g", price: 559, weightGrams: 250 },
-      { quantity: "500g", price: 1059, weightGrams: 500 },
-      { quantity: "1kg", price: 2099, weightGrams: 1000 },
+      { quantity: "250g", price: 569, weightGrams: 250 },
+      { quantity: "500g", price: 1129, weightGrams: 500 },
+      { quantity: "1kg", price: 2149, weightGrams: 1000 },
     ],
     description:
       "Gongura Mutton Pickle (Boneless) combines boneless mutton pieces with gongura leaves, ginger garlic paste, red chilli powder, mustard powder, menthi powder, turmeric, coriander, cumin, garlic cloves, mustard seeds, curry leaves, and groundnut oil. It is tangy, bold, and richly spiced, with the unmistakable sour warmth of gongura.",
