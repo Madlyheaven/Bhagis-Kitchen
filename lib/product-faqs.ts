@@ -1,4 +1,4 @@
-import type { ProductContentEntry } from "@/data/products/guilt-free-sweets";
+import type { ProductContentEntry } from "@/data/products/sugar-free-sweets";
 
 export type ProductFaq = {
   question: string;

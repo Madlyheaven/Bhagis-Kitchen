@@ -11,7 +11,7 @@ const storeMessages = [
   `🚚 Free shipping unlocks automatically on Shelf orders of Rs.${FREE_SHIPPING_THRESHOLD}+`,
   "🌿 100% Natural & Homestyle",
   "🌍 PAN India Delivery",
-  "🤗 Guilt Free Snacking",
+  "🤗 Sugar Free Sweets",
 ];
 
 const foodMessages = [

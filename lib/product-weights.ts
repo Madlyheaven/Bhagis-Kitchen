@@ -1,5 +1,5 @@
 const PRODUCT_WEIGHTS: Record<string, number> = {
-  // ── Sugar Free Sweets / Guilt-Free Sweets ─────────────────────────────────────────
+  // ── Sugar Free Sweets ─────────────────────────────────────────────────────
   // Products are sold by weight (250g / 500g / 1kg) — actual weight = stated qty
   "sunnundalu|250g": 250,
   "sunnundalu|500g": 500,

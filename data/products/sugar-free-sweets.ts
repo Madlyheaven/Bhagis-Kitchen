@@ -19,7 +19,7 @@ export type ProductContentEntry = {
   tags?: string[];
 };
 
-export const guiltFreeSweets: ProductContentEntry[] = [
+export const sugarFreeSweets: ProductContentEntry[] = [
   {
     name: "Sunnundalu",
     category: "Sugar Free Sweets",

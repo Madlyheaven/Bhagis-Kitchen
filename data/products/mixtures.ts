@@ -1,6 +1,6 @@
-import type { ProductContentEntry } from "@/data/products/guilt-free-sweets";
+import type { ProductContentEntry } from "@/data/products/sugar-free-sweets";
 
-export const dryFruitSnacks: ProductContentEntry[] = [
+export const mixtures: ProductContentEntry[] = [
   {
     name: "Masala Kaju",
     isTrending: true,

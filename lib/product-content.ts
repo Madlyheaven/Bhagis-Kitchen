@@ -1,16 +1,16 @@
 import {
-  guiltFreeSweets,
+  sugarFreeSweets,
   type ProductContentEntry,
-} from "@/data/products/guilt-free-sweets";
+} from "@/data/products/sugar-free-sweets";
 import { chocolates } from "@/data/products/chocolates";
-import { dryFruitSnacks } from "@/data/products/dry-fruit-snacks";
+import { mixtures } from "@/data/products/mixtures";
 import { hairOils } from "@/data/products/hair-oils";
 import { nonVegPickles } from "@/data/products/non-veg-pickles";
 import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const productContentEntries = [
-  ...guiltFreeSweets,
-  ...dryFruitSnacks,
+  ...sugarFreeSweets,
+  ...mixtures,
   ...chocolates,
   ...(SHOW_NON_VEG_PICKLES ? nonVegPickles : []),
   ...(SHOW_HAIR_OILS ? hairOils : []),

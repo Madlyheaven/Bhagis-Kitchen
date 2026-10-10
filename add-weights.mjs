@@ -2,8 +2,8 @@
 import { readFileSync, writeFileSync } from "fs";
 
 // We do per-file targeted replacements to avoid collisions
-const sweetsFile = "data/products/guilt-free-sweets.ts";
-let s = readFileSync(sweetsFile, "utf8");
+const sugarFreeSweetsFile = "data/products/sugar-free-sweets.ts";
+let s = readFileSync(sugarFreeSweetsFile, "utf8");
 s = s
   .replaceAll(`{ quantity: "250g", price: 249 }`, `{ quantity: "250g", price: 249, weightGrams: 250 }`)
   .replaceAll(`{ quantity: "500g", price: 489 }`, `{ quantity: "500g", price: 489, weightGrams: 500 }`)
@@ -17,17 +17,18 @@ s = s
   .replace(/\{ quantity: "500g", price: (\d+) \}/g, `{ quantity: "500g", price: $1, weightGrams: 500 }`)
   .replace(/\{ quantity: "1kg",\s+price: (\d+) \}/g,`{ quantity: "1kg",  price: $1, weightGrams: 1000 }`)
   .replace(/\{ quantity: "1kg", price: (\d+) \}/g,  `{ quantity: "1kg",  price: $1, weightGrams: 1000 }`);
-writeFileSync(sweetsFile, s);
-console.log(`✅ guilt-free-sweets.ts`);
+writeFileSync(sugarFreeSweetsFile, s);
+console.log(`✅ sugar-free-sweets.ts`);
 
-// ── dry-fruit-snacks.ts ─────────────────────────────────────────────────────
-let d = readFileSync("data/products/dry-fruit-snacks.ts", "utf8");
-d = d
+// ── mixtures.ts ─────────────────────────────────────────────────────────────
+const mixturesFile = "data/products/mixtures.ts";
+let mixtures = readFileSync(mixturesFile, "utf8");
+mixtures = mixtures
   .replace(/\{ quantity: "200g", price: (\d+) \}/g, `{ quantity: "200g", price: $1, weightGrams: 200 }`)
   .replace(/\{ quantity: "400g", price: (\d+) \}/g, `{ quantity: "400g", price: $1, weightGrams: 400 }`)
   .replace(/\{ quantity: "800g", price: (\d+) \}/g, `{ quantity: "800g", price: $1, weightGrams: 800 }`);
-writeFileSync("data/products/dry-fruit-snacks.ts", d);
-console.log(`✅ dry-fruit-snacks.ts`);
+writeFileSync(mixturesFile, mixtures);
+console.log(`✅ mixtures.ts`);
 
 // ── non-veg-pickles.ts ──────────────────────────────────────────────────────
 let p = readFileSync("data/products/non-veg-pickles.ts", "utf8");

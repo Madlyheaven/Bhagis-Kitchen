@@ -24,7 +24,6 @@ export const SHELF_CATEGORIES: readonly ShelfCategoryMeta[] = [
     eyebrow: "Wholesome snacking",
     tagline:
       "Nuts, dry fruits, and familiar ingredients in every satisfying bite.",
-    aliases: ["Dry Fruit Snacks"],
   },
   {
     title: "Chocolates",
