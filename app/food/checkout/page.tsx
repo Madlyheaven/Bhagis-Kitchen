@@ -44,6 +44,10 @@ import {
 } from "@/features/food-checkout/types";
 import { buildFoodCheckoutWhatsAppUrl } from "@/features/food-checkout/whatsapp";
 import { formatIndianAmount as formatPrice } from "@/lib/formatters/currency";
+import {
+  CouponCelebration,
+  useCouponCelebration,
+} from "@/components/ui/CouponCelebration";
 
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
@@ -84,6 +88,13 @@ export default function FoodCheckoutPage() {
   );
   const [couponError, setCouponError] = useState("");
   const [isCouponChecking, setIsCouponChecking] = useState(false);
+  const {
+    open: showCouponCelebration,
+    message: couponCelebrationMessage,
+    sequence: couponCelebrationSequence,
+    celebrateCoupon,
+    dismissCouponCelebration,
+  } = useCouponCelebration();
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [confirmation, setConfirmation] =
@@ -231,6 +242,13 @@ export default function FoodCheckoutPage() {
       setAppliedCoupon(result.code);
       setAppliedCouponType(result.rewardType);
       setCouponInput(result.code);
+      celebrateCoupon(
+        `Coupon verified. You now save Rs.${formatPrice(
+          result.rewardType === "LOYALTY_500"
+            ? Math.min(500, totalPrice)
+            : Math.min(100, totalPrice * 0.5),
+        )} on this order.`,
+      );
     } catch {
       setAppliedCoupon(null);
       setAppliedCouponType(null);
@@ -606,6 +624,7 @@ export default function FoodCheckoutPage() {
                         onClick={() => {
                           setAppliedCoupon(null);
                           setCouponInput("");
+                          dismissCouponCelebration();
                         }}
                         className="text-[#696969] underline underline-offset-2"
                       >
@@ -808,6 +827,14 @@ export default function FoodCheckoutPage() {
           </div>
         )}
       </div>
+      <CouponCelebration
+        open={showCouponCelebration}
+        sequence={couponCelebrationSequence}
+        couponCode={activeCoupon}
+        message={couponCelebrationMessage}
+        theme="food"
+        onClose={dismissCouponCelebration}
+      />
     </main>
   );
 }

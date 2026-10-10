@@ -1,39 +1,6 @@
-import Image from "next/image";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ALL_COUPONS } from "@/lib/services/shipping-fees";
-
-type CouponSuccessOverlayProps = {
-  open: boolean;
-  message: string;
-};
-
-export function CouponSuccessOverlay({
-  open,
-  message,
-}: CouponSuccessOverlayProps) {
-  if (!open) return null;
-
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity duration-300">
-      <div className="relative z-10 w-full max-w-sm animate-in rounded-[32px] bg-white p-10 text-center shadow-2xl zoom-in-95 duration-300">
-        <h3 className="mb-2 font-serif text-2xl font-bold text-[#1B4332]">
-          Woohoo!
-        </h3>
-        <p className="text-sm font-semibold text-[#40916C]">{message}</p>
-      </div>
-      <div className="pointer-events-none absolute inset-0 z-[70] flex items-center justify-center opacity-90">
-        <Image
-          src="/Confetti.svg"
-          alt="Confetti"
-          fill
-          sizes="100vw"
-          className="object-cover mix-blend-screen"
-        />
-      </div>
-    </div>
-  );
-}
 
 type ShelfCouponModalProps = {
   open: boolean;

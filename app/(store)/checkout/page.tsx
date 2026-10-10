@@ -24,10 +24,11 @@ import {
 } from "@/features/shelf-checkout/model";
 import { loadRazorpayScript } from "@/features/shelf-checkout/razorpay";
 import { DeliveryDetailsForm } from "@/features/shelf-checkout/components/DeliveryDetailsForm";
+import { ShelfCouponModal } from "@/features/shelf-checkout/components/CouponDialogs";
 import {
-  CouponSuccessOverlay,
-  ShelfCouponModal,
-} from "@/features/shelf-checkout/components/CouponDialogs";
+  CouponCelebration,
+  useCouponCelebration,
+} from "@/components/ui/CouponCelebration";
 
 // ── Razorpay global type ──────────────────────────────────────────────────────
 declare global {
@@ -51,10 +52,20 @@ export default function CheckoutPage() {
       status: "idle",
       message: "",
     });
-  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
-  const [successOverlayMessage, setSuccessOverlayMessage] = useState("");
+  const {
+    open: showCouponCelebration,
+    message: couponCelebrationMessage,
+    sequence: couponCelebrationSequence,
+    celebrateCoupon,
+    dismissCouponCelebration,
+  } = useCouponCelebration();
   const [isProcessing, setIsProcessing] = useState(false);
-  const { lookup: lookupPincode, loading: pincodeLoading, warning: pincodeWarning, reset: resetPincode } = usePincodeAutofill();
+  const {
+    lookup: lookupPincode,
+    loading: pincodeLoading,
+    warning: pincodeWarning,
+    reset: resetPincode,
+  } = usePincodeAutofill();
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const couponPreview = appliedCoupon
     ? applyShippingCoupon(appliedCoupon, subtotal)
@@ -62,7 +73,12 @@ export default function CheckoutPage() {
   const activeCoupon = couponPreview?.success ? appliedCoupon : null;
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({
-    firstName: "", lastName: "", mobile: "", addressLine1: "", pincode: "", state: "",
+    firstName: "",
+    lastName: "",
+    mobile: "",
+    addressLine1: "",
+    pincode: "",
+    state: "",
   });
   // Always start empty to match SSR; hydrate from localStorage after mount
   const [formData, setFormData] = useState<CheckoutForm>(DEFAULT_CHECKOUT_FORM);
@@ -114,7 +130,8 @@ export default function CheckoutPage() {
         if (
           cancelled ||
           (error instanceof DOMException && error.name === "AbortError")
-        ) return;
+        )
+          return;
         setFirstBuyEligibility({
           phone,
           status: "error",
@@ -141,9 +158,18 @@ export default function CheckoutPage() {
   const checkoutAttemptKeyRef = useRef<string | null>(null);
 
   // Total cart weight (used for Delhivery rate query)
-  const totalWeightKg = useMemo(() => calculateTotalWeightKg(
-    items.map((i) => ({ name: i.name, quantity: i.quantity, quantityLabel: i.quantityLabel ?? i.name, weightGrams: i.weightGrams }))
-  ), [items]);
+  const totalWeightKg = useMemo(
+    () =>
+      calculateTotalWeightKg(
+        items.map((i) => ({
+          name: i.name,
+          quantity: i.quantity,
+          quantityLabel: i.quantityLabel ?? i.name,
+          weightGrams: i.weightGrams,
+        })),
+      ),
+    [items],
+  );
 
   // Fetch Delhivery rate whenever pincode is complete (6 digits) or cart weight changes.
   // NOTE: shippingFee holds the customer-facing rate returned by our server.
@@ -163,7 +189,7 @@ export default function CheckoutPage() {
       setShippingError(null);
       try {
         const res = await fetch(
-          `/api/shipping/rate?pincode=${pincode}&weight=${totalWeightKg}`
+          `/api/shipping/rate?pincode=${pincode}&weight=${totalWeightKg}`,
         );
         const data = await res.json();
         if (data.ok || data.fee !== undefined) {
@@ -178,7 +204,9 @@ export default function CheckoutPage() {
       }
     }, 600);
 
-    return () => { if (shippingDebounce.current) clearTimeout(shippingDebounce.current); };
+    return () => {
+      if (shippingDebounce.current) clearTimeout(shippingDebounce.current);
+    };
   }, [formData.pincode, totalWeightKg]);
 
   useEffect(() => {
@@ -188,16 +216,22 @@ export default function CheckoutPage() {
       setAppliedCoupon(null);
       setCouponMessage({
         type: "error",
-        text: couponPreview?.message ?? "Coupon removed because the cart no longer qualifies.",
+        text:
+          couponPreview?.message ??
+          "Coupon removed because the cart no longer qualifies.",
       });
-      setShowSuccessOverlay(false);
+      dismissCouponCelebration();
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [activeCoupon, appliedCoupon, couponPreview?.message]);
+  }, [
+    activeCoupon,
+    appliedCoupon,
+    couponPreview?.message,
+    dismissCouponCelebration,
+  ]);
 
-  const hasAutomaticFreeShippingReward =
-    isEligibleForFreeShipping(subtotal);
+  const hasAutomaticFreeShippingReward = isEligibleForFreeShipping(subtotal);
   const firstBuyPhone = formData.mobile.trim();
   const hasCompleteFirstBuyPhone = /^\d{10}$/.test(firstBuyPhone);
   const firstBuyStatusMatchesPhone =
@@ -216,7 +250,7 @@ export default function CheckoutPage() {
         ? "checking"
         : firstBuyEligibility.status;
   const firstBuyStatusMessage = !hasCompleteFirstBuyPhone
-    ? `New Shelf customers get free shipping on orders of Rs.${FIRSTBUY_THRESHOLD} or more. Enter all 10 digits to check.`
+    ? `New customers get free shipping on orders of Rs.${FIRSTBUY_THRESHOLD} or more. Enter all 10 digits to check.`
     : isFirstBuyChecking
       ? "Checking first-order eligibility..."
       : isFirstBuyVerified && subtotal < FIRSTBUY_THRESHOLD
@@ -226,13 +260,14 @@ export default function CheckoutPage() {
           : firstBuyEligibility.message;
   const hasFirstBuyFreeShipping = activeCoupon === "FIRSTBUY";
   const hasFreeShipping = hasFreeShelfShipping(subtotal, activeCoupon);
-  const orderDiscount = couponPreview?.success ? couponPreview.orderDiscount : 0;
+  const orderDiscount = couponPreview?.success
+    ? couponPreview.orderDiscount
+    : 0;
   const shippingDisplay = hasFreeShipping ? 0 : (shippingFee ?? 0);
 
   // Shipping rewards stack with an eligible merchandise discount coupon.
-  const shippingSaving = (hasFreeShipping && shippingFee !== null)
-    ? shippingFee
-    : 0;
+  const shippingSaving =
+    hasFreeShipping && shippingFee !== null ? shippingFee : 0;
 
   const totalSavings = shippingSaving + orderDiscount;
 
@@ -248,7 +283,7 @@ export default function CheckoutPage() {
 
   const grandTotal = useMemo(
     () => Math.ceil(subtotal - orderDiscount + shippingDisplay),
-    [subtotal, orderDiscount, shippingDisplay]
+    [subtotal, orderDiscount, shippingDisplay],
   );
   const normalizedCouponInput = couponCode.trim().toUpperCase();
   const isFirstBuyInputBlocked =
@@ -257,42 +292,50 @@ export default function CheckoutPage() {
   const isCouponApplyDisabled =
     normalizedCouponInput.length === 0 || isFirstBuyInputBlocked;
 
-
   // ── Coupon handlers ───────────────────────────────────────────────────────
-  const handleApplyCoupon = useCallback((codeToApply?: string | React.MouseEvent) => {
-    setCouponMessage({ type: "", text: "" });
-    const rawCode = typeof codeToApply === "string" ? codeToApply : couponCode;
-    const code = rawCode.trim().toUpperCase();
-    if (!code) return;
+  const handleApplyCoupon = useCallback(
+    (codeToApply?: string | React.MouseEvent) => {
+      setCouponMessage({ type: "", text: "" });
+      const rawCode =
+        typeof codeToApply === "string" ? codeToApply : couponCode;
+      const code = rawCode.trim().toUpperCase();
+      if (!code) return;
 
-    if (code === "FIRSTBUY" && !isFirstBuyVerified) {
-      setCouponMessage({
-        type: "error",
-        text: firstBuyStatusMessage,
-      });
-      return;
-    }
-
-    const result = applyShippingCoupon(code, subtotal);
-    if (result.success) {
-      setAppliedCoupon(code);
-      if (typeof codeToApply === "string") {
-        setCouponCode(code);
+      if (code === "FIRSTBUY" && !isFirstBuyVerified) {
+        setCouponMessage({
+          type: "error",
+          text: firstBuyStatusMessage,
+        });
+        return;
       }
-      setCouponMessage({ type: "success", text: result.message });
-      setSuccessOverlayMessage(result.message);
-      setShowSuccessOverlay(true);
-      setTimeout(() => setShowSuccessOverlay(false), 4000); // Overlay stays open for 4 seconds
-    } else {
-      setCouponMessage({ type: "error", text: result.message });
-    }
-  }, [couponCode, firstBuyStatusMessage, isFirstBuyVerified, subtotal]);
+
+      const result = applyShippingCoupon(code, subtotal);
+      if (result.success) {
+        setAppliedCoupon(code);
+        if (typeof codeToApply === "string") {
+          setCouponCode(code);
+        }
+        setCouponMessage({ type: "success", text: result.message });
+        celebrateCoupon(result.message);
+      } else {
+        setCouponMessage({ type: "error", text: result.message });
+      }
+    },
+    [
+      celebrateCoupon,
+      couponCode,
+      firstBuyStatusMessage,
+      isFirstBuyVerified,
+      subtotal,
+    ],
+  );
 
   const handleRemoveCoupon = useCallback(() => {
     setAppliedCoupon(null);
     setCouponCode("");
     setCouponMessage({ type: "", text: "" });
-  }, []);
+    dismissCouponCelebration();
+  }, [dismissCouponCelebration]);
 
   // ── Form handlers ─────────────────────────────────────────────────────────
   const validateField = useCallback((name: string, value: string) => {
@@ -302,7 +345,8 @@ export default function CheckoutPage() {
     else if (name === "mobile") {
       if (!value) error = "Mobile number is required.";
       else if (value.length !== 10) error = "Must be exactly 10 digits.";
-    } else if (name === "addressLine1" && !value) error = "Address is required.";
+    } else if (name === "addressLine1" && !value)
+      error = "Address is required.";
     else if (name === "pincode") {
       if (!value) error = "Pincode is required.";
       else if (value.length !== 6) error = "Must be exactly 6 digits.";
@@ -314,15 +358,17 @@ export default function CheckoutPage() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       const { name, value } = e.target;
       let newValue = value;
-      if (name === "firstName" || name === "lastName") newValue = value.replace(/[^A-Za-z\s.]/g, "").slice(0, 30);
-      else if (name === "mobile") newValue = value.replace(/\D/g, "").slice(0, 10);
+      if (name === "firstName" || name === "lastName")
+        newValue = value.replace(/[^A-Za-z\s.]/g, "").slice(0, 30);
+      else if (name === "mobile")
+        newValue = value.replace(/\D/g, "").slice(0, 10);
       else if (name === "addressLine1" || name === "addressLine2")
         newValue = value.replace(/[^A-Za-z0-9\s.,\-/#]/g, "").slice(0, 70);
       else if (name === "pincode") {
         newValue = value.replace(/\D/g, "").slice(0, 6);
         if (newValue.length < 6) resetPincode();
-      }
-      else if (name === "city") newValue = value.replace(/[^A-Za-z\s]/g, "").slice(0, 40);
+      } else if (name === "city")
+        newValue = value.replace(/[^A-Za-z\s]/g, "").slice(0, 40);
 
       // Pure state update — no side effects inside
       setFormData((prev) => {
@@ -331,7 +377,10 @@ export default function CheckoutPage() {
           updated.city = "";
           updated.state = "";
         }
-        window.sessionStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
+        window.sessionStorage.setItem(
+          CHECKOUT_FORM_STORAGE_KEY,
+          JSON.stringify(updated),
+        );
         return updated;
       });
 
@@ -344,7 +393,7 @@ export default function CheckoutPage() {
             type: "error",
             text: "FIRSTBUY was removed because the mobile number changed.",
           });
-          setShowSuccessOverlay(false);
+          dismissCouponCelebration();
         }
       }
 
@@ -357,7 +406,10 @@ export default function CheckoutPage() {
               city: data.city || p.city,
               state: data.state || p.state,
             };
-            window.sessionStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(filled));
+            window.sessionStorage.setItem(
+              CHECKOUT_FORM_STORAGE_KEY,
+              JSON.stringify(filled),
+            );
             return filled;
           });
         });
@@ -365,7 +417,13 @@ export default function CheckoutPage() {
 
       if (formErrors[name]) setFormErrors((prev) => ({ ...prev, [name]: "" }));
     },
-    [appliedCoupon, formErrors, lookupPincode, resetPincode]
+    [
+      appliedCoupon,
+      dismissCouponCelebration,
+      formErrors,
+      lookupPincode,
+      resetPincode,
+    ],
   );
 
   const handleBlur = useCallback(
@@ -375,13 +433,16 @@ export default function CheckoutPage() {
       if (trimmed !== value) {
         setFormData((prev) => {
           const updated = { ...prev, [name]: trimmed };
-          window.sessionStorage.setItem(CHECKOUT_FORM_STORAGE_KEY, JSON.stringify(updated));
+          window.sessionStorage.setItem(
+            CHECKOUT_FORM_STORAGE_KEY,
+            JSON.stringify(updated),
+          );
           return updated;
         });
       }
       validateField(name, trimmed);
     },
-    [validateField]
+    [validateField],
   );
 
   const isFormValid =
@@ -398,15 +459,16 @@ export default function CheckoutPage() {
     if (!isFormValid || items.length === 0 || isProcessing) return;
     setPaymentError(null);
     setIsProcessing(true);
-    const idempotencyKey =
-      checkoutAttemptKeyRef.current ?? crypto.randomUUID();
+    const idempotencyKey = checkoutAttemptKeyRef.current ?? crypto.randomUUID();
     checkoutAttemptKeyRef.current = idempotencyKey;
 
     try {
       // 1. Load Razorpay SDK
       const loaded = await loadRazorpayScript();
       if (!loaded) {
-        setPaymentError("Could not load payment gateway. Please check your connection.");
+        setPaymentError(
+          "Could not load payment gateway. Please check your connection.",
+        );
         setIsProcessing(false);
         return;
       }
@@ -433,7 +495,7 @@ export default function CheckoutPage() {
             quantity: i.quantity,
             category: i.category,
             quantityLabel: i.quantityLabel,
-            weightGrams: i.weightGrams,    // variant weight for accurate shipping
+            weightGrams: i.weightGrams, // variant weight for accurate shipping
             slug: i.slug,
           })),
 
@@ -449,13 +511,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      const {
-        orderId,
-        razorpayOrderId,
-        amount,
-        currency,
-        keyId,
-      } = createData;
+      const { orderId, razorpayOrderId, amount, currency, keyId } = createData;
 
       // 3. Open Razorpay modal
       const rzp = new window.Razorpay({
@@ -483,7 +539,9 @@ export default function CheckoutPage() {
             // Modal closed without completing payment (user cancelled or closed after failure).
             // This is the right place to reset state — NOT in payment.failed.
             setIsProcessing(false);
-            setPaymentError("Payment window closed. You can safely retry this same order.");
+            setPaymentError(
+              "Payment window closed. You can safely retry this same order.",
+            );
           },
         },
         handler: async (response: {
@@ -515,12 +573,14 @@ export default function CheckoutPage() {
           checkoutAttemptKeyRef.current = null;
           window.dispatchEvent(new Event("bhagis-cart-updated"));
           if (!verifyData.confirmationToken) {
-            setPaymentError("Payment succeeded, but the confirmation link could not be created. Please contact support.");
+            setPaymentError(
+              "Payment succeeded, but the confirmation link could not be created. Please contact support.",
+            );
             setIsProcessing(false);
             return;
           }
           router.push(
-            `/order-confirmation?id=${encodeURIComponent(response.razorpay_order_id)}&token=${encodeURIComponent(verifyData.confirmationToken)}`
+            `/order-confirmation?id=${encodeURIComponent(response.razorpay_order_id)}&token=${encodeURIComponent(verifyData.confirmationToken)}`,
           );
         },
       });
@@ -530,21 +590,31 @@ export default function CheckoutPage() {
       // Do NOT call setPaymentError or setIsProcessing here — that would
       // corrupt the UI state while the modal is still alive. If the user
       // retries successfully, handler() fires normally and we verify + redirect.
-      rzp.on("payment.failed", (failureResponse: { error: { code: string; description: string; reason: string } }) => {
-        console.error("[Razorpay] payment.failed (non-terminal, retry available):", failureResponse.error);
-      });
+      rzp.on(
+        "payment.failed",
+        (failureResponse: {
+          error: { code: string; description: string; reason: string };
+        }) => {
+          console.error(
+            "[Razorpay] payment.failed (non-terminal, retry available):",
+            failureResponse.error,
+          );
+        },
+      );
 
-      console.debug("[Razorpay] Opening modal with keyId:", keyId, "orderId:", razorpayOrderId);
+      console.debug(
+        "[Razorpay] Opening modal with keyId:",
+        keyId,
+        "orderId:",
+        razorpayOrderId,
+      );
       rzp.open();
-
     } catch (err) {
       console.error("[Checkout] Unexpected error:", err);
       setPaymentError("Something went wrong. Please try again.");
       setIsProcessing(false);
     }
-  }, [
-    isFormValid, items, isProcessing, formData, activeCoupon, router,
-  ]);
+  }, [isFormValid, items, isProcessing, formData, activeCoupon, router]);
 
   return (
     <main className="bg-[#FFFDF7] py-10 sm:py-16">
@@ -570,17 +640,22 @@ export default function CheckoutPage() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F0FAF3] text-[#40916C]">
               <ShoppingBag className="h-8 w-8" />
             </div>
-            <p className="mt-5 text-lg font-semibold text-[#1A2614]">Your cart is empty.</p>
-            <p className="mt-2 text-sm text-[#7A9580]">
-              Explore our menu and add some homestyle goodness before checking out.
+            <p className="mt-5 text-lg font-semibold text-[#1A2614]">
+              Your cart is empty.
             </p>
-            <Button asChild className="mt-6 w-full rounded-full bg-[#1B4332] py-6 text-sm font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]">
+            <p className="mt-2 text-sm text-[#7A9580]">
+              Explore our menu and add some homestyle goodness before checking
+              out.
+            </p>
+            <Button
+              asChild
+              className="mt-6 w-full rounded-full bg-[#1B4332] py-6 text-sm font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F]"
+            >
               <Link href="/products">Browse Catalog</Link>
             </Button>
           </div>
         ) : (
           <div className="mx-auto grid max-w-5xl gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start">
-
             <DeliveryDetailsForm
               formData={formData}
               formErrors={formErrors}
@@ -601,16 +676,39 @@ export default function CheckoutPage() {
               {/* Items list */}
               <div className="max-h-[280px] space-y-4 overflow-y-auto pr-1 custom-scrollbar">
                 {items.map((item) => (
-                  <div key={item.id} className="flex justify-between gap-4 border-b border-[#D4E8DA] pb-3 last:border-0 last:pb-0">
+                  <div
+                    key={item.id}
+                    className="flex justify-between gap-4 border-b border-[#D4E8DA] pb-3 last:border-0 last:pb-0"
+                  >
                     <div className="flex-1">
-                      <p className="text-sm font-semibold text-[#1A2614]">{item.name}</p>
-                      <p className="mt-0.5 text-[11px] uppercase tracking-wider text-[#7A9580]">{item.category ?? "Product"}</p>
+                      <p className="text-sm font-semibold text-[#1A2614]">
+                        {item.name}
+                      </p>
+                      <p className="mt-0.5 text-[11px] uppercase tracking-wider text-[#7A9580]">
+                        {item.category ?? "Product"}
+                      </p>
                       <div className="mt-2 inline-flex items-center rounded-full border border-[#D4E8DA] bg-white">
-                        <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                          className="px-3 py-1 text-sm font-bold text-[#1B4332]">−</button>
-                        <span className="min-w-8 text-center text-sm font-semibold text-[#1A2614]">{item.quantity}</span>
-                        <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          className="px-3 py-1 text-sm font-bold text-[#1B4332]">+</button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity - 1)
+                          }
+                          className="px-3 py-1 text-sm font-bold text-[#1B4332]"
+                        >
+                          −
+                        </button>
+                        <span className="min-w-8 text-center text-sm font-semibold text-[#1A2614]">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateQuantity(item.id, item.quantity + 1)
+                          }
+                          className="px-3 py-1 text-sm font-bold text-[#1B4332]"
+                        >
+                          +
+                        </button>
                       </div>
                     </div>
                     <p className="mt-2 text-sm font-bold text-[#1B4332] whitespace-nowrap">
@@ -622,9 +720,15 @@ export default function CheckoutPage() {
 
               {/* Add more items */}
               <div className="mt-4">
-                <Button asChild variant="outline"
-                  className="w-full rounded-2xl border-2 border-[#D4E8DA] bg-white py-5 text-[11px] sm:text-sm font-bold uppercase tracking-tight sm:tracking-wider text-[#40916C] transition-colors hover:bg-[#F0FAF3] hover:text-[#1B4332]">
-                  <Link href="/products" className="flex items-center justify-center gap-2">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="w-full rounded-2xl border-2 border-[#D4E8DA] bg-white py-5 text-[11px] sm:text-sm font-bold uppercase tracking-tight sm:tracking-wider text-[#40916C] transition-colors hover:bg-[#F0FAF3] hover:text-[#1B4332]"
+                >
+                  <Link
+                    href="/products"
+                    className="flex items-center justify-center gap-2"
+                  >
                     <ShoppingBag className="h-4 w-4" /> Want to Add more items?
                   </Link>
                 </Button>
@@ -645,7 +749,6 @@ export default function CheckoutPage() {
                   </p>
                 </div>
               )}
-
 
               {/* Coupon input */}
               <div className="mt-5 rounded-2xl border border-[#D4E8DA] bg-white p-4 shadow-sm">
@@ -670,7 +773,8 @@ export default function CheckoutPage() {
                       <Button
                         disabled={isCouponApplyDisabled}
                         onClick={handleApplyCoupon}
-                        className="rounded-xl bg-[#1B4332] px-5 font-semibold text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed">
+                        className="rounded-xl bg-[#1B4332] px-5 font-semibold text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed"
+                      >
                         Apply
                       </Button>
                     </div>
@@ -686,7 +790,9 @@ export default function CheckoutPage() {
                       </p>
                     ) : null}
                     {couponMessage.text && (
-                      <p className={`text-xs font-semibold ${couponMessage.type === "success" ? "text-[#40916C]" : "text-red-500"}`}>
+                      <p
+                        className={`text-xs font-semibold ${couponMessage.type === "success" ? "text-[#40916C]" : "text-red-500"}`}
+                      >
                         {couponMessage.text}
                       </p>
                     )}
@@ -697,7 +803,13 @@ export default function CheckoutPage() {
                     title="Uncheck to remove coupon"
                   >
                     {/* Hidden real checkbox */}
-                    <input type="checkbox" checked readOnly onChange={handleRemoveCoupon} className="sr-only" />
+                    <input
+                      type="checkbox"
+                      checked
+                      readOnly
+                      onChange={handleRemoveCoupon}
+                      className="sr-only"
+                    />
                     {/* Custom checkbox tick */}
                     <span
                       onClick={handleRemoveCoupon}
@@ -706,22 +818,25 @@ export default function CheckoutPage() {
                       <Check className="h-3 w-3 text-white" strokeWidth={3} />
                     </span>
                     <Tag className="h-4 w-4 text-[#1B4332]" />
-                    <span className="font-bold text-[#1B4332]">{activeCoupon}</span>
-                    <span className="text-xs font-semibold text-[#40916C]">Applied!</span>
-
+                    <span className="font-bold text-[#1B4332]">
+                      {activeCoupon}
+                    </span>
+                    <span className="text-xs font-semibold text-[#40916C]">
+                      Applied!
+                    </span>
                   </label>
                 )}
                 <button
                   type="button"
                   onClick={() => setIsCouponModalOpen(true)}
-                  className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#40916C] underline underline-offset-2 hover:text-[#1B4332]">
+                  className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#40916C] underline underline-offset-2 hover:text-[#1B4332]"
+                >
                   <Info className="h-3.5 w-3.5" /> View all valid coupon codes
                 </button>
               </div>
 
               {/* Price breakdown */}
               <div className="mt-6 border-t-2 border-dashed border-[#D4E8DA] pt-5 space-y-3">
-
                 {/* Subtotal */}
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-[#5A7059]">Subtotal</span>
@@ -748,7 +863,9 @@ export default function CheckoutPage() {
                             <span className="text-[#40916C]">FREE</span>
                           </span>
                         ) : shippingFee === null ? (
-                          <span className="text-[10px] font-semibold text-[#7A9580] italic">Enter pincode ↑</span>
+                          <span className="text-[10px] font-semibold text-[#7A9580] italic">
+                            Enter pincode ↑
+                          </span>
                         ) : (
                           `₹${shippingFee}`
                         )}
@@ -761,13 +878,16 @@ export default function CheckoutPage() {
                 {hasFreeShipping && shippingFee !== null && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-[#40916C] flex items-center gap-1">
-                      🚚 {hasFirstBuyFreeShipping
+                      🚚{" "}
+                      {hasFirstBuyFreeShipping
                         ? "FIRSTBUY Applied — Free Shipping"
                         : hasAutomaticFreeShippingReward
                           ? "Reward Unlocked — Free Shipping"
                           : "Shipping Waived — Free Shipping"}
                     </span>
-                    <span className="font-bold text-[#40916C]">-₹{shippingFee}</span>
+                    <span className="font-bold text-[#40916C]">
+                      -₹{shippingFee}
+                    </span>
                   </div>
                 )}
 
@@ -776,7 +896,9 @@ export default function CheckoutPage() {
                     <span className="font-semibold text-[#40916C]">
                       Coupon discount ({activeCoupon})
                     </span>
-                    <span className="font-bold text-[#40916C]">-₹{orderDiscount}</span>
+                    <span className="font-bold text-[#40916C]">
+                      -₹{orderDiscount}
+                    </span>
                   </div>
                 )}
 
@@ -790,15 +912,23 @@ export default function CheckoutPage() {
                 {/* Total savings banner */}
                 {totalSavings > 0 && (
                   <div className="flex items-center justify-between rounded-xl bg-[#F0FAF3] border border-[#D4E8DA] px-3 py-2.5">
-                    <span className="text-xs font-bold text-[#1B4332]">🎉 You’re saving on this order!</span>
-                    <span className="text-sm font-black text-[#40916C]">₹{totalSavings}</span>
+                    <span className="text-xs font-bold text-[#1B4332]">
+                      🎉 You’re saving on this order!
+                    </span>
+                    <span className="text-sm font-black text-[#40916C]">
+                      ₹{totalSavings}
+                    </span>
                   </div>
                 )}
 
                 {/* Grand total */}
                 <div className="flex items-center justify-between pt-2 border-t border-[#EEF4EF]">
-                  <span className="text-sm font-bold uppercase tracking-wider text-[#40916C]">Grand Total</span>
-                  <span className="text-2xl font-bold text-[#1B4332]">₹{grandTotal}</span>
+                  <span className="text-sm font-bold uppercase tracking-wider text-[#40916C]">
+                    Grand Total
+                  </span>
+                  <span className="text-2xl font-bold text-[#1B4332]">
+                    ₹{grandTotal}
+                  </span>
                 </div>
               </div>
 
@@ -808,7 +938,8 @@ export default function CheckoutPage() {
                   Cancellation Policy
                 </h3>
                 <p className="text-[11px] text-amber-700 leading-relaxed">
-                  Please double-check your items and delivery address before proceeding to payment so that delivery is smooth.
+                  Please double-check your items and delivery address before
+                  proceeding to payment so that delivery is smooth.
                 </p>
               </div>
 
@@ -823,29 +954,37 @@ export default function CheckoutPage() {
                   onClick={handlePayNow}
                   disabled={!isFormValid || isProcessing}
                   id="pay-now-btn"
-                  className="w-full flex items-center justify-center gap-2 rounded-full bg-[#1B4332] py-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed transition-all">
+                  className="w-full flex items-center justify-center gap-2 rounded-full bg-[#1B4332] py-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed transition-all"
+                >
                   {isProcessing ? (
                     <>
                       <span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                       Processing…
                     </>
                   ) : (
-                    <>
-                      🔒 Pay ₹{grandTotal} Securely
-                    </>
+                    <>🔒 Pay ₹{grandTotal} Securely</>
                   )}
                 </Button>
                 <p className="text-center text-[10px] leading-5 text-[#7A9580]">
                   By placing this order, you agree to our{" "}
-                  <Link href="/terms-of-service" className="font-semibold underline underline-offset-2 hover:text-[#1B4332]">
+                  <Link
+                    href="/terms-of-service"
+                    className="font-semibold underline underline-offset-2 hover:text-[#1B4332]"
+                  >
                     Terms of Service
                   </Link>
                   ,{" "}
-                  <Link href="/shipping-policy" className="font-semibold underline underline-offset-2 hover:text-[#1B4332]">
+                  <Link
+                    href="/shipping-policy"
+                    className="font-semibold underline underline-offset-2 hover:text-[#1B4332]"
+                  >
                     Shipping &amp; Delivery Policy
                   </Link>
                   , and{" "}
-                  <Link href="/refund-policy" className="font-semibold underline underline-offset-2 hover:text-[#1B4332]">
+                  <Link
+                    href="/refund-policy"
+                    className="font-semibold underline underline-offset-2 hover:text-[#1B4332]"
+                  >
                     Cancellation &amp; Refund Policy
                   </Link>
                   .
@@ -860,17 +999,23 @@ export default function CheckoutPage() {
       </div>
 
       {/* Scrollbar style */}
-      <style dangerouslySetInnerHTML={{
-        __html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #A5C9B3; border-radius: 4px; }
-        `
-      }} />
+        `,
+        }}
+      />
 
-      <CouponSuccessOverlay
-        open={showSuccessOverlay}
-        message={successOverlayMessage}
+      <CouponCelebration
+        open={showCouponCelebration}
+        sequence={couponCelebrationSequence}
+        couponCode={activeCoupon}
+        message={couponCelebrationMessage}
+        theme="shelf"
+        onClose={dismissCouponCelebration}
       />
       <ShelfCouponModal
         open={isCouponModalOpen}
