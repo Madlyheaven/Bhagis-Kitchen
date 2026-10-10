@@ -18,6 +18,7 @@ import {
   ShoppingBag,
   Sparkles,
   UtensilsCrossed,
+  WalletCards,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -64,8 +65,7 @@ const PAGE_THEMES = {
     badgeIcon: "text-[#2F7C55]",
     titleGradient: "from-[#143C2A] via-[#2F7C55] to-[#B47A12]",
     formShadow: "shadow-[0_20px_65px_rgba(30,63,43,0.14)]",
-    inputFocus:
-      "focus-within:border-[#6BA982] focus-within:ring-[#D8F3DC]/60",
+    inputFocus: "focus-within:border-[#6BA982] focus-within:ring-[#D8F3DC]/60",
     phoneIcon: "text-[#3B7656]",
     validCount: "text-emerald-600",
     button:
@@ -85,8 +85,7 @@ const PAGE_THEMES = {
     badgeIcon: "text-[#E23744]",
     titleGradient: "from-[#9F1E2B] via-[#E23744] to-[#F68B1F]",
     formShadow: "shadow-[0_20px_65px_rgba(226,55,68,0.14)]",
-    inputFocus:
-      "focus-within:border-[#F06570] focus-within:ring-[#FFF1F2]",
+    inputFocus: "focus-within:border-[#F06570] focus-within:ring-[#FFF1F2]",
     phoneIcon: "text-[#E23744]",
     validCount: "text-[#E23744]",
     button:
@@ -143,7 +142,7 @@ function OrderCard({
 }) {
   const style = STORE_STYLES[order.store];
   const StoreIcon = style.icon;
-  const visibleItems = order.items.slice(0, 2);
+  const visibleItems = order.items.slice(0, 1);
   const remainingItems = Math.max(0, order.items.length - visibleItems.length);
 
   return (
@@ -153,97 +152,108 @@ function OrderCard({
       onClick={() => onOpen(order)}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -4 }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.985, y: 1 }}
       transition={{ duration: 0.24 }}
-      className="group overflow-hidden rounded-[26px] border bg-white text-left shadow-[0_12px_40px_rgba(26,38,20,0.07)] transition-shadow hover:shadow-[0_20px_55px_rgba(26,38,20,0.13)]"
+      className="group overflow-hidden rounded-[20px] border bg-white text-left shadow-[0_8px_28px_rgba(26,38,20,0.065)] transition-shadow hover:shadow-[0_14px_38px_rgba(26,38,20,0.12)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-black/10"
       style={{ borderColor: style.border }}
       aria-label={`View complete details for ${order.orderNumber}`}
     >
-      <div className={`h-2 bg-gradient-to-r ${style.gradient}`} />
-      <div className="p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className={`h-1.5 bg-gradient-to-r ${style.gradient}`} />
+      <div className="p-3.5 sm:p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
               style={{ backgroundColor: style.soft, color: style.accent }}
             >
-              <StoreIcon className="h-5 w-5" />
+              <StoreIcon className="h-4 w-4" />
             </span>
             <div className="min-w-0">
               <p
-                className="text-[10px] font-black uppercase tracking-[0.18em]"
+                className="text-[8px] font-black uppercase tracking-[0.16em] sm:text-[9px]"
                 style={{ color: style.accent }}
               >
                 {style.name}
               </p>
-              <h2 className="mt-0.5 truncate font-serif text-xl font-bold text-[#17201A]">
+              <h2 className="truncate font-serif text-base font-bold text-[#17201A] sm:text-lg">
                 {order.orderNumber}
               </h2>
-              <p className="mt-1 truncate text-[11px] font-semibold text-[#7B887E]">
+              <p className="truncate text-[10px] font-semibold text-[#7B887E]">
                 Booked for {order.customerName}
               </p>
             </div>
           </div>
           <span
-            className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${statusClasses(order.status)}`}
+            className={`shrink-0 rounded-full border px-2 py-1 text-[8px] font-black uppercase tracking-wide sm:text-[9px] ${statusClasses(order.status)}`}
           >
             {titleCase(order.status)}
           </span>
         </div>
 
-        <div className="mt-5 space-y-2.5 border-y border-dashed border-[#DFE5DF] py-4">
+        <div className="mt-3 border-y border-dashed border-[#DFE5DF] py-2.5">
           {visibleItems.map((item) => (
-            <div key={item.id} className="flex items-start justify-between gap-4">
-              <p className="min-w-0 truncate text-sm font-semibold text-[#2C382F]">
-                <span className="mr-2 text-[#8A968C]">{item.quantity}x</span>
+            <div
+              key={item.id}
+              className="flex items-center justify-between gap-3"
+            >
+              <p className="min-w-0 truncate text-xs font-semibold text-[#2C382F]">
+                <span className="mr-1.5 text-[#8A968C]">{item.quantity}x</span>
                 {item.name}
               </p>
-              <span className="shrink-0 text-sm font-bold text-[#17201A]">
+              <span className="shrink-0 text-xs font-bold text-[#17201A]">
                 Rs.{formatIndianAmount(item.totalPrice)}
               </span>
             </div>
           ))}
           {remainingItems > 0 ? (
-            <p className="text-xs font-semibold text-[#7B887E]">
-              + {remainingItems} more {remainingItems === 1 ? "item" : "items"}
+            <p className="mt-1.5 truncate text-[10px] font-semibold text-[#7B887E]">
+              +{remainingItems} more {remainingItems === 1 ? "item" : "items"} in this order
             </p>
           ) : null}
         </div>
 
-        <div className="mt-4 flex items-end justify-between gap-4">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs text-[#7B887E]">
-              <CalendarDays className="h-3.5 w-3.5" />
+        <div className="mt-3 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[10px] text-[#7B887E] sm:text-[11px]">
+              <CalendarDays className="h-3 w-3" />
               {formatDate(order.placedAt)}
             </p>
-            <p className="mt-1 text-[11px] font-semibold text-[#9AA29B]">
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-[#9AA29B] sm:text-[10px]">
               {order.items.reduce((sum, item) => sum + item.quantity, 0)} items
               {order.deliveryMode ? ` · ${order.deliveryMode}` : ""}
             </p>
           </div>
-          <div className="text-right">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8A968C]">
-              Order total
-            </p>
-            <p className="font-serif text-2xl font-black" style={{ color: style.accent }}>
+          <div className="shrink-0 text-right">
+            <p className="text-[8px] font-bold uppercase tracking-wider text-[#8A968C]">Total</p>
+            <p
+              className="font-serif text-lg font-black sm:text-xl"
+              style={{ color: style.accent }}
+            >
               Rs.{formatIndianAmount(order.orderTotal)}
             </p>
           </div>
         </div>
 
         <div
-          className="mt-5 flex items-center justify-between rounded-xl px-4 py-3 text-xs font-black uppercase tracking-[0.12em] transition-transform group-hover:translate-x-0.5"
+          className="mt-3 flex items-center justify-between rounded-lg px-3 py-2 text-[9px] font-black uppercase tracking-[0.11em] transition-transform group-hover:translate-x-0.5 sm:text-[10px]"
           style={{ backgroundColor: style.soft, color: style.accent }}
         >
-          View complete order
-          <ChevronRight className="h-4 w-4" />
+          Complete details
+          <ChevronRight className="h-3.5 w-3.5" />
         </div>
       </div>
     </motion.button>
   );
 }
 
-function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
+function DetailRow({
+  label,
+  value,
+}: {
+  label: string;
+  value: React.ReactNode;
+}) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
       <span className="text-[#738078]">{label}</span>
@@ -299,7 +309,9 @@ function OrderDetailsModal({
         transition={{ type: "spring", stiffness: 320, damping: 30 }}
         className="max-h-[94vh] w-full max-w-3xl overflow-hidden rounded-t-[30px] bg-[#FBFCFA] shadow-2xl sm:rounded-[30px]"
       >
-        <div className={`relative overflow-hidden bg-gradient-to-r ${style.gradient} px-5 py-6 text-white sm:px-7`}>
+        <div
+          className={`relative overflow-hidden bg-gradient-to-r ${style.gradient} px-5 py-6 text-white sm:px-7`}
+        >
           <div className="absolute -right-12 -top-16 h-44 w-44 rounded-full border border-white/20 bg-white/10" />
           <div className="relative flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -310,7 +322,10 @@ function OrderDetailsModal({
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/75">
                   {style.name}
                 </p>
-                <h2 id="order-details-title" className="font-serif text-2xl font-bold sm:text-3xl">
+                <h2
+                  id="order-details-title"
+                  className="font-serif text-2xl font-bold sm:text-3xl"
+                >
                   {order.orderNumber}
                 </h2>
               </div>
@@ -343,7 +358,10 @@ function OrderDetailsModal({
             <div className="space-y-5">
               <section className="rounded-2xl border border-[#DFE7E0] bg-white p-5">
                 <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-[#202A23]">
-                  <ReceiptText className="h-5 w-5" style={{ color: style.accent }} />
+                  <ReceiptText
+                    className="h-5 w-5"
+                    style={{ color: style.accent }}
+                  />
                   Items ordered
                 </h3>
                 <div className="mt-3 divide-y divide-[#EDF0ED]">
@@ -354,14 +372,23 @@ function OrderDetailsModal({
                           role="img"
                           aria-label={item.name}
                           className="h-12 w-12 shrink-0 rounded-xl border border-[#E2E8E3] bg-cover bg-center"
-                          style={{ backgroundImage: toBackgroundImage(item.imageUrl) }}
+                          style={{
+                            backgroundImage: toBackgroundImage(item.imageUrl),
+                          }}
                         />
                       ) : (
                         <span
                           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-                          style={{ backgroundColor: style.soft, color: style.accent }}
+                          style={{
+                            backgroundColor: style.soft,
+                            color: style.accent,
+                          }}
                         >
-                          {item.isReward ? <Gift className="h-5 w-5" /> : <Package className="h-5 w-5" />}
+                          {item.isReward ? (
+                            <Gift className="h-5 w-5" />
+                          ) : (
+                            <Package className="h-5 w-5" />
+                          )}
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
@@ -374,14 +401,19 @@ function OrderDetailsModal({
                           ) : null}
                         </p>
                         <p className="mt-0.5 text-xs text-[#7B887E]">
-                          Qty {item.quantity} · Rs.{formatIndianAmount(item.unitPrice)} each
+                          Qty {item.quantity} · Rs.
+                          {formatIndianAmount(item.unitPrice)} each
                         </p>
                         {item.detail ? (
-                          <p className="mt-1 text-xs text-[#7B887E]">{item.detail}</p>
+                          <p className="mt-1 text-xs text-[#7B887E]">
+                            {item.detail}
+                          </p>
                         ) : null}
                       </div>
                       <p className="shrink-0 text-sm font-black text-[#202A23]">
-                        {item.isReward ? "FREE" : `Rs.${formatIndianAmount(item.totalPrice)}`}
+                        {item.isReward
+                          ? "FREE"
+                          : `Rs.${formatIndianAmount(item.totalPrice)}`}
                       </p>
                     </div>
                   ))}
@@ -390,45 +422,97 @@ function OrderDetailsModal({
 
               <section className="rounded-2xl border border-[#DFE7E0] bg-white p-5">
                 <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-[#202A23]">
-                  <PackageCheck className="h-5 w-5" style={{ color: style.accent }} />
+                  <PackageCheck
+                    className="h-5 w-5"
+                    style={{ color: style.accent }}
+                  />
                   Fulfilment details
                 </h3>
                 <div className="mt-3 divide-y divide-[#EDF0ED]">
                   <DetailRow label="Booked for" value={order.customerName} />
-                  {order.deliveryMode ? <DetailRow label="Method" value={order.deliveryMode} /> : null}
-                  {order.mealSlot ? <DetailRow label="Meal slot" value={titleCase(order.mealSlot)} /> : null}
-                  {order.estimatedDeliveryAt ? <DetailRow label="Estimated delivery" value={formatDate(order.estimatedDeliveryAt, true)} /> : null}
-                  {order.deliveredAt ? <DetailRow label="Delivered on" value={formatDate(order.deliveredAt, true)} /> : null}
+                  {order.deliveryMode ? (
+                    <DetailRow label="Method" value={order.deliveryMode} />
+                  ) : null}
+                  {order.mealSlot ? (
+                    <DetailRow
+                      label="Meal slot"
+                      value={titleCase(order.mealSlot)}
+                    />
+                  ) : null}
+                  {order.estimatedDeliveryAt ? (
+                    <DetailRow
+                      label="Estimated delivery"
+                      value={formatDate(order.estimatedDeliveryAt, true)}
+                    />
+                  ) : null}
+                  {order.deliveredAt ? (
+                    <DetailRow
+                      label="Delivered on"
+                      value={formatDate(order.deliveredAt, true)}
+                    />
+                  ) : null}
                 </div>
               </section>
             </div>
 
             <section className="h-fit rounded-2xl border border-[#DFE7E0] bg-white p-5 md:sticky md:top-0">
               <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-[#202A23]">
-                <CreditCard className="h-5 w-5" style={{ color: style.accent }} />
+                <CreditCard
+                  className="h-5 w-5"
+                  style={{ color: style.accent }}
+                />
                 Payment summary
               </h3>
               <div className="mt-3 divide-y divide-[#EDF0ED]">
-                <DetailRow label="Item subtotal" value={`Rs.${formatIndianAmount(order.subtotal)}`} />
+                <DetailRow
+                  label="Item subtotal"
+                  value={`Rs.${formatIndianAmount(order.subtotal)}`}
+                />
                 {order.discount > 0 ? (
                   <DetailRow
-                    label={order.couponCode ? `Coupon (${order.couponCode})` : "Discount"}
-                    value={<span className="text-emerald-700">-Rs.{formatIndianAmount(order.discount)}</span>}
+                    label={
+                      order.couponCode
+                        ? `Coupon (${order.couponCode})`
+                        : "Discount"
+                    }
+                    value={
+                      <span className="text-emerald-700">
+                        -Rs.{formatIndianAmount(order.discount)}
+                      </span>
+                    }
                   />
                 ) : null}
                 <DetailRow
                   label="Delivery"
-                  value={order.deliveryFee === 0 ? <span className="text-emerald-700">FREE</span> : `Rs.${formatIndianAmount(order.deliveryFee)}`}
+                  value={
+                    order.deliveryFee === 0 ? (
+                      <span className="text-emerald-700">FREE</span>
+                    ) : (
+                      `Rs.${formatIndianAmount(order.deliveryFee)}`
+                    )
+                  }
                 />
-                <DetailRow label="Paid online" value={`Rs.${formatIndianAmount(order.amountPaid)}`} />
-                {order.amountDue > 0 ? <DetailRow label="Due on delivery" value={`Rs.${formatIndianAmount(order.amountDue)}`} /> : null}
+                <DetailRow
+                  label="Paid online"
+                  value={`Rs.${formatIndianAmount(order.amountPaid)}`}
+                />
+                {order.amountDue > 0 ? (
+                  <DetailRow
+                    label="Due on delivery"
+                    value={`Rs.${formatIndianAmount(order.amountDue)}`}
+                  />
+                ) : null}
               </div>
               <div
                 className="mt-4 flex items-center justify-between rounded-2xl px-4 py-4"
                 style={{ backgroundColor: style.soft, color: style.accent }}
               >
-                <span className="text-xs font-black uppercase tracking-[0.14em]">Order total</span>
-                <span className="font-serif text-2xl font-black">Rs.{formatIndianAmount(order.orderTotal)}</span>
+                <span className="text-xs font-black uppercase tracking-[0.14em]">
+                  Order total
+                </span>
+                <span className="font-serif text-2xl font-black">
+                  Rs.{formatIndianAmount(order.orderTotal)}
+                </span>
               </div>
             </section>
           </div>
@@ -443,8 +527,13 @@ export function MyOrdersView() {
   const pageTheme = isRedZone ? PAGE_THEMES.food : PAGE_THEMES.shelf;
   const [phone, setPhone] = useState("");
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const [summary, setSummary] = useState<MyOrdersResponse["summary"] | null>(
+    null,
+  );
   const [filter, setFilter] = useState<OrderFilter>("all");
-  const [selectedOrder, setSelectedOrder] = useState<CustomerOrder | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<CustomerOrder | null>(
+    null,
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -456,13 +545,16 @@ export function MyOrdersView() {
         : orders.filter((order) => order.store === filter),
     [filter, orders],
   );
-  const shelfCount = orders.filter((order) => order.store === "shelf").length;
-  const foodCount = orders.filter((order) => order.store === "food").length;
+  const shelfCount = summary?.shelfOrders ?? 0;
+  const foodCount = summary?.foodOrders ?? 0;
+  const totalOrderCount = summary?.totalOrders ?? 0;
+  const totalSpent = summary?.totalSpent ?? 0;
 
   const onPhoneChange = (value: string) => {
     setPhone(value.replace(/\D/g, "").slice(0, 10));
     if (hasSearched) {
       setOrders([]);
+      setSummary(null);
       setHasSearched(false);
       setError(null);
       setFilter("all");
@@ -493,10 +585,12 @@ export function MyOrdersView() {
         throw new Error(result.error ?? "Could not load your orders.");
       }
       setOrders(result.orders);
+      setSummary(result.summary);
       setHasSearched(true);
       setFilter("all");
     } catch (lookupError) {
       setOrders([]);
+      setSummary(null);
       setHasSearched(true);
       setError(
         lookupError instanceof Error
@@ -509,85 +603,121 @@ export function MyOrdersView() {
   };
 
   return (
-    <main className={`min-h-screen overflow-hidden transition-colors duration-500 ${pageTheme.page}`}>
-      <section className={`relative border-b transition-colors duration-500 ${pageTheme.hero}`}>
+    <main
+      className={`min-h-screen overflow-hidden transition-colors duration-500 ${pageTheme.page}`}
+    >
+      <section
+        className={`relative border-b transition-colors duration-500 ${pageTheme.hero}`}
+      >
         <div className="absolute inset-0 overflow-hidden">
-          <div className={`absolute -left-32 -top-40 h-96 w-96 rounded-full blur-3xl transition-colors duration-500 ${pageTheme.glowLeft}`} />
-          <div className={`absolute -right-24 top-10 h-80 w-80 rounded-full blur-3xl transition-colors duration-500 ${pageTheme.glowRight}`} />
-          <div className={`absolute left-1/2 top-0 h-full w-px bg-gradient-to-b from-transparent to-transparent ${pageTheme.divider}`} />
+          <div
+            className={`absolute -left-32 -top-40 h-96 w-96 rounded-full blur-3xl transition-colors duration-500 ${pageTheme.glowLeft}`}
+          />
+          <div
+            className={`absolute -right-24 top-10 h-80 w-80 rounded-full blur-3xl transition-colors duration-500 ${pageTheme.glowRight}`}
+          />
+          <div
+            className={`absolute left-1/2 top-0 h-full w-px bg-gradient-to-b from-transparent to-transparent ${pageTheme.divider}`}
+          />
         </div>
-        <div className="site-container relative py-12 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-4xl text-center">
-            <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[#DCE6DE] bg-white/85 px-4 py-2 shadow-sm backdrop-blur">
-              <Sparkles className={`h-4 w-4 ${pageTheme.badgeIcon}`} />
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#536057]">
-                {pageTheme.eyebrow}
-              </span>
-            </div>
-            <h1 className="mt-6 font-serif text-4xl font-black tracking-tight text-[#16251A] sm:text-6xl">
-              Every order, {" "}
-              <span className={`bg-gradient-to-r bg-clip-text text-transparent ${pageTheme.titleGradient}`}>
-                beautifully organised.
-              </span>
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-[#6D796F] sm:text-base">
-              Enter the mobile number used at checkout to see your Shelf Collection and Pulavs & Curries orders together.
-            </p>
-
-            <form
-              onSubmit={findOrders}
-              className={`mx-auto mt-8 max-w-2xl rounded-[26px] border border-white/80 bg-white/90 p-3 backdrop-blur sm:flex sm:items-center sm:gap-3 ${pageTheme.formShadow}`}
-            >
-              <div className={`flex min-h-14 flex-1 items-center rounded-2xl border border-[#DCE5DD] bg-[#F8F8F4] px-4 transition focus-within:ring-4 ${pageTheme.inputFocus}`}>
-                <Phone className={`h-5 w-5 shrink-0 ${pageTheme.phoneIcon}`} />
-                <span className="ml-3 border-r border-[#D6DED7] pr-3 text-sm font-bold text-[#4D5A50]">+91</span>
-                <input
-                  value={phone}
-                  onChange={(event) => onPhoneChange(event.target.value)}
-                  inputMode="numeric"
-                  autoComplete="tel-national"
-                  maxLength={10}
-                  placeholder="10 digit mobile number"
-                  aria-label="Mobile number"
-                  className="min-w-0 flex-1 bg-transparent px-3 text-base font-semibold tracking-[0.08em] text-[#17201A] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-[#9AA49C]"
-                />
-                {phone.length > 0 ? (
-                  <span className={`text-xs font-bold ${phone.length === 10 ? pageTheme.validCount : "text-[#A0A9A2]"}`}>
-                    {phone.length}/10
-                  </span>
-                ) : null}
+        <div
+          className={`site-container relative ${hasSearched ? "py-4 sm:py-5" : "py-7 sm:py-9 lg:py-10"}`}
+        >
+          <div className="grid items-center gap-5 lg:grid-cols-[minmax(300px,0.8fr)_minmax(520px,1.2fr)] lg:gap-10">
+            <div className="text-center lg:text-left">
+              <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[#DCE6DE] bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur lg:mx-0">
+                <Sparkles className={`h-3.5 w-3.5 ${pageTheme.badgeIcon}`} />
+                <span className="text-[9px] font-black uppercase tracking-[0.18em] text-[#536057]">
+                  {pageTheme.eyebrow}
+                </span>
               </div>
-              <motion.button
-                type="submit"
-                disabled={isLoading || phone.length !== 10}
-                whileTap={isLoading || phone.length !== 10 ? undefined : { scale: 0.96, y: 2 }}
-                transition={{ type: "spring", stiffness: 520, damping: 28 }}
-                className={`mt-3 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r px-6 text-sm font-black text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 sm:mt-0 sm:w-auto ${pageTheme.button}`}
+              <h1 className="mt-3 font-serif text-3xl font-black tracking-tight text-[#16251A] sm:text-4xl">
+                Your orders. {" "}
+                <span
+                  className={`bg-gradient-to-r bg-clip-text text-transparent ${pageTheme.titleGradient}`}
+                >
+                  One neat place.
+                </span>
+              </h1>
+              <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-[#6D796F] sm:text-sm lg:mx-0">
+                Enter the checkout mobile number to see both stores together.
+              </p>
+            </div>
+
+            <div>
+              <form
+                onSubmit={findOrders}
+                className={`mx-auto max-w-2xl rounded-[20px] border border-white/80 bg-white/90 p-2 backdrop-blur sm:flex sm:items-center sm:gap-2 ${pageTheme.formShadow}`}
               >
-                {isLoading ? (
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                ) : (
-                  <Search className="h-4 w-4" />
-                )}
-                {isLoading ? "Finding..." : "Find My Orders"}
-              </motion.button>
-            </form>
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#839087]">
-              <ShieldCheck className={`h-3.5 w-3.5 ${pageTheme.noteIcon}`} />
-              Only order details and the booking name are displayed.
-            </p>
+                <div
+                  className={`flex min-h-12 flex-1 items-center rounded-xl border border-[#DCE5DD] bg-[#F8F8F4] px-3 transition focus-within:ring-4 ${pageTheme.inputFocus}`}
+                >
+                  <Phone className={`h-4 w-4 shrink-0 ${pageTheme.phoneIcon}`} />
+                  <span className="ml-2.5 border-r border-[#D6DED7] pr-2.5 text-xs font-bold text-[#4D5A50]">
+                    +91
+                  </span>
+                  <input
+                    value={phone}
+                    onChange={(event) => onPhoneChange(event.target.value)}
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={10}
+                    placeholder="10 digit mobile number"
+                    aria-label="Mobile number"
+                    className="min-w-0 flex-1 bg-transparent px-2.5 text-sm font-semibold tracking-[0.08em] text-[#17201A] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-[#9AA49C]"
+                  />
+                  {phone.length > 0 ? (
+                    <span
+                      className={`text-[10px] font-bold ${phone.length === 10 ? pageTheme.validCount : "text-[#A0A9A2]"}`}
+                    >
+                      {phone.length}/10
+                    </span>
+                  ) : null}
+                </div>
+                <motion.button
+                  type="submit"
+                  disabled={isLoading || phone.length !== 10}
+                  whileTap={
+                    isLoading || phone.length !== 10
+                      ? undefined
+                      : { scale: 0.96, y: 2 }
+                  }
+                  transition={{ type: "spring", stiffness: 520, damping: 28 }}
+                  className={`mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-5 text-xs font-black text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 sm:mt-0 sm:w-auto ${pageTheme.button}`}
+                >
+                  {isLoading ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  ) : (
+                    <Search className="h-3.5 w-3.5" />
+                  )}
+                  {isLoading ? "Finding..." : "Find My Orders"}
+                </motion.button>
+              </form>
+              <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#839087]">
+                <ShieldCheck className={`h-3 w-3 ${pageTheme.noteIcon}`} />
+                Booking names and order details only. No address data.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="site-container py-10 sm:py-14">
+      <section className="site-container py-5 sm:py-7">
         {error ? (
-          <div className={`mx-auto max-w-2xl rounded-[24px] border p-6 text-center shadow-sm ${pageTheme.hero}`}>
-            <span className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${pageTheme.stepIcon}`}>
+          <div
+            className={`mx-auto max-w-2xl rounded-[24px] border p-6 text-center shadow-sm ${pageTheme.hero}`}
+          >
+            <span
+              className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${pageTheme.stepIcon}`}
+            >
               <Package className="h-5 w-5" />
             </span>
-            <h2 className="mt-4 font-serif text-xl font-bold text-[#2B302C]">Couldn&apos;t load your orders</h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#6D796F]">{error}</p>
+            <h2 className="mt-4 font-serif text-xl font-bold text-[#2B302C]">
+              Couldn&apos;t load your orders
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#6D796F]">
+              {error}
+            </p>
             <motion.a
               href={supportUrl}
               target="_blank"
@@ -603,84 +733,164 @@ export function MyOrdersView() {
         {hasSearched && !error ? (
           orders.length > 0 ? (
             <div>
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#6F7C72]">Order history</p>
-                  <h2 className="mt-1 font-serif text-3xl font-black text-[#17201A] sm:text-4xl">Welcome back, food lover.</h2>
-                  <p className="mt-2 text-sm text-[#738078]">
-                    Showing orders linked to +91 {phone.slice(0, 2)}******{phone.slice(-2)}
-                  </p>
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  {[
-                    ["All", orders.length, "bg-[#FFF8E7] text-[#855C08]"],
-                    ["Shelf", shelfCount, "bg-[#EDF8F0] text-[#1B6845]"],
-                    ["Pulav", foodCount, "bg-[#FFF1F2] text-[#C92938]"],
-                  ].map(([label, value, className]) => (
-                    <div key={String(label)} className={`rounded-2xl px-4 py-3 ${className}`}>
-                      <p className="text-2xl font-black leading-none">{value}</p>
-                      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.15em] opacity-75">{label}</p>
+              <div className={`rounded-[24px] border bg-white/85 p-4 shadow-[0_10px_34px_rgba(30,63,43,0.06)] backdrop-blur sm:p-5 ${pageTheme.hero}`}>
+                <div className="grid items-center gap-4 lg:grid-cols-[minmax(260px,0.75fr)_minmax(520px,1.25fr)]">
+                  <div>
+                    <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#6F7C72]">
+                      Your order history
+                    </p>
+                    <h2 className="mt-1 font-serif text-2xl font-black leading-tight text-[#17201A] sm:text-3xl">
+                      Welcome back.
+                    </h2>
+                    <p className="mt-1 text-xs text-[#738078]">
+                      Paid orders for +91 {phone.slice(0, 2)}******{phone.slice(-2)}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div
+                      className={`relative overflow-hidden rounded-2xl bg-gradient-to-br p-3 text-white shadow-lg ${isRedZone ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/15" : "from-[#123A2A] via-[#1F684A] to-[#55A876] shadow-[#1B6845]/15"}`}
+                    >
+                      <WalletCards className="absolute -right-1 -top-1 h-12 w-12 opacity-10" />
+                      <p className="text-[8px] font-black uppercase tracking-[0.16em] text-white/75">
+                        Total spent
+                      </p>
+                      <p className="mt-1 truncate font-serif text-xl font-black leading-none sm:text-2xl">
+                        Rs.{formatIndianAmount(totalSpent)}
+                      </p>
+                      <p className="mt-1 text-[8px] font-semibold text-white/65">
+                        Paid online
+                      </p>
                     </div>
+
+                    {[
+                      ["All", totalOrderCount, "bg-[#FFF8E7] text-[#855C08]"],
+                      ["Shelf", shelfCount, "bg-[#EDF8F0] text-[#1B6845]"],
+                      ["Pulav", foodCount, "bg-[#FFF1F2] text-[#C92938]"],
+                    ].map(([label, value, className]) => (
+                      <div
+                        key={String(label)}
+                        className={`rounded-2xl p-3 text-center ${className}`}
+                      >
+                        <p className="text-xl font-black leading-none sm:text-2xl">
+                          {value}
+                        </p>
+                        <p className="mt-1.5 text-[8px] font-bold uppercase tracking-[0.14em] opacity-75 sm:text-[9px]">
+                          {label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center gap-2 overflow-x-auto border-t border-[#E7ECE7] pt-3">
+                  {(
+                    [
+                      ["all", "All orders", totalOrderCount],
+                      ["shelf", "Shelf Collection", shelfCount],
+                      ["food", "Pulavs & Curries", foodCount],
+                    ] as const
+                  ).map(([value, label, count]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setFilter(value)}
+                      className={`shrink-0 rounded-full border px-3.5 py-2 text-[10px] font-bold transition active:scale-95 sm:text-xs ${
+                        filter === value
+                          ? `${pageTheme.activeFilter} shadow-md`
+                          : "border-[#DCE4DD] bg-white text-[#647168] hover:border-[#98AE9D]"
+                      }`}
+                    >
+                      {label} <span className="ml-1 opacity-70">{count}</span>
+                    </button>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-8 flex gap-2 overflow-x-auto pb-1">
-                {([
-                  ["all", "All orders", orders.length],
-                  ["shelf", "Shelf Collection", shelfCount],
-                  ["food", "Pulavs & Curries", foodCount],
-                ] as const).map(([value, label, count]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setFilter(value)}
-                    className={`shrink-0 rounded-full border px-4 py-2.5 text-xs font-bold transition ${
-                      filter === value
-                        ? `${pageTheme.activeFilter} shadow-md`
-                        : "border-[#DCE4DD] bg-white text-[#647168] hover:border-[#98AE9D]"
-                    }`}
-                  >
-                    {label} <span className="ml-1 opacity-70">{count}</span>
-                  </button>
-                ))}
-              </div>
-
-              <motion.div layout className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <motion.div
+                layout
+                className="mt-4 grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3"
+              >
                 <AnimatePresence mode="popLayout">
                   {filteredOrders.map((order) => (
-                    <OrderCard key={order.id} order={order} onOpen={setSelectedOrder} />
+                    <OrderCard
+                      key={order.id}
+                      order={order}
+                      onOpen={setSelectedOrder}
+                    />
                   ))}
                 </AnimatePresence>
               </motion.div>
             </div>
           ) : (
             <div className="mx-auto max-w-2xl rounded-[28px] border border-[#DDE6DF] bg-white px-6 py-12 text-center shadow-[0_15px_45px_rgba(30,63,43,0.07)]">
-              <span className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${pageTheme.emptyIcon}`}>
+              <span
+                className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${pageTheme.emptyIcon}`}
+              >
                 <Package className="h-7 w-7" />
               </span>
-              <h2 className="mt-5 font-serif text-2xl font-bold text-[#17201A]">No completed orders yet</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#738078]">We could not find any paid orders for this number. Your next Shelf or Pulav order will appear here automatically.</p>
+              <h2 className="mt-5 font-serif text-2xl font-bold text-[#17201A]">
+                No Orders Found{" "}
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#738078]">
+                We could not find any orders associated with this number. Your
+                next Shelf or Pulav order will appear here automatically.
+              </p>
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                <Link href="/products" className="rounded-full bg-[#1B4332] px-6 py-3 text-xs font-black text-white">Shop Shelf Collection</Link>
-                <Link href="/food/all" className="rounded-full bg-[#E23744] px-6 py-3 text-xs font-black text-white">Browse Pulavs & Curries</Link>
+                <Link
+                  href="/products"
+                  className="rounded-full bg-[#1B4332] px-6 py-3 text-xs font-black text-white"
+                >
+                  Shop Shelf Collection
+                </Link>
+                <Link
+                  href="/food/all"
+                  className="rounded-full bg-[#E23744] px-6 py-3 text-xs font-black text-white"
+                >
+                  Browse Pulavs & Curries
+                </Link>
               </div>
             </div>
           )
         ) : !error ? (
           <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-3">
             {[
-              { icon: Phone, title: "Enter your number", text: "Use the same 10-digit number you entered at checkout." },
-              { icon: ShieldCheck, title: "Privacy-conscious", text: "Names and order summaries only—addresses, phone numbers and payment references stay hidden." },
-              { icon: Clock3, title: "Everything together", text: "Shelf and fresh-food orders appear in one chronological timeline." },
+              {
+                icon: Phone,
+                title: "Enter your number",
+                text: "Use the same 10-digit number you entered at checkout.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Privacy-conscious",
+                text: "Names and order summaries only—addresses, phone numbers and payment references stay hidden.",
+              },
+              {
+                icon: Clock3,
+                title: "Everything together",
+                text: "Shelf and fresh-food orders appear in one chronological timeline.",
+              },
             ].map(({ icon: Icon, title, text }, index) => (
-              <div key={title} className="rounded-[22px] border border-[#E0E7E1] bg-white p-5 shadow-[0_8px_28px_rgba(30,63,43,0.05)]">
+              <div
+                key={title}
+                className="rounded-[22px] border border-[#E0E7E1] bg-white p-5 shadow-[0_8px_28px_rgba(30,63,43,0.05)]"
+              >
                 <div className="flex items-center justify-between">
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${pageTheme.stepIcon}`}><Icon className="h-5 w-5" /></span>
-                  <span className="font-serif text-2xl font-black text-[#E4EAE5]">0{index + 1}</span>
+                  <span
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${pageTheme.stepIcon}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-serif text-2xl font-black text-[#E4EAE5]">
+                    0{index + 1}
+                  </span>
                 </div>
-                <h2 className="mt-4 font-serif text-lg font-bold text-[#213027]">{title}</h2>
-                <p className="mt-1.5 text-sm leading-6 text-[#748078]">{text}</p>
+                <h2 className="mt-4 font-serif text-lg font-bold text-[#213027]">
+                  {title}
+                </h2>
+                <p className="mt-1.5 text-sm leading-6 text-[#748078]">
+                  {text}
+                </p>
               </div>
             ))}
           </div>
@@ -689,7 +899,10 @@ export function MyOrdersView() {
 
       <AnimatePresence>
         {selectedOrder ? (
-          <OrderDetailsModal order={selectedOrder} onClose={() => setSelectedOrder(null)} />
+          <OrderDetailsModal
+            order={selectedOrder}
+            onClose={() => setSelectedOrder(null)}
+          />
         ) : null}
       </AnimatePresence>
     </main>

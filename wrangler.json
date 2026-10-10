@@ -12,6 +12,12 @@
 
   "keep_vars": true,
 
+  "triggers": {
+    "crons": [
+      "30 21 * * *"
+    ]
+  },
+
   "vars": {
     "DELHIVERY_PICKUP_LOCATION": "2nd Left 1st Building",
     "DELHIVERY_SELLER_NAME": "Bhagi Kitchen",

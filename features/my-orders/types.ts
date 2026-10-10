@@ -35,4 +35,10 @@ export type CustomerOrder = {
 
 export type MyOrdersResponse = {
   orders: CustomerOrder[];
+  summary: {
+    totalOrders: number;
+    shelfOrders: number;
+    foodOrders: number;
+    totalSpent: number;
+  };
 };

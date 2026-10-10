@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, or } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { foodOrders, orderItems, orders } from "../../drizzle/schema";
 import { getDb } from "../../lib/db";
@@ -68,17 +68,27 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const db = getDb(env.DB);
   const nationalPhone = phone.slice(-10);
-  const phoneMatch = (
-    normalizedPhone: typeof orders.normalizedPhone,
-    customerPhone: typeof orders.customerPhone,
-  ) =>
+  const shelfPhoneMatch =
     or(
-      eq(normalizedPhone, phone),
-      eq(customerPhone, nationalPhone),
-      eq(customerPhone, phone),
+      eq(orders.normalizedPhone, phone),
+      eq(orders.customerPhone, nationalPhone),
+      eq(orders.customerPhone, phone),
     );
+  const foodPhoneMatch = or(
+    eq(foodOrders.normalizedPhone, phone),
+    eq(foodOrders.customerPhone, nationalPhone),
+    eq(foodOrders.customerPhone, phone),
+  );
+  const shelfPaidOrders = and(
+    eq(orders.paymentStatus, "paid"),
+    shelfPhoneMatch,
+  );
+  const foodPaidOrders = and(
+    eq(foodOrders.paymentStatus, "paid"),
+    foodPhoneMatch,
+  );
 
-  const [shelfRows, foodRows] = await Promise.all([
+  const [shelfRows, foodRows, shelfSummaryRows, foodSummaryRows] = await Promise.all([
     db
       .select({
         id: orders.id,
@@ -98,12 +108,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         createdAt: orders.createdAt,
       })
       .from(orders)
-      .where(
-        and(
-          eq(orders.paymentStatus, "paid"),
-          phoneMatch(orders.normalizedPhone, orders.customerPhone),
-        ),
-      )
+      .where(shelfPaidOrders)
       .orderBy(desc(orders.createdAt))
       .limit(50),
     db
@@ -126,18 +131,23 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         createdAt: foodOrders.createdAt,
       })
       .from(foodOrders)
-      .where(
-        and(
-          eq(foodOrders.paymentStatus, "paid"),
-          or(
-            eq(foodOrders.normalizedPhone, phone),
-            eq(foodOrders.customerPhone, nationalPhone),
-            eq(foodOrders.customerPhone, phone),
-          ),
-        ),
-      )
+      .where(foodPaidOrders)
       .orderBy(desc(foodOrders.createdAt))
       .limit(50),
+    db
+      .select({
+        orderCount: sql<number>`count(*)`,
+        totalSpent: sql<number>`coalesce(sum(${orders.total}), 0)`,
+      })
+      .from(orders)
+      .where(shelfPaidOrders),
+    db
+      .select({
+        orderCount: sql<number>`count(*)`,
+        totalSpent: sql<number>`coalesce(sum(${foodOrders.total}), 0)`,
+      })
+      .from(foodOrders)
+      .where(foodPaidOrders),
   ]);
 
   const shelfIds = shelfRows.map((order) => order.id);
@@ -233,10 +243,23 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     };
   });
 
+  const shelfSummary = shelfSummaryRows[0];
+  const foodSummary = foodSummaryRows[0];
+  const shelfOrderCount = Number(shelfSummary?.orderCount) || 0;
+  const foodOrderCount = Number(foodSummary?.orderCount) || 0;
+
   const response: MyOrdersResponse = {
     orders: [...shelfOrders, ...preparedFoodOrders].sort(
       (left, right) => right.placedAt - left.placedAt,
     ),
+    summary: {
+      totalOrders: shelfOrderCount + foodOrderCount,
+      shelfOrders: shelfOrderCount,
+      foodOrders: foodOrderCount,
+      totalSpent:
+        (Number(shelfSummary?.totalSpent) || 0) +
+        (Number(foodSummary?.totalSpent) || 0),
+    },
   };
 
   return Response.json(response, {

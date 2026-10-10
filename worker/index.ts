@@ -22,6 +22,10 @@ import * as foodLocationSearch from "../functions/api/food-location/search";
 import * as shelfCouponsRelease from "../functions/api/shelf-coupons/release";
 import * as shelfCouponsEligibility from "../functions/api/shelf-coupons/eligibility";
 import * as testTelegram from "../functions/api/test-telegram";
+import {
+  cleanupStalePendingOrders,
+  type PendingOrderCleanupDatabase,
+} from "./pending-order-cleanup";
 
 
 // ── Shipping routes ───────────────────────────────────────────────────────────
@@ -228,5 +232,27 @@ export default {
     // ── Static assets (Next.js export) ────────────────────────────────────────
     const assetResponse = await env.ASSETS.fetch(request);
     return withSecurityHeaders(assetResponse, requestId, false);
+  },
+
+  async scheduled(
+    controller: { cron: string; scheduledTime: number },
+    env: { DB: PendingOrderCleanupDatabase },
+  ): Promise<void> {
+    try {
+      const summary = await cleanupStalePendingOrders(env.DB, controller.scheduledTime);
+      console.log(JSON.stringify({
+        event: "pending_order_cleanup_completed",
+        cron: controller.cron,
+        ...summary,
+      }));
+    } catch (error) {
+      console.error(JSON.stringify({
+        event: "pending_order_cleanup_failed",
+        cron: controller.cron,
+        scheduledTime: controller.scheduledTime,
+        error: error instanceof Error ? error.message : "Unknown cleanup error",
+      }));
+      throw error;
+    }
   },
 };
