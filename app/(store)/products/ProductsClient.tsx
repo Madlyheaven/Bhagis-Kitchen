@@ -206,17 +206,25 @@ export function ProductsClient() {
     let filtered = [...allProducts];
 
     if (query) {
-      filtered = filtered.filter((product) => {
-        const searchableText = [
-          product.name,
-          product.category,
-          product.description,
-          ...product.ingredients,
-          ...(product.healthBenefits ?? []),
-          ...(product.tags ?? []),
-        ].join(" ");
-        return matchesQuery(searchableText, query);
-      });
+      if (categoryMeta) {
+        // Category links used text queries historically. Resolve recognized
+        // names and aliases to the exact category so old URLs stay useful.
+        filtered = filtered.filter(
+          (product) => product.category === categoryMeta.title,
+        );
+      } else {
+        filtered = filtered.filter((product) => {
+          const searchableText = [
+            product.name,
+            product.category,
+            product.description,
+            ...product.ingredients,
+            ...(product.healthBenefits ?? []),
+            ...(product.tags ?? []),
+          ].join(" ");
+          return matchesQuery(searchableText, query);
+        });
+      }
     }
 
     if (selectedCategories.size > 0) {

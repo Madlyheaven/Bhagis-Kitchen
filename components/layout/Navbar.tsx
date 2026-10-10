@@ -13,11 +13,19 @@ import { SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const storeNavLinks = [
   { label: "All Products", href: "/products" },
-  { label: "Sugar Free Sweets", href: "/products?q=Sugar%20Free%20Sweets" },
-  { label: "Chocolates", href: "/products?q=Chocolates" },
-  { label: "Mixtures", href: "/products?q=Mixtures" },
+  {
+    label: "Sugar Free Sweets",
+    href: "/products?category=Sugar%20Free%20Sweets",
+  },
+  { label: "Chocolates", href: "/products?category=Chocolates" },
+  { label: "Mixtures", href: "/products?category=Mixtures" },
   ...(SHOW_NON_VEG_PICKLES
-    ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }]
+    ? [
+        {
+          label: "Non Veg Pickles",
+          href: "/products?category=Non%20Veg%20Pickles",
+        },
+      ]
     : []),
 ];
 
