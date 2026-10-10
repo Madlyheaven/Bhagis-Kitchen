@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { PrintableInvoice } from "@/components/orders/PrintableInvoice";
 import type { FoodOrderConfirmation } from "@/features/food-checkout/types";
 import { formatIndianAmount } from "@/lib/formatters/currency";
 import {
@@ -52,7 +51,7 @@ export function FoodOrderConfirmationView({
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#696969]">
             Your order has been recorded and Bhagi&apos;s Kitchen has been
-            notified automatically. Keep this page as your order receipt.
+            notified automatically. You can review it anytime in My Orders.
           </p>
 
           <div className="mx-auto mt-6 grid max-w-2xl gap-3 border-y border-[#EFEFEF] py-4 text-left sm:grid-cols-3">
@@ -368,115 +367,6 @@ export function FoodOrderConfirmationView({
           </aside>
         </div>
 
-        <PrintableInvoice
-          theme="food"
-          orderNumber={`BKF-${confirmation.publicOrderId}`}
-          issuedAt={new Date(confirmation.confirmedAt).toLocaleString("en-IN", {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
-          customerName={confirmation.customerName}
-          customerPhone={confirmation.customerPhone}
-          items={[
-            ...confirmation.items.map((item) => ({
-              name: item.dish.name,
-              details:
-                [
-                  item.variantLabel,
-                  item.addOns?.length
-                    ? `Add-ons: ${item.addOns.map((addOn) => addOn.name).join(", ")}`
-                    : "",
-                  item.customization
-                    ? `Instruction: ${item.customization}`
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · ") || undefined,
-              quantity: item.quantity,
-              unitPrice: item.itemPrice,
-              total: item.itemPrice * item.quantity,
-            })),
-            ...(confirmation.freeChocolates
-              ? [
-                  {
-                    name: "Brown Chocolates",
-                    details: "Complimentary order reward",
-                    quantity: 3,
-                    unitPrice: 0,
-                    total: 0,
-                  },
-                ]
-              : []),
-          ]}
-          subtotal={confirmation.subtotal}
-          deliveryLabel="Estimated delivery"
-          deliveryFee={confirmation.estimatedDeliveryFee}
-          originalDeliveryFee={confirmation.originalEstimatedDeliveryFee}
-          couponCode={confirmation.couponCode}
-          savings={
-            confirmation.discount +
-            Math.max(
-              0,
-              confirmation.originalEstimatedDeliveryFee -
-                confirmation.estimatedDeliveryFee,
-            )
-          }
-          orderTotal={confirmation.orderTotal}
-          amountPaid={confirmation.amountPaid}
-          amountDue={confirmation.remainingDue}
-          paymentId={confirmation.paymentId}
-          fulfilmentTitle={
-            confirmation.deliveryMode === "pickup"
-              ? "Pickup details"
-              : "Delivery details"
-          }
-          fulfilmentDetails={`${confirmation.slot.meal === "lunch" ? "Lunch" : "Dinner"} · ${confirmation.slot.dateLabel} · ${
-            confirmation.deliveryMode === "pickup"
-              ? "Self pickup from Bhagi's Kitchen"
-              : `Door delivery (${confirmation.distanceKm ?? "-"} km)`
-          }`}
-          instructions={[
-            ...(confirmation.remainingDue > 0
-              ? [
-                  `Pay the estimated delivery amount of Rs.${formatIndianAmount(confirmation.remainingDue)} to the rider.`,
-                  "The final rider charge may vary from the estimate.",
-                ]
-              : confirmation.deliveryMode === "pickup"
-                ? [FOOD_PICKUP_READY_NOTICE]
-                : [FOOD_DELIVERY_ESTIMATE_NOTICE]),
-            ...(confirmation.rewardCouponCode
-              ? [
-                  `Pending next-order reward: ${confirmation.rewardCouponCode} gives 50% off up to Rs.100 on a food subtotal of Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL} or more. It activates after this order is delivered and is then valid for ${FOOD_REWARD_VALIDITY_DAYS} days.`,
-                ]
-              : []),
-          ]}
-          promotionDetails={[
-            ...(confirmation.couponCode
-              ? [
-                  `Coupon ${confirmation.couponCode}: Rs.${formatIndianAmount(confirmation.discount)} saved`,
-                ]
-              : []),
-            ...confirmation.automaticBenefits,
-            ...(confirmation.deliveryMode === "rapido" &&
-            confirmation.distanceKm !== null
-              ? [
-                  confirmation.deliveryDistanceSource ===
-                  "conservative_estimate"
-                    ? `Server-calculated conservative delivery estimate: ${confirmation.distanceKm.toFixed(1)} km`
-                    : `Server-verified routed delivery distance: ${confirmation.distanceKm.toFixed(1)} km`,
-                ]
-              : []),
-          ]}
-          rewardDetails={
-            confirmation.rewardCouponCode
-              ? [
-                  `Pending code ${confirmation.rewardCouponCode}`,
-                  `50% off up to Rs.100; minimum food subtotal Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}`,
-                  `Activates only after delivery; valid ${FOOD_REWARD_VALIDITY_DAYS} days from activation; one use only`,
-                ]
-              : []
-          }
-        />
       </div>
 
       {showRewardModal && confirmation.rewardCouponCode ? (

@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildStoreOrderWhatsAppUrl } from "@/lib/food/whatsapp-notify";
-import { PrintableInvoice } from "@/components/orders/PrintableInvoice";
 import { saveCustomerOrderAccess } from "@/lib/my-orders-storage";
 
 interface OrderItem {
@@ -161,7 +160,6 @@ function OrderConfirmationContent() {
     shippingBeforeDiscount?: number;
     shippingCharged?: number;
     merchandiseDiscount?: number;
-    totalSavings?: number;
     shippingReward?: string | null;
     rulesVersion?: string;
   } = {};
@@ -172,15 +170,6 @@ function OrderConfirmationContent() {
   }
   const merchandiseDiscount =
     promotionSnapshot.merchandiseDiscount ?? couponDiscount;
-  const totalSavings = promotionSnapshot.totalSavings ?? couponDiscount;
-  const deliveryAddress = [
-    order.shippingLine1,
-    order.shippingLine2,
-    order.shippingCity,
-    order.shippingState,
-    order.shippingPincode,
-  ].filter(Boolean).join(", ");
-
   return (
     <main className="min-h-screen bg-[#FFFDF7] py-10 sm:py-16">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
@@ -203,7 +192,8 @@ function OrderConfirmationContent() {
           </h1>
           <p className="mt-3 max-w-md text-sm text-[#7A9580]">
             Thank you, <span className="font-semibold text-[#1A2614]">{order.customerFirstName} {order.customerLastName}</span>!
-            Your order has been placed and is being prepared.
+            Your order has been placed and is being prepared. You can follow it
+            anytime in My Orders.
           </p>
 
           {/* ── Owner WhatsApp Notification ──────────────────────────────── */}
@@ -467,51 +457,6 @@ function OrderConfirmationContent() {
           </div>
 
         </div>
-
-        <PrintableInvoice
-          theme="shelf"
-          orderNumber={orderNumber}
-          issuedAt={formatIST(order.updatedAt || order.createdAt)}
-          customerName={`${order.customerFirstName} ${order.customerLastName}`.trim()}
-          customerPhone={order.customerPhone}
-          customerEmail={order.customerEmail}
-          address={deliveryAddress}
-          items={items.map((item) => ({
-            name: item.productName,
-            details: item.weightGrams ? `${item.weightGrams}g pack` : undefined,
-            quantity: item.quantity,
-            unitPrice: Number(item.unitPrice),
-            total: Number(item.totalPrice),
-          }))}
-          subtotal={subtotal}
-          deliveryLabel="Shipping"
-          deliveryFee={shippingFee}
-          originalDeliveryFee={promotionSnapshot.shippingBeforeDiscount}
-          couponCode={order.couponCode}
-          savings={totalSavings}
-          orderTotal={total}
-          amountPaid={order.paymentStatus === "paid" ? total : 0}
-          amountDue={order.paymentStatus === "paid" ? 0 : total}
-          paymentId={order.razorpayPaymentId}
-          fulfilmentTitle="Delivery address"
-          fulfilmentDetails={deliveryAddress}
-          instructions={[
-            "Inspect the parcel when it arrives and report transit damage promptly.",
-            "Tracking details will appear once the shipment is handed to Delhivery.",
-          ]}
-          promotionDetails={[
-            ...(order.couponCode
-              ? [`Coupon ${order.couponCode} applied`]
-              : ["No coupon applied"]),
-            ...(totalSavings > 0
-              ? [`Total verified saving: ₹${totalSavings}`]
-              : []),
-            ...(promotionSnapshot.shippingBeforeDiscount !== undefined &&
-            promotionSnapshot.shippingBeforeDiscount !== shippingFee
-              ? [`Shipping before reward: ₹${promotionSnapshot.shippingBeforeDiscount}; charged: ₹${shippingFee}`]
-              : []),
-          ]}
-        />
 
         {/* ── CTA Buttons ──────────────────────────────────────────────────── */}
         <div className="mt-8 flex flex-col sm:flex-row gap-3">

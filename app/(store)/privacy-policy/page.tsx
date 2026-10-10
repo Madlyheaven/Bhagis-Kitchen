@@ -54,7 +54,7 @@ export default function PrivacyPolicyPage() {
             details.
           </li>
           <li>
-            <strong>Fulfilment records:</strong> invoice information, courier
+            <strong>Fulfilment records:</strong> order information, courier
             waybill, tracking events, proof of delivery, rider handover details,
             and order-status history.
           </li>
@@ -98,7 +98,7 @@ export default function PrivacyPolicyPage() {
       <PolicySection number={4} title="Why We Process Personal Data">
         <PolicyList>
           <li>To create, verify, prepare, deliver, and support orders.</li>
-          <li>To process and reconcile payments, refunds, and invoices.</li>
+          <li>To process and reconcile payments, refunds, and order records.</li>
           <li>
             To calculate delivery, confirm serviceability, provide tracking,
             and coordinate pickup or rapid delivery.
