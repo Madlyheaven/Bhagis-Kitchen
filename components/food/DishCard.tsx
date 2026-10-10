@@ -6,6 +6,7 @@ import { type Dish } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { getFoodCartItemId } from "@/lib/food/cart-identity";
 import { ComboContents } from "@/components/food/ComboContents";
+import { ProductRatingBadge } from "@/features/reviews/components/ProductRatingBadge";
 
 function getProteinTag(name: string): string | null {
   const n = name.toLowerCase();
@@ -100,6 +101,7 @@ export function DishCard({ dish }: { dish: Dish }) {
         >
           {dish.description}
         </p>
+        <ProductRatingBadge zone="food" productId={dish.id} />
         {dish.comboItems?.length ? (
           <ComboContents items={dish.comboItems} serves={dish.comboServes} />
         ) : null}

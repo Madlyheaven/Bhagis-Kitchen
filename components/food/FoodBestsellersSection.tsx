@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { foodMenu } from "@/data/food-menu";
+import { ProductRatingBadge } from "@/features/reviews/components/ProductRatingBadge";
 
 const featured = foodMenu
   .filter((d) => d.isMustTry || d.isChefSpecial || d.isPopular)
@@ -79,6 +80,7 @@ export function FoodBestsellersSection() {
                 <p className="text-[11px] text-[#696969] line-clamp-2">
                   {dish.description}
                 </p>
+                <ProductRatingBadge zone="food" productId={dish.id} />
               </div>
 
               <div className="px-4 pb-3">

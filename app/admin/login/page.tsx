@@ -36,8 +36,8 @@ const workspaceTools = [
     dotStyle: "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]",
   },
   {
-    label: "Customer stories",
-    detail: "Review and publish",
+    label: "Reviews & stories",
+    detail: "Moderate and publish",
     icon: MessageSquareQuote,
     iconStyle: "border-violet-300/20 bg-violet-400/10 text-violet-300",
     dotStyle: "bg-violet-400 shadow-[0_0_12px_rgba(196,181,253,.8)]",
@@ -135,7 +135,7 @@ export default function AdminLoginPage() {
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-400 xl:text-lg">
-              A focused command centre for fresh-food preparation, shelf fulfilment and the stories customers share with us.
+              A focused command centre for fresh-food preparation, shelf fulfilment and the feedback customers share with us.
             </p>
 
             <div className="mt-10 grid max-w-2xl gap-3 xl:grid-cols-3">

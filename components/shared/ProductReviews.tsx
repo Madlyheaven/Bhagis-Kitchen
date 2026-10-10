@@ -66,7 +66,7 @@ export function ProductReviews({
                     isFood ? "text-[#9A9A9A]" : "text-[#7A9580]"
                   }`}
                 >
-                  {reviewsModel.reviews.length} approved review
+                  {reviewsModel.reviews.length} review
                   {reviewsModel.reviews.length === 1 ? "" : "s"}
                 </p>
               </div>

@@ -9,22 +9,20 @@ import {
   Clock3,
   CreditCard,
   Gift,
-  LockKeyhole,
-  MapPin,
   Package,
+  PackageCheck,
   Phone,
   ReceiptText,
   Search,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Truck,
   UtensilsCrossed,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { formatIndianAmount } from "@/lib/formatters/currency";
-import { getCustomerOrderAccess } from "@/lib/my-orders-storage";
+import { useAppMode } from "@/lib/app-mode";
 import type {
   CustomerOrder,
   MyOrdersResponse,
@@ -53,6 +51,51 @@ const STORE_STYLES = {
     soft: "#FFF1F2",
     border: "#F5CFD3",
     gradient: "from-[#A9182C] via-[#E23744] to-[#FF9A26]",
+  },
+} as const;
+
+const PAGE_THEMES = {
+  shelf: {
+    page: "bg-[#FBFAF5] text-[#17201A]",
+    hero: "border-[#DEE7DF] bg-white",
+    glowLeft: "bg-[#D8F3DC]/70",
+    glowRight: "bg-[#F5E8C8]/55",
+    divider: "via-[#D9E6DC]",
+    badgeIcon: "text-[#2F7C55]",
+    titleGradient: "from-[#143C2A] via-[#2F7C55] to-[#B47A12]",
+    formShadow: "shadow-[0_20px_65px_rgba(30,63,43,0.14)]",
+    inputFocus:
+      "focus-within:border-[#6BA982] focus-within:ring-[#D8F3DC]/60",
+    phoneIcon: "text-[#3B7656]",
+    validCount: "text-emerald-600",
+    button:
+      "from-[#123A2A] via-[#1F684A] to-[#40916C] shadow-[#1B6845]/25 hover:shadow-[#1B6845]/35",
+    noteIcon: "text-[#35825B]",
+    activeFilter: "border-[#1B4332] bg-[#1B4332] text-white",
+    stepIcon: "bg-[#EFF7F1] text-[#2F7C55]",
+    emptyIcon: "bg-[#EFF7F1] text-[#2F7C55]",
+    eyebrow: "Shelf Collection order book",
+  },
+  food: {
+    page: "bg-[#FFF9F7] text-[#261718]",
+    hero: "border-[#F4DCDD] bg-[#FFFDFC]",
+    glowLeft: "bg-[#FFD7DA]/75",
+    glowRight: "bg-[#FFE2C2]/65",
+    divider: "via-[#F2D7D5]",
+    badgeIcon: "text-[#E23744]",
+    titleGradient: "from-[#9F1E2B] via-[#E23744] to-[#F68B1F]",
+    formShadow: "shadow-[0_20px_65px_rgba(226,55,68,0.14)]",
+    inputFocus:
+      "focus-within:border-[#F06570] focus-within:ring-[#FFF1F2]",
+    phoneIcon: "text-[#E23744]",
+    validCount: "text-[#E23744]",
+    button:
+      "from-[#B51E2D] via-[#E23744] to-[#FF7043] shadow-[#E23744]/25 hover:shadow-[#E23744]/35",
+    noteIcon: "text-[#E23744]",
+    activeFilter: "border-[#E23744] bg-[#E23744] text-white",
+    stepIcon: "bg-[#FFF1F2] text-[#E23744]",
+    emptyIcon: "bg-[#FFF1F2] text-[#E23744]",
+    eyebrow: "Pulavs & Curries order book",
   },
 } as const;
 
@@ -136,6 +179,9 @@ function OrderCard({
               <h2 className="mt-0.5 truncate font-serif text-xl font-bold text-[#17201A]">
                 {order.orderNumber}
               </h2>
+              <p className="mt-1 truncate text-[11px] font-semibold text-[#7B887E]">
+                Booked for {order.customerName}
+              </p>
             </div>
           </div>
           <span
@@ -344,32 +390,16 @@ function OrderDetailsModal({
 
               <section className="rounded-2xl border border-[#DFE7E0] bg-white p-5">
                 <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-[#202A23]">
-                  <MapPin className="h-5 w-5" style={{ color: style.accent }} />
+                  <PackageCheck className="h-5 w-5" style={{ color: style.accent }} />
                   Fulfilment details
                 </h3>
                 <div className="mt-3 divide-y divide-[#EDF0ED]">
-                  <DetailRow label="Customer" value={order.customerName} />
-                  <DetailRow label="Mobile" value={`+91 ${order.customerPhone}`} />
-                  {order.customerEmail ? <DetailRow label="Email" value={order.customerEmail} /> : null}
+                  <DetailRow label="Booked for" value={order.customerName} />
                   {order.deliveryMode ? <DetailRow label="Method" value={order.deliveryMode} /> : null}
                   {order.mealSlot ? <DetailRow label="Meal slot" value={titleCase(order.mealSlot)} /> : null}
-                  {order.distanceKm != null ? <DetailRow label="Distance" value={`${order.distanceKm.toFixed(1)} km`} /> : null}
-                  {order.deliveryAddress ? <DetailRow label="Delivery address" value={order.deliveryAddress} /> : null}
-                  {order.waybill ? <DetailRow label="Waybill" value={order.waybill} /> : null}
                   {order.estimatedDeliveryAt ? <DetailRow label="Estimated delivery" value={formatDate(order.estimatedDeliveryAt, true)} /> : null}
                   {order.deliveredAt ? <DetailRow label="Delivered on" value={formatDate(order.deliveredAt, true)} /> : null}
                 </div>
-                {order.trackingUrl ? (
-                  <a
-                    href={order.trackingUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-bold transition hover:brightness-95"
-                    style={{ borderColor: style.border, backgroundColor: style.soft, color: style.accent }}
-                  >
-                    <Truck className="h-4 w-4" /> Track shipment
-                  </a>
-                ) : null}
               </section>
             </div>
 
@@ -400,20 +430,6 @@ function OrderDetailsModal({
                 <span className="text-xs font-black uppercase tracking-[0.14em]">Order total</span>
                 <span className="font-serif text-2xl font-black">Rs.{formatIndianAmount(order.orderTotal)}</span>
               </div>
-              {order.paymentId ? (
-                <div className="mt-4 rounded-xl bg-[#F7F8F6] p-3">
-                  <p className="text-[9px] font-black uppercase tracking-[0.14em] text-[#8A968C]">Payment reference</p>
-                  <p className="mt-1 break-all font-mono text-[11px] font-semibold text-[#4E5B51]">{order.paymentId}</p>
-                </div>
-              ) : null}
-              {order.earnedCouponCode ? (
-                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-                  <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.13em]">
-                    <Gift className="h-4 w-4" /> Reward earned
-                  </p>
-                  <p className="mt-1 font-mono text-base font-black tracking-wider">{order.earnedCouponCode}</p>
-                </div>
-              ) : null}
             </section>
           </div>
         </div>
@@ -423,6 +439,8 @@ function OrderDetailsModal({
 }
 
 export function MyOrdersView() {
+  const { isRedZone } = useAppMode();
+  const pageTheme = isRedZone ? PAGE_THEMES.food : PAGE_THEMES.shelf;
   const [phone, setPhone] = useState("");
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [filter, setFilter] = useState<OrderFilter>("all");
@@ -459,23 +477,12 @@ export function MyOrdersView() {
       return;
     }
 
-    const token = getCustomerOrderAccess(phone);
-    if (!token) {
-      setOrders([]);
-      setHasSearched(true);
-      setError(
-        "For your privacy, this device has not yet been verified for that number. Open My Orders from a recent order confirmation, or contact us for help.",
-      );
-      return;
-    }
-
     setIsLoading(true);
     try {
       const response = await fetch("/api/my-orders", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ phone }),
       });
@@ -502,24 +509,24 @@ export function MyOrdersView() {
   };
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#FBFAF5] text-[#17201A]">
-      <section className="relative border-b border-[#DEE7DF] bg-white">
+    <main className={`min-h-screen overflow-hidden transition-colors duration-500 ${pageTheme.page}`}>
+      <section className={`relative border-b transition-colors duration-500 ${pageTheme.hero}`}>
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -left-32 -top-40 h-96 w-96 rounded-full bg-[#D8F3DC]/60 blur-3xl" />
-          <div className="absolute -right-24 top-10 h-80 w-80 rounded-full bg-[#FFE0D4]/65 blur-3xl" />
-          <div className="absolute left-1/2 top-0 h-full w-px bg-gradient-to-b from-transparent via-[#E7DDD2] to-transparent" />
+          <div className={`absolute -left-32 -top-40 h-96 w-96 rounded-full blur-3xl transition-colors duration-500 ${pageTheme.glowLeft}`} />
+          <div className={`absolute -right-24 top-10 h-80 w-80 rounded-full blur-3xl transition-colors duration-500 ${pageTheme.glowRight}`} />
+          <div className={`absolute left-1/2 top-0 h-full w-px bg-gradient-to-b from-transparent to-transparent ${pageTheme.divider}`} />
         </div>
         <div className="site-container relative py-12 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-4xl text-center">
             <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[#DCE6DE] bg-white/85 px-4 py-2 shadow-sm backdrop-blur">
-              <Sparkles className="h-4 w-4 text-[#C28B16]" />
+              <Sparkles className={`h-4 w-4 ${pageTheme.badgeIcon}`} />
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#536057]">
-                Both stores · One order book
+                {pageTheme.eyebrow}
               </span>
             </div>
             <h1 className="mt-6 font-serif text-4xl font-black tracking-tight text-[#16251A] sm:text-6xl">
               Every order, {" "}
-              <span className="bg-gradient-to-r from-[#1B6845] via-[#9A7B19] to-[#E23744] bg-clip-text text-transparent">
+              <span className={`bg-gradient-to-r bg-clip-text text-transparent ${pageTheme.titleGradient}`}>
                 beautifully organised.
               </span>
             </h1>
@@ -529,10 +536,10 @@ export function MyOrdersView() {
 
             <form
               onSubmit={findOrders}
-              className="mx-auto mt-8 max-w-2xl rounded-[26px] border border-white/80 bg-white/90 p-3 shadow-[0_20px_65px_rgba(30,63,43,0.14)] backdrop-blur sm:flex sm:items-center sm:gap-3"
+              className={`mx-auto mt-8 max-w-2xl rounded-[26px] border border-white/80 bg-white/90 p-3 backdrop-blur sm:flex sm:items-center sm:gap-3 ${pageTheme.formShadow}`}
             >
-              <div className="flex min-h-14 flex-1 items-center rounded-2xl border border-[#DCE5DD] bg-[#F8F8F4] px-4 focus-within:border-[#6BA982] focus-within:ring-4 focus-within:ring-[#D8F3DC]/60">
-                <Phone className="h-5 w-5 shrink-0 text-[#3B7656]" />
+              <div className={`flex min-h-14 flex-1 items-center rounded-2xl border border-[#DCE5DD] bg-[#F8F8F4] px-4 transition focus-within:ring-4 ${pageTheme.inputFocus}`}>
+                <Phone className={`h-5 w-5 shrink-0 ${pageTheme.phoneIcon}`} />
                 <span className="ml-3 border-r border-[#D6DED7] pr-3 text-sm font-bold text-[#4D5A50]">+91</span>
                 <input
                   value={phone}
@@ -545,15 +552,17 @@ export function MyOrdersView() {
                   className="min-w-0 flex-1 bg-transparent px-3 text-base font-semibold tracking-[0.08em] text-[#17201A] outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-[#9AA49C]"
                 />
                 {phone.length > 0 ? (
-                  <span className={`text-xs font-bold ${phone.length === 10 ? "text-emerald-600" : "text-[#A0A9A2]"}`}>
+                  <span className={`text-xs font-bold ${phone.length === 10 ? pageTheme.validCount : "text-[#A0A9A2]"}`}>
                     {phone.length}/10
                   </span>
                 ) : null}
               </div>
-              <button
+              <motion.button
                 type="submit"
                 disabled={isLoading || phone.length !== 10}
-                className="mt-3 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#173F2D] to-[#2F7C55] px-6 text-sm font-black text-white shadow-lg shadow-[#1B6845]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 sm:mt-0 sm:w-auto"
+                whileTap={isLoading || phone.length !== 10 ? undefined : { scale: 0.96, y: 2 }}
+                transition={{ type: "spring", stiffness: 520, damping: 28 }}
+                className={`mt-3 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r px-6 text-sm font-black text-white shadow-lg transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 sm:mt-0 sm:w-auto ${pageTheme.button}`}
               >
                 {isLoading ? (
                   <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -561,11 +570,11 @@ export function MyOrdersView() {
                   <Search className="h-4 w-4" />
                 )}
                 {isLoading ? "Finding..." : "Find My Orders"}
-              </button>
+              </motion.button>
             </form>
             <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#839087]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#35825B]" />
-              Your order history is protected with device verification.
+              <ShieldCheck className={`h-3.5 w-3.5 ${pageTheme.noteIcon}`} />
+              Only order details and the booking name are displayed.
             </p>
           </div>
         </div>
@@ -573,20 +582,21 @@ export function MyOrdersView() {
 
       <section className="site-container py-10 sm:py-14">
         {error ? (
-          <div className="mx-auto max-w-2xl rounded-[24px] border border-amber-200 bg-[#FFF9E9] p-6 text-center shadow-sm">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-              <LockKeyhole className="h-5 w-5" />
+          <div className={`mx-auto max-w-2xl rounded-[24px] border p-6 text-center shadow-sm ${pageTheme.hero}`}>
+            <span className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${pageTheme.stepIcon}`}>
+              <Package className="h-5 w-5" />
             </span>
-            <h2 className="mt-4 font-serif text-xl font-bold text-[#4A3510]">Secure verification needed</h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#745E35]">{error}</p>
-            <a
+            <h2 className="mt-4 font-serif text-xl font-bold text-[#2B302C]">Couldn&apos;t load your orders</h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#6D796F]">{error}</p>
+            <motion.a
               href={supportUrl}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1B6845] px-5 py-2.5 text-xs font-black text-white transition hover:bg-[#145137]"
+              whileTap={{ scale: 0.96, y: 1 }}
+              className={`mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r px-5 py-2.5 text-xs font-black text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-105 ${pageTheme.button}`}
             >
               Get help on WhatsApp <ArrowRight className="h-4 w-4" />
-            </a>
+            </motion.a>
           </div>
         ) : null}
 
@@ -597,7 +607,9 @@ export function MyOrdersView() {
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#6F7C72]">Order history</p>
                   <h2 className="mt-1 font-serif text-3xl font-black text-[#17201A] sm:text-4xl">Welcome back, food lover.</h2>
-                  <p className="mt-2 text-sm text-[#738078]">Showing orders linked to +91 {phone}</p>
+                  <p className="mt-2 text-sm text-[#738078]">
+                    Showing orders linked to +91 {phone.slice(0, 2)}******{phone.slice(-2)}
+                  </p>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {[
@@ -625,7 +637,7 @@ export function MyOrdersView() {
                     onClick={() => setFilter(value)}
                     className={`shrink-0 rounded-full border px-4 py-2.5 text-xs font-bold transition ${
                       filter === value
-                        ? "border-[#243F2F] bg-[#243F2F] text-white shadow-md"
+                        ? `${pageTheme.activeFilter} shadow-md`
                         : "border-[#DCE4DD] bg-white text-[#647168] hover:border-[#98AE9D]"
                     }`}
                   >
@@ -644,11 +656,11 @@ export function MyOrdersView() {
             </div>
           ) : (
             <div className="mx-auto max-w-2xl rounded-[28px] border border-[#DDE6DF] bg-white px-6 py-12 text-center shadow-[0_15px_45px_rgba(30,63,43,0.07)]">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EFF7F1] text-[#2F7C55]">
+              <span className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${pageTheme.emptyIcon}`}>
                 <Package className="h-7 w-7" />
               </span>
               <h2 className="mt-5 font-serif text-2xl font-bold text-[#17201A]">No completed orders yet</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#738078]">We could not find any paid orders for +91 {phone}. Your next Shelf or Pulav order will appear here automatically.</p>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#738078]">We could not find any paid orders for this number. Your next Shelf or Pulav order will appear here automatically.</p>
               <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/products" className="rounded-full bg-[#1B4332] px-6 py-3 text-xs font-black text-white">Shop Shelf Collection</Link>
                 <Link href="/food/all" className="rounded-full bg-[#E23744] px-6 py-3 text-xs font-black text-white">Browse Pulavs & Curries</Link>
@@ -659,12 +671,12 @@ export function MyOrdersView() {
           <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-3">
             {[
               { icon: Phone, title: "Enter your number", text: "Use the same 10-digit number you entered at checkout." },
-              { icon: ShieldCheck, title: "Private by design", text: "A signed device key keeps addresses and purchases away from strangers." },
+              { icon: ShieldCheck, title: "Privacy-conscious", text: "Names and order summaries only—addresses, phone numbers and payment references stay hidden." },
               { icon: Clock3, title: "Everything together", text: "Shelf and fresh-food orders appear in one chronological timeline." },
             ].map(({ icon: Icon, title, text }, index) => (
               <div key={title} className="rounded-[22px] border border-[#E0E7E1] bg-white p-5 shadow-[0_8px_28px_rgba(30,63,43,0.05)]">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF7F1] text-[#2F7C55]"><Icon className="h-5 w-5" /></span>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${pageTheme.stepIcon}`}><Icon className="h-5 w-5" /></span>
                   <span className="font-serif text-2xl font-black text-[#E4EAE5]">0{index + 1}</span>
                 </div>
                 <h2 className="mt-4 font-serif text-lg font-bold text-[#213027]">{title}</h2>

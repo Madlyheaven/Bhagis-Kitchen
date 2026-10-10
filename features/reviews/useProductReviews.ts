@@ -1,17 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { fetchProductReviews, submitProductReview } from "./api";
 import {
   EMPTY_REVIEW_FORM,
   REVIEW_LENGTH,
   type ProductReview,
   type ReviewFormValues,
+  type ReviewSummary,
   type ReviewZone,
 } from "./types";
 
+const EMPTY_SUMMARY: ReviewSummary = {
+  total: 0,
+  avgRating: 0,
+  breakdown: [5, 4, 3, 2, 1].map((star) => ({ star, count: 0 })),
+};
+
 export function useProductReviews(zone: ReviewZone, productId: string) {
   const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [summary, setSummary] = useState<ReviewSummary>(EMPTY_SUMMARY);
   const [form, setForm] = useState<ReviewFormValues>(EMPTY_REVIEW_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -22,11 +30,19 @@ export function useProductReviews(zone: ReviewZone, productId: string) {
     const controller = new AbortController();
     setIsLoading(true);
 
-    fetchProductReviews(zone, productId, controller.signal)
-      .then(setReviews)
+    fetchProductReviews(zone, productId, {
+      page: 1,
+      pageSize: 2,
+      signal: controller.signal,
+    })
+      .then((result) => {
+        setReviews(result.reviews);
+        setSummary(result.summary);
+      })
       .catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === "AbortError")) {
           setReviews([]);
+          setSummary(EMPTY_SUMMARY);
         }
       })
       .finally(() => {
@@ -35,15 +51,6 @@ export function useProductReviews(zone: ReviewZone, productId: string) {
 
     return () => controller.abort();
   }, [productId, zone]);
-
-  const averageRating = useMemo(
-    () =>
-      reviews.length
-        ? reviews.reduce((total, review) => total + review.rating, 0) /
-          reviews.length
-        : 0,
-    [reviews],
-  );
 
   const trimmedReviewLength = form.text.trim().length;
   const canSubmit =
@@ -82,12 +89,13 @@ export function useProductReviews(zone: ReviewZone, productId: string) {
 
   return {
     reviews,
+    summary,
     form,
     isLoading,
     isSubmitting,
     submitMessage,
     submitError,
-    averageRating,
+    averageRating: summary.avgRating,
     canSubmit,
     updateForm,
     handleSubmit,

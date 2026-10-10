@@ -10,6 +10,28 @@ export type ProductReview = {
   product_id?: string;
 };
 
+export type ReviewSummary = {
+  total: number;
+  avgRating: number;
+  breakdown: Array<{ star: number; count: number }>;
+};
+
+export type ReviewPage = {
+  reviews: ProductReview[];
+  summary: ReviewSummary;
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+};
+
+export type ProductReviewSummary = Pick<
+  ReviewSummary,
+  "total" | "avgRating"
+>;
+
 export type ReviewFormValues = {
   name: string;
   location: string;

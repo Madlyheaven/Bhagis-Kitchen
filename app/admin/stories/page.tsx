@@ -4,10 +4,16 @@ import { useEffect, useState, useCallback } from "react";
 import { adminFetch } from "@/lib/admin-client";
 import { adminStoriesStyles as styles } from "@/features/admin-stories/styles";
 import workspace from "@/components/admin/admin-workspace.module.css";
+import { foodMenu } from "@/data/food-menu";
+import {
+  getAllProductContent,
+  slugifyProductName,
+} from "@/lib/product-content";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 type Zone = "shelf" | "food";
 type FilterZone = "all" | Zone;
+type ContentFilter = "all" | "testimonials" | "product-reviews";
 
 interface Story {
   id: number;
@@ -18,10 +24,17 @@ interface Story {
   isApproved: boolean;
   createdAt: number; // Unix seconds
   zone: Zone | null;
+  productId: string | null;
 }
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 const PAGE_SIZE = 5;
+const PRODUCT_NAMES = new Map<string, string>([
+  ...foodMenu.map((dish) => [dish.id, dish.name] as const),
+  ...getAllProductContent().map(
+    (product) => [slugifyProductName(product.name), product.name] as const,
+  ),
+]);
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 function formatDate(createdAt: number): string {
@@ -83,6 +96,7 @@ export default function AdminStoriesPage() {
 
   const [activeTab, setActiveTab] = useState<"pending" | "approved">("pending");
   const [zoneFilter, setZoneFilter] = useState<FilterZone>("all");
+  const [contentFilter, setContentFilter] = useState<ContentFilter>("all");
   const [page, setPage] = useState(1);
 
   const [actionLoading, setActionLoading] = useState<number | null>(null);
@@ -145,14 +159,21 @@ export default function AdminStoriesPage() {
   const pending = allStories.filter((s) => !s.isApproved);
   const approved = allStories.filter((s) => s.isApproved);
   const displayList = activeTab === "pending" ? pending : approved;
-  const filtered =
-    zoneFilter === "all" ? displayList : displayList.filter((s) => s.zone === zoneFilter);
+  const zoneFiltered =
+    zoneFilter === "all"
+      ? displayList
+      : displayList.filter((s) => s.zone === zoneFilter);
+  const filtered = zoneFiltered.filter((story) => {
+    if (contentFilter === "product-reviews") return Boolean(story.productId);
+    if (contentFilter === "testimonials") return !story.productId;
+    return true;
+  });
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   // Reset page on tab/zone change
-  useEffect(() => setPage(1), [activeTab, zoneFilter]);
+  useEffect(() => setPage(1), [activeTab, contentFilter, zoneFilter]);
 
   // ──────────────────────────────────────────────────────────────────────────────
   // DASHBOARD
@@ -216,7 +237,7 @@ export default function AdminStoriesPage() {
 
         <div className={workspace.sidebarFooter} style={styles.sidebarFooter}>
           <div style={styles.totalPill}>
-            <span style={{ color: "#94A3B8", fontSize: "12px" }}>Total Stories</span>
+            <span style={{ color: "#94A3B8", fontSize: "12px" }}>Total Feedback</span>
             <span style={{ color: "#F1F5F9", fontWeight: 700, fontSize: "20px" }}>
               {allStories.length}
             </span>
@@ -231,12 +252,18 @@ export default function AdminStoriesPage() {
           <div>
             <p style={styles.pageEyebrow}>Customer voice</p>
             <h1 style={styles.pageTitle}>
-              {activeTab === "pending" ? "Pending Reviews" : "Approved Stories"}
+              {activeTab === "pending"
+                ? contentFilter === "product-reviews"
+                  ? "Pending Product Reviews"
+                  : "Pending Reviews"
+                : contentFilter === "product-reviews"
+                  ? "Approved Product Reviews"
+                  : "Approved Feedback"}
             </h1>
             <p style={styles.pageDesc}>
               {activeTab === "pending"
-                ? "Approve or reject customer-submitted stories"
-                : "All published customer testimonials"}
+                ? "Approve or reject customer testimonials and product reviews"
+                : "Manage all customer feedback currently visible in the stores"}
             </p>
           </div>
           <button
@@ -270,6 +297,38 @@ export default function AdminStoriesPage() {
           ))}
         </div>
 
+        <div style={{ ...styles.zoneTabs, marginTop: "10px" }}>
+          {(
+            [
+              ["all", "All feedback"],
+              ["product-reviews", "Product reviews"],
+              ["testimonials", "Testimonials"],
+            ] as const
+          ).map(([value, label]) => {
+            const count = zoneFiltered.filter((story) =>
+              value === "all"
+                ? true
+                : value === "product-reviews"
+                  ? Boolean(story.productId)
+                  : !story.productId,
+            ).length;
+            return (
+              <button
+                key={value}
+                className={workspace.filterButton}
+                style={{
+                  ...styles.zoneTab,
+                  ...(contentFilter === value ? styles.zoneTabActive : {}),
+                }}
+                onClick={() => setContentFilter(value)}
+              >
+                {label}
+                <span style={styles.zoneCount}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* Body */}
         {loading ? (
           <div style={styles.stateBox}>
@@ -287,7 +346,7 @@ export default function AdminStoriesPage() {
           <div style={styles.stateBox}>
             <span style={{ fontSize: "48px" }}>🎉</span>
             <p style={{ color: "#94A3B8", marginTop: "12px" }}>
-              {activeTab === "pending" ? "No pending stories." : "No approved stories yet."}
+              {activeTab === "pending" ? "No pending feedback." : "No approved feedback yet."}
             </p>
           </div>
         ) : (
@@ -352,8 +411,35 @@ function StoryCard({
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <span style={styles.cardName}>{story.name}</span>
             <ZoneBadge zone={story.zone} />
+            <span
+              style={{
+                display: "inline-flex",
+                padding: "2px 10px",
+                borderRadius: "9999px",
+                fontSize: "10px",
+                fontWeight: 700,
+                letterSpacing: "0.05em",
+                textTransform: "uppercase",
+                background: story.productId
+                  ? "rgba(245,158,11,0.15)"
+                  : "rgba(148,163,184,0.12)",
+                color: story.productId ? "#FBBF24" : "#94A3B8",
+                border: `1px solid ${
+                  story.productId
+                    ? "rgba(251,191,36,0.3)"
+                    : "rgba(148,163,184,0.22)"
+                }`,
+              }}
+            >
+              {story.productId ? "Product review" : "Testimonial"}
+            </span>
           </div>
           <span style={styles.cardLocation}>📍 {story.location}</span>
+          {story.productId ? (
+            <span style={{ color: "#CBD5E1", fontSize: "12px", fontWeight: 600 }}>
+              Product: {PRODUCT_NAMES.get(story.productId) ?? story.productId}
+            </span>
+          ) : null}
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
           <StarRating rating={story.rating} />

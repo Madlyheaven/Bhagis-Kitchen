@@ -31,13 +31,13 @@ const tools = [
   },
   {
     href: "/admin/stories",
-    title: "Customer Stories",
-    eyebrow: "Community",
-    description: "Curate customer love before it reaches the storefront and keep every story on-brand.",
+    title: "Reviews & Stories",
+    eyebrow: "Customer voice",
+    description: "Moderate product reviews and testimonials before they reach either storefront.",
     icon: MessageSquareQuote,
     accent: "from-violet-500/25 via-fuchsia-400/10 to-transparent",
     iconStyle: "border-violet-300/25 bg-violet-400/10 text-violet-300",
-    action: "Review stories",
+    action: "Moderate feedback",
   },
 ];
 
@@ -58,7 +58,7 @@ export default function AdminDashboardPage() {
             </span>
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
-            Your live operating desk for both stores—from fresh food preparation to shelf dispatch and customer stories.
+            Your live operating desk for both stores—from fresh food preparation to shelf dispatch and customer feedback.
           </p>
           <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/[0.08] px-3.5 py-2 text-[11px] font-bold text-emerald-300">
             <ShieldCheck size={14} /> Protected admin session active

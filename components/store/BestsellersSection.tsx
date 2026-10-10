@@ -7,6 +7,7 @@ import {
   getProductHref,
   slugifyProductName,
 } from "@/lib/product-content";
+import { ProductRatingBadge } from "@/features/reviews/components/ProductRatingBadge";
 
 // ── Bestseller product names — must match names in data/products/*.ts exactly ──
 const BESTSELLER_NAMES = [
@@ -20,43 +21,37 @@ const BESTSELLER_NAMES = [
 
 const BESTSELLER_META: Record<
   string,
-  { emoji: string; subtitle: string; rating: string; badge: string }
+  { emoji: string; subtitle: string; badge: string }
 > = {
   "Dry Fruit Laddu": {
     emoji: "MX",
     subtitle: "Rich dry fruit goodness in a nourishing festive sweet",
-    rating: "4.94",
     badge: "Best Seller",
   },
   "Chicken Boneless Pickle": {
     emoji: "🍗",
     subtitle: "Rich spicy boneless chicken pickle with Andhra flavors",
-    rating: "4.96",
     badge: "Best Seller",
   },
   "Dubai Kunafa Chocolate": {
     emoji: "🍫",
     subtitle: "Crispy kunafa pastry layered with pistachio and chocolates",
-    rating: "4.98",
     badge: "Trending",
   },
   Sunnundalu: {
     emoji: "🍯",
     subtitle:
       "Traditional homemade sweet made with black gram and Buffalo Ghee",
-    rating: "4.95",
     badge: "Best Seller",
   },
   "Mixed Dry Fruit Choclates": {
     emoji: "🥜",
     subtitle: "Roasted nuts layered with milk and dark chocolate",
-    rating: "4.92",
     badge: "Loved",
   },
   "Gongura Chicken Pickle (Boneless)": {
     emoji: "🌿",
     subtitle: "Tangy, spicy, and richly savory pickle with gongura leaves",
-    rating: "4.97",
     badge: "Spicy",
   },
 };
@@ -75,7 +70,6 @@ const bestsellers = BESTSELLER_NAMES.flatMap((name) => {
       category: product.category,
       emoji: meta.emoji,
       subtitle: meta.subtitle,
-      rating: meta.rating,
       badge: meta.badge,
       startingPrice: firstOption.price,
     },
@@ -126,12 +120,7 @@ export function BestsellersSection() {
                   <p className="text-[11px] text-[#7A9580]">
                     {product.subtitle}
                   </p>
-                  <div className="flex items-center gap-2 text-[11px]">
-                    <span className="text-[#F5A623]">★★★★★</span>
-                    <span className="font-semibold text-[#7A9580]">
-                      {product.rating}
-                    </span>
-                  </div>
+                  <ProductRatingBadge zone="shelf" productId={product.slug} />
                 </div>
               </Link>
               <div className="px-4 pb-4">

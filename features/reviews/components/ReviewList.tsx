@@ -10,16 +10,20 @@ export function ReviewList({
   isLoading,
   isFood,
   productName,
+  totalReviews,
+  onReadMore,
 }: {
   reviews: ProductReview[];
   isLoading: boolean;
   isFood: boolean;
   productName: string;
+  totalReviews: number;
+  onReadMore: () => void;
 }) {
   if (isLoading) {
     return (
       <div className="grid gap-4 sm:grid-cols-2">
-        {[1, 2, 3, 4].map((item) => (
+        {[1, 2].map((item) => (
           <div
             key={item}
             className="h-44 animate-pulse rounded-lg border border-black/5 bg-white"
@@ -78,13 +82,24 @@ export function ReviewList({
               className={`h-5 w-5 ${isFood ? "text-[#E23744]" : "text-[#40916C]"}`}
             />
           </div>
-          <p
-            className={`mt-4 text-sm leading-6 ${
-              isFood ? "text-[#696969]" : "text-[#4F664E]"
-            }`}
-          >
-            &ldquo;{review.text}&rdquo;
-          </p>
+          <div className="relative mt-4">
+            <p
+              className={`line-clamp-2 pr-20 text-sm leading-6 ${
+                isFood ? "text-[#696969]" : "text-[#4F664E]"
+              }`}
+            >
+              &ldquo;{review.text}&rdquo;
+            </p>
+            <button
+              type="button"
+              onClick={onReadMore}
+              className={`absolute bottom-0 right-0 bg-white pl-2 text-xs font-black underline underline-offset-2 ${
+                isFood ? "text-[#E23744]" : "text-[#2D6A4F]"
+              }`}
+            >
+              ...read more
+            </button>
+          </div>
           <div
             className={`mt-5 border-t pt-4 ${
               isFood ? "border-[#E9E9EB]" : "border-[#E4EEE6]"
@@ -109,6 +124,19 @@ export function ReviewList({
           </div>
         </motion.article>
       ))}
+      {totalReviews > reviews.length ? (
+        <button
+          type="button"
+          onClick={onReadMore}
+          className={`sm:col-span-2 inline-flex h-11 items-center justify-center rounded-lg border text-sm font-bold transition active:scale-[0.98] ${
+            isFood
+              ? "border-[#F0B4B9] bg-[#FFF7F7] text-[#E23744] hover:bg-[#FFF0F1]"
+              : "border-[#BBD7C3] bg-[#F5FAF6] text-[#2D6A4F] hover:bg-[#EDF7EF]"
+          }`}
+        >
+          View all {totalReviews} reviews
+        </button>
+      ) : null}
     </div>
   );
 }

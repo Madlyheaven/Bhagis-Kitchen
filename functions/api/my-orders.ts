@@ -2,10 +2,7 @@ import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { z } from "zod";
 import { foodOrders, orderItems, orders } from "../../drizzle/schema";
 import { getDb } from "../../lib/db";
-import {
-  normalizeCustomerPhone,
-  verifyCustomerAccessToken,
-} from "../../lib/customer-access-token";
+import { normalizeCustomerPhone } from "../../lib/customer-access-token";
 import type {
   CustomerOrder,
   CustomerOrderItem,
@@ -27,7 +24,6 @@ type FoodItemSnapshot = {
 };
 
 type FoodPromotionSnapshot = {
-  originalDeliveryFee?: number;
   remainingDue?: number;
 };
 
@@ -37,12 +33,6 @@ function parseJson<T>(value: string | null | undefined, fallback: T): T {
   } catch {
     return fallback;
   }
-}
-
-function getBearerToken(request: Request): string {
-  const authorization = request.headers.get("Authorization") ?? "";
-  const match = authorization.match(/^Bearer\s+(.+)$/i);
-  return match?.[1]?.trim() ?? "";
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -76,20 +66,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     );
   }
 
-  const secret = env.ORDER_TOKEN_SECRET ?? env.RAZORPAY_KEY_SECRET;
-  const hasAccess = secret
-    ? await verifyCustomerAccessToken(getBearerToken(request), phone, secret)
-    : false;
-  if (!hasAccess) {
-    return Response.json(
-      {
-        error:
-          "We could not securely verify this number on this device. Open My Orders from a recent order confirmation, or contact us for help.",
-      },
-      { status: 401 },
-    );
-  }
-
   const db = getDb(env.DB);
   const nationalPhone = phone.slice(-10);
   const phoneMatch = (
@@ -109,8 +85,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         publicOrderId: orders.publicOrderId,
         customerFirstName: orders.customerFirstName,
         customerLastName: orders.customerLastName,
-        customerPhone: orders.customerPhone,
-        customerEmail: orders.customerEmail,
         status: orders.status,
         fulfillmentStatus: orders.fulfillmentStatus,
         paymentStatus: orders.paymentStatus,
@@ -119,18 +93,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         couponCode: orders.couponCode,
         couponDiscount: orders.couponDiscount,
         total: orders.total,
-        razorpayPaymentId: orders.razorpayPaymentId,
-        shippingLine1: orders.shippingLine1,
-        shippingLine2: orders.shippingLine2,
-        shippingLandmark: orders.shippingLandmark,
-        shippingCity: orders.shippingCity,
-        shippingState: orders.shippingState,
-        shippingPincode: orders.shippingPincode,
-        delhiveryWaybill: orders.delhiveryWaybill,
-        delhiveryTrackingUrl: orders.delhiveryTrackingUrl,
         estimatedDeliveryAt: orders.estimatedDeliveryAt,
         deliveredAt: orders.deliveredAt,
-        promotionSnapshotJson: orders.promotionSnapshotJson,
         createdAt: orders.createdAt,
       })
       .from(orders)
@@ -147,20 +111,15 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         id: foodOrders.id,
         publicOrderId: foodOrders.publicOrderId,
         customerName: foodOrders.customerName,
-        customerPhone: foodOrders.customerPhone,
         slotDate: foodOrders.slotDate,
         slotMeal: foodOrders.slotMeal,
         deliveryMode: foodOrders.deliveryMode,
-        deliveryDistanceKm: foodOrders.deliveryDistanceKm,
         deliveryFee: foodOrders.deliveryFee,
         itemsJson: foodOrders.itemsJson,
         subtotal: foodOrders.subtotal,
         discount: foodOrders.discount,
         couponCode: foodOrders.couponCode,
-        earnedCouponCode: foodOrders.earnedCouponCode,
         total: foodOrders.total,
-        paymentOption: foodOrders.paymentOption,
-        razorpayPaymentId: foodOrders.razorpayPaymentId,
         paymentStatus: foodOrders.paymentStatus,
         fulfillmentStatus: foodOrders.fulfillmentStatus,
         promotionSnapshotJson: foodOrders.promotionSnapshotJson,
@@ -206,21 +165,6 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const shelfOrders: CustomerOrder[] = shelfRows.map((order) => {
-    const promotion = parseJson<{ shippingBeforeDiscount?: number }>(
-      order.promotionSnapshotJson,
-      {},
-    );
-    const address = [
-      order.shippingLine1,
-      order.shippingLine2,
-      order.shippingLandmark,
-      order.shippingCity,
-      order.shippingState,
-      order.shippingPincode,
-    ]
-      .filter(Boolean)
-      .join(", ");
-
     return {
       id: `shelf-${order.id}`,
       store: "shelf",
@@ -228,23 +172,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       placedAt: order.createdAt,
       status: order.fulfillmentStatus || order.status,
       paymentStatus: order.paymentStatus,
-      customerName: `${order.customerFirstName} ${order.customerLastName}`.trim(),
-      customerPhone: nationalPhone,
-      customerEmail: order.customerEmail,
+      customerName:
+        `${order.customerFirstName} ${order.customerLastName}`.trim() ||
+        "Customer",
       items: shelfItemsByOrder.get(order.id) ?? [],
       subtotal: order.subtotal,
       discount: order.couponDiscount,
       deliveryFee: order.shippingFee,
-      originalDeliveryFee: promotion.shippingBeforeDiscount ?? order.shippingFee,
       amountPaid: order.total,
       amountDue: 0,
       orderTotal: order.total,
       couponCode: order.couponCode,
-      paymentId: order.razorpayPaymentId,
-      deliveryAddress: address,
       deliveryMode: "Home delivery",
-      waybill: order.delhiveryWaybill,
-      trackingUrl: order.delhiveryTrackingUrl,
       estimatedDeliveryAt: order.estimatedDeliveryAt,
       deliveredAt: order.deliveredAt,
     };
@@ -279,23 +218,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       placedAt: order.createdAt,
       status: order.fulfillmentStatus,
       paymentStatus: order.paymentStatus,
-      customerName: order.customerName,
-      customerPhone: nationalPhone,
+      customerName: order.customerName.trim() || "Customer",
       items,
       subtotal: order.subtotal,
       discount: order.discount,
       deliveryFee: order.deliveryFee,
-      originalDeliveryFee: promotion.originalDeliveryFee ?? order.deliveryFee,
       amountPaid: order.total,
       amountDue,
       orderTotal: order.total + amountDue,
       couponCode: order.couponCode,
-      paymentId: order.razorpayPaymentId,
       deliveryMode:
         order.deliveryMode === "pickup" ? "Self pickup" : "Door delivery",
       mealSlot: `${order.slotMeal} · ${order.slotDate}`,
-      distanceKm: order.deliveryDistanceKm,
-      earnedCouponCode: order.earnedCouponCode,
     };
   });
 

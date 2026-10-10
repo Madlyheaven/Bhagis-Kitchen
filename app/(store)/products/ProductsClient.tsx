@@ -17,8 +17,13 @@ import {
 import { ProductAddToCartButton } from "@/components/store/ProductAddToCartButton";
 
 import { NotFoundIllustration } from "@/components/layout/NotFoundIllustration";
-import { getAllProductContent, getProductHref } from "@/lib/product-content";
+import {
+  getAllProductContent,
+  getProductHref,
+  slugifyProductName,
+} from "@/lib/product-content";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
+import { ProductRatingBadge } from "@/features/reviews/components/ProductRatingBadge";
 import { getShelfCategoryMeta } from "@/lib/shelf-categories";
 import { useDropdownDismiss } from "@/components/shared/useDropdownDismiss";
 
@@ -417,6 +422,10 @@ export function ProductsClient() {
                       <p className="text-[11px] leading-snug text-[#7A9580] line-clamp-2 min-h-[32px]">
                         {preview}
                       </p>
+                      <ProductRatingBadge
+                        zone="shelf"
+                        productId={slugifyProductName(product.name)}
+                      />
                     </div>
 
                     {/* Price + Add to Cart */}

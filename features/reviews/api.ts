@@ -1,12 +1,22 @@
 import type {
   ProductReview,
+  ProductReviewSummary,
+  ReviewPage,
   ReviewFormValues,
+  ReviewSummary,
   ReviewZone,
 } from "./types";
 
 type StoriesResponse = {
   ok?: boolean;
   stories?: Array<Partial<ProductReview>>;
+  summary?: ReviewSummary;
+  pagination?: ReviewPage["pagination"];
+};
+
+type ProductSummariesResponse = {
+  ok?: boolean;
+  summaries?: Record<string, ProductReviewSummary>;
 };
 
 function normalizeReview(
@@ -38,22 +48,59 @@ function normalizeReview(
 export async function fetchProductReviews(
   zone: ReviewZone,
   productId: string,
-  signal: AbortSignal,
-): Promise<ProductReview[]> {
+  options: {
+    page?: number;
+    pageSize?: number;
+    rating?: number | null;
+    signal?: AbortSignal;
+  } = {},
+): Promise<ReviewPage> {
+  const params = new URLSearchParams({
+    zone,
+    productId,
+    page: String(options.page ?? 1),
+    pageSize: String(options.pageSize ?? 2),
+  });
+  if (options.rating) params.set("rating", String(options.rating));
+
   const response = await fetch(
-    `/api/customer-stories?zone=${zone}&productId=${encodeURIComponent(productId)}`,
-    { signal },
+    `/api/customer-stories?${params.toString()}`,
+    { signal: options.signal },
   );
   if (!response.ok) throw new Error("Unable to load reviews");
 
   const data = (await response.json()) as StoriesResponse;
-  if (!data.ok || !Array.isArray(data.stories)) {
+  if (
+    !data.ok ||
+    !Array.isArray(data.stories) ||
+    !data.summary ||
+    !data.pagination
+  ) {
     throw new Error("Unable to load reviews");
   }
 
-  return data.stories
-    .map((review) => normalizeReview(review, productId))
-    .filter((review): review is ProductReview => review !== null);
+  return {
+    reviews: data.stories
+      .map((review) => normalizeReview(review, productId))
+      .filter((review): review is ProductReview => review !== null),
+    summary: data.summary,
+    pagination: data.pagination,
+  };
+}
+
+export async function fetchProductReviewSummaries(
+  zone: ReviewZone,
+): Promise<Record<string, ProductReviewSummary>> {
+  const response = await fetch(
+    `/api/customer-stories?zone=${zone}&productSummaries=1`,
+  );
+  if (!response.ok) throw new Error("Unable to load review summaries");
+
+  const data = (await response.json()) as ProductSummariesResponse;
+  if (!data.ok || !data.summaries) {
+    throw new Error("Unable to load review summaries");
+  }
+  return data.summaries;
 }
 
 export async function submitProductReview(
