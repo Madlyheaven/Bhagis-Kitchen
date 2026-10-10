@@ -27,8 +27,6 @@ const testimonialsData = {
   rows: [
     {
       id: "row1",
-      speed: "30s",
-      mobileSpeed: "50s",
       direction: "right" as const,
       testimonials: [
         {

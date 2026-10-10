@@ -213,8 +213,6 @@ export function Testimonials() {
         {/* One continuous testimonial row, moving left to right. */}
         <div className="mt-8">
           <HorizontalScroller
-            speed="38s"
-            mobileSpeed="58s"
             direction="right"
           >
             {allTestimonials.map((story, storyIndex) => {

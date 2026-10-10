@@ -316,15 +316,15 @@ export const TestimonialCard = ({
 
 interface HorizontalScrollerProps {
   children: React.ReactNode;
-  speed?: string;
-  mobileSpeed?: string;
+  pixelsPerSecond?: number;
+  mobilePixelsPerSecond?: number;
   direction?: "left" | "right";
 }
 
 export const HorizontalScroller = ({
   children,
-  speed = "30s",
-  mobileSpeed,
+  pixelsPerSecond = 92,
+  mobilePixelsPerSecond = 46,
   direction = "left",
 }: HorizontalScrollerProps) => {
   const [isMobile, setIsMobile] = React.useState(false);
@@ -346,7 +346,9 @@ export const HorizontalScroller = ({
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  const activeDuration = isMobile && mobileSpeed ? mobileSpeed : speed;
+  const activePixelsPerSecond = isMobile
+    ? mobilePixelsPerSecond
+    : pixelsPerSecond;
 
   React.useEffect(() => {
     const viewport = viewportRef.current;
@@ -437,8 +439,6 @@ export const HorizontalScroller = ({
 
     viewport.scrollLeft = groupWidth;
 
-    const durationSeconds = Math.max(Number.parseFloat(activeDuration), 1);
-    const pixelsPerSecond = groupWidth / durationSeconds;
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let previousTime = performance.now();
     let frameId = 0;
@@ -448,7 +448,7 @@ export const HorizontalScroller = ({
       previousTime = time;
 
       if (!isPausedRef.current && !motionQuery.matches) {
-        const distance = (pixelsPerSecond * elapsed) / 1000;
+        const distance = (activePixelsPerSecond * elapsed) / 1000;
         viewport.scrollLeft += direction === "right" ? -distance : distance;
         normalizeScrollPosition();
       }
@@ -459,7 +459,7 @@ export const HorizontalScroller = ({
     frameId = window.requestAnimationFrame(move);
     return () => window.cancelAnimationFrame(frameId);
   }, [
-    activeDuration,
+    activePixelsPerSecond,
     copyCount,
     direction,
     itemCount,
@@ -516,8 +516,6 @@ interface TestimonialData {
 
 interface TestimonialsRow {
   id: string;
-  speed: string;
-  mobileSpeed?: string;
   direction: "left" | "right";
   testimonials: TestimonialData[];
 }
@@ -570,8 +568,6 @@ export default function TestimonialsSection({
         {data.rows.map((row) => (
           <HorizontalScroller
             key={row.id}
-            speed={row.speed}
-            mobileSpeed={row.mobileSpeed}
             direction={row.direction}
           >
             {row.testimonials.map((t) => (

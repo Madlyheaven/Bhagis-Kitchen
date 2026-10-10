@@ -18,7 +18,7 @@ const SLIDE_INTERVAL_MS = 5500;
 const ALL_SLIDES = [
   {
     badge: "👋 New here? We brought a gift",
-    title: "FREE Delivery on First-Order. Welcome Gift, Sorted.",
+    title: "FREE Delivery On First-Order. Welcome Gift, Sorted.",
     description: `New customers can spend Rs.${FIRSTBUY_THRESHOLD}+ and use FIRSTBUY after mobile verification. We’ll take care of the shipping.`,
     cta: "Start My First Cart",
     href: "/products",
@@ -36,7 +36,7 @@ const ALL_SLIDES = [
   {
     badge: "🧮 Your cart did the maths",
     title:
-      "Why just Rs.50 when you can get Rs.100 OFF. Bigger Cart, Smarter Bill.",
+      "Why Just Rs.50 When You Can Get Rs.100 OFF. Bigger Cart, Smarter Bill.",
     description: `Use FLAT50 for Rs.50 off at Rs.${FLAT50_THRESHOLD}+, or let a Rs.${FLAT100_THRESHOLD}+ cart graduate to Rs.100 off with FLAT100.`,
     cta: "Fill The Shelf",
     href: "/products",
@@ -206,7 +206,7 @@ export function HeroSlider() {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="relative min-h-[320px] w-full sm:min-h-[330px] lg:min-h-[370px] xl:min-h-[400px]">
+        <div className="relative min-h-[390px] w-full sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
           <AnimatePresence initial={false}>
             <motion.div
               key={active.gradient}
@@ -221,7 +221,7 @@ export function HeroSlider() {
             </motion.div>
           </AnimatePresence>
 
-          <div className="site-container relative min-h-[320px] sm:min-h-[330px] lg:min-h-[370px] xl:min-h-[400px]">
+          <div className="site-container relative min-h-[390px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`copy-${index}`}
@@ -235,7 +235,7 @@ export function HeroSlider() {
                   <Sparkles className="h-3.5 w-3.5" />
                   {active.badge}
                 </div>
-                <h2 className="font-serif text-3xl font-semibold leading-[1.05] sm:text-4xl md:text-[2.65rem] lg:text-5xl xl:text-[3.4rem]">
+                <h2 className="font-serif text-3xl font-semibold leading-[1.05] sm:text-3xl md:text-[2.65rem] lg:text-4xl xl:text-[3.4rem]">
                   {active.title}
                 </h2>
                 <p className="max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm lg:text-base">

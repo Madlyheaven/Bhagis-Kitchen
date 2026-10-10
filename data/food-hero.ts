@@ -41,7 +41,7 @@ export interface CategoryPill {
 export const heroSlides: HeroSlide[] = [
   {
     badge: "🏆 Our biggest reward",
-    title: `Rs.${FOOD_LOYALTY_COUPON_VALUE} Cashback. Because 7 Deserves a Reward.`,
+    title: `Rs.${FOOD_LOYALTY_COUPON_VALUE} Cashback. Because 7 Deserves A Reward.`,
     description: `Thala for a reason — ${FOOD_LOYALTY_MILESTONE_SIZE} is the GOAT after all. Complete ${FOOD_LOYALTY_MILESTONE_SIZE} orders in one calendar month and get Rs.${FOOD_LOYALTY_COUPON_VALUE} cashback on your 8th order.`,
     cta: "Start My Reward Streak",
     emoji: "💸",
@@ -71,7 +71,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🎟️ A gift for future you",
-    title: `Up to Rs.${FOOD_REWARD_MAX_DISCOUNT} OFF On Your Very Next Craving. We Love You.`,
+    title: `Up To Rs.${FOOD_REWARD_MAX_DISCOUNT} OFF On Your Very Next Craving. We Love You.`,
     description: `Spend Rs.${FOOD_REWARD_EARNING_THRESHOLD}+ and earn ${FOOD_REWARD_DISCOUNT_PERCENT}% off — up to Rs.${FOOD_REWARD_MAX_DISCOUNT} — on your next food order after delivery.`,
     cta: "Earn My Reward",
     emoji: "🎟️",
@@ -101,7 +101,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🍚 Main-character energy",
-    title: "Fresh Pulavs. From Mini Mood to Family Feast.",
+    title: "Fresh Pulavs. From Mini Mood To Family Feast.",
     description:
       "From Mini to Family, our Pulavs arrive fragrant, generous, and fully prepared to steal the table.",
     cta: "Meet The Pulavs",
@@ -117,7 +117,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🔥 Crispy decisions only",
-    title: "Crispy Starters. Gone Before the Main Course.",
+    title: "Crispy Starters. Gone Before The Main Course.",
     description:
       "Ghee roast, chicken fry, prawns and more — hot, bold starters made to disappear suspiciously fast.",
     cta: "Find The Crunch",
@@ -133,7 +133,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🍛 Gravy with opinions",
-    title: "Homestyle Curries. The Kind Roti Chases.",
+    title: "Homestyle Curries. The Kind Your Roti Chases.",
     description:
       "Gongura, green chicken, mutton and homestyle favourites with enough flavour to start a family debate.",
     cta: "Scoop The Gravies",
