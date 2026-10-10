@@ -66,7 +66,7 @@ export function FoodHeroBanner({
           setTouchStartX(null);
         }}
       >
-        <div className="relative min-h-[390px] w-full sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+        <div className="relative min-h-[320px] w-full sm:min-h-[330px] lg:min-h-[370px] xl:min-h-[400px]">
           <AnimatePresence initial={false}>
             <motion.div
               key={slide.gradient}
@@ -81,7 +81,7 @@ export function FoodHeroBanner({
             </motion.div>
           </AnimatePresence>
 
-          <div className="site-container relative min-h-[390px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+          <div className="site-container relative min-h-[320px] sm:min-h-[330px] lg:min-h-[370px] xl:min-h-[400px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`copy-${index}`}

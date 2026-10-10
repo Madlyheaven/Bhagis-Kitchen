@@ -10,6 +10,7 @@ import {
   applyShippingCoupon,
   FIRSTBUY_THRESHOLD,
   isEligibleForFreeShipping,
+  TEMPORARY_FREE_SHELF_SHIPPING,
 } from "@/lib/services/shipping-fees";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 import { calculateTotalWeightKg } from "@/lib/product-weights";
@@ -209,7 +210,9 @@ export default function CheckoutPage() {
       : firstBuyEligibility.message;
   const hasFirstBuyFreeShipping = activeCoupon === "FIRSTBUY";
   const hasFreeShipping =
-    hasAutomaticFreeShippingReward || hasFirstBuyFreeShipping;
+    TEMPORARY_FREE_SHELF_SHIPPING ||
+    hasAutomaticFreeShippingReward ||
+    hasFirstBuyFreeShipping;
   const orderDiscount = couponPreview?.success ? couponPreview.orderDiscount : 0;
   const shippingDisplay = hasFreeShipping ? 0 : (shippingFee ?? 0);
 
@@ -742,9 +745,11 @@ export default function CheckoutPage() {
                 {hasFreeShipping && shippingFee !== null && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-[#40916C] flex items-center gap-1">
-                      🚚 {hasAutomaticFreeShippingReward
-                        ? "Reward Unlocked — Free Shipping"
-                        : "FIRSTBUY Applied — Free Shipping"}
+                      🚚 {hasFirstBuyFreeShipping
+                        ? "FIRSTBUY Applied — Free Shipping"
+                        : hasAutomaticFreeShippingReward
+                          ? "Reward Unlocked — Free Shipping"
+                          : "Shipping Waived — Free Shipping"}
                     </span>
                     <span className="font-bold text-[#40916C]">-₹{shippingFee}</span>
                   </div>

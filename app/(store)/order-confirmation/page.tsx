@@ -482,8 +482,9 @@ function OrderConfirmationContent() {
           subtotal={subtotal}
           deliveryLabel="Shipping"
           deliveryFee={shippingFee}
+          originalDeliveryFee={promotionSnapshot.shippingBeforeDiscount}
           couponCode={order.couponCode}
-          savings={merchandiseDiscount}
+          savings={totalSavings}
           orderTotal={total}
           amountPaid={order.paymentStatus === "paid" ? total : 0}
           amountDue={order.paymentStatus === "paid" ? 0 : total}

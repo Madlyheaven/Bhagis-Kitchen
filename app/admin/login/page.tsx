@@ -45,8 +45,10 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,#1E3A34_0,transparent_38%),#0F172A] px-5 py-10">
-      <section className="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900/95 p-7 shadow-2xl sm:p-9">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_20%_10%,rgba(245,158,11,.16),transparent_30%),radial-gradient(circle_at_85%_80%,rgba(16,185,129,.13),transparent_32%),#070c18] px-5 py-10">
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] bg-[size:44px_44px]" />
+      <section className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900/80 p-7 shadow-[0_40px_100px_rgba(0,0,0,.48)] backdrop-blur-xl sm:p-9">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-300 to-transparent" />
         <div className="flex items-center gap-3">
           <Image
             src="/icon.png"
@@ -56,7 +58,7 @@ export default function AdminLoginPage() {
             className="rounded-xl"
           />
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-400">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
               Secure administration
             </p>
             <h1 className="mt-1 text-xl font-bold text-white">
@@ -82,7 +84,7 @@ export default function AdminLoginPage() {
               autoComplete="username"
               required
               maxLength={128}
-              className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white outline-none transition focus:border-amber-300/70 focus:ring-2 focus:ring-amber-300/15"
             />
           </label>
 
@@ -97,7 +99,7 @@ export default function AdminLoginPage() {
               autoComplete="current-password"
               required
               maxLength={256}
-              className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white outline-none transition focus:border-amber-300/70 focus:ring-2 focus:ring-amber-300/15"
             />
           </label>
 
@@ -110,7 +112,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-emerald-400 px-4 py-3 text-sm font-black text-slate-950 transition hover:bg-emerald-300 disabled:cursor-wait disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 px-4 py-3 text-sm font-black text-slate-950 shadow-[0_12px_30px_rgba(245,158,11,.22)] transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60"
           >
             {loading ? "Signing in…" : "Sign in to Admin"}
           </button>

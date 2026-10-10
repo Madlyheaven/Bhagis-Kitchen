@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { adminFetch } from "@/lib/admin-client";
+import { AdminMetricButton } from "@/components/admin/AdminMetricButton";
+import workspace from "@/components/admin/admin-workspace.module.css";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 interface OrderItem {
@@ -64,6 +66,7 @@ function statusColor(status: string): string {
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [total, setTotal] = useState(0);
+  const [summary, setSummary] = useState({ upcoming: 0, dispatched: 0, done: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -83,6 +86,7 @@ export default function AdminOrdersPage() {
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Failed to fetch.");
       setOrders(data.orders ?? []);
       setTotal(data.total ?? 0);
+      setSummary(data.summary ?? { upcoming: 0, dispatched: 0, done: 0 });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load orders.");
     } finally { setLoading(false); }
@@ -107,7 +111,7 @@ export default function AdminOrdersPage() {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Update failed.");
       const publicOrderId = orders.find((order) => order.id === id)?.publicOrderId ?? id;
-      setOrders((prev) => prev.map((o) => o.id === id ? { ...o, fulfillmentStatus } : o));
+      await fetchOrders(activeTab, page);
       showToast(`Order #BK-${publicOrderId} marked as ${fulfillmentStatus}`, "success");
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : "Something went wrong.", "error");
@@ -117,7 +121,7 @@ export default function AdminOrdersPage() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div style={s.dashRoot}>
+    <div className={workspace.workspace} style={s.dashRoot}>
       {toast && (
         <div style={{
           ...s.toast,
@@ -127,18 +131,19 @@ export default function AdminOrdersPage() {
         }}>{toast.msg}</div>
       )}
 
-      <aside style={s.sidebar}>
-        <div style={s.sidebarBrand}>
+      <aside className={workspace.sidebar} style={s.sidebar}>
+        <div className={workspace.sidebarBrand} style={s.sidebarBrand}>
           <span style={{ fontSize: "26px" }}>📦</span>
           <div>
             <div style={s.brandName}>Shelf Collection</div>
             <div style={s.brandSub}>Order Management</div>
           </div>
         </div>
-        <nav style={s.sidebarNav}>
+        <nav className={workspace.sidebarNav} style={s.sidebarNav}>
           {TABS.map(({ key, label, icon }) => (
             <button
               key={key}
+              className={workspace.navButton}
               style={{ ...s.navItem, ...(activeTab === key ? s.navItemActive : {}) }}
               onClick={() => setActiveTab(key)}
             >
@@ -147,7 +152,7 @@ export default function AdminOrdersPage() {
             </button>
           ))}
         </nav>
-        <div style={s.sidebarFooter}>
+        <div className={workspace.sidebarFooter} style={s.sidebarFooter}>
           <div style={s.totalPill}>
             <span style={{ color: "#94A3B8", fontSize: "12px" }}>Total (this view)</span>
             <span style={{ color: "#F1F5F9", fontWeight: 700, fontSize: "20px" }}>{total}</span>
@@ -155,19 +160,52 @@ export default function AdminOrdersPage() {
         </div>
       </aside>
 
-      <main style={s.main}>
-        <div style={s.pageHeader}>
+      <main className={workspace.main} style={s.main}>
+        <div className={workspace.pageHeader} style={s.pageHeader}>
           <div>
-            <h1 style={s.pageTitle}>📦 Shelf Collection — Orders</h1>
+            <p style={s.pageEyebrow}>Shelf fulfilment</p>
+            <h1 style={s.pageTitle}>Shelf Collection orders</h1>
             <p style={s.pageDesc}>
               Manage fulfillment for pickle, snack &amp; health product orders.
               Orders older than 3 months are automatically archived.
             </p>
           </div>
-          <button style={s.refreshBtn} onClick={() => fetchOrders(activeTab, page)}>
+          <button className={workspace.refreshButton} style={s.refreshBtn} onClick={() => fetchOrders(activeTab, page)}>
             ↺ Refresh
           </button>
         </div>
+
+        {!loading && (
+          <div style={s.statsStrip}>
+            <AdminMetricButton
+              icon="◷"
+              value={summary.upcoming}
+              label="Ready to pack"
+              hint="Open upcoming orders"
+              tone="amber"
+              active={activeTab === "upcoming"}
+              onClick={() => setActiveTab("upcoming")}
+            />
+            <AdminMetricButton
+              icon="→"
+              value={summary.dispatched}
+              label="On the way"
+              hint="Open dispatched orders"
+              tone="sky"
+              active={activeTab === "dispatched"}
+              onClick={() => setActiveTab("dispatched")}
+            />
+            <AdminMetricButton
+              icon="✓"
+              value={summary.done}
+              label="Completed"
+              hint="View delivered orders"
+              tone="emerald"
+              active={activeTab === "done"}
+              onClick={() => setActiveTab("done")}
+            />
+          </div>
+        )}
 
         {loading ? (
           <div style={s.stateBox}>
@@ -228,8 +266,8 @@ function ShelfOrderCard({
   onStatusChange: (id: number, status: string) => void;
 }) {
   return (
-    <div style={{ ...s.card, borderColor: statusColor(order.fulfillmentStatus) }}>
-      <div style={s.cardHeader}>
+    <div className={workspace.panelCard} style={{ ...s.card, borderColor: statusColor(order.fulfillmentStatus) }}>
+      <div className={workspace.cardHeader} style={s.cardHeader}>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <code style={s.orderId}>#BK-{order.publicOrderId}</code>
@@ -273,7 +311,7 @@ function ShelfOrderCard({
         ))}
       </div>
 
-      <div style={s.financials}>
+      <div className={workspace.financials} style={s.financials}>
         <span style={{ color: "#64748B", fontSize: "12px" }}>
           Subtotal: Rs.{Math.round(order.subtotal)}
           {order.shippingFee > 0 ? ` + Rs.${Math.round(order.shippingFee)} shipping` : " (free shipping)"}
@@ -318,37 +356,39 @@ const s: Record<string, React.CSSProperties> = {
   input: { width: "100%", padding: "10px 14px", background: "#0F172A", border: "1px solid #334155", borderRadius: "8px", color: "#F1F5F9", fontSize: "14px", outline: "none", boxSizing: "border-box" },
   errorText: { color: "#FB7185", fontSize: "13px", margin: "0 0 12px", textAlign: "center" },
   loginBtn: { width: "100%", padding: "12px", background: "linear-gradient(135deg, #F59E0B, #D97706)", border: "none", borderRadius: "8px", color: "#0F172A", fontWeight: 700, fontSize: "14px", cursor: "pointer", marginTop: "4px" },
-  dashRoot: { display: "flex", flex: 1, fontFamily: "Inter, system-ui, sans-serif", color: "#F1F5F9" },
-  sidebar: { width: "260px", flexShrink: 0, background: "#0B1120", borderRight: "1px solid #1E293B", display: "flex", flexDirection: "column", position: "sticky", top: 0, height: "calc(100vh - 56px)", overflowY: "auto" },
-  sidebarBrand: { display: "flex", alignItems: "center", gap: "12px", padding: "28px 20px 20px", borderBottom: "1px solid #1E293B" },
+  dashRoot: { display: "flex", flex: 1, minHeight: "calc(100vh - 74px)", fontFamily: "Inter, system-ui, sans-serif", color: "#F1F5F9" },
+  sidebar: { width: "252px", flexShrink: 0, background: "linear-gradient(180deg, rgba(8,24,28,.96), rgba(8,13,24,.94))", borderRight: "1px solid rgba(255,255,255,.07)", display: "flex", flexDirection: "column", position: "sticky", top: 0, height: "calc(100vh - 74px)", overflowY: "auto" },
+  sidebarBrand: { display: "flex", alignItems: "center", gap: "12px", padding: "30px 22px 22px", borderBottom: "1px solid rgba(255,255,255,.07)" },
   brandName: { color: "#F1F5F9", fontWeight: 700, fontSize: "14px", lineHeight: 1.2 },
   brandSub: { color: "#64748B", fontSize: "10px", letterSpacing: "0.06em", textTransform: "uppercase" },
-  sidebarNav: { padding: "16px 12px", display: "flex", flexDirection: "column", gap: "4px", flex: 1 },
-  navItem: { display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "8px", background: "transparent", border: "none", color: "#64748B", fontSize: "14px", fontWeight: 500, cursor: "pointer", textAlign: "left", width: "100%" },
-  navItemActive: { background: "rgba(245,158,11,0.12)", color: "#F59E0B", fontWeight: 600 },
+  sidebarNav: { padding: "18px 14px", display: "flex", flexDirection: "column", gap: "7px", flex: 1 },
+  navItem: { display: "flex", alignItems: "center", gap: "10px", padding: "11px 13px", borderRadius: "12px", background: "transparent", border: "1px solid transparent", color: "#8291a8", fontSize: "14px", fontWeight: 500, cursor: "pointer", textAlign: "left", width: "100%" },
+  navItemActive: { background: "linear-gradient(100deg, rgba(16,185,129,.18), rgba(20,184,166,.07))", color: "#6EE7B7", fontWeight: 600, border: "1px solid rgba(52,211,153,.18)", boxShadow: "inset 3px 0 #34d399" },
   navIcon: { fontSize: "15px", width: "20px", textAlign: "center" },
-  sidebarFooter: { padding: "16px 12px 20px", borderTop: "1px solid #1E293B", display: "flex", flexDirection: "column", gap: "12px" },
-  totalPill: { background: "#1E293B", borderRadius: "10px", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" },
+  sidebarFooter: { padding: "16px 14px 20px", borderTop: "1px solid rgba(255,255,255,.07)", display: "flex", flexDirection: "column", gap: "12px" },
+  totalPill: { background: "linear-gradient(135deg, rgba(16,185,129,.1), rgba(30,41,59,.6))", border: "1px solid rgba(255,255,255,.07)", borderRadius: "14px", padding: "13px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" },
   logoutBtn: { padding: "9px", background: "transparent", border: "1px solid #334155", borderRadius: "8px", color: "#64748B", fontSize: "13px", cursor: "pointer", width: "100%" },
-  main: { flex: 1, padding: "36px 44px", overflowY: "auto", maxWidth: "900px" },
-  pageHeader: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "28px" },
-  pageTitle: { fontSize: "24px", fontWeight: 700, margin: "0 0 4px", color: "#F1F5F9", letterSpacing: "-0.4px" },
-  pageDesc: { fontSize: "13px", color: "#64748B", margin: 0, maxWidth: "480px" },
-  refreshBtn: { padding: "8px 16px", background: "transparent", border: "1px solid #334155", borderRadius: "8px", color: "#94A3B8", fontSize: "13px", cursor: "pointer" },
-  stateBox: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "80px 40px", background: "#1E293B", borderRadius: "14px", border: "1px solid #334155", textAlign: "center" },
+  main: { flex: 1, width: "100%", padding: "44px 48px 64px", overflowY: "auto", maxWidth: "1160px" },
+  pageHeader: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "26px" },
+  pageEyebrow: { margin: "0 0 8px", color: "#6EE7B7", fontSize: "10px", fontWeight: 800, letterSpacing: ".2em", textTransform: "uppercase" },
+  pageTitle: { fontSize: "30px", fontWeight: 800, margin: "0 0 8px", color: "#F1F5F9", letterSpacing: "-0.7px" },
+  pageDesc: { fontSize: "13px", color: "#8291a8", margin: 0, maxWidth: "540px", lineHeight: 1.7 },
+  refreshBtn: { padding: "10px 16px", background: "rgba(255,255,255,.035)", border: "1px solid rgba(255,255,255,.1)", borderRadius: "12px", color: "#CBD5E1", fontSize: "13px", cursor: "pointer" },
+  statsStrip: { display: "flex", gap: "14px", marginBottom: "28px", flexWrap: "wrap" },
+  stateBox: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "80px 40px", background: "linear-gradient(145deg, rgba(30,41,59,.82), rgba(15,23,42,.82))", borderRadius: "20px", border: "1px solid rgba(255,255,255,.08)", textAlign: "center", boxShadow: "inset 0 1px rgba(255,255,255,.05)" },
   spinner: { width: "36px", height: "36px", border: "3px solid #334155", borderTop: "3px solid #F59E0B", borderRadius: "50%" },
   retryBtn: { marginTop: "16px", padding: "8px 20px", background: "rgba(245,158,11,0.15)", border: "1px solid rgba(245,158,11,0.3)", borderRadius: "8px", color: "#F59E0B", fontSize: "13px", cursor: "pointer" },
-  cardList: { display: "flex", flexDirection: "column", gap: "14px" },
-  card: { background: "#1E293B", border: "2px solid", borderRadius: "12px", padding: "20px 22px" },
+  cardList: { display: "flex", flexDirection: "column", gap: "18px" },
+  card: { background: "linear-gradient(145deg, rgba(30,41,59,.9), rgba(15,23,42,.86))", border: "1px solid", borderRadius: "20px", padding: "23px 25px", boxShadow: "0 16px 40px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.055)" },
   cardHeader: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "12px" },
   orderId: { background: "rgba(245,158,11,0.15)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.3)", borderRadius: "6px", padding: "2px 8px", fontSize: "12px", fontWeight: 700, fontFamily: "monospace" },
   badge: { display: "inline-flex", alignItems: "center", padding: "2px 8px", borderRadius: "9999px", fontSize: "10px", fontWeight: 700, border: "1px solid", letterSpacing: "0.04em" },
   cardDate: { color: "#475569", fontSize: "11px" },
-  shippingRow: { display: "flex", gap: "6px", alignItems: "flex-start", marginBottom: "12px", padding: "8px 10px", background: "#0F172A", borderRadius: "6px" },
-  itemsSection: { background: "#0F172A", borderRadius: "8px", padding: "12px", marginBottom: "12px" },
+  shippingRow: { display: "flex", gap: "7px", alignItems: "flex-start", marginBottom: "12px", padding: "10px 12px", background: "rgba(3,7,18,.46)", border: "1px solid rgba(255,255,255,.045)", borderRadius: "11px" },
+  itemsSection: { background: "rgba(3,7,18,.48)", border: "1px solid rgba(255,255,255,.045)", borderRadius: "13px", padding: "14px", marginBottom: "12px" },
   itemRow: { display: "flex", alignItems: "flex-start", gap: "4px", padding: "3px 0", fontSize: "13px" },
-  financials: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderTop: "1px solid #1E293B", marginBottom: "12px" },
-  statusRow: { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid #1E293B", paddingTop: "12px" },
+  financials: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderTop: "1px solid rgba(255,255,255,.07)", marginBottom: "12px" },
+  statusRow: { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid rgba(255,255,255,.07)", paddingTop: "14px" },
   statusSelect: { padding: "6px 10px", background: "#0F172A", border: "1px solid", borderRadius: "6px", color: "#F1F5F9", fontSize: "12px", fontWeight: 500, cursor: "pointer", outline: "none" },
   pagination: { display: "flex", justifyContent: "center", alignItems: "center", gap: "16px", marginTop: "24px" },
   pageBtn: { padding: "8px 18px", background: "#1E293B", border: "1px solid #334155", borderRadius: "8px", color: "#94A3B8", fontSize: "13px", cursor: "pointer" },

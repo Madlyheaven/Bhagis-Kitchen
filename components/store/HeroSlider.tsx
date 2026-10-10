@@ -18,8 +18,8 @@ const SLIDE_INTERVAL_MS = 5500;
 const ALL_SLIDES = [
   {
     badge: "👋 New here? We brought a gift",
-    title: "First Cart. Zero Shipping Drama.",
-    description: `New Shelf customers can spend Rs.${FIRSTBUY_THRESHOLD}+ and use FIRSTBUY after mobile verification. We’ll take care of the shipping.`,
+    title: "FREE Delivery on First-Order. Welcome Gift, Sorted.",
+    description: `New customers can spend Rs.${FIRSTBUY_THRESHOLD}+ and use FIRSTBUY after mobile verification. We’ll take care of the shipping.`,
     cta: "Start My First Cart",
     href: "/products",
     emoji: "📦",
@@ -35,7 +35,8 @@ const ALL_SLIDES = [
   },
   {
     badge: "🧮 Your cart did the maths",
-    title: "Stock More. Knock More Off.",
+    title:
+      "Why just Rs.50 when you can get Rs.100 OFF. Bigger Cart, Smarter Bill.",
     description: `Use FLAT50 for Rs.50 off at Rs.${FLAT50_THRESHOLD}+, or let a Rs.${FLAT100_THRESHOLD}+ cart graduate to Rs.100 off with FLAT100.`,
     cta: "Fill The Shelf",
     href: "/products",
@@ -52,7 +53,7 @@ const ALL_SLIDES = [
   },
   {
     badge: "🚚 Shipping fee left the chat",
-    title: "You Pick the Goodies. We’ll Handle the Journey.",
+    title: "FREE Shipping. Your Order, Our Responsibility.",
     description: `Shelf orders of Rs.${FREE_SHIPPING_THRESHOLD}+ unlock free shipping automatically. No coupon archaeology required.`,
     cta: "Unlock Free Shipping",
     href: "/products",
@@ -68,9 +69,9 @@ const ALL_SLIDES = [
   },
   {
     badge: "🍯 Traditional sweetness, clever choice",
-    title: "Sweet Tooth, Meet Your Sensible Adult",
+    title: "0 Sugar Yet Sweet Like Mother's Love...",
     description:
-      "Traditional sweets made without refined sugar, using familiar ingredients such as jaggery for deeply satisfying flavour.",
+      "Traditional sweets made absolutely without sugar, using natural ingredients such as jaggery/dates for deeply satisfying flavour.",
     cta: "Shop Sugar Free Sweets",
     href: "/products?q=Sugar%20Free%20Sweets",
     emoji: "🍯",
@@ -85,7 +86,7 @@ const ALL_SLIDES = [
   },
   {
     badge: "🥜 Tea-time has standards now",
-    title: "Your Tea Called. It Wants Better Company.",
+    title: "Crunchy Mixtures.Your Snack Time Just Got Better.",
     description:
       "Crunchy mixtures with nuts, dry fruits and familiar spices — built for one more handful than you planned.",
     cta: "Meet The Mixtures",
@@ -102,7 +103,7 @@ const ALL_SLIDES = [
   },
   {
     badge: "🍫 Pure indulgence, no judgement",
-    title: "Sharing Is a Suggestion, Not a Rule",
+    title: "Handcrafted Chocolates. Sharing Is Still Optional.",
     description:
       "Handcrafted chocolates for gifting, celebrating, or quietly hiding in the good-snacks cupboard.",
     cta: "Enter Chocolate Mode",
@@ -119,7 +120,7 @@ const ALL_SLIDES = [
   },
   {
     badge: "🌶️ Bold, homestyle, unapologetic",
-    title: "A Little Pickle. A Lot of Personality.",
+    title: "Ready To Spice Up Your Meal? We Got You The Best.",
     description:
       "Slow-crafted meat pickles layered with deep spice and the kind of flavour that refuses to whisper.",
     cta: "Shop Non Veg Pickles",
@@ -136,7 +137,7 @@ const ALL_SLIDES = [
   },
   {
     badge: "🌿 Your hair asked for backup",
-    title: "Good Hair Days Need a Good Ritual",
+    title: "Botanical Hair Oils. Roots Love a Good Ritual.",
     description:
       "Traditional botanical oil blends made for deeply nourishing, unhurried hair-care routines.",
     cta: "Explore Hair Oils",
@@ -163,8 +164,7 @@ export function HeroSlider() {
 
   const showPrevious = () =>
     setIndex((current) => (current - 1 + slides.length) % slides.length);
-  const showNext = () =>
-    setIndex((current) => (current + 1) % slides.length);
+  const showNext = () => setIndex((current) => (current + 1) % slides.length);
 
   useEffect(() => {
     if (isPaused) return;
@@ -206,7 +206,7 @@ export function HeroSlider() {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="relative min-h-[390px] w-full sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+        <div className="relative min-h-[320px] w-full sm:min-h-[330px] lg:min-h-[370px] xl:min-h-[400px]">
           <AnimatePresence initial={false}>
             <motion.div
               key={active.gradient}
@@ -221,7 +221,7 @@ export function HeroSlider() {
             </motion.div>
           </AnimatePresence>
 
-          <div className="site-container relative min-h-[390px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+          <div className="site-container relative min-h-[320px] sm:min-h-[330px] lg:min-h-[370px] xl:min-h-[400px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`copy-${index}`}

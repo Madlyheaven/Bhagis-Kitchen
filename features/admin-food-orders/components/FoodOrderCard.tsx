@@ -8,6 +8,7 @@ import {
   getFoodOrderStatusColor as statusColor,
 } from "../model";
 import { adminFoodOrderStyles as s } from "./styles";
+import workspace from "@/components/admin/admin-workspace.module.css";
 
 // ─── Order Card ───────────────────────────────────────────────────────────────
 export function FoodOrderCard({
@@ -35,9 +36,9 @@ export function FoodOrderCard({
       : null;
 
   return (
-    <div style={{ ...s.card, borderColor }}>
+    <div className={workspace.panelCard} style={{ ...s.card, borderColor }}>
       {/* Card header */}
-      <div style={s.cardHeader}>
+      <div className={workspace.cardHeader} style={s.cardHeader}>
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           <div
             style={{
@@ -148,7 +149,7 @@ export function FoodOrderCard({
       </div>
 
       {/* Financials */}
-      <div style={s.financials}>
+      <div className={workspace.financials} style={s.financials}>
         <span style={{ color: "#64748B", fontSize: "12px" }}>
           Subtotal: Rs.{Math.round(order.subtotal)}
           {order.deliveryFee > 0

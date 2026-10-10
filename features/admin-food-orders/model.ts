@@ -29,12 +29,12 @@ export interface FoodOrder {
   items: FoodOrderItem[];
 }
 
-export type FoodOrderTab = "all" | "upcoming" | "done" | "cancelled";
+export type FoodOrderTab = "all" | "today" | "upcoming" | "done" | "cancelled";
 
 export const FOOD_ORDERS_PAGE_SIZE = 20;
 
 export const FOOD_ORDER_TABS: Array<{
-  key: FoodOrderTab;
+  key: Exclude<FoodOrderTab, "today">;
   label: string;
   icon: string;
 }> = [
@@ -70,11 +70,17 @@ export function formatFoodOrderSlot(date: string, meal: string): string {
 }
 
 export function isFoodOrderToday(slotDate: string): boolean {
-  return slotDate === new Date().toISOString().slice(0, 10);
+  return slotDate === indiaDateToday();
 }
 
 export function isFutureFoodOrder(slotDate: string): boolean {
-  return slotDate > new Date().toISOString().slice(0, 10);
+  return slotDate > indiaDateToday();
+}
+
+function indiaDateToday(): string {
+  return new Date(Date.now() + 5.5 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
 }
 
 export function getFoodOrderSlotCategory(

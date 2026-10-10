@@ -1,0 +1,129 @@
+.workspace {
+  min-width: 0;
+}
+
+.sidebar {
+  backdrop-filter: blur(18px);
+}
+
+.sidebarNav {
+  scrollbar-width: none;
+}
+
+.sidebarNav::-webkit-scrollbar {
+  display: none;
+}
+
+.navButton,
+.refreshButton,
+.filterButton,
+.actionButton,
+.panelCard {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease,
+    filter 180ms ease;
+}
+
+.navButton:hover,
+.filterButton:hover,
+.refreshButton:hover {
+  transform: translateY(-1px);
+  border-color: rgba(251, 191, 36, 0.35) !important;
+  color: #f8fafc !important;
+  background-color: rgba(255, 255, 255, 0.055) !important;
+}
+
+.panelCard:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.3),
+    inset 0 1px rgba(255, 255, 255, 0.07) !important;
+}
+
+.actionButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
+.refreshButton:focus-visible,
+.navButton:focus-visible,
+.filterButton:focus-visible,
+.actionButton:focus-visible {
+  outline: 2px solid rgba(251, 191, 36, 0.75);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .workspace {
+    flex-direction: column !important;
+  }
+
+  .sidebar {
+    position: relative !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    overflow: visible !important;
+  }
+
+  .sidebarBrand {
+    display: none !important;
+  }
+
+  .sidebarNav {
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    padding: 12px 16px !important;
+  }
+
+  .navButton {
+    min-width: max-content !important;
+  }
+
+  .sidebarFooter {
+    display: none !important;
+  }
+
+  .main {
+    width: 100% !important;
+    padding: 28px 20px 48px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .pageHeader {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+  }
+
+  .refreshButton {
+    align-self: flex-start;
+  }
+
+  .main {
+    padding: 24px 14px 40px !important;
+  }
+
+  .cardHeader,
+  .financials {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navButton,
+  .refreshButton,
+  .filterButton,
+  .actionButton,
+  .panelCard {
+    transition: none;
+  }
+}

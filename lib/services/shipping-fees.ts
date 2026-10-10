@@ -4,7 +4,11 @@
 export const FREE_SHIPPING_THRESHOLD = 1299;
 export const FLAT50_THRESHOLD = 499;
 export const FLAT100_THRESHOLD = 999;
-export const FIRSTBUY_THRESHOLD = 399;
+export const FIRSTBUY_THRESHOLD = 2;
+
+// Temporary launch-testing switch. The live Delhivery quote is still fetched
+// and recorded as a saving, but it is not added to the customer's payable total.
+export const TEMPORARY_FREE_SHELF_SHIPPING = true;
 
 export interface ShippingResult {
   fee: number;
@@ -31,7 +35,7 @@ export const ALL_COUPONS = [
   {
     code: "FIRSTBUY",
     title: "First-order shipping",
-    description: "Free shipping on a first Shelf order of Rs.399 or more",
+    description: `Free shipping on a first Shelf order of Rs.${FIRSTBUY_THRESHOLD} or more`,
     minOrder: FIRSTBUY_THRESHOLD,
     highlight: false,
   },

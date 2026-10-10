@@ -3,6 +3,10 @@ import {
   FOOD_FREE_CHOCOLATE_THRESHOLD,
   FOOD_FREE_DELIVERY_RADIUS_KM,
   FOOD_FREE_DELIVERY_THRESHOLD,
+  FOOD_LOYALTY_COUPON_VALUE,
+  FOOD_LOYALTY_MILESTONE_SIZE,
+  FOOD_LOYALTY_ORDER_THRESHOLD,
+  FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL,
   FOOD_REWARD_DISCOUNT_PERCENT,
   FOOD_REWARD_EARNING_THRESHOLD,
   FOOD_REWARD_MAX_DISCOUNT,
@@ -36,10 +40,25 @@ export interface CategoryPill {
 
 export const heroSlides: HeroSlide[] = [
   {
+    badge: "🏆 Our biggest reward",
+    title: `Rs.${FOOD_LOYALTY_COUPON_VALUE} Cashback. Because 7 Deserves a Reward.`,
+    description: `Thala for a reason — ${FOOD_LOYALTY_MILESTONE_SIZE} is the GOAT after all. Complete ${FOOD_LOYALTY_MILESTONE_SIZE} orders in one calendar month and get Rs.${FOOD_LOYALTY_COUPON_VALUE} cashback on your 8th order.`,
+    cta: "Start My Reward Streak",
+    emoji: "💸",
+    gradient: "from-[#4A1008] via-[#A72B14] to-[#E59A16]",
+    barBg: "#3C1008",
+    barBullet: "#FFD36A",
+    kind: "offer",
+    stat: `Rs.${FOOD_LOYALTY_COUPON_VALUE}`,
+    statLabel: "Cashback coupon",
+    finePrint: `${FOOD_LOYALTY_MILESTONE_SIZE} delivered orders · Rs.${FOOD_LOYALTY_ORDER_THRESHOLD}+ each · redeem on Rs.${FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL}+`,
+    href: "/food/all",
+  },
+  {
     badge: "🍫 Dessert just invited itself",
-    title: "Your Pulav Brought Chocolates",
-    description: `Build a Rs.${FOOD_FREE_CHOCOLATE_THRESHOLD}+ food cart and 3 Brown Chocolates join the party — free.`,
-    cta: "Build My Feast",
+    title: "3 Chocolates FREE. Your Pulav Got Cute Friends.",
+    description: `Order Rs.${FOOD_FREE_CHOCOLATE_THRESHOLD}+ worth of food and 3 Brown Chocolates join the party — free.`,
+    cta: "Order Now",
     emoji: "🍫",
     gradient: "from-[#3A1115] via-[#7A1722] to-[#D43B49]",
     barBg: "#321015",
@@ -52,7 +71,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🎟️ A gift for future you",
-    title: "Eat Today. Save on the Sequel.",
+    title: `Up to Rs.${FOOD_REWARD_MAX_DISCOUNT} OFF On Your Very Next Craving. We Love You.`,
     description: `Spend Rs.${FOOD_REWARD_EARNING_THRESHOLD}+ and earn ${FOOD_REWARD_DISCOUNT_PERCENT}% off — up to Rs.${FOOD_REWARD_MAX_DISCOUNT} — on your next food order after delivery.`,
     cta: "Earn My Reward",
     emoji: "🎟️",
@@ -67,7 +86,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🛵 Delivery fee? We ate it",
-    title: "We’ll Carry It. You Just Get Hungry.",
+    title: "FREE Delivery. Your Hunger Gets Doorstep Service.",
     description: `Food orders of Rs.${FOOD_FREE_DELIVERY_THRESHOLD}+ get free delivery within ${FOOD_FREE_DELIVERY_RADIUS_KM} km. No code. No treasure hunt.`,
     cta: "Order Without The Fee",
     emoji: "🛵",
@@ -82,7 +101,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🍚 Main-character energy",
-    title: "The Rice Is Not a Side Character",
+    title: "Fresh Pulavs. From Mini Mood to Family Feast.",
     description:
       "From Mini to Family, our Pulavs arrive fragrant, generous, and fully prepared to steal the table.",
     cta: "Meet The Pulavs",
@@ -98,7 +117,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🔥 Crispy decisions only",
-    title: "Zero Regrets. Maybe Extra Napkins.",
+    title: "Crispy Starters. Gone Before the Main Course.",
     description:
       "Ghee roast, chicken fry, prawns and more — hot, bold starters made to disappear suspiciously fast.",
     cta: "Find The Crunch",
@@ -114,7 +133,7 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     badge: "🍛 Gravy with opinions",
-    title: "Not Here to Be Background Curry",
+    title: "Homestyle Curries. The Kind Roti Chases.",
     description:
       "Gongura, green chicken, mutton and homestyle favourites with enough flavour to start a family debate.",
     cta: "Scoop The Gravies",

@@ -2,13 +2,13 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { adminFetch } from "@/lib/admin-client";
+import { AdminMetricButton } from "@/components/admin/AdminMetricButton";
+import workspace from "@/components/admin/admin-workspace.module.css";
 import { FoodOrderCard } from "@/features/admin-food-orders/components/FoodOrderCard";
 import { adminFoodOrderStyles as s } from "@/features/admin-food-orders/components/styles";
 import {
   FOOD_ORDERS_PAGE_SIZE as PAGE_SIZE,
   FOOD_ORDER_TABS as TAB_META,
-  isFoodOrderToday as isToday,
-  isFutureFoodOrder as isFuture,
   type FoodOrder,
   type FoodOrderTab as TabKey,
 } from "@/features/admin-food-orders/model";
@@ -17,6 +17,7 @@ import {
 export default function AdminFoodOrdersPage() {
   const [orders, setOrders] = useState<FoodOrder[]>([]);
   const [total, setTotal] = useState(0);
+  const [summary, setSummary] = useState({ today: 0, upcoming: 0, done: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -42,6 +43,7 @@ export default function AdminFoodOrdersPage() {
           throw new Error(data.error ?? "Failed to fetch.");
         setOrders(data.orders ?? []);
         setTotal(data.total ?? 0);
+        setSummary(data.summary ?? { today: 0, upcoming: 0, done: 0 });
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "Failed to load orders.");
       } finally {
@@ -79,9 +81,7 @@ export default function AdminFoodOrdersPage() {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Update failed.");
       const publicOrderId = orders.find((order) => order.id === id)?.publicOrderId ?? id;
-      setOrders((prev) =>
-        prev.map((o) => (o.id === id ? { ...o, fulfillmentStatus } : o)),
-      );
+      await fetchOrders(activeTab, page);
       showToast(`Order #BKF-${publicOrderId} marked as ${fulfillmentStatus}`, "success");
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : "Something went wrong.", "error");
@@ -92,17 +92,8 @@ export default function AdminFoodOrdersPage() {
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  // ─── DASHBOARD ───────────────────────────────────────────────────────────────
-  // Compute tab counts from current loaded data (client-side split for "all" tab)
-  const todayOrders = orders.filter(
-    (o) => isToday(o.slotDate) && o.fulfillmentStatus === "upcoming",
-  );
-  const upcomingOrders = orders.filter(
-    (o) => isFuture(o.slotDate) && o.fulfillmentStatus === "upcoming",
-  );
-
   return (
-    <div style={s.dashRoot}>
+    <div className={workspace.workspace} style={s.dashRoot}>
       {/* Toast */}
       {toast && (
         <div
@@ -118,8 +109,8 @@ export default function AdminFoodOrdersPage() {
       )}
 
       {/* ── Sidebar ── */}
-      <aside style={s.sidebar}>
-        <div style={s.sidebarBrand}>
+      <aside className={workspace.sidebar} style={s.sidebar}>
+        <div className={workspace.sidebarBrand} style={s.sidebarBrand}>
           <span style={{ fontSize: "26px" }}>🍜</span>
           <div>
             <div style={s.brandName}>Pulavs &amp; Curries</div>
@@ -127,10 +118,11 @@ export default function AdminFoodOrdersPage() {
           </div>
         </div>
 
-        <nav style={s.sidebarNav}>
+        <nav className={workspace.sidebarNav} style={s.sidebarNav}>
           {TAB_META.map(({ key, label, icon }) => (
             <button
               key={key}
+              className={workspace.navButton}
               style={{
                 ...s.navItem,
                 ...(activeTab === key ? s.navItemActive : {}),
@@ -143,7 +135,7 @@ export default function AdminFoodOrdersPage() {
           ))}
 
           {/* Today highlight */}
-          {activeTab === "all" && todayOrders.length > 0 && (
+          {summary.today > 0 && (
             <div style={s.todayBanner}>
               <span style={{ fontSize: "18px" }}>☀️</span>
               <div>
@@ -154,8 +146,8 @@ export default function AdminFoodOrdersPage() {
                     fontSize: "13px",
                   }}
                 >
-                  {todayOrders.length} order
-                  {todayOrders.length !== 1 ? "s" : ""} TODAY
+                  {summary.today} order
+                  {summary.today !== 1 ? "s" : ""} TODAY
                 </div>
                 <div style={{ color: "#92400E", fontSize: "11px" }}>
                   Need preparation
@@ -180,17 +172,19 @@ export default function AdminFoodOrdersPage() {
       </aside>
 
       {/* ── Main ── */}
-      <main style={s.main}>
+      <main className={workspace.main} style={s.main}>
         {/* Page header */}
-        <div style={s.pageHeader}>
+        <div className={workspace.pageHeader} style={s.pageHeader}>
           <div>
-            <h1 style={s.pageTitle}>🍜 Pulavs &amp; Curries — Orders</h1>
+            <p style={s.pageEyebrow}>Kitchen operations</p>
+            <h1 style={s.pageTitle}>Pulavs &amp; Curries orders</h1>
             <p style={s.pageDesc}>
               Track and manage food slot orders. Mark today&apos;s orders done
               after delivery.
             </p>
           </div>
           <button
+            className={workspace.refreshButton}
             style={s.refreshBtn}
             onClick={() => fetchOrders(activeTab, page)}
           >
@@ -199,37 +193,35 @@ export default function AdminFoodOrdersPage() {
         </div>
 
         {/* Stats strip */}
-        {activeTab === "all" && !loading && orders.length > 0 && (
+        {!loading && (
           <div style={s.statsStrip}>
-            <div style={s.statBox}>
-              <span style={{ fontSize: "20px" }}>☀️</span>
-              <div>
-                <div style={{ color: "#FCD34D", fontWeight: 700 }}>
-                  {todayOrders.length}
-                </div>
-                <div style={{ color: "#92400E", fontSize: "11px" }}>Today</div>
-              </div>
-            </div>
-            <div style={s.statBox}>
-              <span style={{ fontSize: "20px" }}>🕐</span>
-              <div>
-                <div style={{ color: "#93C5FD", fontWeight: 700 }}>
-                  {upcomingOrders.length}
-                </div>
-                <div style={{ color: "#1E3A5F", fontSize: "11px" }}>
-                  Upcoming
-                </div>
-              </div>
-            </div>
-            <div style={s.statBox}>
-              <span style={{ fontSize: "20px" }}>✅</span>
-              <div>
-                <div style={{ color: "#34D399", fontWeight: 700 }}>
-                  {orders.filter((o) => o.fulfillmentStatus === "done").length}
-                </div>
-                <div style={{ color: "#064e3b", fontSize: "11px" }}>Done</div>
-              </div>
-            </div>
+            <AdminMetricButton
+              icon="☀"
+              value={summary.today}
+              label="Today's orders"
+              hint="Open today's prep list"
+              tone="amber"
+              active={activeTab === "today"}
+              onClick={() => setActiveTab("today")}
+            />
+            <AdminMetricButton
+              icon="◷"
+              value={summary.upcoming}
+              label="Upcoming"
+              hint="Open the preparation queue"
+              tone="sky"
+              active={activeTab === "upcoming"}
+              onClick={() => setActiveTab("upcoming")}
+            />
+            <AdminMetricButton
+              icon="✓"
+              value={summary.done}
+              label="Completed"
+              hint="View delivered orders"
+              tone="emerald"
+              active={activeTab === "done"}
+              onClick={() => setActiveTab("done")}
+            />
           </div>
         )}
 

@@ -40,6 +40,25 @@ export const onRequestGet = async (context: any) => {
       whereClauses.push(eq(orders.fulfillmentStatus as any, status));
     }
 
+    const [summaryRow] = await db
+      .select({
+        upcoming: sql<number>`coalesce(sum(case when ${orders.fulfillmentStatus} = 'upcoming' then 1 else 0 end), 0)`,
+        dispatched: sql<number>`coalesce(sum(case when ${orders.fulfillmentStatus} = 'dispatched' then 1 else 0 end), 0)`,
+        done: sql<number>`coalesce(sum(case when ${orders.fulfillmentStatus} = 'done' then 1 else 0 end), 0)`,
+      })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.paymentStatus, "paid"),
+          gte(orders.createdAt, THREE_MONTHS_AGO()),
+        ),
+      );
+    const summary = {
+      upcoming: Number(summaryRow?.upcoming ?? 0),
+      dispatched: Number(summaryRow?.dispatched ?? 0),
+      done: Number(summaryRow?.done ?? 0),
+    };
+
     const rows = await db
       .select()
       .from(orders)
@@ -108,6 +127,7 @@ export const onRequestGet = async (context: any) => {
       total: totalCount,
       page,
       pageSize,
+      summary,
     });
   } catch (err) {
     console.error("[GET /api/admin/orders] Error:", err);

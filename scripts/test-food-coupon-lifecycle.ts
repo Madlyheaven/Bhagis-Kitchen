@@ -9,8 +9,17 @@ import {
 } from "../lib/food/reward-coupons";
 import {
   applyShippingCoupon,
+  FIRSTBUY_THRESHOLD,
   isEligibleForFreeShipping,
 } from "../lib/services/shipping-fees";
+import {
+  FOOD_LOYALTY_MILESTONE_SIZE,
+  FOOD_LOYALTY_ORDER_THRESHOLD,
+  FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL,
+  FOOD_REWARD_EARNING_THRESHOLD,
+  FOOD_REWARD_MAX_DISCOUNT,
+  FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL,
+} from "../lib/food/rewards";
 import {
   attachFirstBuy,
   checkFirstBuyEligibility,
@@ -65,36 +74,42 @@ async function main() {
     "INSERT INTO food_orders (id, customer_phone, subtotal, payment_status, fulfillment_status, created_at) VALUES (?1, ?2, ?3, ?4, 'upcoming', ?5)",
   ).bind(id, phone, subtotal, paymentStatus, now).run();
 
-  await insertOrder(1, "9876543210", 498);
+  await insertOrder(1, "9876543210", FOOD_REWARD_EARNING_THRESHOLD - 1);
   const below = await finalizeFoodOrderRewards(db, 1, "9876543210");
   assert(below.rewardCouponCode === null, "Below-threshold order earned a coupon");
 
-  await insertOrder(2, "9876543210", 499);
+  await insertOrder(2, "9876543210", FOOD_REWARD_EARNING_THRESHOLD);
   const earned = await finalizeFoodOrderRewards(db, 2, "9876543210");
   assert(earned.rewardCouponCode && /^BK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(earned.rewardCouponCode), "Pending coupon was not issued");
   assert(earned.rewardCouponStatus === "PENDING", "New coupon was not pending");
-  const pending = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 499, "9876543210");
+  const pending = await validateFoodRewardCoupon(db, earned.rewardCouponCode, FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL, "9876543210");
   assert(!pending.valid, "Pending coupon was accepted before delivery");
 
   await db.prepare("UPDATE food_orders SET fulfillment_status = 'done' WHERE id = 2").run();
   const delivered = await processFoodFulfillmentRewards(db, 2, "done", "test");
   assert(delivered.activatedCodes.includes(earned.rewardCouponCode), "Delivery did not activate coupon");
-  const wrongPhone = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 299, "9999999999");
+  const wrongPhone = await validateFoodRewardCoupon(db, earned.rewardCouponCode, FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL, "9999999999");
   assert(!wrongPhone.valid, "Personal coupon was accepted for another phone");
-  const active = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 299, "9876543210");
+  const belowMinimum = await validateFoodRewardCoupon(db, earned.rewardCouponCode, FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL - 1, "9876543210");
+  assert(!belowMinimum.valid, "Coupon was accepted below its redemption minimum");
+  const redemptionSubtotal = Math.max(
+    FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL,
+    FOOD_REWARD_MAX_DISCOUNT * 2,
+  );
+  const active = await validateFoodRewardCoupon(db, earned.rewardCouponCode, redemptionSubtotal, "9876543210");
   assert(active.valid && active.discount === 100, "50 percent coupon cap or minimum failed");
 
-  const reservation = await reserveFoodRewardCoupon(db, earned.rewardCouponCode, 299, "9876543210");
+  const reservation = await reserveFoodRewardCoupon(db, earned.rewardCouponCode, redemptionSubtotal, "9876543210");
   assert(reservation.reserved, "Active coupon could not be reserved");
-  await insertOrder(3, "9876543210", 299, "pending");
+  await insertOrder(3, "9876543210", redemptionSubtotal, "pending");
   assert(await attachFoodCouponReservation(db, reservation.reservationToken, 3), "Reservation did not attach");
   await db.prepare("UPDATE food_orders SET payment_status = 'paid' WHERE id = 3").run();
   const redeemed = await finalizeFoodOrderRewards(db, 3, "9876543210");
   assert(redeemed.redeemedCouponCode === earned.rewardCouponCode, "Paid order did not redeem coupon");
-  const replay = await validateFoodRewardCoupon(db, earned.rewardCouponCode, 499, "9876543210");
+  const replay = await validateFoodRewardCoupon(db, earned.rewardCouponCode, redemptionSubtotal, "9876543210");
   assert(!replay.valid, "Redeemed coupon was accepted again");
 
-  await insertOrder(4, "9876543210", 500);
+  await insertOrder(4, "9876543210", FOOD_REWARD_EARNING_THRESHOLD);
   const cancelReward = await finalizeFoodOrderRewards(db, 4, "9876543210");
   assert(cancelReward.rewardCouponCode, "Cancellation test coupon was not issued");
   await db.prepare("UPDATE food_orders SET fulfillment_status = 'cancelled' WHERE id = 4").run();
@@ -102,29 +117,40 @@ async function main() {
   assert(cancelled.revokedCodes.includes(cancelReward.rewardCouponCode), "Cancellation did not revoke pending coupon");
 
   let loyaltyCode: string | null = null;
-  for (let id = 10; id <= 16; id += 1) {
-    await insertOrder(id, "9123456789", 400);
+  for (let id = 10; id < 10 + FOOD_LOYALTY_MILESTONE_SIZE; id += 1) {
+    await insertOrder(id, "9123456789", FOOD_LOYALTY_ORDER_THRESHOLD);
     await db.prepare("UPDATE food_orders SET fulfillment_status = 'done' WHERE id = ?1").bind(id).run();
     const result = await processFoodFulfillmentRewards(db, id, "done", "test");
     loyaltyCode = result.loyaltyCodes[0] ?? loyaltyCode;
   }
   assert(loyaltyCode, "Seventh qualifying delivered order did not issue loyalty coupon");
-  const loyalty = await validateFoodRewardCoupon(db, loyaltyCode, 370, "9123456789");
-  assert(!loyalty.valid, "Loyalty coupon must reject carts below Rs.500");
-  const eligibleLoyalty = await validateFoodRewardCoupon(db, loyaltyCode, 500, "9123456789");
+  const loyalty = await validateFoodRewardCoupon(db, loyaltyCode, FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL - 1, "9123456789");
+  assert(!loyalty.valid, `Loyalty coupon must reject carts below Rs.${FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL}`);
+  const eligibleLoyalty = await validateFoodRewardCoupon(db, loyaltyCode, FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL, "9123456789");
   assert(
     eligibleLoyalty.valid && eligibleLoyalty.discount === 500,
     "Loyalty coupon must redeem its full value on an eligible cart",
   );
-  const repeatedMilestone = await processFoodFulfillmentRewards(db, 16, "done", "test");
+  const repeatedMilestone = await processFoodFulfillmentRewards(
+    db,
+    10 + FOOD_LOYALTY_MILESTONE_SIZE - 1,
+    "done",
+    "test",
+  );
   assert(repeatedMilestone.loyaltyCodes.length === 0, "Loyalty milestone was issued twice");
 
   assert(applyShippingCoupon("FLAT50", 499).orderDiscount === 50, "FLAT50 rule failed");
   assert(!applyShippingCoupon("FLAT50", 498).success, "FLAT50 minimum was bypassed");
   assert(applyShippingCoupon("FLAT100", 999).orderDiscount === 100, "FLAT100 rule failed");
   assert(!applyShippingCoupon("FLAT100", 998).success, "Shelf minimum order was bypassed");
-  assert(applyShippingCoupon("FIRSTBUY", 399).fee === 0, "FIRSTBUY minimum failed");
-  assert(!applyShippingCoupon("FIRSTBUY", 398).success, "FIRSTBUY minimum was bypassed");
+  assert(
+    applyShippingCoupon("FIRSTBUY", FIRSTBUY_THRESHOLD).fee === 0,
+    "FIRSTBUY minimum failed",
+  );
+  assert(
+    !applyShippingCoupon("FIRSTBUY", FIRSTBUY_THRESHOLD - 1).success,
+    "FIRSTBUY minimum was bypassed",
+  );
   assert(isEligibleForFreeShipping(1299), "Automatic free shipping threshold failed");
   assert(!isEligibleForFreeShipping(1298), "Automatic free shipping started below threshold");
 
@@ -211,13 +237,15 @@ async function main() {
   );
 
   console.log(JSON.stringify({
-    nextOrderThreshold: 499,
+    nextOrderThreshold: FOOD_REWARD_EARNING_THRESHOLD,
+    nextOrderRedemptionMinimum: FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL,
     pendingUntilDelivered: true,
     personalMobileBinding: true,
     percentageCap: active.valid ? active.discount : null,
     redeemedOnlyAfterPayment: true,
     cancellationRevokesPending: true,
-    loyaltyMilestone: 7,
+    loyaltyOrderThreshold: FOOD_LOYALTY_ORDER_THRESHOLD,
+    loyaltyMilestone: FOOD_LOYALTY_MILESTONE_SIZE,
     loyaltyRejectedBelow500: !loyalty.valid,
     loyaltyDiscountAt500: eligibleLoyalty.valid ? eligibleLoyalty.discount : null,
     idempotent: true,

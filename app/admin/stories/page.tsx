@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { adminFetch } from "@/lib/admin-client";
 import { adminStoriesStyles as styles } from "@/features/admin-stories/styles";
+import workspace from "@/components/admin/admin-workspace.module.css";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 type Zone = "shelf" | "food";
@@ -119,6 +120,8 @@ export default function AdminStoriesPage() {
     try {
       const res = await adminFetch(`/api/customer-stories?id=${id}&action=${action}`, {
         method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error ?? "Action failed.");
@@ -155,7 +158,7 @@ export default function AdminStoriesPage() {
   // DASHBOARD
   // ──────────────────────────────────────────────────────────────────────────────
   return (
-    <div style={styles.dashRoot}>
+    <div className={workspace.workspace} style={styles.dashRoot}>
       {/* Toast */}
       {toast && (
         <div
@@ -171,8 +174,8 @@ export default function AdminStoriesPage() {
       )}
 
       {/* ── Sidebar ── */}
-      <aside style={styles.sidebar}>
-        <div style={styles.sidebarBrand}>
+      <aside className={workspace.sidebar} style={styles.sidebar}>
+        <div className={workspace.sidebarBrand} style={styles.sidebarBrand}>
           <span style={{ fontSize: "26px" }}>🍱</span>
           <div>
             <div style={styles.brandName}>Bhagi&apos;s Kitchen</div>
@@ -180,8 +183,9 @@ export default function AdminStoriesPage() {
           </div>
         </div>
 
-        <nav style={styles.sidebarNav}>
+        <nav className={workspace.sidebarNav} style={styles.sidebarNav}>
           <button
+            className={workspace.navButton}
             style={{ ...styles.navItem, ...(activeTab === "pending" ? styles.navItemActive : {}) }}
             onClick={() => setActiveTab("pending")}
           >
@@ -192,6 +196,7 @@ export default function AdminStoriesPage() {
             )}
           </button>
           <button
+            className={workspace.navButton}
             style={{ ...styles.navItem, ...(activeTab === "approved" ? styles.navItemActive : {}) }}
             onClick={() => setActiveTab("approved")}
           >
@@ -209,7 +214,7 @@ export default function AdminStoriesPage() {
           </button>
         </nav>
 
-        <div style={styles.sidebarFooter}>
+        <div className={workspace.sidebarFooter} style={styles.sidebarFooter}>
           <div style={styles.totalPill}>
             <span style={{ color: "#94A3B8", fontSize: "12px" }}>Total Stories</span>
             <span style={{ color: "#F1F5F9", fontWeight: 700, fontSize: "20px" }}>
@@ -220,10 +225,11 @@ export default function AdminStoriesPage() {
       </aside>
 
       {/* ── Main ── */}
-      <main style={styles.main}>
+      <main className={workspace.main} style={styles.main}>
         {/* Header */}
-        <div style={styles.pageHeader}>
+        <div className={workspace.pageHeader} style={styles.pageHeader}>
           <div>
+            <p style={styles.pageEyebrow}>Customer voice</p>
             <h1 style={styles.pageTitle}>
               {activeTab === "pending" ? "Pending Reviews" : "Approved Stories"}
             </h1>
@@ -234,6 +240,7 @@ export default function AdminStoriesPage() {
             </p>
           </div>
           <button
+            className={workspace.refreshButton}
             style={styles.refreshBtn}
             onClick={() => fetchStories()}
             title="Refresh"
@@ -247,6 +254,7 @@ export default function AdminStoriesPage() {
           {(["all", "shelf", "food"] as FilterZone[]).map((z) => (
             <button
               key={z}
+              className={workspace.filterButton}
               style={{ ...styles.zoneTab, ...(zoneFilter === z ? styles.zoneTabActive : {}) }}
               onClick={() => setZoneFilter(z)}
             >
@@ -338,8 +346,8 @@ function StoryCard({
 }) {
   const busy = actionLoading === story.id;
   return (
-    <div style={styles.card}>
-      <div style={styles.cardHeader}>
+    <div className={workspace.panelCard} style={styles.card}>
+      <div className={workspace.cardHeader} style={styles.cardHeader}>
         <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <span style={styles.cardName}>{story.name}</span>
@@ -358,6 +366,7 @@ function StoryCard({
       {isPending && (
         <div style={styles.cardActions}>
           <button
+            className={workspace.actionButton}
             style={{ ...styles.approveBtn, opacity: busy ? 0.6 : 1 }}
             disabled={busy}
             onClick={() => onAction(story.id, "approve")}
@@ -365,6 +374,7 @@ function StoryCard({
             {busy ? "…" : "✓ Approve"}
           </button>
           <button
+            className={workspace.actionButton}
             style={{ ...styles.rejectBtn, opacity: busy ? 0.6 : 1 }}
             disabled={busy}
             onClick={() => onAction(story.id, "reject")}

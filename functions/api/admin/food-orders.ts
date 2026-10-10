@@ -15,6 +15,12 @@ import {
 const THREE_MONTHS_AGO = () =>
   Math.floor(Date.now() / 1000) - 90 * 24 * 60 * 60;
 
+function todayInIndia(): string {
+  return new Date(Date.now() + 5.5 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
 function verifyToken(request: Request, env: any): Promise<boolean> {
   return isAdminRequest(request, env);
 }
@@ -29,7 +35,7 @@ export const onRequestGet = async (context: any) => {
   try {
     const db = getDb(d1);
     const url = new URL(context.request.url);
-    const status = url.searchParams.get("status"); // "upcoming"|"done"|"cancelled"|"all"
+    const status = url.searchParams.get("status");
     const page = Math.max(1, parseInt(url.searchParams.get("page") ?? "1"));
     const pageSize = 20;
 
@@ -37,9 +43,34 @@ export const onRequestGet = async (context: any) => {
       eq(foodOrders.paymentStatus, "paid"),
       gte(foodOrders.createdAt, THREE_MONTHS_AGO()),
     ];
-    if (status && status !== "all") {
+    if (status === "today") {
+      whereClauses.push(
+        eq(foodOrders.slotDate, todayInIndia()),
+        eq(foodOrders.fulfillmentStatus as any, "upcoming"),
+      );
+    } else if (status && status !== "all") {
       whereClauses.push(eq(foodOrders.fulfillmentStatus as any, status));
     }
+
+    const today = todayInIndia();
+    const [summaryRow] = await db
+      .select({
+        today: sql<number>`coalesce(sum(case when ${foodOrders.fulfillmentStatus} = 'upcoming' and ${foodOrders.slotDate} = ${today} then 1 else 0 end), 0)`,
+        upcoming: sql<number>`coalesce(sum(case when ${foodOrders.fulfillmentStatus} = 'upcoming' then 1 else 0 end), 0)`,
+        done: sql<number>`coalesce(sum(case when ${foodOrders.fulfillmentStatus} = 'done' then 1 else 0 end), 0)`,
+      })
+      .from(foodOrders)
+      .where(
+        and(
+          eq(foodOrders.paymentStatus, "paid"),
+          gte(foodOrders.createdAt, THREE_MONTHS_AGO()),
+        ),
+      );
+    const summary = {
+      today: Number(summaryRow?.today ?? 0),
+      upcoming: Number(summaryRow?.upcoming ?? 0),
+      done: Number(summaryRow?.done ?? 0),
+    };
 
     const rows = await db
       .select()
@@ -90,6 +121,7 @@ export const onRequestGet = async (context: any) => {
       total: totalCount,
       page,
       pageSize,
+      summary,
     });
   } catch (err) {
     console.error("[GET /api/admin/food-orders] Error:", err);
