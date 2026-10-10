@@ -19,8 +19,7 @@ export function RewardWalletPanel({
             My reward trail
           </p>
           <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
-            {wallet.progressInCurrentMilestone} of 7 delivered orders toward
-            Rs.500
+            {wallet.progressInCurrentMilestone} of 7 paid orders toward Rs.500
           </p>
         </div>
         <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[#9A6700] shadow-sm">
@@ -65,7 +64,7 @@ export function RewardWalletPanel({
                 {coupon.status === "ACTIVE"
                   ? "Select"
                   : coupon.status === "PENDING"
-                    ? "After delivery"
+                    ? "Activating"
                     : coupon.status.toLowerCase()}
               </span>
             </button>

@@ -53,6 +53,20 @@ export type FoodCouponValidation =
     }
   | { valid: false; message: string };
 
+export type FoodRewardWallet = {
+  qualifyingOrdersThisMonth: number;
+  progressInCurrentMilestone: number;
+  ordersUntilNextLoyaltyReward: number;
+  coupons: Array<{
+    code: string;
+    rewardType: string;
+    status: CouponStatus;
+    expiresAt: number | null;
+    minSubtotal: number;
+    benefit: string;
+  }>;
+};
+
 export function normalizeFoodCustomerPhone(phone: string): string {
   const digits = phone.replace(/\D/g, "").slice(-10);
   return digits.length === 10 ? `+91${digits}` : "";
@@ -198,10 +212,13 @@ export async function validateFoodRewardCoupon(
   }
 
   const phone = normalizeFoodCustomerPhone(rawPhone ?? "");
-  if (coupon.customerPhone && coupon.rewardType !== "LEGACY_NEXT_ORDER") {
+  if (coupon.customerPhone && coupon.rewardType === "LOYALTY_500") {
     if (!phone) return { valid: false, message: "Enter the mobile number linked to this reward." };
     if (phone !== coupon.customerPhone) {
-      return { valid: false, message: "This personal reward belongs to another mobile number." };
+      return {
+        valid: false,
+        message: "This loyalty treasure belongs to another mobile number.",
+      };
     }
   }
 
@@ -357,7 +374,12 @@ async function insertGeneratedCoupon(
     milestoneKey?: string;
     status: "PENDING" | "ACTIVE";
   },
-): Promise<{ id: number; code: string; expiresAt: number | null }> {
+): Promise<{
+  id: number;
+  code: string;
+  expiresAt: number | null;
+  status: CouponStatus;
+}> {
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const code = createCouponCode();
     const isLoyalty = values.rewardType === "LOYALTY_500";
@@ -394,36 +416,59 @@ async function insertGeneratedCoupon(
     const issued = values.milestoneKey
       ? await db
           .prepare(
-            `SELECT id, code, expires_at AS expiresAt FROM promotion_coupons
+            `SELECT id, code, expires_at AS expiresAt, status FROM promotion_coupons
              WHERE milestone_key = ?1 LIMIT 1`,
           )
           .bind(values.milestoneKey)
-          .first<{ id: number; code: string; expiresAt: number | null }>()
+          .first<{
+            id: number;
+            code: string;
+            expiresAt: number | null;
+            status: CouponStatus;
+          }>()
       : await db
           .prepare(
-            `SELECT id, code, expires_at AS expiresAt FROM promotion_coupons
+            `SELECT id, code, expires_at AS expiresAt, status FROM promotion_coupons
              WHERE store = 'food' AND source_order_id = ?1
                AND reward_type = 'NEXT_ORDER' LIMIT 1`,
           )
           .bind(values.sourceOrderId)
-          .first<{ id: number; code: string; expiresAt: number | null }>();
+          .first<{
+            id: number;
+            code: string;
+            expiresAt: number | null;
+            status: CouponStatus;
+          }>();
     if (issued) return issued;
   }
   throw new Error("Unable to generate a unique reward coupon.");
 }
 
-export async function issuePendingFoodOrderCoupon(
+export async function issueFoodOrderCoupon(
   db: FoodCouponDatabase,
   orderId: number,
   rawPhone: string,
-): Promise<{ code: string; expiresAt: null } | null> {
+): Promise<{ code: string; expiresAt: number } | null> {
   const phone = normalizeFoodCustomerPhone(rawPhone);
   if (!phone) return null;
   const order = await db
-    .prepare("SELECT subtotal, payment_status AS paymentStatus FROM food_orders WHERE id = ?1 LIMIT 1")
+    .prepare(
+      `SELECT subtotal, payment_status AS paymentStatus,
+              fulfillment_status AS fulfillmentStatus
+       FROM food_orders WHERE id = ?1 LIMIT 1`,
+    )
     .bind(orderId)
-    .first<{ subtotal: number; paymentStatus: string }>();
-  if (!order || order.paymentStatus !== "paid" || order.subtotal < FOOD_REWARD_EARNING_THRESHOLD) {
+    .first<{
+      subtotal: number;
+      paymentStatus: string;
+      fulfillmentStatus: string;
+    }>();
+  if (
+    !order ||
+    order.paymentStatus !== "paid" ||
+    order.fulfillmentStatus === "cancelled" ||
+    order.subtotal < FOOD_REWARD_EARNING_THRESHOLD
+  ) {
     return null;
   }
 
@@ -431,13 +476,28 @@ export async function issuePendingFoodOrderCoupon(
     rewardType: "NEXT_ORDER",
     phone,
     sourceOrderId: orderId,
-    status: "PENDING",
+    status: "ACTIVE",
   });
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = now + FOOD_REWARD_VALIDITY_SECONDS;
+  if (issued.status === "PENDING") {
+    await db
+      .prepare(
+        `UPDATE promotion_coupons
+         SET status = 'ACTIVE', valid_from = ?1, expires_at = ?2
+         WHERE id = ?3 AND status = 'PENDING'`,
+      )
+      .bind(now, expiresAt, issued.id)
+      .run();
+  }
   await db.prepare("UPDATE food_orders SET earned_coupon_code = ?1 WHERE id = ?2")
     .bind(issued.code, orderId).run();
 
   const alreadyAudited = await db
-    .prepare("SELECT id FROM promotion_audit_log WHERE coupon_id = ?1 AND action = 'ISSUED_PENDING' LIMIT 1")
+    .prepare(
+      `SELECT id FROM promotion_audit_log
+       WHERE coupon_id = ?1 AND action IN ('ISSUED_ACTIVE', 'ACTIVATED') LIMIT 1`,
+    )
     .bind(issued.id)
     .first<{ id: number }>();
   if (!alreadyAudited) {
@@ -445,12 +505,199 @@ export async function issuePendingFoodOrderCoupon(
       couponId: issued.id,
       orderId,
       customerPhone: phone,
-      action: "ISSUED_PENDING",
-      toStatus: "PENDING",
+      action: issued.status === "PENDING" ? "ACTIVATED" : "ISSUED_ACTIVE",
+      fromStatus: issued.status === "PENDING" ? "PENDING" : null,
+      toStatus: "ACTIVE",
       reason: `Paid food subtotal met Rs.${FOOD_REWARD_EARNING_THRESHOLD} threshold`,
     });
   }
-  return { code: issued.code, expiresAt: null };
+  return {
+    code: issued.code,
+    expiresAt:
+      issued.status === "PENDING" ? expiresAt : (issued.expiresAt ?? expiresAt),
+  };
+}
+
+function indiaMonthKey(epochSeconds: number): string {
+  return new Date(epochSeconds * 1000 + 5.5 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 7);
+}
+
+async function reconcileFoodLoyaltyRewards(
+  db: FoodCouponDatabase,
+  input: {
+    phone: string;
+    monthKey: string;
+    sourceOrderId: number;
+    actor: string;
+  },
+): Promise<{ issuedCodes: string[]; revokedCodes: string[] }> {
+  const countRow = await db
+    .prepare(
+      `SELECT count(*) AS qualifyingCount FROM food_orders
+       WHERE payment_status = 'paid' AND fulfillment_status != 'cancelled'
+         AND subtotal >= ?1
+         AND ('+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)) = ?2
+         AND strftime('%Y-%m', created_at, 'unixepoch', '+5 hours', '+30 minutes') = ?3`,
+    )
+    .bind(FOOD_LOYALTY_ORDER_THRESHOLD, input.phone, input.monthKey)
+    .first<{ qualifyingCount: number }>();
+  const qualifyingCount = Number(countRow?.qualifyingCount ?? 0);
+  const earnedMilestones = Math.floor(
+    qualifyingCount / FOOD_LOYALTY_MILESTONE_SIZE,
+  );
+  const existingResult = await db
+    .prepare(
+      `SELECT id, code, status, milestone_key AS milestoneKey
+       FROM promotion_coupons
+       WHERE store = 'food' AND reward_type = 'LOYALTY_500'
+         AND customer_phone = ?1 AND milestone_key LIKE ?2`,
+    )
+    .bind(input.phone, `${input.phone}:${input.monthKey}:%`)
+    .all<{
+      id: number;
+      code: string;
+      status: CouponStatus;
+      milestoneKey: string;
+    }>();
+  const existingByMilestone = new Map(
+    existingResult.results.map((coupon) => [coupon.milestoneKey, coupon]),
+  );
+  const now = Math.floor(Date.now() / 1000);
+  const issuedCodes: string[] = [];
+  const revokedCodes: string[] = [];
+
+  for (let milestone = 1; milestone <= earnedMilestones; milestone += 1) {
+    const milestoneKey = `${input.phone}:${input.monthKey}:${milestone}`;
+    const existing = existingByMilestone.get(milestoneKey);
+    if (existing?.status === "REVOKED") {
+      const reactivated = await db
+        .prepare(
+          `UPDATE promotion_coupons
+           SET status = 'ACTIVE', source_order_id = ?1, valid_from = ?2,
+               expires_at = ?3, reservation_token = NULL,
+               reserved_order_id = NULL, reserved_at = NULL
+           WHERE id = ?4 AND status = 'REVOKED'`,
+        )
+        .bind(
+          input.sourceOrderId,
+          now,
+          now + FOOD_REWARD_VALIDITY_SECONDS,
+          existing.id,
+        )
+        .run();
+      if ((reactivated.meta?.changes ?? 0) === 1) {
+        issuedCodes.push(existing.code);
+        await auditCoupon(db, {
+          couponId: existing.id,
+          orderId: input.sourceOrderId,
+          customerPhone: input.phone,
+          action: "LOYALTY_REACTIVATED",
+          fromStatus: "REVOKED",
+          toStatus: "ACTIVE",
+          reason: `Paid order restored milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE} for ${input.monthKey}`,
+          actor: input.actor,
+          metadata: { monthKey: input.monthKey, milestone },
+        });
+      }
+      continue;
+    }
+    if (existing) continue;
+
+    const coupon = await insertGeneratedCoupon(db, {
+      rewardType: "LOYALTY_500",
+      phone: input.phone,
+      sourceOrderId: input.sourceOrderId,
+      milestoneKey,
+      status: "ACTIVE",
+    });
+    const alreadyAudited = await db
+      .prepare(
+        `SELECT id FROM promotion_audit_log
+         WHERE coupon_id = ?1 AND action = 'LOYALTY_ISSUED' LIMIT 1`,
+      )
+      .bind(coupon.id)
+      .first<{ id: number }>();
+    if (!alreadyAudited) {
+      issuedCodes.push(coupon.code);
+      await auditCoupon(db, {
+        couponId: coupon.id,
+        orderId: input.sourceOrderId,
+        customerPhone: input.phone,
+        action: "LOYALTY_ISSUED",
+        toStatus: "ACTIVE",
+        reason: `Paid order milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE} for ${input.monthKey}`,
+        actor: input.actor,
+        metadata: { monthKey: input.monthKey, milestone },
+      });
+    }
+  }
+
+  for (const coupon of existingResult.results) {
+    const milestone = Number(coupon.milestoneKey.split(":").pop());
+    if (
+      coupon.status !== "ACTIVE" ||
+      !Number.isInteger(milestone) ||
+      milestone <= earnedMilestones
+    ) {
+      continue;
+    }
+    const revoked = await db
+      .prepare(
+        `UPDATE promotion_coupons
+         SET status = 'REVOKED', reservation_token = NULL,
+             reserved_order_id = NULL, reserved_at = NULL
+         WHERE id = ?1 AND status = 'ACTIVE'`,
+      )
+      .bind(coupon.id)
+      .run();
+    if ((revoked.meta?.changes ?? 0) === 1) {
+      revokedCodes.push(coupon.code);
+      await auditCoupon(db, {
+        couponId: coupon.id,
+        orderId: input.sourceOrderId,
+        customerPhone: input.phone,
+        action: "LOYALTY_REVOKED",
+        fromStatus: "ACTIVE",
+        toStatus: "REVOKED",
+        reason: `Cancellation reduced qualifying orders below milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE}`,
+        actor: input.actor,
+        metadata: { monthKey: input.monthKey, milestone },
+      });
+    }
+  }
+
+  return { issuedCodes, revokedCodes };
+}
+
+async function reconcileFoodLoyaltyRewardsForOrder(
+  db: FoodCouponDatabase,
+  orderId: number,
+  actor: string,
+): Promise<{ issuedCodes: string[]; revokedCodes: string[] }> {
+  const order = await db
+    .prepare(
+      `SELECT customer_phone AS customerPhone, created_at AS createdAt,
+              payment_status AS paymentStatus
+       FROM food_orders WHERE id = ?1 LIMIT 1`,
+    )
+    .bind(orderId)
+    .first<{
+      customerPhone: string;
+      createdAt: number;
+      paymentStatus: string;
+    }>();
+  const phone = normalizeFoodCustomerPhone(order?.customerPhone ?? "");
+  if (!order || order.paymentStatus !== "paid" || !phone) {
+    return { issuedCodes: [], revokedCodes: [] };
+  }
+  return reconcileFoodLoyaltyRewards(db, {
+    phone,
+    monthKey: indiaMonthKey(order.createdAt),
+    sourceOrderId: orderId,
+    actor,
+  });
 }
 
 export async function finalizeFoodOrderRewards(
@@ -461,15 +708,25 @@ export async function finalizeFoodOrderRewards(
   redeemedCouponCode: string | null;
   rewardCouponCode: string | null;
   rewardCouponExpiresAt: number | null;
-  rewardCouponStatus: "PENDING" | null;
+  rewardCouponStatus: "ACTIVE" | null;
+  loyaltyCodes: string[];
+  rewardWallet: FoodRewardWallet;
 }> {
   const redeemedCouponCode = await redeemFoodRewardCoupon(db, orderId);
-  const rewardCoupon = await issuePendingFoodOrderCoupon(db, orderId, customerPhone);
+  const rewardCoupon = await issueFoodOrderCoupon(db, orderId, customerPhone);
+  const loyalty = await reconcileFoodLoyaltyRewardsForOrder(
+    db,
+    orderId,
+    "payment",
+  );
+  const rewardWallet = await getFoodRewardWallet(db, customerPhone);
   return {
     redeemedCouponCode,
     rewardCouponCode: rewardCoupon?.code ?? null,
-    rewardCouponExpiresAt: null,
-    rewardCouponStatus: rewardCoupon ? "PENDING" : null,
+    rewardCouponExpiresAt: rewardCoupon?.expiresAt ?? null,
+    rewardCouponStatus: rewardCoupon ? "ACTIVE" : null,
+    loyaltyCodes: loyalty.issuedCodes,
+    rewardWallet,
   };
 }
 
@@ -478,119 +735,145 @@ export async function processFoodFulfillmentRewards(
   orderId: number,
   fulfillmentStatus: "done" | "cancelled",
   actor = "admin",
-): Promise<{ activatedCodes: string[]; loyaltyCodes: string[]; revokedCodes: string[] }> {
+): Promise<{
+  activatedCodes: string[];
+  loyaltyCodes: string[];
+  revokedCodes: string[];
+}> {
   const order = await db
     .prepare(
-      `SELECT customer_phone AS customerPhone, subtotal, created_at AS createdAt,
-              payment_status AS paymentStatus
+      `SELECT customer_phone AS customerPhone, payment_status AS paymentStatus
        FROM food_orders WHERE id = ?1 LIMIT 1`,
     )
     .bind(orderId)
-    .first<{ customerPhone: string; subtotal: number; createdAt: number; paymentStatus: string }>();
+    .first<{ customerPhone: string; paymentStatus: string }>();
   if (!order || order.paymentStatus !== "paid") {
     return { activatedCodes: [], loyaltyCodes: [], revokedCodes: [] };
   }
 
   const phone = normalizeFoodCustomerPhone(order.customerPhone);
-  if (fulfillmentStatus === "cancelled") {
-    const pending = await db
-      .prepare("SELECT id, code FROM promotion_coupons WHERE store = 'food' AND source_order_id = ?1 AND reward_type = 'NEXT_ORDER' AND status = 'PENDING'")
-      .bind(orderId)
-      .first<{ id: number; code: string }>();
-    if (!pending) return { activatedCodes: [], loyaltyCodes: [], revokedCodes: [] };
-    await db.prepare("UPDATE promotion_coupons SET status = 'REVOKED' WHERE id = ?1 AND status = 'PENDING'")
-      .bind(pending.id).run();
-    await auditCoupon(db, {
-      couponId: pending.id, orderId, customerPhone: phone, action: "REVOKED",
-      fromStatus: "PENDING", toStatus: "REVOKED", reason: "Source order cancelled", actor,
-    });
-    return { activatedCodes: [], loyaltyCodes: [], revokedCodes: [pending.code] };
-  }
-
-  const now = Math.floor(Date.now() / 1000);
-  const pending = await db
-    .prepare("SELECT id, code FROM promotion_coupons WHERE store = 'food' AND source_order_id = ?1 AND reward_type = 'NEXT_ORDER' AND status = 'PENDING'")
-    .bind(orderId)
-    .first<{ id: number; code: string }>();
   const activatedCodes: string[] = [];
-  if (pending) {
-    const activation = await db
-      .prepare("UPDATE promotion_coupons SET status = 'ACTIVE', valid_from = ?1, expires_at = ?2 WHERE id = ?3 AND status = 'PENDING'")
-      .bind(now, now + FOOD_REWARD_VALIDITY_SECONDS, pending.id)
-      .run();
-    if ((activation.meta?.changes ?? 0) === 1) {
-      activatedCodes.push(pending.code);
-      await auditCoupon(db, {
-        couponId: pending.id, orderId, customerPhone: phone, action: "ACTIVATED",
-        fromStatus: "PENDING", toStatus: "ACTIVE", reason: "Source order delivered", actor,
-      });
-    }
-  }
-
-  const month = await db
-    .prepare("SELECT strftime('%Y-%m', ?1, 'unixepoch', '+5 hours', '+30 minutes') AS monthKey")
-    .bind(order.createdAt)
-    .first<{ monthKey: string }>();
-  const monthKey = month?.monthKey;
-  const loyaltyCodes: string[] = [];
-  if (phone && monthKey && order.subtotal >= FOOD_LOYALTY_ORDER_THRESHOLD) {
-    const countRow = await db
+  const revokedCodes: string[] = [];
+  if (fulfillmentStatus === "cancelled") {
+    const sourceCoupon = await db
       .prepare(
-        `SELECT count(*) AS qualifyingCount FROM food_orders
-         WHERE payment_status = 'paid' AND fulfillment_status = 'done'
-           AND subtotal >= ?1
-           AND ('+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)) = ?2
-           AND strftime('%Y-%m', created_at, 'unixepoch', '+5 hours', '+30 minutes') = ?3`,
+        `SELECT id, code, status FROM promotion_coupons
+         WHERE store = 'food' AND source_order_id = ?1
+           AND reward_type = 'NEXT_ORDER' AND status IN ('PENDING', 'ACTIVE')
+         LIMIT 1`,
       )
-      .bind(FOOD_LOYALTY_ORDER_THRESHOLD, phone, monthKey)
-      .first<{ qualifyingCount: number }>();
-    const earnedMilestones = Math.floor((countRow?.qualifyingCount ?? 0) / FOOD_LOYALTY_MILESTONE_SIZE);
-    for (let milestone = 1; milestone <= earnedMilestones; milestone += 1) {
-      const milestoneKey = `${phone}:${monthKey}:${milestone}`;
-      const coupon = await insertGeneratedCoupon(db, {
-        rewardType: "LOYALTY_500",
-        phone,
-        sourceOrderId: orderId,
-        milestoneKey,
-        status: "ACTIVE",
-      });
-      const alreadyAudited = await db
-        .prepare("SELECT id FROM promotion_audit_log WHERE coupon_id = ?1 AND action = 'LOYALTY_ISSUED' LIMIT 1")
-        .bind(coupon.id)
-        .first<{ id: number }>();
-      if (!alreadyAudited) {
-        loyaltyCodes.push(coupon.code);
+      .bind(orderId)
+      .first<{ id: number; code: string; status: CouponStatus }>();
+    if (sourceCoupon) {
+      const revoked = await db
+        .prepare(
+          `UPDATE promotion_coupons
+           SET status = 'REVOKED', reservation_token = NULL,
+               reserved_order_id = NULL, reserved_at = NULL
+           WHERE id = ?1 AND status IN ('PENDING', 'ACTIVE')`,
+        )
+        .bind(sourceCoupon.id)
+        .run();
+      if ((revoked.meta?.changes ?? 0) === 1) {
+        revokedCodes.push(sourceCoupon.code);
         await auditCoupon(db, {
-          couponId: coupon.id, orderId, customerPhone: phone, action: "LOYALTY_ISSUED",
-          toStatus: "ACTIVE", reason: `Delivered order milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE} for ${monthKey}`,
-          actor, metadata: { monthKey, milestone },
+          couponId: sourceCoupon.id,
+          orderId,
+          customerPhone: phone,
+          action: "REVOKED",
+          fromStatus: sourceCoupon.status,
+          toStatus: "REVOKED",
+          reason: "Source order cancelled",
+          actor,
         });
       }
     }
+
+    const redeemedCoupon = await db
+      .prepare(
+        `SELECT id, code, customer_phone AS customerPhone,
+                expires_at AS expiresAt
+         FROM promotion_coupons
+         WHERE store = 'food' AND redeemed_order_id = ?1
+           AND status = 'REDEEMED' LIMIT 1`,
+      )
+      .bind(orderId)
+      .first<{
+        id: number;
+        code: string;
+        customerPhone: string | null;
+        expiresAt: number | null;
+      }>();
+    if (redeemedCoupon) {
+      const now = Math.floor(Date.now() / 1000);
+      const restoredStatus: CouponStatus =
+        redeemedCoupon.expiresAt !== null && redeemedCoupon.expiresAt <= now
+          ? "EXPIRED"
+          : "ACTIVE";
+      const restored = await db
+        .prepare(
+          `UPDATE promotion_coupons
+           SET status = ?1, redeemed_order_id = NULL, redeemed_at = NULL
+           WHERE id = ?2 AND status = 'REDEEMED' AND redeemed_order_id = ?3`,
+        )
+        .bind(restoredStatus, redeemedCoupon.id, orderId)
+        .run();
+      if ((restored.meta?.changes ?? 0) === 1) {
+        if (restoredStatus === "ACTIVE") {
+          activatedCodes.push(redeemedCoupon.code);
+        }
+        await auditCoupon(db, {
+          couponId: redeemedCoupon.id,
+          orderId,
+          customerPhone: redeemedCoupon.customerPhone,
+          action: "REDEMPTION_REVERSED",
+          fromStatus: "REDEEMED",
+          toStatus: restoredStatus,
+          reason: "Redeeming order cancelled",
+          actor,
+        });
+      }
+    }
+  } else {
+    const pending = await db
+      .prepare(
+        `SELECT id, code FROM promotion_coupons
+         WHERE store = 'food' AND source_order_id = ?1
+           AND reward_type = 'NEXT_ORDER' AND status = 'PENDING' LIMIT 1`,
+      )
+      .bind(orderId)
+      .first<{ id: number; code: string }>();
+    if (pending) {
+      const now = Math.floor(Date.now() / 1000);
+      const activated = await db
+        .prepare(
+          `UPDATE promotion_coupons SET status = 'ACTIVE', valid_from = ?1,
+                  expires_at = ?2 WHERE id = ?3 AND status = 'PENDING'`,
+        )
+        .bind(now, now + FOOD_REWARD_VALIDITY_SECONDS, pending.id)
+        .run();
+      if ((activated.meta?.changes ?? 0) === 1) {
+        activatedCodes.push(pending.code);
+      }
+    }
   }
-  return { activatedCodes, loyaltyCodes, revokedCodes: [] };
+
+  const loyalty = await reconcileFoodLoyaltyRewardsForOrder(db, orderId, actor);
+  return {
+    activatedCodes,
+    loyaltyCodes: loyalty.issuedCodes,
+    revokedCodes: [...revokedCodes, ...loyalty.revokedCodes],
+  };
 }
 
 export async function getFoodRewardWallet(
   db: FoodCouponDatabase,
   rawPhone: string,
-): Promise<{
-  qualifyingDeliveredThisMonth: number;
-  progressInCurrentMilestone: number;
-  ordersUntilNextLoyaltyReward: number;
-  coupons: Array<{
-    code: string;
-    rewardType: string;
-    status: CouponStatus;
-    expiresAt: number | null;
-    minSubtotal: number;
-    benefit: string;
-  }>;
-}> {
+): Promise<FoodRewardWallet> {
   const phone = normalizeFoodCustomerPhone(rawPhone);
   if (!phone) {
     return {
-      qualifyingDeliveredThisMonth: 0,
+      qualifyingOrdersThisMonth: 0,
       progressInCurrentMilestone: 0,
       ordersUntilNextLoyaltyReward: FOOD_LOYALTY_MILESTONE_SIZE,
       coupons: [],
@@ -625,10 +908,30 @@ export async function getFoodRewardWallet(
     });
   }
 
+  const latestOrder = await db
+    .prepare(
+      `SELECT id FROM food_orders
+       WHERE payment_status = 'paid'
+         AND ('+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)) = ?1
+         AND strftime('%Y-%m', created_at, 'unixepoch', '+5 hours', '+30 minutes') =
+             strftime('%Y-%m', 'now', '+5 hours', '+30 minutes')
+       ORDER BY created_at DESC, id DESC LIMIT 1`,
+    )
+    .bind(phone)
+    .first<{ id: number }>();
+  if (latestOrder) {
+    await reconcileFoodLoyaltyRewards(db, {
+      phone,
+      monthKey: indiaMonthKey(now),
+      sourceOrderId: latestOrder.id,
+      actor: "wallet",
+    });
+  }
+
   const count = await db
     .prepare(
       `SELECT count(*) AS qualifyingCount FROM food_orders
-       WHERE payment_status = 'paid' AND fulfillment_status = 'done'
+       WHERE payment_status = 'paid' AND fulfillment_status != 'cancelled'
          AND subtotal >= ?1
          AND ('+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)) = ?2
          AND strftime('%Y-%m', created_at, 'unixepoch', '+5 hours', '+30 minutes') =
@@ -663,7 +966,7 @@ export async function getFoodRewardWallet(
   const qualifying = count?.qualifyingCount ?? 0;
   const progress = qualifying % FOOD_LOYALTY_MILESTONE_SIZE;
   return {
-    qualifyingDeliveredThisMonth: qualifying,
+    qualifyingOrdersThisMonth: qualifying,
     progressInCurrentMilestone: progress,
     ordersUntilNextLoyaltyReward:
       progress === 0 && qualifying > 0

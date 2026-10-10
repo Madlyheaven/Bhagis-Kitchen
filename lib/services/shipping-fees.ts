@@ -4,7 +4,7 @@
 export const FREE_SHIPPING_THRESHOLD = 1299;
 export const FLAT50_THRESHOLD = 499;
 export const FLAT100_THRESHOLD = 999;
-export const FIRSTBUY_THRESHOLD = 350;
+export const FIRSTBUY_THRESHOLD = 399;
 
 export interface ShippingResult {
   fee: number;

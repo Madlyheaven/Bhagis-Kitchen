@@ -1,22 +1,11 @@
 import type { SlotSelection } from "@/components/food/SlotPicker";
 import type { FoodCartItem } from "@/lib/food/cart";
 import type { FoodOrderPaymentSummary } from "@/lib/food/razorpay-checkout";
+import type { FoodRewardWallet } from "@/lib/food/reward-coupons";
 
 export type FoodPaymentOption = "food_only" | "full";
 
-export type RewardWallet = {
-  qualifyingDeliveredThisMonth: number;
-  progressInCurrentMilestone: number;
-  ordersUntilNextLoyaltyReward: number;
-  coupons: Array<{
-    code: string;
-    rewardType: string;
-    status: "PENDING" | "ACTIVE" | "REDEEMED" | "REVOKED" | "EXPIRED";
-    expiresAt: number | null;
-    minSubtotal: number;
-    benefit: string;
-  }>;
-};
+export type RewardWallet = FoodRewardWallet;
 
 export type FoodOrderConfirmation = FoodOrderPaymentSummary & {
   ownerWhatsAppUrl: string;

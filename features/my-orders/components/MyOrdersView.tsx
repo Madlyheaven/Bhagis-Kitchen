@@ -25,6 +25,8 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { formatIndianAmount } from "@/lib/formatters/currency";
 import { useAppMode } from "@/lib/app-mode";
+import { getCustomerOrderAccess } from "@/lib/my-orders-storage";
+import { PirateRewardTrail } from "@/features/rewards/components/PirateRewardTrail";
 import type {
   CustomerOrder,
   MyOrdersResponse,
@@ -536,6 +538,9 @@ export function MyOrdersView() {
   const [summary, setSummary] = useState<MyOrdersResponse["summary"] | null>(
     null,
   );
+  const [rewardWallet, setRewardWallet] = useState<
+    MyOrdersResponse["rewardWallet"]
+  >(null);
   const [filter, setFilter] = useState<OrderFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState<CustomerOrder | null>(
@@ -576,6 +581,7 @@ export function MyOrdersView() {
     if (hasSearched) {
       setOrders([]);
       setSummary(null);
+      setRewardWallet(null);
       setHasSearched(false);
       setError(null);
       setFilter("all");
@@ -606,10 +612,12 @@ export function MyOrdersView() {
 
     setIsLoading(true);
     try {
+      const accessToken = getCustomerOrderAccess(phone);
       const response = await fetch("/api/my-orders", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
         body: JSON.stringify({ phone }),
       });
@@ -621,12 +629,14 @@ export function MyOrdersView() {
       }
       setOrders(result.orders);
       setSummary(result.summary);
+      setRewardWallet(result.rewardWallet);
       setHasSearched(true);
       setFilter("all");
       setCurrentPage(1);
     } catch (lookupError) {
       setOrders([]);
       setSummary(null);
+      setRewardWallet(null);
       setHasSearched(true);
       setError(
         lookupError instanceof Error
@@ -877,6 +887,12 @@ export function MyOrdersView() {
                   </div>
                 </div>
               </div>
+
+              {rewardWallet ? (
+                <div className="mt-4">
+                  <PirateRewardTrail wallet={rewardWallet} />
+                </div>
+              ) : null}
 
               <motion.div
                 ref={ordersGridRef}

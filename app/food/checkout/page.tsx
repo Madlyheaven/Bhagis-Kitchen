@@ -421,6 +421,9 @@ export default function FoodCheckoutPage() {
       couponCode: activeCoupon ?? undefined,
       onSuccess: (paymentSummary) => {
         checkoutAttemptKeyRef.current = null;
+        if (paymentSummary.rewardWallet) {
+          setRewardWallet(paymentSummary.rewardWallet);
+        }
         if (paymentSummary.rewardWalletToken) {
           window.localStorage.setItem(
             FOOD_REWARD_WALLET_STORAGE.token,

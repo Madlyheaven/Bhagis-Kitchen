@@ -122,14 +122,14 @@ export default function TermsOfServicePage() {
             the status can be verified.
           </li>
           <li>
-            Only one coupon code may be applied to an order. Personal Pulavs
-            &amp; Curries rewards are linked to the mobile number on the
-            qualifying order, activate only after that order is delivered, and
-            remain valid for 30 days from activation. Applying or reserving a
-            coupon without successfully completing payment does not redeem it.
-            Rewards have no cash value, and unused value on a fixed-value
-            reward can only be redeemed on an eligible order. Any stated
-            minimum subtotal must be met before the reward is applied.
+            Only one coupon code may be applied to an order. Pulavs &amp;
+            Curries next-order rewards become active after successful payment,
+            may be shared, and remain valid for 30 days. Loyalty treasure
+            rewards remain linked to the qualifying mobile number. Applying or
+            reserving a coupon without successfully completing payment does not
+            redeem it. Rewards have no cash value, and unused value on a
+            fixed-value reward can only be redeemed on an eligible order. Any
+            stated minimum subtotal must be met before the reward is applied.
           </li>
           <li>
             Before raising a chargeback, contact us so we can investigate.

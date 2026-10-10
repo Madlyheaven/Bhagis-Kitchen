@@ -2,7 +2,14 @@ import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { foodOrders, orderItems, orders } from "../../drizzle/schema";
 import { getDb } from "../../lib/db";
-import { normalizeCustomerPhone } from "../../lib/customer-access-token";
+import {
+  normalizeCustomerPhone,
+  verifyCustomerAccessToken,
+} from "../../lib/customer-access-token";
+import {
+  type FoodCouponDatabase,
+  getFoodRewardWallet,
+} from "../../lib/food/reward-coupons";
 import type {
   CustomerOrder,
   CustomerOrderItem,
@@ -247,11 +254,24 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const foodSummary = foodSummaryRows[0];
   const shelfOrderCount = Number(shelfSummary?.orderCount) || 0;
   const foodOrderCount = Number(foodSummary?.orderCount) || 0;
+  const authorization = request.headers.get("authorization") ?? "";
+  const accessToken = authorization.startsWith("Bearer ")
+    ? authorization.slice(7)
+    : "";
+  const tokenSecret = env.ORDER_TOKEN_SECRET ?? env.RAZORPAY_KEY_SECRET;
+  const canViewRewards = Boolean(
+    tokenSecret &&
+      (await verifyCustomerAccessToken(accessToken, phone, tokenSecret)),
+  );
+  const rewardWallet = canViewRewards
+    ? await getFoodRewardWallet(env.DB as FoodCouponDatabase, phone)
+    : null;
 
   const response: MyOrdersResponse = {
     orders: [...shelfOrders, ...preparedFoodOrders].sort(
       (left, right) => right.placedAt - left.placedAt,
     ),
+    rewardWallet,
     summary: {
       totalOrders: shelfOrderCount + foodOrderCount,
       shelfOrders: shelfOrderCount,

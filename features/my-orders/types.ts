@@ -1,3 +1,5 @@
+import type { RewardWallet } from "@/features/food-checkout/types";
+
 export type OrderStore = "shelf" | "food";
 
 export type CustomerOrderItem = {
@@ -35,6 +37,7 @@ export type CustomerOrder = {
 
 export type MyOrdersResponse = {
   orders: CustomerOrder[];
+  rewardWallet: RewardWallet | null;
   summary: {
     totalOrders: number;
     shelfOrders: number;

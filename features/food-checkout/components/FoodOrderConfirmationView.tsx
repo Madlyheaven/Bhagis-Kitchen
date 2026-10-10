@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { FoodOrderConfirmation } from "@/features/food-checkout/types";
 import { formatIndianAmount } from "@/lib/formatters/currency";
+import { PirateRewardTrail } from "@/features/rewards/components/PirateRewardTrail";
 import {
   FOOD_DELIVERY_ESTIMATE_NOTICE,
   FOOD_PICKUP_MAPS_URL,
@@ -101,9 +102,9 @@ export function FoodOrderConfirmationView({
                     50% off, up to Rs.100
                   </h2>
                   <p className="mt-2 max-w-xl text-sm leading-6 text-[#696969]">
-                    Use it once on a food subtotal of Rs.
-                    {FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL} or more. It activates
-                    after this order is delivered, then remains valid for{" "}
+                    Active now for one use on a food subtotal above Rs.399.
+                    Share it with friends or family—the first successful use
+                    gets 50% off, up to Rs.100. Valid for{" "}
                     {FOOD_REWARD_VALIDITY_DAYS} days.
                   </p>
                 </div>
@@ -128,6 +129,13 @@ export function FoodOrderConfirmationView({
               </button>
             </div>
           </section>
+        ) : null}
+
+        {confirmation.rewardWallet ? (
+          <PirateRewardTrail
+            wallet={confirmation.rewardWallet}
+            showCoupons={false}
+          />
         ) : null}
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -405,8 +413,8 @@ export function FoodOrderConfirmationView({
                 <strong className="text-[#1C1C1C]">
                   50% off up to Rs.100
                 </strong>{" "}
-                for your next order. It is linked to this mobile number and
-                activates after this order is marked delivered.
+                for a food order above Rs.399. It is active now and may be
+                shared with friends or family.
               </p>
 
               <button
@@ -434,9 +442,9 @@ export function FoodOrderConfirmationView({
               </button>
 
               <p className="mt-3 text-[11px] leading-5 text-[#9A9A9A]">
-                One successful use only, minimum food subtotal Rs.
-                {FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}. The{" "}
-                {FOOD_REWARD_VALIDITY_DAYS}-day validity starts on delivery.
+                One successful use only. The first person to redeem it on a
+                food subtotal of at least Rs.
+                {FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL} receives the discount.
               </p>
               <button
                 type="button"

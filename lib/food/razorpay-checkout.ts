@@ -1,6 +1,8 @@
 // ─── Bhagi's Kitchen — Food Order Razorpay Checkout ──────────────────────────
 // Loads the Razorpay script, opens the payment modal, calls verify on success.
 
+import type { FoodRewardWallet } from "./reward-coupons";
+
 export interface FoodOrderPaymentSummary {
   orderId: number;
   publicOrderId: number;
@@ -15,6 +17,7 @@ export interface FoodOrderPaymentSummary {
   paymentOption: "food_only" | "full";
   rewardCouponCode: string | null;
   rewardCouponExpiresAt: number | null;
+  rewardWallet: FoodRewardWallet | null;
   rewardWalletToken: string | null;
   customerOrdersToken: string | null;
   couponCode: string | null;
@@ -104,6 +107,7 @@ export async function openFoodOrderCheckout(
       | "paymentId"
       | "rewardCouponCode"
       | "rewardCouponExpiresAt"
+      | "rewardWallet"
       | "rewardWalletToken"
       | "customerOrdersToken"
     >;
@@ -199,6 +203,7 @@ export async function openFoodOrderCheckout(
           ...createResponse.summary,
           rewardCouponCode: verifyData.rewardCouponCode ?? null,
           rewardCouponExpiresAt: verifyData.rewardCouponExpiresAt ?? null,
+          rewardWallet: verifyData.rewardWallet ?? null,
           rewardWalletToken: verifyData.rewardWalletToken ?? null,
           customerOrdersToken: verifyData.customerOrdersToken ?? null,
         });
