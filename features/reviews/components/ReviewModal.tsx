@@ -128,22 +128,25 @@ export function ReviewModal({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 30, scale: 0.98 }}
         transition={{ type: "spring", stiffness: 320, damping: 30 }}
-        className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[28px] bg-[#FBFBFA] shadow-2xl sm:rounded-[28px]"
+        className="flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[28px] bg-[#FBFBFA] shadow-2xl sm:max-h-[94vh] sm:rounded-[28px]"
       >
         <header
-          className={`relative overflow-hidden px-5 py-5 text-white sm:px-7 sm:py-6 ${
+          className={`relative shrink-0 overflow-hidden px-5 py-5 text-white sm:px-7 sm:py-6 ${
             isFood
               ? "bg-gradient-to-br from-[#9F1828] via-[#E23744] to-[#F47A28]"
               : "bg-gradient-to-br from-[#123A2A] via-[#216143] to-[#4B946A]"
           }`}
         >
           <div className="absolute -right-10 -top-16 h-44 w-44 rounded-full bg-white/10" />
-          <div className="relative flex items-start justify-between gap-4">
-            <div>
+          <div className="relative flex items-start justify-between gap-3 sm:gap-4">
+            <div className="min-w-0 flex-1">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/75">
                 Verified customer voices
               </p>
-              <h2 id="all-reviews-title" className="mt-1 font-serif text-2xl font-black sm:text-3xl">
+              <h2
+                id="all-reviews-title"
+                className="mt-1 break-words font-serif text-[1.35rem] font-black leading-tight sm:text-3xl"
+              >
                 Reviews for {productName}
               </h2>
               <div className="mt-3 flex items-center gap-3">
@@ -170,7 +173,7 @@ export function ReviewModal({
           </div>
         </header>
 
-        <div className="border-b border-[#E7E7E8] bg-white px-5 py-4 sm:px-7">
+        <div className="shrink-0 border-b border-[#E7E7E8] bg-white px-5 py-4 sm:px-7">
           <p className="mb-2 text-[10px] font-black uppercase tracking-[0.16em] text-[#767676]">
             Filter by rating
           </p>
@@ -264,7 +267,7 @@ export function ReviewModal({
         </div>
 
         {totalPages > 1 ? (
-          <footer className="flex items-center justify-between border-t border-[#E7E7E8] bg-white px-5 py-4 sm:px-7">
+          <footer className="flex shrink-0 items-center justify-between border-t border-[#E7E7E8] bg-white px-5 py-4 sm:px-7">
             <button
               type="button"
               disabled={page <= 1 || isLoading}
