@@ -16,7 +16,7 @@ import { calculateTotalWeightKg } from "../../../lib/product-weights";
 import {
   applyShippingCoupon,
   FREE_SHIPPING_THRESHOLD,
-  TEMPORARY_FREE_SHELF_SHIPPING,
+  hasFreeShelfShipping,
 } from "../../../lib/services/shipping-fees";
 import { reserveOrderNumber } from "../../../lib/order-number";
 import { getProductContentBySlug, slugifyProductName } from "../../../lib/product-content";
@@ -142,10 +142,7 @@ export const onRequestPost = async (context: any) => {
     let shippingFee = 0;
     const automaticFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
     const firstBuyFreeShipping = activeCoupon === "FIRSTBUY";
-    const isFreeShipping =
-      TEMPORARY_FREE_SHELF_SHIPPING ||
-      automaticFreeShipping ||
-      firstBuyFreeShipping;
+    const isFreeShipping = hasFreeShelfShipping(subtotal, activeCoupon);
 
     const totalWeightKg = calculateTotalWeightKg(
       items.map((i) => ({
@@ -265,11 +262,9 @@ export const onRequestPost = async (context: any) => {
             ? "FIRSTBUY"
             : automaticFreeShipping
               ? "AUTO_FREE_SHIPPING_1299"
-              : TEMPORARY_FREE_SHELF_SHIPPING
-                ? "TEMPORARY_FREE_SHIPPING_TEST"
-                : null,
+              : null,
           totalSavings,
-          rulesVersion: "2026-10-auto-shipping-v2",
+          rulesVersion: "2026-10-firstbuy-phone-v3",
         }),
         razorpayOrderId: rzpOrder.id,
         paymentStatus: "pending",

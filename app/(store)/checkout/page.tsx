@@ -9,8 +9,8 @@ import { ShoppingBag, Tag, Truck, Info, Check, Loader2 } from "lucide-react";
 import {
   applyShippingCoupon,
   FIRSTBUY_THRESHOLD,
+  hasFreeShelfShipping,
   isEligibleForFreeShipping,
-  TEMPORARY_FREE_SHELF_SHIPPING,
 } from "@/lib/services/shipping-fees";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 import { calculateTotalWeightKg } from "@/lib/product-weights";
@@ -76,6 +76,7 @@ export default function CheckoutPage() {
     if (!/^\d{10}$/.test(phone)) return;
 
     const controller = new AbortController();
+    let cancelled = false;
     const timer = window.setTimeout(async () => {
       setFirstBuyEligibility({
         phone,
@@ -99,6 +100,7 @@ export default function CheckoutPage() {
           throw new Error(result.error ?? "Could not verify this number.");
         }
 
+        if (cancelled) return;
         setFirstBuyEligibility({
           phone,
           status: result.eligible ? "eligible" : "ineligible",
@@ -109,7 +111,10 @@ export default function CheckoutPage() {
               : "FIRSTBUY is unavailable for this number."),
         });
       } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (
+          cancelled ||
+          (error instanceof DOMException && error.name === "AbortError")
+        ) return;
         setFirstBuyEligibility({
           phone,
           status: "error",
@@ -122,6 +127,7 @@ export default function CheckoutPage() {
     }, 350);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       controller.abort();
     };
@@ -203,16 +209,23 @@ export default function CheckoutPage() {
   const isFirstBuyChecking =
     hasCompleteFirstBuyPhone &&
     (!firstBuyStatusMatchesPhone || firstBuyEligibility.status === "checking");
+  const firstBuyDisplayStatus: FirstBuyEligibilityState["status"] =
+    !hasCompleteFirstBuyPhone
+      ? "idle"
+      : isFirstBuyChecking
+        ? "checking"
+        : firstBuyEligibility.status;
   const firstBuyStatusMessage = !hasCompleteFirstBuyPhone
-    ? "Enter a complete 10-digit mobile number to check eligibility."
+    ? `New Shelf customers get free shipping on orders of Rs.${FIRSTBUY_THRESHOLD} or more. Enter all 10 digits to check.`
     : isFirstBuyChecking
       ? "Checking first-order eligibility..."
-      : firstBuyEligibility.message;
+      : isFirstBuyVerified && subtotal < FIRSTBUY_THRESHOLD
+        ? `This number is eligible. Add Rs.${FIRSTBUY_THRESHOLD - Math.ceil(subtotal)} more to use FIRSTBUY.`
+        : isFirstBuyVerified
+          ? "Eligible! Use code FIRSTBUY in the Order Summary to make shipping free."
+          : firstBuyEligibility.message;
   const hasFirstBuyFreeShipping = activeCoupon === "FIRSTBUY";
-  const hasFreeShipping =
-    TEMPORARY_FREE_SHELF_SHIPPING ||
-    hasAutomaticFreeShippingReward ||
-    hasFirstBuyFreeShipping;
+  const hasFreeShipping = hasFreeShelfShipping(subtotal, activeCoupon);
   const orderDiscount = couponPreview?.success ? couponPreview.orderDiscount : 0;
   const shippingDisplay = hasFreeShipping ? 0 : (shippingFee ?? 0);
 
@@ -571,6 +584,9 @@ export default function CheckoutPage() {
             <DeliveryDetailsForm
               formData={formData}
               formErrors={formErrors}
+              firstBuyStatus={firstBuyDisplayStatus}
+              firstBuyStatusMessage={firstBuyStatusMessage}
+              firstBuyThreshold={FIRSTBUY_THRESHOLD}
               pincodeLoading={pincodeLoading}
               pincodeWarning={pincodeWarning}
               onInputChange={handleInputChange}

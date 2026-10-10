@@ -1,13 +1,17 @@
 import type { ChangeEvent, FocusEvent } from "react";
-import { Loader2 } from "lucide-react";
+import { BadgeCheck, Gift, Loader2, ShieldAlert } from "lucide-react";
 import {
   INDIAN_STATES,
   type CheckoutForm,
+  type FirstBuyEligibilityState,
 } from "@/features/shelf-checkout/model";
 
 type DeliveryDetailsFormProps = {
   formData: CheckoutForm;
   formErrors: Record<string, string>;
+  firstBuyStatus: FirstBuyEligibilityState["status"];
+  firstBuyStatusMessage: string;
+  firstBuyThreshold: number;
   pincodeLoading: boolean;
   pincodeWarning: string | null;
   onInputChange: (
@@ -19,6 +23,9 @@ type DeliveryDetailsFormProps = {
 export function DeliveryDetailsForm({
   formData,
   formErrors,
+  firstBuyStatus,
+  firstBuyStatusMessage,
+  firstBuyThreshold,
   pincodeLoading,
   pincodeWarning,
   onInputChange,
@@ -114,6 +121,57 @@ export function DeliveryDetailsForm({
           {formErrors.mobile ? (
             <p className="mt-1 text-xs text-red-500">{formErrors.mobile}</p>
           ) : null}
+          <div
+            aria-live="polite"
+            className={`mt-3 flex gap-3 rounded-2xl border px-3.5 py-3 ${
+              firstBuyStatus === "eligible"
+                ? "border-[#A9D2B7] bg-[#F0FAF3]"
+                : firstBuyStatus === "ineligible" || firstBuyStatus === "error"
+                  ? "border-amber-200 bg-amber-50/70"
+                  : "border-[#E7D9B7] bg-[#FFF9EA]"
+            }`}
+          >
+            <span
+              className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                firstBuyStatus === "eligible"
+                  ? "bg-[#DDF2E4] text-[#2D6A4F]"
+                  : firstBuyStatus === "ineligible" || firstBuyStatus === "error"
+                    ? "bg-amber-100 text-amber-700"
+                    : "bg-[#F8EAC4] text-[#9A6A13]"
+              }`}
+            >
+              {firstBuyStatus === "checking" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : firstBuyStatus === "eligible" ? (
+                <BadgeCheck className="h-4 w-4" />
+              ) : firstBuyStatus === "ineligible" || firstBuyStatus === "error" ? (
+                <ShieldAlert className="h-4 w-4" />
+              ) : (
+                <Gift className="h-4 w-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#1B4332]">
+                First Shelf order? Your shipping could be FREE
+              </p>
+              <p
+                className={`mt-1 text-[11px] leading-4 ${
+                  firstBuyStatus === "eligible"
+                    ? "font-semibold text-[#2D6A4F]"
+                    : firstBuyStatus === "ineligible" || firstBuyStatus === "error"
+                      ? "text-amber-800"
+                      : "text-[#6F684F]"
+                }`}
+              >
+                {firstBuyStatusMessage}
+              </p>
+              {firstBuyStatus === "idle" ? (
+                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9A6A13]">
+                  Minimum cart Rs.{firstBuyThreshold} · Code FIRSTBUY
+                </p>
+              ) : null}
+            </div>
+          </div>
         </div>
 
         <div>

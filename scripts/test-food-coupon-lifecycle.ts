@@ -10,6 +10,7 @@ import {
 import {
   applyShippingCoupon,
   FIRSTBUY_THRESHOLD,
+  hasFreeShelfShipping,
   isEligibleForFreeShipping,
 } from "../lib/services/shipping-fees";
 import {
@@ -150,6 +151,14 @@ async function main() {
   assert(
     !applyShippingCoupon("FIRSTBUY", FIRSTBUY_THRESHOLD - 1).success,
     "FIRSTBUY minimum was bypassed",
+  );
+  assert(
+    !hasFreeShelfShipping(FIRSTBUY_THRESHOLD, null),
+    "A FIRSTBUY-sized cart received free shipping without the coupon",
+  );
+  assert(
+    hasFreeShelfShipping(FIRSTBUY_THRESHOLD, "FIRSTBUY"),
+    "A verified FIRSTBUY coupon did not unlock free shipping",
   );
   assert(isEligibleForFreeShipping(1299), "Automatic free shipping threshold failed");
   assert(!isEligibleForFreeShipping(1298), "Automatic free shipping started below threshold");
