@@ -5,6 +5,8 @@ import { MessageSquareQuote } from "lucide-react";
 import type { ProductReview } from "../types";
 import { ReviewStars } from "./ReviewStars";
 
+const REVIEW_PREVIEW_LENGTH = 96;
+
 export function ReviewList({
   reviews,
   isLoading,
@@ -22,11 +24,11 @@ export function ReviewList({
 }) {
   if (isLoading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {[1, 2].map((item) => (
           <div
             key={item}
-            className="h-44 animate-pulse rounded-lg border border-black/5 bg-white"
+            className="h-36 animate-pulse rounded-lg border border-black/5 bg-white"
           />
         ))}
       </div>
@@ -64,7 +66,7 @@ export function ReviewList({
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       {reviews.map((review, index) => (
         <motion.article
           key={review.id}
@@ -72,7 +74,7 @@ export function ReviewList({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.2) }}
-          className={`rounded-lg border bg-white p-5 ${
+          className={`rounded-lg border bg-white p-4 ${
             isFood ? "border-[#E9E9EB]" : "border-[#D4E8DA]"
           }`}
         >
@@ -82,26 +84,13 @@ export function ReviewList({
               className={`h-5 w-5 ${isFood ? "text-[#E23744]" : "text-[#40916C]"}`}
             />
           </div>
-          <div className="relative mt-4">
-            <p
-              className={`line-clamp-2 pr-20 text-sm leading-6 ${
-                isFood ? "text-[#696969]" : "text-[#4F664E]"
-              }`}
-            >
-              &ldquo;{review.text}&rdquo;
-            </p>
-            <button
-              type="button"
-              onClick={onReadMore}
-              className={`absolute bottom-0 right-0 bg-white pl-2 text-xs font-black underline underline-offset-2 ${
-                isFood ? "text-[#E23744]" : "text-[#2D6A4F]"
-              }`}
-            >
-              ...read more
-            </button>
-          </div>
+          <ReviewExcerpt
+            review={review}
+            isFood={isFood}
+            onReadMore={onReadMore}
+          />
           <div
-            className={`mt-5 border-t pt-4 ${
+            className={`mt-3 border-t pt-3 ${
               isFood ? "border-[#E9E9EB]" : "border-[#E4EEE6]"
             }`}
           >
@@ -128,7 +117,7 @@ export function ReviewList({
         <button
           type="button"
           onClick={onReadMore}
-          className={`sm:col-span-2 inline-flex h-11 items-center justify-center rounded-lg border text-sm font-bold transition active:scale-[0.98] ${
+          className={`inline-flex h-10 items-center justify-center rounded-lg border text-xs font-bold transition active:scale-[0.98] sm:col-span-2 ${
             isFood
               ? "border-[#F0B4B9] bg-[#FFF7F7] text-[#E23744] hover:bg-[#FFF0F1]"
               : "border-[#BBD7C3] bg-[#F5FAF6] text-[#2D6A4F] hover:bg-[#EDF7EF]"
@@ -139,4 +128,52 @@ export function ReviewList({
       ) : null}
     </div>
   );
+}
+
+function ReviewExcerpt({
+  review,
+  isFood,
+  onReadMore,
+}: {
+  review: ProductReview;
+  isFood: boolean;
+  onReadMore: () => void;
+}) {
+  const normalizedText = review.text.trim();
+  const isTruncated = normalizedText.length > REVIEW_PREVIEW_LENGTH;
+  const previewText = isTruncated
+    ? truncateAtWord(normalizedText, REVIEW_PREVIEW_LENGTH)
+    : normalizedText;
+
+  return (
+    <p
+      className={`mt-3 text-sm leading-5 ${
+        isFood ? "text-[#696969]" : "text-[#4F664E]"
+      }`}
+    >
+      &ldquo;{previewText}
+      {isTruncated ? (
+        <>
+          …{" "}
+          <button
+            type="button"
+            onClick={onReadMore}
+            aria-label={`Read the full review by ${review.name}`}
+            className={`inline font-black underline decoration-1 underline-offset-2 ${
+              isFood ? "text-[#E23744]" : "text-[#2D6A4F]"
+            }`}
+          >
+            Read more
+          </button>
+        </>
+      ) : null}
+      &rdquo;
+    </p>
+  );
+}
+
+function truncateAtWord(text: string, limit: number): string {
+  const candidate = text.slice(0, limit + 1);
+  const lastSpace = candidate.lastIndexOf(" ");
+  return candidate.slice(0, lastSpace >= limit * 0.65 ? lastSpace : limit).trimEnd();
 }
