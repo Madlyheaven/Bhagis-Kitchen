@@ -1,6 +1,12 @@
 ﻿"use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -53,6 +59,8 @@ import {
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 
+type CheckoutValidationField = "slot" | "delivery" | "name" | "phone";
+
 export default function FoodCheckoutPage() {
   const {
     items,
@@ -98,6 +106,8 @@ export default function FoodCheckoutPage() {
   } = useCouponCelebration();
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [checkoutValidationField, setCheckoutValidationField] =
+    useState<CheckoutValidationField | null>(null);
   const [confirmation, setConfirmation] =
     useState<FoodOrderConfirmation | null>(null);
   const [showRewardModal, setShowRewardModal] = useState(false);
@@ -207,6 +217,60 @@ export default function FoodCheckoutPage() {
     foodItems.length > 0;
   const canSubmitOrder = hasRequiredCheckoutDetails && !isPaymentLoading;
 
+  const clearCheckoutValidationField = useCallback(
+    (field: CheckoutValidationField) => {
+      setCheckoutValidationField((current) =>
+        current === field ? null : current,
+      );
+    },
+    [],
+  );
+
+  const handleSlotSelectionChange = useCallback(
+    (selection: SlotSelection | null) => {
+      setSelectedSlot(selection);
+      if (selection) clearCheckoutValidationField("slot");
+    },
+    [clearCheckoutValidationField],
+  );
+
+  const handleDeliverySelectionChange = useCallback(
+    (selection: DeliverySelection) => {
+      setDeliverySelection(selection);
+      if (
+        selection.mode !== null &&
+        selection.isConfirmed &&
+        !selection.isTooFar
+      ) {
+        clearCheckoutValidationField("delivery");
+      }
+    },
+    [clearCheckoutValidationField],
+  );
+
+  const focusCheckoutField = (field: CheckoutValidationField) => {
+    window.requestAnimationFrame(() => {
+      let target: HTMLElement | null = null;
+
+      if (field === "slot") {
+        target = document.getElementById("food-checkout-slot-control");
+      } else if (field === "delivery") {
+        target =
+          deliverySelection.mode === null
+            ? document.querySelector<HTMLElement>(
+                '[data-checkout-focus="delivery-mode"]',
+              )
+            : document.getElementById("food-checkout-confirm-location") ??
+              document.getElementById("delivery-location-search");
+      } else {
+        target = document.getElementById(`food-checkout-${field}`);
+      }
+
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      target?.focus({ preventScroll: true });
+    });
+  };
+
   const applyCoupon = async () => {
     const normalized = couponInput.trim().toUpperCase();
     if (!/^(?:BK-[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{10})$/.test(normalized)) {
@@ -288,6 +352,29 @@ export default function FoodCheckoutPage() {
   };
 
   const handlePayNow = async () => {
+    const firstInvalidField: CheckoutValidationField | null = !selectedSlot
+      ? "slot"
+      : !deliveryConfirmed
+        ? "delivery"
+        : customerName.trim().length === 0
+          ? "name"
+          : !phoneValid
+            ? "phone"
+            : null;
+
+    if (firstInvalidField) {
+      setCheckoutValidationField(firstInvalidField);
+      setPaymentError(null);
+      focusCheckoutField(firstInvalidField);
+      return;
+    }
+
+    if (foodItems.length === 0) {
+      setPaymentError("Add at least one dish before placing the order.");
+      return;
+    }
+
+    setCheckoutValidationField(null);
     if (
       !selectedSlot ||
       !hasRequiredCheckoutDetails ||
@@ -463,7 +550,14 @@ export default function FoodCheckoutPage() {
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
             <div className="space-y-5">
-              <section className="border border-[#E9E9EB] bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6">
+              <section
+                id="food-checkout-slot-section"
+                className={`border bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6 ${
+                  checkoutValidationField === "slot"
+                    ? "border-[#E23744]"
+                    : "border-[#E9E9EB]"
+                }`}
+              >
                 <SectionTitle
                   number="1"
                   title="Choose your meal time"
@@ -471,17 +565,44 @@ export default function FoodCheckoutPage() {
                 />
                 <SlotPicker
                   whatsappNumber={WHATSAPP_NUMBER}
-                  onSelectionChange={setSelectedSlot}
+                  onSelectionChange={handleSlotSelectionChange}
                 />
+                {checkoutValidationField === "slot" ? (
+                  <p
+                    id="food-checkout-slot-error"
+                    role="alert"
+                    className="mt-3 text-xs font-semibold text-[#D32F2F]"
+                  >
+                    Choose an available lunch or dinner slot.
+                  </p>
+                ) : null}
               </section>
 
-              <section className="border border-[#E9E9EB] bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6">
+              <section
+                id="food-checkout-delivery-section"
+                className={`border bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6 ${
+                  checkoutValidationField === "delivery"
+                    ? "border-[#E23744]"
+                    : "border-[#E9E9EB]"
+                }`}
+              >
                 <SectionTitle
                   number="2"
                   title="Pickup or door delivery"
                   description="Pick up for free or confirm your door delivery location."
                 />
-                <DeliveryPicker onSelectionChange={setDeliverySelection} />
+                <DeliveryPicker
+                  onSelectionChange={handleDeliverySelectionChange}
+                />
+                {checkoutValidationField === "delivery" ? (
+                  <p
+                    id="food-checkout-delivery-error"
+                    role="alert"
+                    className="mt-3 text-xs font-semibold text-[#D32F2F]"
+                  >
+                    Choose pickup or confirm your door-delivery location.
+                  </p>
+                ) : null}
               </section>
 
               <FoodAddOnsSection
@@ -496,8 +617,17 @@ export default function FoodCheckoutPage() {
                 customerName={customerName}
                 customerPhone={customerPhone}
                 phoneValid={phoneValid}
-                onNameChange={setCustomerName}
-                onPhoneChange={setCustomerPhone}
+                validationError={checkoutValidationField}
+                onNameChange={(name) => {
+                  setCustomerName(name);
+                  if (name.trim()) clearCheckoutValidationField("name");
+                }}
+                onPhoneChange={(phone) => {
+                  setCustomerPhone(phone);
+                  if (/^\d{10}$/.test(phone)) {
+                    clearCheckoutValidationField("phone");
+                  }
+                }}
               />
             </div>
 
@@ -765,11 +895,11 @@ export default function FoodCheckoutPage() {
                 <button
                   type="button"
                   onClick={handlePayNow}
-                  disabled={!canSubmitOrder}
+                  disabled={isPaymentLoading}
                   className={`mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-bold text-white transition active:scale-[0.99] ${
-                    canSubmitOrder
+                    !isPaymentLoading
                       ? "bg-[#E23744] shadow-[0_8px_20px_rgba(226,55,68,0.22)] hover:bg-[#C62835]"
-                      : "cursor-not-allowed bg-[#B9B9B9]"
+                      : "cursor-wait bg-[#B9B9B9]"
                   }`}
                 >
                   {isPaymentLoading
@@ -779,8 +909,7 @@ export default function FoodCheckoutPage() {
 
                 {!hasRequiredCheckoutDetails ? (
                   <p className="mt-2 text-center text-[11px] font-medium leading-5 text-[#7A7A7A]">
-                    Complete all required checkout details above to enable
-                    ordering.
+                    Tap Pay and we will take you to the first missing detail.
                   </p>
                 ) : null}
 

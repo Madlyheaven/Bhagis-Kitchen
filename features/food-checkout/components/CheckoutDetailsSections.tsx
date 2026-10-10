@@ -106,6 +106,7 @@ type FoodCustomerDetailsSectionProps = {
   customerName: string;
   customerPhone: string;
   phoneValid: boolean;
+  validationError?: "slot" | "delivery" | "name" | "phone" | null;
   onNameChange: (name: string) => void;
   onPhoneChange: (phone: string) => void;
 };
@@ -114,11 +115,18 @@ export function FoodCustomerDetailsSection({
   customerName,
   customerPhone,
   phoneValid,
+  validationError,
   onNameChange,
   onPhoneChange,
 }: FoodCustomerDetailsSectionProps) {
   return (
-    <section className="border border-[#E9E9EB] bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6">
+    <section
+      className={`border bg-white p-4 shadow-[0_8px_24px_rgba(28,28,28,0.04)] sm:p-6 ${
+        validationError === "name" || validationError === "phone"
+          ? "border-[#E23744]"
+          : "border-[#E9E9EB]"
+      }`}
+    >
       <CheckoutSectionTitle
         number="4"
         title="Your details"
@@ -141,10 +149,29 @@ export function FoodCustomerDetailsSection({
               autoComplete="name"
               value={customerName}
               onChange={(event) => onNameChange(event.target.value)}
+              aria-invalid={validationError === "name"}
+              aria-describedby={
+                validationError === "name"
+                  ? "food-checkout-name-error"
+                  : undefined
+              }
               placeholder="Your name"
-              className="w-full rounded-lg border border-[#DADADA] bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2]"
+              className={`w-full rounded-lg border bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2] ${
+                validationError === "name"
+                  ? "border-[#E23744]"
+                  : "border-[#DADADA]"
+              }`}
             />
           </div>
+          {validationError === "name" ? (
+            <p
+              id="food-checkout-name-error"
+              role="alert"
+              className="mt-2 text-xs font-medium text-[#D32F2F]"
+            >
+              Enter your name.
+            </p>
+          ) : null}
         </div>
         <div>
           <label
@@ -166,12 +193,31 @@ export function FoodCustomerDetailsSection({
               onChange={(event) =>
                 onPhoneChange(event.target.value.replace(/\D/g, ""))
               }
+              aria-invalid={
+                validationError === "phone" ||
+                (!phoneValid && customerPhone.length > 0)
+              }
+              aria-describedby={
+                validationError === "phone" ||
+                (!phoneValid && customerPhone.length > 0)
+                  ? "food-checkout-phone-error"
+                  : undefined
+              }
               placeholder="10-digit number"
-              className="w-full rounded-lg border border-[#DADADA] bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2]"
+              className={`w-full rounded-lg border bg-[#F8F8F8] py-3 pl-10 pr-3 text-sm text-[#1C1C1C] outline-none transition focus:border-[#E23744] focus:bg-white focus:ring-2 focus:ring-[#FFF1F2] ${
+                validationError === "phone"
+                  ? "border-[#E23744]"
+                  : "border-[#DADADA]"
+              }`}
             />
           </div>
-          {customerPhone.length > 0 && !phoneValid ? (
-            <p className="mt-2 text-xs font-medium text-[#D32F2F]">
+          {(validationError === "phone" ||
+            (customerPhone.length > 0 && !phoneValid)) ? (
+            <p
+              id="food-checkout-phone-error"
+              role={validationError === "phone" ? "alert" : undefined}
+              className="mt-2 text-xs font-medium text-[#D32F2F]"
+            >
               Enter a valid 10-digit mobile number.
             </p>
           ) : null}

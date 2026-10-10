@@ -269,6 +269,7 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
       {/* Mode Tabs */}
       <div className="grid grid-cols-2 gap-2">
         <button
+          data-checkout-focus="delivery-mode"
           type="button"
           onClick={() => setMode("pickup")}
           className={`relative flex flex-col items-center justify-center rounded-xl border-2 py-3 px-2 text-center transition ${
@@ -287,6 +288,7 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
         </button>
 
         <button
+          data-checkout-focus="delivery-mode"
           type="button"
           onClick={() => setMode("delivery")}
           className={`relative flex flex-col items-center justify-center rounded-xl border-2 py-3 px-2 text-center transition ${
@@ -500,6 +502,7 @@ export function DeliveryPicker({ onSelectionChange }: DeliveryPickerProps) {
 
               {userCoords && deliveryResult && !isTooFar ? (
                 <button
+                  id="food-checkout-confirm-location"
                   type="button"
                   onClick={handleConfirmLocation}
                   className="w-full rounded-lg bg-[#E23744] py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#C62835] active:scale-95"

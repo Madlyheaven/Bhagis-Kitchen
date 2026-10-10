@@ -135,6 +135,7 @@ export function SlotPicker({
       {/* ── Date Selector (rolling dropdown) ── */}
       <div ref={dropdownRef} className="relative">
         <button
+          id="food-checkout-slot-control"
           type="button"
           onClick={() => setIsDropdownOpen((v) => !v)}
           className="flex w-full items-center justify-between rounded-lg border border-[#E9E9EB] bg-white px-4 py-3 text-sm font-semibold text-[#1C1C1C] shadow-sm transition hover:border-[#E23744]"
