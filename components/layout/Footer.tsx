@@ -118,6 +118,7 @@ function FoodFooter() {
           <FoodLink href={foodWhatsappHref} external>
             WhatsApp Us
           </FoodLink>
+          <FoodLink href="/my-orders">My Orders</FoodLink>
           <FoodLink href="/contact-us">Contact Us</FoodLink>
           <FoodLink href="/faq">FAQ</FoodLink>
           <FoodLink href="/refund-policy">Cancellation Policy</FoodLink>
@@ -235,6 +236,7 @@ function StoreFooter() {
           <FooterLink href="https://www.delhivery.com/tracking" external>
             Track Your Order
           </FooterLink>
+          <FooterLink href="/my-orders">My Orders</FooterLink>
           <FooterLink href="/faq">FAQ</FooterLink>
           <FooterLink href={whatsappHref} external>
             WhatsApp Us

@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useCart } from "@/components/store/CartProvider";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Menu, Search, ShoppingBag, UtensilsCrossed, X } from "lucide-react";
+import {
+  ClipboardList,
+  Menu,
+  Search,
+  ShoppingBag,
+  UtensilsCrossed,
+  X,
+} from "lucide-react";
 import { CartDrawer } from "../store/CartDrawer";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food/cart";
@@ -269,6 +276,16 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
 
             {/* Desktop right actions */}
             <div className="ml-auto hidden items-center gap-4 xl:flex">
+              <Link
+                href="/my-orders"
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold transition ${t.searchBorder} ${t.navHover} ${
+                  pathname === "/my-orders" ? t.navActive : ""
+                }`}
+              >
+                <ClipboardList className="h-3.5 w-3.5" />
+                My Orders
+              </Link>
+
               {/* Search */}
               <form
                 onSubmit={handleSearchSubmit}
@@ -461,6 +478,14 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
           <div className="space-y-2">
+            <Link
+              href="/my-orders"
+              onClick={closeMenu}
+              className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors ${t.drawerItemBg} ${t.drawerItemText} ${t.drawerItemHover}`}
+            >
+              <ClipboardList className="h-4 w-4" />
+              My Orders
+            </Link>
             {isRedZone
               ? // Food zone: category page links (work from any page)
                 foodNavLinks.map((item) => (

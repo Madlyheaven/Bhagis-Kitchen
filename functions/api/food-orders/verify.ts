@@ -102,6 +102,7 @@ export const onRequestPost = async (context: any) => {
         publicOrderId: order.publicOrderId,
         ...rewards,
         rewardWalletToken,
+        customerOrdersToken: rewardWalletToken,
       });
     }
 
@@ -173,6 +174,7 @@ export const onRequestPost = async (context: any) => {
       publicOrderId: order.publicOrderId,
       ...rewards,
       rewardWalletToken,
+      customerOrdersToken: rewardWalletToken,
     });
   } catch (err) {
     console.error("[/api/food-orders/verify] Error:", err);

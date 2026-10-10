@@ -354,8 +354,14 @@ export function FoodOrderConfirmationView({
               Send order copy on WhatsApp
             </a>
             <Link
-              href="/food/all"
+              href="/my-orders"
               className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg bg-[#E23744] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#C62835]"
+            >
+              Go To My Orders
+            </Link>
+            <Link
+              href="/food/all"
+              className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-[#E9E9EB] px-5 py-3 text-sm font-bold text-[#696969] transition hover:border-[#E23744] hover:text-[#E23744]"
             >
               Back to menu
             </Link>

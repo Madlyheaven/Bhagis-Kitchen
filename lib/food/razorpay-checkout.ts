@@ -16,6 +16,7 @@ export interface FoodOrderPaymentSummary {
   rewardCouponCode: string | null;
   rewardCouponExpiresAt: number | null;
   rewardWalletToken: string | null;
+  customerOrdersToken: string | null;
   couponCode: string | null;
   deliveryDistanceKm: number | null;
   deliveryDistanceSource: "routing" | "conservative_estimate" | null;
@@ -104,6 +105,7 @@ export async function openFoodOrderCheckout(
       | "rewardCouponCode"
       | "rewardCouponExpiresAt"
       | "rewardWalletToken"
+      | "customerOrdersToken"
     >;
     error?: string;
   };
@@ -198,6 +200,7 @@ export async function openFoodOrderCheckout(
           rewardCouponCode: verifyData.rewardCouponCode ?? null,
           rewardCouponExpiresAt: verifyData.rewardCouponExpiresAt ?? null,
           rewardWalletToken: verifyData.rewardWalletToken ?? null,
+          customerOrdersToken: verifyData.customerOrdersToken ?? null,
         });
       } catch {
         onError(

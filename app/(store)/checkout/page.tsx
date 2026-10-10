@@ -3,6 +3,7 @@
 import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { saveCustomerOrderAccess } from "@/lib/my-orders-storage";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/store/CartProvider";
 import { ShoppingBag, Tag, Truck, Info, Check, Loader2 } from "lucide-react";
@@ -578,6 +579,12 @@ export default function CheckoutPage() {
             );
             setIsProcessing(false);
             return;
+          }
+          if (verifyData.customerOrdersToken) {
+            saveCustomerOrderAccess(
+              formData.mobile,
+              verifyData.customerOrdersToken,
+            );
           }
           router.push(
             `/order-confirmation?id=${encodeURIComponent(response.razorpay_order_id)}&token=${encodeURIComponent(verifyData.confirmationToken)}`,

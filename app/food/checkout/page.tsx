@@ -31,6 +31,7 @@ import {
 } from "@/lib/food/whatsapp-notify";
 import { CheckoutSectionTitle as SectionTitle } from "@/features/food-checkout/components/CheckoutSectionTitle";
 import { FoodOrderConfirmationView } from "@/features/food-checkout/components/FoodOrderConfirmationView";
+import { saveCustomerOrderAccess } from "@/lib/my-orders-storage";
 import {
   FoodAddOnsSection,
   FoodCustomerDetailsSection,
@@ -341,6 +342,12 @@ export default function FoodCheckoutPage() {
           window.localStorage.setItem(
             FOOD_REWARD_WALLET_STORAGE.phone,
             customerPhone.trim(),
+          );
+        }
+        if (paymentSummary.customerOrdersToken) {
+          saveCustomerOrderAccess(
+            customerPhone.trim(),
+            paymentSummary.customerOrdersToken,
           );
         }
         const notifyParams: FoodOrderNotifyParams = {

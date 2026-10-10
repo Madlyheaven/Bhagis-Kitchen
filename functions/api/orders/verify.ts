@@ -19,6 +19,7 @@ import { getDb } from "../../../lib/db";
 import { orders, orderStatusHistory } from "../../../drizzle/schema";
 import { verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
 import { generateOrderToken } from "../../../lib/order-token";
+import { createCustomerAccessToken } from "../../../lib/customer-access-token";
 import { executePostPaymentTasks } from "../../../lib/post-payment";
 import { consumeFirstBuy } from "../../../lib/shelf-firstbuy";
 import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
@@ -108,6 +109,10 @@ export const onRequestPost = async (context: any) => {
       tokenSecret
     );
     const trackingToken = await generateOrderToken(`tracking:${order.id}`, tokenSecret);
+    const customerOrdersToken = await createCustomerAccessToken(
+      order.customerPhone,
+      tokenSecret,
+    );
 
     // ── 3. Idempotency — already processed (e.g. webhook beat us here) ────────
     if (order.paymentStatus === "paid") {
@@ -120,6 +125,7 @@ export const onRequestPost = async (context: any) => {
         publicOrderId: order.publicOrderId,
         confirmationToken,
         trackingToken,
+        customerOrdersToken,
       });
     }
 
@@ -156,6 +162,7 @@ export const onRequestPost = async (context: any) => {
       publicOrderId: order.publicOrderId,
       confirmationToken,
       trackingToken,
+      customerOrdersToken,
     });
 
     if (order.couponCode === "FIRSTBUY") {

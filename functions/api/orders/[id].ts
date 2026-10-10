@@ -10,6 +10,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { orders, orderItems, products } from "../../../drizzle/schema";
 import { verifyOrderToken } from "../../../lib/order-token";
+import { createCustomerAccessToken } from "../../../lib/customer-access-token";
 
 export const onRequestGet: PagesFunction<Env> = async (context) => {
   const { request, env, params } = context;
@@ -64,5 +65,15 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
     .leftJoin(products, eq(orderItems.productId, products.id))
     .where(eq(orderItems.orderId, order.id));
 
-  return Response.json({ order, items, r2Url: env.R2_PUBLIC_URL });
+  const customerOrdersToken = await createCustomerAccessToken(
+    order.customerPhone,
+    tokenSecret!,
+  );
+
+  return Response.json({
+    order,
+    items,
+    r2Url: env.R2_PUBLIC_URL,
+    customerOrdersToken,
+  });
 };

@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { buildStoreOrderWhatsAppUrl } from "@/lib/food/whatsapp-notify";
 import { PrintableInvoice } from "@/components/orders/PrintableInvoice";
+import { saveCustomerOrderAccess } from "@/lib/my-orders-storage";
 
 interface OrderItem {
   id: number;
@@ -97,10 +98,13 @@ function OrderConfirmationContent() {
         if (!r.ok) throw new Error("Order not found");
         return r.json();
       })
-      .then(({ order, items, r2Url }) => {
+      .then(({ order, items, r2Url, customerOrdersToken }) => {
         setOrder(order);
         setItems(items);
         if (r2Url) setR2Url(r2Url);
+        if (customerOrdersToken && order.customerPhone) {
+          saveCustomerOrderAccess(order.customerPhone, customerOrdersToken);
+        }
       })
       .catch((e) => setError(e.message === "access_denied"
         ? "This order confirmation link is invalid or has expired. Please check your order history."
@@ -515,14 +519,14 @@ function OrderConfirmationContent() {
             asChild
             className="flex-1 rounded-full bg-[#1B4332] py-6 text-sm font-bold uppercase tracking-widest text-white hover:bg-[#2D6A4F]"
           >
-            <Link href="/products">Continue Shopping</Link>
+            <Link href="/my-orders">Go To My Orders</Link>
           </Button>
           <Button
             asChild
             variant="outline"
             className="flex-1 rounded-full border-2 border-[#D4E8DA] py-6 text-sm font-bold uppercase tracking-widest text-[#40916C] hover:bg-[#F0FAF3]"
           >
-            <Link href="/contact-us">Need Help?</Link>
+            <Link href="/products">Continue Shopping</Link>
           </Button>
         </div>
 
