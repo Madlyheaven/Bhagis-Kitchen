@@ -789,88 +789,92 @@ export function MyOrdersView() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-[1.35fr_repeat(3,minmax(0,1fr))] gap-1.5">
-                    <div
-                      className={`relative min-w-0 overflow-hidden rounded-xl bg-gradient-to-br px-2.5 py-2 text-white shadow-md ${isRedZone ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/15" : "from-[#123A2A] via-[#1F684A] to-[#55A876] shadow-[#1B6845]/15"}`}
-                    >
-                      <WalletCards className="absolute -right-1 -top-1 h-8 w-8 opacity-10" />
-                      <p className="truncate text-[7px] font-black uppercase tracking-[0.12em] text-white/75 sm:text-[8px]">
-                        Total spent
-                      </p>
-                      <p className="mt-0.5 truncate font-serif text-sm font-black leading-none sm:text-base">
-                        Rs.{formatIndianAmount(totalSpent)}
-                      </p>
-                      <p className="mt-0.5 truncate text-[6px] font-semibold text-white/65 sm:text-[7px]">
-                        Paid online
-                      </p>
-                    </div>
-
-                    {[
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {(
+                      [
+                        {
+                          key: "spent",
+                          label: "Total spent",
+                          value: `Rs.${formatIndianAmount(totalSpent)}`,
+                          note: "Paid online",
+                          icon: WalletCards,
+                          filter: "all",
+                          gradient: isRedZone
+                            ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/15"
+                            : "from-[#123A2A] via-[#1F684A] to-[#55A876] shadow-[#1B6845]/15",
+                        },
                       {
+                        key: "all",
                         label: "All orders",
-                        value: totalOrderCount,
+                        value: String(totalOrderCount),
                         note: "Both stores",
                         icon: PackageCheck,
+                        filter: "all",
                         gradient:
                           "from-[#6B4505] via-[#B8790A] to-[#F6C257] shadow-[#B8790A]/20",
                       },
                       {
+                        key: "shelf",
                         label: "Shelf",
-                        value: shelfCount,
+                        value: String(shelfCount),
                         note: "Paid orders",
                         icon: ShoppingBag,
+                        filter: "shelf",
                         gradient:
                           "from-[#123A2A] via-[#28724F] to-[#6BBC86] shadow-[#1B6845]/20",
                       },
                       {
+                        key: "food",
                         label: "Pulav",
-                        value: foodCount,
+                        value: String(foodCount),
                         note: "Paid orders",
                         icon: UtensilsCrossed,
+                        filter: "food",
                         gradient:
                           "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/20",
                       },
-                    ].map(({ label, value, note, icon: SummaryIcon, gradient }) => (
-                      <div
-                        key={label}
-                        className={`relative min-w-0 overflow-hidden rounded-xl bg-gradient-to-br px-2 py-2 text-white shadow-md ${gradient}`}
-                      >
-                        <SummaryIcon className="absolute -right-1 -top-1 h-8 w-8 opacity-10" />
-                        <p className="truncate text-[7px] font-black uppercase tracking-[0.1em] text-white/75 sm:text-[8px]">
-                          {label}
-                        </p>
-                        <p className="mt-0.5 text-sm font-black leading-none sm:text-base">
-                          {value}
-                        </p>
-                        <p className="mt-0.5 truncate text-[6px] font-semibold text-white/65 sm:text-[7px]">
-                          {note}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                      ] as const
+                    ).map(
+                      ({
+                        key,
+                        label,
+                        value,
+                        note,
+                        icon: SummaryIcon,
+                        filter: tileFilter,
+                        gradient,
+                      }) => {
+                        const isActive = key !== "spent" && filter === tileFilter;
 
-                <div className="mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-[#E7ECE7] pt-2.5">
-                  {(
-                    [
-                      ["all", "All orders", totalOrderCount],
-                      ["shelf", "Shelf Collection", shelfCount],
-                      ["food", "Pulavs & Curries", foodCount],
-                    ] as const
-                  ).map(([value, label, count]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => changeFilter(value)}
-                      className={`shrink-0 rounded-full border px-2.5 py-1.5 text-[9px] font-bold transition active:scale-95 sm:text-[10px] ${
-                        filter === value
-                          ? `${pageTheme.activeFilter} shadow-md`
-                          : "border-[#DCE4DD] bg-white text-[#647168] hover:border-[#98AE9D]"
-                      }`}
-                    >
-                      {label} <span className="ml-1 opacity-70">{count}</span>
-                    </button>
-                  ))}
+                        return (
+                          <motion.button
+                            key={key}
+                            type="button"
+                            onClick={() => changeFilter(tileFilter)}
+                            whileTap={{ scale: 0.94 }}
+                            aria-pressed={isActive}
+                            aria-label={
+                              key === "spent"
+                                ? `${label}: ${value}. Show all orders`
+                                : `Show ${label.toLowerCase()}`
+                            }
+                            className={`relative flex h-16 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br px-1.5 py-2 text-center text-white shadow-md transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17201A] focus-visible:ring-offset-2 ${gradient} ${isActive ? "ring-2 ring-[#17201A]/55 ring-offset-1" : ""}`}
+                          >
+                            <SummaryIcon className="absolute -right-1 -top-1 h-8 w-8 opacity-10" />
+                            <span className="block max-w-full truncate text-[6px] font-black uppercase tracking-[0.08em] text-white/75 sm:text-[8px]">
+                              {label}
+                            </span>
+                            <span className="mt-0.5 block max-w-full truncate font-serif text-xs font-black leading-none sm:text-base">
+                              {value}
+                            </span>
+                            <span className="mt-0.5 block max-w-full truncate text-[6px] font-semibold text-white/65 sm:text-[7px]">
+                              {note}
+                            </span>
+                          </motion.button>
+                        );
+                      },
+                    )}
+                  </div>
                 </div>
               </div>
 
