@@ -15,7 +15,7 @@ const storeNavLinks = [
   { label: "All Products", href: "/products" },
   { label: "Sugar Free Sweets", href: "/products?q=Sugar%20Free%20Sweets" },
   { label: "Chocolates", href: "/products?q=Chocolates" },
-  { label: "Mixtures", href: "/products?q=Dry%20Fruit%20Snacks" },
+  { label: "Mixtures", href: "/products?q=Mixtures" },
   ...(SHOW_NON_VEG_PICKLES
     ? [{ label: "Non Veg Pickles", href: "/products?q=Non%20Veg%20Pickles" }]
     : []),
