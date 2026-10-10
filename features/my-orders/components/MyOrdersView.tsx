@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   CreditCard,
@@ -32,13 +33,15 @@ import type {
 
 type OrderFilter = "all" | OrderStore;
 
+const ORDERS_PER_PAGE = 5;
+
 const whatsappNumber =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 const supportUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I need help accessing My Orders.")}`;
 
 const STORE_STYLES = {
   shelf: {
-    name: "Shelf Collection",
+    name: "Shelf Orders",
     icon: ShoppingBag,
     accent: "#1B4332",
     soft: "#EDF8F0",
@@ -46,7 +49,7 @@ const STORE_STYLES = {
     gradient: "from-[#123A2A] via-[#1F684A] to-[#55A876]",
   },
   food: {
-    name: "Pulavs & Curries",
+    name: "Pulav Orders",
     icon: UtensilsCrossed,
     accent: "#E23744",
     soft: "#FFF1F2",
@@ -208,7 +211,8 @@ function OrderCard({
           ))}
           {remainingItems > 0 ? (
             <p className="mt-1.5 truncate text-[10px] font-semibold text-[#7B887E]">
-              +{remainingItems} more {remainingItems === 1 ? "item" : "items"} in this order
+              +{remainingItems} more {remainingItems === 1 ? "item" : "items"}{" "}
+              in this order
             </p>
           ) : null}
         </div>
@@ -225,7 +229,9 @@ function OrderCard({
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[8px] font-bold uppercase tracking-wider text-[#8A968C]">Total</p>
+            <p className="text-[8px] font-bold uppercase tracking-wider text-[#8A968C]">
+              Total
+            </p>
             <p
               className="font-serif text-lg font-black sm:text-xl"
               style={{ color: style.accent }}
@@ -531,12 +537,14 @@ export function MyOrdersView() {
     null,
   );
   const [filter, setFilter] = useState<OrderFilter>("all");
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState<CustomerOrder | null>(
     null,
   );
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const ordersGridRef = useRef<HTMLDivElement>(null);
 
   const filteredOrders = useMemo(
     () =>
@@ -544,6 +552,19 @@ export function MyOrdersView() {
         ? orders
         : orders.filter((order) => order.store === filter),
     [filter, orders],
+  );
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredOrders.length / ORDERS_PER_PAGE),
+  );
+  const paginatedOrders = useMemo(() => {
+    const startIndex = (currentPage - 1) * ORDERS_PER_PAGE;
+    return filteredOrders.slice(startIndex, startIndex + ORDERS_PER_PAGE);
+  }, [currentPage, filteredOrders]);
+  const firstVisibleOrder = (currentPage - 1) * ORDERS_PER_PAGE + 1;
+  const lastVisibleOrder = Math.min(
+    currentPage * ORDERS_PER_PAGE,
+    filteredOrders.length,
   );
   const shelfCount = summary?.shelfOrders ?? 0;
   const foodCount = summary?.foodOrders ?? 0;
@@ -558,7 +579,21 @@ export function MyOrdersView() {
       setHasSearched(false);
       setError(null);
       setFilter("all");
+      setCurrentPage(1);
     }
+  };
+
+  const changeFilter = (nextFilter: OrderFilter) => {
+    setFilter(nextFilter);
+    setCurrentPage(1);
+  };
+
+  const changePage = (nextPage: number) => {
+    setCurrentPage(Math.min(Math.max(nextPage, 1), totalPages));
+    ordersGridRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
 
   const findOrders = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -588,6 +623,7 @@ export function MyOrdersView() {
       setSummary(result.summary);
       setHasSearched(true);
       setFilter("all");
+      setCurrentPage(1);
     } catch (lookupError) {
       setOrders([]);
       setSummary(null);
@@ -632,7 +668,7 @@ export function MyOrdersView() {
                 </span>
               </div>
               <h1 className="mt-3 font-serif text-3xl font-black tracking-tight text-[#16251A] sm:text-4xl">
-                Your orders. {" "}
+                Your orders.{" "}
                 <span
                   className={`bg-gradient-to-r bg-clip-text text-transparent ${pageTheme.titleGradient}`}
                 >
@@ -652,7 +688,9 @@ export function MyOrdersView() {
                 <div
                   className={`flex min-h-12 flex-1 items-center rounded-xl border border-[#DCE5DD] bg-[#F8F8F4] px-3 transition focus-within:ring-4 ${pageTheme.inputFocus}`}
                 >
-                  <Phone className={`h-4 w-4 shrink-0 ${pageTheme.phoneIcon}`} />
+                  <Phone
+                    className={`h-4 w-4 shrink-0 ${pageTheme.phoneIcon}`}
+                  />
                   <span className="ml-2.5 border-r border-[#D6DED7] pr-2.5 text-xs font-bold text-[#4D5A50]">
                     +91
                   </span>
@@ -695,7 +733,8 @@ export function MyOrdersView() {
               </form>
               <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#839087]">
                 <ShieldCheck className={`h-3 w-3 ${pageTheme.noteIcon}`} />
-                Booking names and order details only. No address data.
+                Booking names and order details only. No address data will be
+                shown to prevent privacy issues.
               </p>
             </div>
           </div>
@@ -733,8 +772,10 @@ export function MyOrdersView() {
         {hasSearched && !error ? (
           orders.length > 0 ? (
             <div>
-              <div className={`rounded-[24px] border bg-white/85 p-4 shadow-[0_10px_34px_rgba(30,63,43,0.06)] backdrop-blur sm:p-5 ${pageTheme.hero}`}>
-                <div className="grid items-center gap-4 lg:grid-cols-[minmax(260px,0.75fr)_minmax(520px,1.25fr)]">
+              <div
+                className={`rounded-[20px] border bg-white/85 p-3 shadow-[0_10px_34px_rgba(30,63,43,0.06)] backdrop-blur sm:p-4 ${pageTheme.hero}`}
+              >
+                <div className="grid items-center gap-3 lg:grid-cols-[minmax(240px,0.65fr)_minmax(560px,1.35fr)]">
                   <div>
                     <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#6F7C72]">
                       Your order history
@@ -743,47 +784,73 @@ export function MyOrdersView() {
                       Welcome back.
                     </h2>
                     <p className="mt-1 text-xs text-[#738078]">
-                      Paid orders for +91 {phone.slice(0, 2)}******{phone.slice(-2)}
+                      Paid orders for +91 {phone.slice(0, 2)}******
+                      {phone.slice(-2)}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="grid grid-cols-[1.35fr_repeat(3,minmax(0,1fr))] gap-1.5">
                     <div
-                      className={`relative overflow-hidden rounded-2xl bg-gradient-to-br p-3 text-white shadow-lg ${isRedZone ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/15" : "from-[#123A2A] via-[#1F684A] to-[#55A876] shadow-[#1B6845]/15"}`}
+                      className={`relative min-w-0 overflow-hidden rounded-xl bg-gradient-to-br px-2.5 py-2 text-white shadow-md ${isRedZone ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/15" : "from-[#123A2A] via-[#1F684A] to-[#55A876] shadow-[#1B6845]/15"}`}
                     >
-                      <WalletCards className="absolute -right-1 -top-1 h-12 w-12 opacity-10" />
-                      <p className="text-[8px] font-black uppercase tracking-[0.16em] text-white/75">
+                      <WalletCards className="absolute -right-1 -top-1 h-8 w-8 opacity-10" />
+                      <p className="truncate text-[7px] font-black uppercase tracking-[0.12em] text-white/75 sm:text-[8px]">
                         Total spent
                       </p>
-                      <p className="mt-1 truncate font-serif text-xl font-black leading-none sm:text-2xl">
+                      <p className="mt-0.5 truncate font-serif text-sm font-black leading-none sm:text-base">
                         Rs.{formatIndianAmount(totalSpent)}
                       </p>
-                      <p className="mt-1 text-[8px] font-semibold text-white/65">
+                      <p className="mt-0.5 truncate text-[6px] font-semibold text-white/65 sm:text-[7px]">
                         Paid online
                       </p>
                     </div>
 
                     {[
-                      ["All", totalOrderCount, "bg-[#FFF8E7] text-[#855C08]"],
-                      ["Shelf", shelfCount, "bg-[#EDF8F0] text-[#1B6845]"],
-                      ["Pulav", foodCount, "bg-[#FFF1F2] text-[#C92938]"],
-                    ].map(([label, value, className]) => (
+                      {
+                        label: "All orders",
+                        value: totalOrderCount,
+                        note: "Both stores",
+                        icon: PackageCheck,
+                        gradient:
+                          "from-[#6B4505] via-[#B8790A] to-[#F6C257] shadow-[#B8790A]/20",
+                      },
+                      {
+                        label: "Shelf",
+                        value: shelfCount,
+                        note: "Paid orders",
+                        icon: ShoppingBag,
+                        gradient:
+                          "from-[#123A2A] via-[#28724F] to-[#6BBC86] shadow-[#1B6845]/20",
+                      },
+                      {
+                        label: "Pulav",
+                        value: foodCount,
+                        note: "Paid orders",
+                        icon: UtensilsCrossed,
+                        gradient:
+                          "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/20",
+                      },
+                    ].map(({ label, value, note, icon: SummaryIcon, gradient }) => (
                       <div
-                        key={String(label)}
-                        className={`rounded-2xl p-3 text-center ${className}`}
+                        key={label}
+                        className={`relative min-w-0 overflow-hidden rounded-xl bg-gradient-to-br px-2 py-2 text-white shadow-md ${gradient}`}
                       >
-                        <p className="text-xl font-black leading-none sm:text-2xl">
+                        <SummaryIcon className="absolute -right-1 -top-1 h-8 w-8 opacity-10" />
+                        <p className="truncate text-[7px] font-black uppercase tracking-[0.1em] text-white/75 sm:text-[8px]">
+                          {label}
+                        </p>
+                        <p className="mt-0.5 text-sm font-black leading-none sm:text-base">
                           {value}
                         </p>
-                        <p className="mt-1.5 text-[8px] font-bold uppercase tracking-[0.14em] opacity-75 sm:text-[9px]">
-                          {label}
+                        <p className="mt-0.5 truncate text-[6px] font-semibold text-white/65 sm:text-[7px]">
+                          {note}
                         </p>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center gap-2 overflow-x-auto border-t border-[#E7ECE7] pt-3">
+                <div className="mt-3 flex items-center gap-1.5 overflow-x-auto border-t border-[#E7ECE7] pt-2.5">
                   {(
                     [
                       ["all", "All orders", totalOrderCount],
@@ -794,8 +861,8 @@ export function MyOrdersView() {
                     <button
                       key={value}
                       type="button"
-                      onClick={() => setFilter(value)}
-                      className={`shrink-0 rounded-full border px-3.5 py-2 text-[10px] font-bold transition active:scale-95 sm:text-xs ${
+                      onClick={() => changeFilter(value)}
+                      className={`shrink-0 rounded-full border px-2.5 py-1.5 text-[9px] font-bold transition active:scale-95 sm:text-[10px] ${
                         filter === value
                           ? `${pageTheme.activeFilter} shadow-md`
                           : "border-[#DCE4DD] bg-white text-[#647168] hover:border-[#98AE9D]"
@@ -808,11 +875,13 @@ export function MyOrdersView() {
               </div>
 
               <motion.div
+                ref={ordersGridRef}
                 layout
+                aria-live="polite"
                 className="mt-4 grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3"
               >
                 <AnimatePresence mode="popLayout">
-                  {filteredOrders.map((order) => (
+                  {paginatedOrders.map((order) => (
                     <OrderCard
                       key={order.id}
                       order={order}
@@ -821,6 +890,44 @@ export function MyOrdersView() {
                   ))}
                 </AnimatePresence>
               </motion.div>
+
+              {totalPages > 1 ? (
+                <nav
+                  aria-label="Order history pagination"
+                  className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#DFE7E0] bg-white px-3 py-2.5 shadow-sm sm:ml-auto sm:w-fit sm:min-w-[360px]"
+                >
+                  <p className="text-[9px] font-semibold text-[#748078] sm:text-[10px]">
+                    {firstVisibleOrder}-{lastVisibleOrder} of {filteredOrders.length}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <motion.button
+                      type="button"
+                      onClick={() => changePage(currentPage - 1)}
+                      disabled={currentPage === 1}
+                      whileTap={currentPage === 1 ? undefined : { scale: 0.9 }}
+                      aria-label="Previous page"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE5DD] text-[#405047] transition hover:bg-[#F4F7F4] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </motion.button>
+                    <span className="min-w-16 text-center text-[10px] font-black text-[#334039]">
+                      Page {currentPage} of {totalPages}
+                    </span>
+                    <motion.button
+                      type="button"
+                      onClick={() => changePage(currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                      whileTap={
+                        currentPage === totalPages ? undefined : { scale: 0.9 }
+                      }
+                      aria-label="Next page"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE5DD] text-[#405047] transition hover:bg-[#F4F7F4] disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </motion.button>
+                  </div>
+                </nav>
+              ) : null}
             </div>
           ) : (
             <div className="mx-auto max-w-2xl rounded-[28px] border border-[#DDE6DF] bg-white px-6 py-12 text-center shadow-[0_15px_45px_rgba(30,63,43,0.07)]">
