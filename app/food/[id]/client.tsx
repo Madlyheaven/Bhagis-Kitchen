@@ -334,6 +334,14 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                 <div className="mt-3 grid grid-flow-col auto-cols-fr gap-2">
                   {dish.variants!.map((variant, index) => {
                     const selected = selectedVariantIdx === index;
+                    const variantBonelessPrice =
+                      bonelessPricing?.variantBonelessPrices?.[variant.label] ??
+                      bonelessPricing?.bonelessPrice ??
+                      0;
+                    const displayedVariantPrice =
+                      hasBonelessToggle && bonePreference === "boneless"
+                        ? variantBonelessPrice
+                        : variant.price;
                     return (
                       <button
                         key={variant.label}
@@ -362,11 +370,13 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                         </p>
                         <div className="mt-1 flex items-baseline gap-1">
                           <span
-                            className={`whitespace-nowrap text-sm font-black ${
+                            className={`${displayedVariantPrice > 0 ? "whitespace-nowrap text-sm" : "text-[9px] leading-tight"} font-black ${
                               selected ? "text-white" : "text-[#1C1C1C]"
                             }`}
                           >
-                            Rs.{variant.price}
+                            {displayedVariantPrice > 0
+                              ? `Rs.${displayedVariantPrice}`
+                              : "Price on request"}
                           </span>
                         </div>
                       </button>
