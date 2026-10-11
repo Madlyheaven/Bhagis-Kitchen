@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { notFound, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   Minus,
@@ -77,7 +76,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
         bonelessPricing.bonelessPrice)
       : bonelessPricing.bonelessPrice
     : 0;
-  const bonelessPriceTBD = bonelessPrice === 0;
   const kgBonePrice = dish.pricePerKg ?? 0;
   const kgBonelessPrice = bonelessPricing?.bonelessPricePerKg ?? 0;
   const hasKgPricing =
@@ -191,8 +189,24 @@ export function FreshFoodProductClient({ id }: { id: string }) {
     setOrderByKg(nextValue);
   };
 
+  const handleBonelessToggle = (nextValue: boolean) => {
+    setBonePreference(nextValue ? "boneless" : "bone");
+  };
+
+  const selectedMeatLabel =
+    bonePreference === "boneless"
+      ? (bonelessPricing?.bonelessLabel ?? "Boneless")
+      : (bonelessPricing?.boneLabel ?? "With bone");
+  const selectedMeatPrice =
+    bonePreference === "boneless"
+      ? selectedBonelessPrice
+      : orderByKg
+        ? kgBonePrice
+        : basePrice;
+
   return (
     <main className="min-h-screen bg-[#F8F8F8] text-[#1C1C1C]">
+      <GooeyFilter />
       <div className="site-container py-6 sm:py-8">
         <button
           type="button"
@@ -272,7 +286,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                       >
                         {orderByKg ? "Yes" : "No"}
                       </span>
-                      <GooeyFilter />
                       <Toggle
                         checked={orderByKg}
                         onCheckedChange={handleKgToggle}
@@ -283,77 +296,6 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                   </div>
                 )}
 
-                <AnimatePresence initial={false}>
-                  {orderByKg ? (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0, y: -8 }}
-                      animate={{ opacity: 1, height: "auto", y: 0 }}
-                      exit={{ opacity: 0, height: 0, y: -8 }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div
-                        className={`mt-5 grid gap-2 ${hasBonelessToggle ? "grid-cols-2" : "grid-cols-1"}`}
-                      >
-                        <button
-                          type="button"
-                          disabled={kgBonePrice === 0}
-                          onClick={() => setBonePreference("bone")}
-                          className={`rounded-lg border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${
-                            bonePreference === "bone"
-                              ? "border-[#E23744] bg-[#FFF1F2] shadow-[inset_0_0_0_1px_#E23744]"
-                              : "border-[#E9E9EB] bg-white hover:border-[#F0B4B9]"
-                          }`}
-                        >
-                          <span className="flex items-center gap-2 text-xs font-bold text-[#1C1C1C]">
-                            <Scale className="h-4 w-4 text-[#E23744]" />
-                            {hasBonelessToggle ? "With bone" : "1 kg portion"}
-                          </span>
-                          <span className="mt-2 block text-lg font-black text-[#1C1C1C]">
-                            {kgBonePrice > 0
-                              ? `Rs.${kgBonePrice}`
-                              : dish.kgOnly
-                                ? "Price coming soon"
-                                : "Unavailable"}
-                          </span>
-                          {kgBonePrice > 0 ? (
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#696969]">
-                              per kilogram
-                            </span>
-                          ) : null}
-                        </button>
-
-                        {hasBonelessToggle ? (
-                          <button
-                            type="button"
-                            disabled={kgBonelessPrice === 0}
-                            onClick={() => setBonePreference("boneless")}
-                            className={`rounded-lg border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-45 ${
-                              bonePreference === "boneless"
-                                ? "border-[#E23744] bg-[#FFF1F2] shadow-[inset_0_0_0_1px_#E23744]"
-                                : "border-[#E9E9EB] bg-white hover:border-[#F0B4B9]"
-                            }`}
-                          >
-                            <span className="flex items-center gap-2 text-xs font-bold text-[#1C1C1C]">
-                              <Scale className="h-4 w-4 text-[#E23744]" />
-                              Boneless
-                            </span>
-                            <span className="mt-2 block text-lg font-black text-[#1C1C1C]">
-                              {kgBonelessPrice > 0
-                                ? `Rs.${kgBonelessPrice}`
-                                : "Unavailable"}
-                            </span>
-                            {kgBonelessPrice > 0 ? (
-                              <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#696969]">
-                                per kilogram
-                              </span>
-                            ) : null}
-                          </button>
-                        ) : null}
-                      </div>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
               </div>
             ) : null}
 
@@ -385,11 +327,11 @@ export function FreshFoodProductClient({ id }: { id: string }) {
             )}
 
             {hasVariants && !orderByKg ? (
-              <div className="mt-8 border-t border-[#E9E9EB] pt-7">
+              <div className="mt-5 border-t border-[#E9E9EB] pt-4">
                 <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#696969]">
-                  Choose a size
+                  Choose a variant
                 </h2>
-                <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                <div className="mt-3 grid grid-flow-col auto-cols-fr gap-2">
                   {dish.variants!.map((variant, index) => {
                     const selected = selectedVariantIdx === index;
                     return (
@@ -397,17 +339,33 @@ export function FreshFoodProductClient({ id }: { id: string }) {
                         key={variant.label}
                         type="button"
                         onClick={() => setSelectedVariantIdx(index)}
-                        className={`rounded-lg border p-3 text-left transition ${
+                        aria-pressed={selected}
+                        className={`min-w-0 rounded-xl border px-2.5 py-2 text-left transition ${
                           selected
-                            ? "border-[#E23744] bg-[#FFF1F2] shadow-[inset_0_0_0_1px_#E23744]"
+                            ? "border-[#E23744] bg-[#E23744] text-white shadow-[0_10px_24px_rgba(226,55,68,0.18)]"
                             : "border-[#E9E9EB] bg-white hover:border-[#F0B4B9]"
                         }`}
                       >
-                        <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#696969]">
-                          {variant.label} - {variant.serves}
+                        <p
+                          className={`truncate text-[9px] font-bold uppercase tracking-[0.1em] ${
+                            selected ? "text-white/80" : "text-[#696969]"
+                          }`}
+                        >
+                          {variant.label}
                         </p>
-                        <div className="mt-2 flex items-baseline gap-2">
-                          <span className="text-lg font-black text-[#1C1C1C]">
+                        <p
+                          className={`mt-0.5 truncate text-[9px] font-semibold ${
+                            selected ? "text-white/75" : "text-[#8A8A8A]"
+                          }`}
+                        >
+                          {variant.serves}
+                        </p>
+                        <div className="mt-1 flex items-baseline gap-1">
+                          <span
+                            className={`whitespace-nowrap text-sm font-black ${
+                              selected ? "text-white" : "text-[#1C1C1C]"
+                            }`}
+                          >
                             Rs.{variant.price}
                           </span>
                         </div>
@@ -418,47 +376,40 @@ export function FreshFoodProductClient({ id }: { id: string }) {
               </div>
             ) : null}
 
-            {hasBonelessToggle && !orderByKg ? (
-              <div className="mt-7">
-                <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#696969]">
-                  Meat Type
-                </h2>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {(["bone", "boneless"] as const).map((option) => {
-                    const selected = bonePreference === option;
-                    const isBoneless = option === "boneless";
-                    const label = isBoneless
-                      ? (bonelessPricing!.bonelessLabel ?? "Boneless")
-                      : (bonelessPricing!.boneLabel ?? "With bone");
-                    const price = isBoneless ? bonelessPrice : basePrice;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setBonePreference(option)}
-                        className={`rounded-lg border px-4 py-3 text-left transition ${
-                          selected
-                            ? "border-[#E23744] bg-[#FFF1F2] shadow-[inset_0_0_0_1px_#E23744]"
-                            : "border-[#E9E9EB] hover:border-[#F0B4B9]"
-                        }`}
-                      >
-                        <p className="text-xs font-bold text-[#1C1C1C]">
-                          {label}
-                        </p>
-                        <p className="mt-1 text-sm font-black text-[#1C1C1C]">
-                          {isBoneless && bonelessPriceTBD
-                            ? "Price on request"
-                            : `Rs.${price}`}
-                        </p>
-                      </button>
-                    );
-                  })}
+            {hasBonelessToggle ? (
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#F0D7D9] bg-[#FFF8F8] px-3.5 py-3">
+                <div className="min-w-0">
+                  <h2 className="text-sm font-bold text-[#1C1C1C]">
+                    Want Boneless?
+                  </h2>
+                  <p className="mt-0.5 truncate text-[11px] font-semibold text-[#696969]">
+                    {selectedMeatLabel} ·{" "}
+                    {selectedMeatPrice > 0
+                      ? `Rs.${selectedMeatPrice}${orderByKg ? " per kg" : ""}`
+                      : "Price on request"}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <span
+                    className={`min-w-5 text-right text-xs font-bold transition-colors ${
+                      bonePreference === "boneless"
+                        ? "text-[#E23744]"
+                        : "text-[#696969]"
+                    }`}
+                  >
+                    {bonePreference === "boneless" ? "Yes" : "No"}
+                  </span>
+                  <Toggle
+                    checked={bonePreference === "boneless"}
+                    onCheckedChange={handleBonelessToggle}
+                    variant="danger"
+                    ariaLabel="Choose boneless meat"
+                  />
                 </div>
                 {needsBonelessQuote ? (
-                  <p className="mt-2 text-xs leading-5 text-[#D32F2F]">
-                    Please contact us to confirm the boneless price before
-                    ordering.
-                  </p>
+                  <span className="sr-only">
+                    Please contact us to confirm the boneless price before ordering.
+                  </span>
                 ) : null}
               </div>
             ) : null}
