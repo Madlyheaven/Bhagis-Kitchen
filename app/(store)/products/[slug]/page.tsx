@@ -69,6 +69,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 {name}
               </h1>
               <ExpandableDescription text={description} className="mt-4" />
+              {productContent.bundleContents?.length ? (
+                <div className="mt-4 rounded-xl border border-[#D4E8DA] bg-[#F7FBF8] p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#40916C]">
+                    Inside this pack
+                  </p>
+                  <ul className="mt-2 grid gap-1.5 text-xs font-semibold text-[#35533B] sm:grid-cols-2">
+                    {productContent.bundleContents.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span aria-hidden="true" className="text-[#40916C]">
+                          &#10003;
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               <ProductPurchasePanel
                 name={name}
                 category={category}

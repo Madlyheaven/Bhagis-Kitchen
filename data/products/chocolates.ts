@@ -38,7 +38,7 @@ export const chocolates: ProductContentEntry[] = [
     name: "Roasted Almond Choclates",
     category: "Chocolates",
     priceOptions: [
-      { quantity: "10 Piece", price: 1, weightGrams: 175 },
+      { quantity: "10 Piece", price: 129, weightGrams: 175 },
       { quantity: "15 Piece", price: 159, weightGrams: 265 },
       { quantity: "20 Piece", price: 219, weightGrams: 350 },
     ],
@@ -278,5 +278,223 @@ export const chocolates: ProductContentEntry[] = [
     storageInformation:
       "Store in a cool, dry place or refrigerate in warm weather. Keep sealed in an airtight box to preserve freshness and texture.",
     tags: ["kids"],
+  },
+  {
+    name: "Everyday Assorted Chocolate Pack",
+    category: "Chocolates",
+    priceOptions: [
+      {
+        quantity: "18 Piece Assorted Pack",
+        price: 199,
+        originalPrice: 232,
+        weightGrams: 315,
+      },
+    ],
+    description:
+      "An easy tasting box with three pieces each of six everyday favourites. The equivalent pieces from their standard packs are worth Rs.232; this assorted pack is Rs.199, so you save Rs.33 while trying every classic style.",
+    bundleContents: [
+      "3 Mixed Dry Fruit Chocolates",
+      "3 Roasted Almond Chocolates",
+      "3 Cashew Chocolates",
+      "3 White Chocolates",
+      "3 Brown Chocolates",
+      "3 White and Brown Layers",
+    ],
+    howToUse: [
+      "Open and share the assortment directly from the box.",
+      "Use it as a small tasting platter for family, guests, or return gifts.",
+      "Serve slightly chilled during warm weather for the best bite.",
+    ],
+    ingredients: [
+      "White Chocolate",
+      "Milk Chocolate",
+      "Dark Chocolate",
+      "Roasted Almonds",
+      "Roasted Cashew",
+      "Roasted Pistachio",
+    ],
+    storageInformation:
+      "Store in a cool, dry place away from sunlight. Refrigerate in warm weather and keep the assortment sealed after opening.",
+    tags: ["kids", "assorted", "combo", "gifting"],
+  },
+  {
+    name: "Premium Assorted Chocolate Pack",
+    category: "Chocolates",
+    priceOptions: [
+      {
+        quantity: "12 Piece Premium Pack",
+        price: 269,
+        originalPrice: 306,
+        weightGrams: 340,
+      },
+    ],
+    description:
+      "A premium tasting pack with two pieces each of six rich varieties, including kunafa and date chocolates. The equivalent standard-pack value is Rs.306; the assorted price is Rs.269, giving you Rs.37 savings.",
+    bundleContents: [
+      "2 Mixed Dry Fruit Chocolates",
+      "2 Roasted Almond Chocolates",
+      "2 Cashew Chocolates",
+      "2 White and Brown Layers",
+      "2 Kunafa Bites",
+      "2 Desert Date Chocolates",
+    ],
+    howToUse: [
+      "Arrange the six varieties on a dessert platter for a guided tasting.",
+      "Share as a premium gift box or serve after lunch and dinner.",
+      "Keep chilled until shortly before serving in warm weather.",
+    ],
+    ingredients: [
+      "White Chocolate",
+      "Milk Chocolate",
+      "Dark Chocolate",
+      "Roasted Nuts",
+      "Kunafa Pastry",
+      "Pistachio Paste",
+      "Black Dates",
+    ],
+    storageInformation:
+      "Keep refrigerated or in a cool, dry place. Seal the box well to protect the kunafa crunch and chocolate texture.",
+    isTrending: true,
+    tags: ["kids", "assorted", "premium", "combo", "gifting"],
+  },
+  {
+    name: "Nut Trio Chocolate Combo",
+    category: "Chocolates",
+    priceOptions: [
+      {
+        quantity: "3 Boxes · 30 Piece",
+        price: 369,
+        originalPrice: 407,
+        weightGrams: 525,
+      },
+    ],
+    description:
+      "Three full 10-piece nut-chocolate boxes in one crunchy combo. Buying the boxes separately costs Rs.407; the combo price is Rs.369, saving you Rs.38.",
+    bundleContents: [
+      "10 Mixed Dry Fruit Chocolates",
+      "10 Roasted Almond Chocolates",
+      "10 Cashew Chocolates",
+    ],
+    howToUse: [
+      "Open all three boxes for a nut-chocolate tasting platter.",
+      "Gift the complete set or share the individual boxes separately.",
+      "Serve chilled or at room temperature according to preference.",
+    ],
+    ingredients: [
+      "Milk Chocolate",
+      "Dark Chocolate",
+      "Roasted Almonds",
+      "Roasted Cashew",
+      "Roasted Pistachio",
+    ],
+    storageInformation:
+      "Store in a cool, dry place away from heat and direct sunlight. Refrigerate during hot weather.",
+    tags: ["kids", "combo", "nuts", "gifting"],
+  },
+  {
+    name: "Classic Chocolate Trio Combo",
+    category: "Chocolates",
+    priceOptions: [
+      {
+        quantity: "3 Boxes · 30 Piece",
+        price: 329,
+        originalPrice: 367,
+        weightGrams: 525,
+      },
+    ],
+    description:
+      "A colourful trio of white, brown, and layered chocolates with one full 10-piece box of each. The separate-box value is Rs.367; the combo costs Rs.329, saving you Rs.38.",
+    bundleContents: [
+      "10 White Chocolates",
+      "10 Brown Chocolates",
+      "10 White and Brown Layers",
+    ],
+    howToUse: [
+      "Mix all three colours on a party or dessert platter.",
+      "Use the individual boxes for gifting, return gifts, or sharing.",
+      "Serve slightly chilled for a firmer chocolate texture.",
+    ],
+    ingredients: ["White Chocolate", "Milk Chocolate", "Dark Chocolate"],
+    storageInformation:
+      "Store sealed in a cool, dry place away from direct heat. Refrigerate during warmer weather.",
+    tags: ["kids", "combo", "party", "gifting"],
+  },
+  {
+    name: "Premium Chocolate Discovery Combo",
+    category: "Chocolates",
+    priceOptions: [
+      {
+        quantity: "1 Bar + 2 Boxes · 10 Pieces",
+        price: 749,
+        originalPrice: 797,
+        weightGrams: 850,
+      },
+    ],
+    description:
+      "A premium discovery set pairing the full Dubai Kunafa bar with kunafa bites and date chocolates. Buying all three separately costs Rs.797; this combo is Rs.749, giving the highest combo saving of Rs.48.",
+    bundleContents: [
+      "1 Dubai Kunafa Chocolate Bar",
+      "5 Kunafa Bites",
+      "5 Desert Date Chocolates",
+    ],
+    howToUse: [
+      "Slice the Dubai bar for sharing, then compare it with the date and kunafa bites.",
+      "Serve as a premium celebration platter or festive gift set.",
+      "Keep the kunafa and date boxes chilled until shortly before serving.",
+    ],
+    ingredients: [
+      "White Chocolate",
+      "Milk Chocolate",
+      "Dark Chocolate",
+      "Roasted Nuts",
+      "Kunafa Pastry",
+      "Pistachio Paste",
+      "Black Dates",
+    ],
+    storageInformation:
+      "Keep refrigerated or in a cool, dry place. Store every box sealed to preserve freshness and texture.",
+    isTrending: true,
+    tags: ["kids", "combo", "premium", "festive", "gifting"],
+  },
+  {
+    name: "All-Piece Chocolate Tasting Combo",
+    category: "Chocolates",
+    priceOptions: [
+      {
+        quantity: "8 Piece · 8 Varieties",
+        price: 149,
+        originalPrice: 177,
+        weightGrams: 205,
+      },
+    ],
+    description:
+      "One piece from every bite-sized chocolate variety in the catalog, packed as a complete tasting journey. The equivalent individual value is Rs.177; the all-piece combo is Rs.149, saving you Rs.28.",
+    bundleContents: [
+      "1 Mixed Dry Fruit Chocolate",
+      "1 Roasted Almond Chocolate",
+      "1 Cashew Chocolate",
+      "1 White Chocolate",
+      "1 Brown Chocolate",
+      "1 White and Brown Layer",
+      "1 Kunafa Bite",
+      "1 Desert Date Chocolate",
+    ],
+    howToUse: [
+      "Taste each variety one by one to discover your favourites.",
+      "Share as a small sampler for two or include it in a gift hamper.",
+      "Serve slightly chilled, especially during warm weather.",
+    ],
+    ingredients: [
+      "White Chocolate",
+      "Milk Chocolate",
+      "Dark Chocolate",
+      "Roasted Nuts",
+      "Kunafa Pastry",
+      "Pistachio Paste",
+      "Black Dates",
+    ],
+    storageInformation:
+      "Keep refrigerated or store in a cool, dry place away from sunlight. Keep sealed until serving.",
+    tags: ["kids", "assorted", "combo", "sampler", "gifting"],
   },
 ];

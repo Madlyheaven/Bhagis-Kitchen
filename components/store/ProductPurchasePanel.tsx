@@ -10,6 +10,7 @@ import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 type PriceOption = {
   quantity: string;
   price: number;
+  originalPrice?: number;
   weightGrams?: number;
 };
 
@@ -71,6 +72,18 @@ export function ProductPurchasePanel({
               <p className="mt-1 whitespace-nowrap text-base font-extrabold">
                 Rs. {option.price}
               </p>
+              {option.originalPrice && option.originalPrice > option.price ? (
+                <p
+                  className={`mt-0.5 text-[9px] font-semibold ${
+                    isSelected ? "text-white/70" : "text-[#7A9580]"
+                  }`}
+                >
+                  <span className="line-through">Rs. {option.originalPrice}</span>
+                  <span className="ml-1">
+                    Save Rs. {option.originalPrice - option.price}
+                  </span>
+                </p>
+              ) : null}
             </button>
           );
         })}
@@ -85,9 +98,23 @@ export function ProductPurchasePanel({
         return (
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)_9.5rem] items-end gap-4">
             <div className="min-w-0">
-              <p className="text-3xl font-extrabold text-[#101A0D]">
-                Rs. {finalPrice}
-              </p>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <p className="text-3xl font-extrabold text-[#101A0D]">
+                  Rs. {finalPrice}
+                </p>
+                {selectedOption.originalPrice &&
+                selectedOption.originalPrice > finalPrice ? (
+                  <span className="text-sm font-semibold text-[#7A9580] line-through">
+                    Rs. {selectedOption.originalPrice}
+                  </span>
+                ) : null}
+              </div>
+              {selectedOption.originalPrice &&
+              selectedOption.originalPrice > finalPrice ? (
+                <p className="mt-1 text-xs font-bold text-[#2D6A4F]">
+                  You save Rs. {selectedOption.originalPrice - finalPrice}
+                </p>
+              ) : null}
             </div>
 
             {inCartQty > 0 ? (

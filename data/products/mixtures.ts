@@ -32,7 +32,7 @@ export const mixtures: ProductContentEntry[] = [
     name: "Poha Mixture",
     category: "Mixtures",
     priceOptions: [
-      { quantity: "200g", price: 1, weightGrams: 200 },
+      { quantity: "200g", price: 189, weightGrams: 200 },
       { quantity: "400g", price: 349, weightGrams: 400 },
       { quantity: "800g", price: 649, weightGrams: 800 },
     ],

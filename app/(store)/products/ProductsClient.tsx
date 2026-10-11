@@ -382,6 +382,10 @@ export function ProductsClient() {
             const startingPrice = Math.min(
               ...product.priceOptions.map((option) => option.price),
             );
+            const defaultOption =
+              product.priceOptions.find(
+                (option) => option.price === startingPrice,
+              ) ?? product.priceOptions[0];
             const preview = getProductPreview(product.description);
             const monogram = getProductMonogram(product.name);
 
@@ -431,34 +435,34 @@ export function ProductsClient() {
                     {/* Price + Add to Cart */}
                     <div className="mt-auto pt-2 flex items-center justify-between gap-2">
                       <div className="flex flex-col">
-                        <span className="text-sm font-bold text-[#1A2614]">
-                          Rs. {startingPrice}
-                        </span>
+                        <div className="flex flex-wrap items-baseline gap-x-1.5">
+                          <span className="text-sm font-bold text-[#1A2614]">
+                            Rs. {startingPrice}
+                          </span>
+                          {defaultOption.originalPrice &&
+                          defaultOption.originalPrice > startingPrice ? (
+                            <span className="text-[10px] font-semibold text-[#7A9580] line-through">
+                              Rs. {defaultOption.originalPrice}
+                            </span>
+                          ) : null}
+                        </div>
+                        {defaultOption.originalPrice &&
+                        defaultOption.originalPrice > startingPrice ? (
+                          <span className="text-[9px] font-bold text-[#2D6A4F]">
+                            Save Rs. {defaultOption.originalPrice - startingPrice}
+                          </span>
+                        ) : null}
                       </div>
-                      {(() => {
-                        const defaultOption =
-                          product.priceOptions.find(
-                            (o) => o.price === startingPrice,
-                          ) ?? product.priceOptions[0];
-                        const variantSlug = defaultOption.quantity
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, "-");
-                        const productSlug = product.name
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, "-");
-                        return (
-                          <ProductAddToCartButton
-                            id={`${productSlug}-${variantSlug}`}
-                            name={`${product.name} - ${defaultOption.quantity}`}
-                            price={defaultOption.price}
-                            category={product.category}
-                            quantityLabel={defaultOption.quantity}
-                            weightGrams={defaultOption.weightGrams}
-                            slug={productSlug}
-                            className="flex h-8 min-w-[72px] items-center justify-center rounded-full border-2 border-[#1B4332] bg-white text-[10px] font-bold text-[#1B4332] transition-all hover:bg-[#1B4332] hover:text-white active:scale-95"
-                          />
-                        );
-                      })()}
+                      <ProductAddToCartButton
+                        id={`${slugifyProductName(product.name)}-${slugifyProductName(defaultOption.quantity)}`}
+                        name={`${product.name} - ${defaultOption.quantity}`}
+                        price={defaultOption.price}
+                        category={product.category}
+                        quantityLabel={defaultOption.quantity}
+                        weightGrams={defaultOption.weightGrams}
+                        slug={slugifyProductName(product.name)}
+                        className="flex h-8 min-w-[72px] items-center justify-center rounded-full border-2 border-[#1B4332] bg-white text-[10px] font-bold text-[#1B4332] transition-all hover:bg-[#1B4332] hover:text-white active:scale-95"
+                      />
                     </div>
                   </Link>
                 </article>
