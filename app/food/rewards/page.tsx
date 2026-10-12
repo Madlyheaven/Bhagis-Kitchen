@@ -32,7 +32,7 @@ import {
 export const metadata: Metadata = {
   title: "Food Rewards & Coupons | Bhagi's Kitchen",
   description:
-    "Clear earning, activation, and redemption rules for Bhagi's Kitchen food rewards.",
+    "Explore current food offers and see how every Bhagi's Kitchen reward works.",
 };
 
 const guideWallet: FoodRewardWallet = {
@@ -46,93 +46,96 @@ const rewards = [
   {
     icon: Gift,
     threshold: `Rs.${FOOD_FREE_CHOCOLATE_THRESHOLD}+`,
-    title: "3 Brown Chocolates",
-    type: "Same-order reward",
+    title: "3 Brown Chocolates, on us",
+    type: "A treat for this order",
     description:
-      "Added automatically to the qualifying food order. No code and no separate redemption step.",
+      "Cross the threshold and we will add them automatically. No coupon code, no extra tap, just a sweet little hello.",
   },
   {
     icon: Ticket,
     threshold: `Rs.${FOOD_REWARD_EARNING_THRESHOLD}+`,
-    title: `Up to Rs.${FOOD_REWARD_MAX_DISCOUNT} off next order`,
-    type: "Delivery-locked coupon",
-    description: `${FOOD_REWARD_DISCOUNT_PERCENT}% off, capped at Rs.${FOOD_REWARD_MAX_DISCOUNT}. The code is created after payment and unlocks only after delivery.`,
+    title: `Save up to Rs.${FOOD_REWARD_MAX_DISCOUNT} next time`,
+    type: "A perk for your next order",
+    description: `Enjoy ${FOOD_REWARD_DISCOUNT_PERCENT}% off, up to Rs.${FOOD_REWARD_MAX_DISCOUNT}. Your coupon is saved after payment and becomes ready once this order is delivered.`,
   },
   {
     icon: Truck,
     threshold: `Rs.${FOOD_FREE_DELIVERY_THRESHOLD}+`,
-    title: "Free local delivery",
-    type: "Same-order reward",
-    description: `Applied automatically for eligible delivery addresses within ${FOOD_FREE_DELIVERY_RADIUS_KM} km of our kitchen.`,
+    title: "Local delivery is on us",
+    type: "A perk for this order",
+    description: `If your address is within ${FOOD_FREE_DELIVERY_RADIUS_KM} km of our kitchen, the delivery charge disappears automatically. Tiny bill, happy cart.`,
   },
 ] as const;
 
 const unlockSteps = [
   {
     icon: CheckCircle2,
-    title: `Place and pay for Rs.${FOOD_REWARD_EARNING_THRESHOLD}+`,
-    detail: "The threshold uses the food subtotal, excluding the delivery fee.",
+    title: `Order food worth Rs.${FOOD_REWARD_EARNING_THRESHOLD}+`,
+    detail:
+      "We use the menu-item subtotal, before delivery charges and coupon discounts.",
   },
   {
     icon: LockKeyhole,
-    title: "Code created as Pending",
-    detail: "You can see the code, but it cannot be applied to another checkout yet.",
+    title: "Your coupon is safely saved",
+    detail:
+      "It appears as Pending after payment and waits with you while we prepare and deliver the order.",
   },
   {
     icon: ShieldCheck,
-    title: "Order delivered and marked Done",
-    detail: "Our admin completion step activates the code and starts its validity period.",
+    title: "Delivery makes it ready",
+    detail:
+      "Once our team marks the order as delivered, the coupon activates and its validity period begins.",
   },
   {
     icon: Ticket,
-    title: `Redeem once on Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}+`,
-    detail: `${FOOD_REWARD_DISCOUNT_PERCENT}% off up to Rs.${FOOD_REWARD_MAX_DISCOUNT}, valid for ${FOOD_REWARD_VALIDITY_DAYS} days after activation.`,
+    title: `Enjoy it on Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}+`,
+    detail: `Use it once within ${FOOD_REWARD_VALIDITY_DAYS} days for ${FOOD_REWARD_DISCOUNT_PERCENT}% off, up to Rs.${FOOD_REWARD_MAX_DISCOUNT}.`,
   },
 ] as const;
 
 export default function FoodRewardsPage() {
   return (
-    <main className="min-h-screen bg-[#F8F8F8] pb-16">
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#3D120D] via-[#8F241C] to-[#D66B1D] text-white">
-        <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_18%_20%,white,transparent_22%),radial-gradient(circle_at_82%_75%,#FFD36A,transparent_28%)]" />
-        <div className="site-container relative py-10 sm:py-14">
-          <BackButton className="mb-7 inline-flex text-xs font-black uppercase tracking-[0.14em] text-white/80 transition hover:text-white" />
-          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-[#FFD98A]">
-            Pulavs &amp; Curries reward guide
-          </p>
-          <h1 className="mt-3 max-w-3xl font-serif text-4xl font-semibold leading-tight sm:text-5xl">
-            Every reward, without the confusing fine print.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
-            See exactly what unlocks at each food subtotal, when a coupon becomes
-            usable, and what counts toward the Rs.{FOOD_LOYALTY_COUPON_VALUE} treasure.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-[0.12em]">
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2">
-              No hidden activation
-            </span>
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2">
-              One code per redemption
-            </span>
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2">
-              Server verified
-            </span>
-          </div>
-        </div>
-      </section>
+    <main className="min-h-screen bg-[#F8F8F8] pb-12">
+      <div className="border-b border-[#EEE3E4] bg-white">
+        <div className="site-container py-3 sm:py-4">
+          <BackButton className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E23744] transition hover:text-[#C62835]" />
 
-      <div className="site-container space-y-10 py-10 sm:py-14">
+          <header className="relative mt-3 overflow-hidden rounded-2xl border border-[#F0D8DA] bg-[radial-gradient(circle_at_top,#FFF3E2_0,transparent_38%),linear-gradient(145deg,#FFFFFF,#FFF7F7)] px-4 py-5 text-center shadow-[0_10px_30px_rgba(102,30,38,0.06)] sm:py-6">
+            <div className="pointer-events-none absolute -left-8 -top-12 h-28 w-28 rounded-full bg-[#E23744]/5" />
+            <div className="pointer-events-none absolute -bottom-14 -right-7 h-32 w-32 rounded-full bg-[#FFB300]/10" />
+            <div className="relative mx-auto flex max-w-2xl flex-col items-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F2D3D5] bg-white text-[#E23744] shadow-sm">
+                <Gift className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <p className="mt-2 text-[9px] font-black uppercase tracking-[0.24em] text-[#E23744]">
+                Rewards made simple
+              </p>
+              <h1 className="mt-1 font-serif text-2xl font-bold leading-tight text-[#261A1B] sm:text-3xl">
+                Offers &amp; Rewards
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-[#8F4A51]">
+                Good food, happy little extras. Here is how each one works.
+              </p>
+            </div>
+          </header>
+        </div>
+      </div>
+
+      <div className="site-container space-y-8 py-6 sm:space-y-10 sm:py-10">
         <section aria-labelledby="threshold-heading">
           <div className="max-w-2xl">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C62835]">
-              Current-order thresholds
+              Today&apos;s tasty extras
             </p>
-            <h2 id="threshold-heading" className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C]">
-              What your cart unlocks
+            <h2
+              id="threshold-heading"
+              className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C]"
+            >
+              Your cart has perks
             </h2>
             <p className="mt-2 text-sm leading-6 text-[#696969]">
-              “Food subtotal” means the menu-item total before delivery charges
-              and before any coupon discount.
+              We use your food subtotal: the menu-item total before delivery
+              charges and coupon discounts. Nice and simple.
             </p>
           </div>
 
@@ -146,7 +149,7 @@ export default function FoodRewardsPage() {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF1F2] text-[#C62835]">
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="rounded-full bg-[#1C1C1C] px-3 py-1.5 text-xs font-black text-white">
                       {reward.threshold}
@@ -174,14 +177,18 @@ export default function FoodRewardsPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#9A6700]">
-                The Rs.{FOOD_REWARD_MAX_DISCOUNT} next-order coupon
+                Your next-order treat
               </p>
-              <h2 id="next-order-heading" className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C]">
-                Paid first. Delivered next. Unlocked after that.
+              <h2
+                id="next-order-heading"
+                className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C]"
+              >
+                One happy delivery, then your coupon is ready.
               </h2>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#FFF0CC] px-3 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-[#805500]">
-              <Clock3 className="h-4 w-4" /> {FOOD_REWARD_VALIDITY_DAYS} days after activation
+              <Clock3 className="h-4 w-4" aria-hidden="true" /> Valid for{" "}
+              {FOOD_REWARD_VALIDITY_DAYS} days
             </span>
           </div>
 
@@ -189,68 +196,95 @@ export default function FoodRewardsPage() {
             {unlockSteps.map((step, index) => {
               const Icon = step.icon;
               return (
-                <li key={step.title} className="relative rounded-2xl border border-[#EADBC3] bg-white p-4">
+                <li
+                  key={step.title}
+                  className="relative rounded-2xl border border-[#EADBC3] bg-white p-4"
+                >
                   <div className="flex items-center justify-between">
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF3DF] text-[#9A6700]">
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <span className="text-xs font-black text-[#C8A36C]">0{index + 1}</span>
+                    <span className="text-xs font-black text-[#C8A36C]">
+                      0{index + 1}
+                    </span>
                   </div>
-                  <h3 className="mt-4 text-sm font-black text-[#1C1C1C]">{step.title}</h3>
-                  <p className="mt-1.5 text-xs leading-5 text-[#696969]">{step.detail}</p>
+                  <h3 className="mt-4 text-sm font-black text-[#1C1C1C]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-5 text-[#696969]">
+                    {step.detail}
+                  </p>
                 </li>
               );
             })}
           </ol>
 
           <div className="mt-5 rounded-2xl border border-[#F0C8CB] bg-[#FFF5F6] p-4 text-sm leading-6 text-[#6F2A30]">
-            <strong className="text-[#A91F2C]">Why the delivery lock matters:</strong>{" "}
-            if you earn a code on a Rs.{FOOD_REWARD_EARNING_THRESHOLD} order,
-            you cannot immediately use it on a second checkout. The source order
-            must first be delivered and marked done by our team. If that source
-            order is cancelled, its pending reward is revoked.
+            <strong className="text-[#A91F2C]">
+              A small pause that keeps rewards fair:
+            </strong>{" "}
+            the coupon becomes usable after the order that earned it is
+            delivered. This prevents one cart from earning and spending the
+            same reward in a quick loop. If the original order is cancelled,
+            its pending coupon simply says goodbye too.
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <Condition title="One successful use">
-              The code is consumed only by a successfully paid order. It cannot be used twice.
+            <Condition title="One order, one happy use">
+              The code is used only after a successful payment, so a failed
+              payment will not waste it.
             </Condition>
-            <Condition title="Shareable after activation">
-              The Rs.{FOOD_REWARD_MAX_DISCOUNT} code may be shared; the first successful redemption wins.
+            <Condition title="You may pass it on">
+              Once active, the Rs.{FOOD_REWARD_MAX_DISCOUNT} code can be shared.
+              Whoever completes payment first gets the treat.
             </Condition>
-            <Condition title="One coupon per order">
-              Reward codes do not stack with another coupon on the same checkout.
+            <Condition title="One coupon at a time">
+              Choose your favourite coupon for checkout; reward codes cannot be
+              combined on one order.
             </Condition>
           </div>
         </section>
 
-        <section aria-labelledby="treasure-heading" className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+        <section
+          aria-labelledby="treasure-heading"
+          className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start"
+        >
           <PirateRewardTrail wallet={guideWallet} showCoupons={false} />
 
           <div className="rounded-[26px] border border-[#E9E9EB] bg-white p-5 shadow-[0_14px_40px_rgba(28,28,28,0.05)] sm:p-6">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C62835]">
-              Rs.{FOOD_LOYALTY_COUPON_VALUE} loyalty treasure
+              The Rs.{FOOD_LOYALTY_COUPON_VALUE} treasure voyage
             </p>
-            <h2 id="treasure-heading" className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C]">
-              Seven delivered orders. One clear reward.
+            <h2
+              id="treasure-heading"
+              className="mt-2 font-serif text-3xl font-semibold text-[#1C1C1C]"
+            >
+              Seven delivered orders, then treasure ahoy.
             </h2>
             <ul className="mt-5 space-y-3 text-sm leading-6 text-[#555]">
               <Rule>
-                Complete {FOOD_LOYALTY_MILESTONE_SIZE} delivered food orders in the same calendar month.
+                Collect {FOOD_LOYALTY_MILESTONE_SIZE} delivered food orders
+                during the same calendar month.
               </Rule>
               <Rule>
-                Each order needs a food subtotal of at least Rs.{FOOD_LOYALTY_ORDER_THRESHOLD}.
+                Each voyage starts with a food subtotal of Rs.
+                {FOOD_LOYALTY_ORDER_THRESHOLD} or more.
               </Rule>
               <Rule>
-                Paid-but-pending and cancelled orders do not add a checkpoint.
+                Pending orders join the map after delivery; cancelled orders
+                sail quietly out of view.
               </Rule>
               <Rule>
-                Use the same mobile number so every delivered order reaches the same map.
+                Keep using the same mobile number so every checkpoint lands on
+                the same map.
               </Rule>
               <Rule>
-                The Rs.{FOOD_LOYALTY_COUPON_VALUE} code is tied to that mobile number and needs a food subtotal of Rs.{FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL}+.
+                At checkpoint seven, a Rs.{FOOD_LOYALTY_COUPON_VALUE} coupon is
+                created for that mobile number. Use it on a food subtotal of
+                Rs.{FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL} or more.
               </Rule>
               <Rule>
-                It is valid for one successful redemption within {FOOD_REWARD_VALIDITY_DAYS} days.
+                Your treasure stays shiny for {FOOD_REWARD_VALIDITY_DAYS} days
+                and can be enjoyed once.
               </Rule>
             </ul>
           </div>
@@ -259,9 +293,11 @@ export default function FoodRewardsPage() {
         <section className="rounded-[28px] bg-[#1C1C1C] px-5 py-7 text-white sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-8">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FFB3B9]">
-              Ready to start?
+              Ready when you are
             </p>
-            <h2 className="mt-2 font-serif text-2xl font-semibold">Build your cart with the rules already clear.</h2>
+            <h2 className="mt-2 font-serif text-2xl font-semibold">
+              Pick something delicious. We will keep track of the perks.
+            </h2>
           </div>
           <Link
             href="/food/all"

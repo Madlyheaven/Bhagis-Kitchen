@@ -69,7 +69,7 @@ const ALL_SLIDES = [
   },
   {
     badge: "🍯 Traditional sweetness, clever choice",
-    title: "0 Sugar Yet Sweet Like Mother's Love...",
+    title: "Zero Sugar Yet Sweet Like Mother's Love...",
     description:
       "Traditional sweets made absolutely without sugar, using natural ingredients such as jaggery/dates for deeply satisfying flavour.",
     cta: "Shop Sugar Free Sweets",

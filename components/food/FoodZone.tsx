@@ -7,6 +7,7 @@ import { type DishCategory, categoryToSlug } from "@/data/food-menu";
 import { SectionReveal } from "@/components/shared/SectionReveal";
 import { CartSheet } from "./CartSheet";
 import { FoodHeroBanner } from "./FoodHeroBanner";
+import { FoodRewardsGuideCard } from "./FoodRewardsGuideCard";
 import { FoodCategoryCircles } from "./FoodCategoryCircles";
 import { FoodBestsellersSection } from "./FoodBestsellersSection";
 import { FoodTestimonials } from "./FoodTestimonials";
@@ -45,6 +46,9 @@ export function FoodZone() {
     <div className="flex min-h-screen flex-col bg-[#F8F8F8]">
       <SectionReveal name="hero">
         <FoodHeroBanner onCategoryClick={handleCategoryClick} />
+      </SectionReveal>
+      <SectionReveal name="rewards-guide">
+        <FoodRewardsGuideCard />
       </SectionReveal>
       <SectionReveal name="categories">
         <FoodCategoryCircles />
