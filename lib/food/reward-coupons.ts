@@ -448,7 +448,11 @@ export async function issueFoodOrderCoupon(
   db: FoodCouponDatabase,
   orderId: number,
   rawPhone: string,
-): Promise<{ code: string; expiresAt: number } | null> {
+): Promise<{
+  code: string;
+  expiresAt: number | null;
+  status: "PENDING" | "ACTIVE";
+} | null> {
   const phone = normalizeFoodCustomerPhone(rawPhone);
   if (!phone) return null;
   const order = await db
@@ -476,27 +480,17 @@ export async function issueFoodOrderCoupon(
     rewardType: "NEXT_ORDER",
     phone,
     sourceOrderId: orderId,
-    status: "ACTIVE",
+    status: order.fulfillmentStatus === "done" ? "ACTIVE" : "PENDING",
   });
-  const now = Math.floor(Date.now() / 1000);
-  const expiresAt = now + FOOD_REWARD_VALIDITY_SECONDS;
-  if (issued.status === "PENDING") {
-    await db
-      .prepare(
-        `UPDATE promotion_coupons
-         SET status = 'ACTIVE', valid_from = ?1, expires_at = ?2
-         WHERE id = ?3 AND status = 'PENDING'`,
-      )
-      .bind(now, expiresAt, issued.id)
-      .run();
-  }
   await db.prepare("UPDATE food_orders SET earned_coupon_code = ?1 WHERE id = ?2")
     .bind(issued.code, orderId).run();
 
   const alreadyAudited = await db
     .prepare(
       `SELECT id FROM promotion_audit_log
-       WHERE coupon_id = ?1 AND action IN ('ISSUED_ACTIVE', 'ACTIVATED') LIMIT 1`,
+       WHERE coupon_id = ?1
+         AND action IN ('ISSUED_PENDING', 'ISSUED_ACTIVE', 'ACTIVATED')
+       LIMIT 1`,
     )
     .bind(issued.id)
     .first<{ id: number }>();
@@ -505,16 +499,18 @@ export async function issueFoodOrderCoupon(
       couponId: issued.id,
       orderId,
       customerPhone: phone,
-      action: issued.status === "PENDING" ? "ACTIVATED" : "ISSUED_ACTIVE",
-      fromStatus: issued.status === "PENDING" ? "PENDING" : null,
-      toStatus: "ACTIVE",
-      reason: `Paid food subtotal met Rs.${FOOD_REWARD_EARNING_THRESHOLD} threshold`,
+      action: issued.status === "PENDING" ? "ISSUED_PENDING" : "ISSUED_ACTIVE",
+      toStatus: issued.status,
+      reason:
+        issued.status === "PENDING"
+          ? `Paid food subtotal met Rs.${FOOD_REWARD_EARNING_THRESHOLD} threshold; awaiting delivery`
+          : `Delivered food order met Rs.${FOOD_REWARD_EARNING_THRESHOLD} threshold`,
     });
   }
   return {
     code: issued.code,
-    expiresAt:
-      issued.status === "PENDING" ? expiresAt : (issued.expiresAt ?? expiresAt),
+    expiresAt: issued.expiresAt,
+    status: issued.status === "ACTIVE" ? "ACTIVE" : "PENDING",
   };
 }
 
@@ -536,7 +532,7 @@ async function reconcileFoodLoyaltyRewards(
   const countRow = await db
     .prepare(
       `SELECT count(*) AS qualifyingCount FROM food_orders
-       WHERE payment_status = 'paid' AND fulfillment_status != 'cancelled'
+       WHERE payment_status = 'paid' AND fulfillment_status = 'done'
          AND subtotal >= ?1
          AND ('+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)) = ?2
          AND strftime('%Y-%m', created_at, 'unixepoch', '+5 hours', '+30 minutes') = ?3`,
@@ -596,7 +592,7 @@ async function reconcileFoodLoyaltyRewards(
           action: "LOYALTY_REACTIVATED",
           fromStatus: "REVOKED",
           toStatus: "ACTIVE",
-          reason: `Paid order restored milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE} for ${input.monthKey}`,
+          reason: `Delivered order restored milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE} for ${input.monthKey}`,
           actor: input.actor,
           metadata: { monthKey: input.monthKey, milestone },
         });
@@ -627,7 +623,7 @@ async function reconcileFoodLoyaltyRewards(
         customerPhone: input.phone,
         action: "LOYALTY_ISSUED",
         toStatus: "ACTIVE",
-        reason: `Paid order milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE} for ${input.monthKey}`,
+        reason: `Delivered order milestone ${milestone * FOOD_LOYALTY_MILESTONE_SIZE} for ${input.monthKey}`,
         actor: input.actor,
         metadata: { monthKey: input.monthKey, milestone },
       });
@@ -708,7 +704,7 @@ export async function finalizeFoodOrderRewards(
   redeemedCouponCode: string | null;
   rewardCouponCode: string | null;
   rewardCouponExpiresAt: number | null;
-  rewardCouponStatus: "ACTIVE" | null;
+  rewardCouponStatus: "PENDING" | "ACTIVE" | null;
   loyaltyCodes: string[];
   rewardWallet: FoodRewardWallet;
 }> {
@@ -724,7 +720,7 @@ export async function finalizeFoodOrderRewards(
     redeemedCouponCode,
     rewardCouponCode: rewardCoupon?.code ?? null,
     rewardCouponExpiresAt: rewardCoupon?.expiresAt ?? null,
-    rewardCouponStatus: rewardCoupon ? "ACTIVE" : null,
+    rewardCouponStatus: rewardCoupon?.status ?? null,
     loyaltyCodes: loyalty.issuedCodes,
     rewardWallet,
   };
@@ -854,6 +850,16 @@ export async function processFoodFulfillmentRewards(
         .run();
       if ((activated.meta?.changes ?? 0) === 1) {
         activatedCodes.push(pending.code);
+        await auditCoupon(db, {
+          couponId: pending.id,
+          orderId,
+          customerPhone: phone,
+          action: "ACTIVATED",
+          fromStatus: "PENDING",
+          toStatus: "ACTIVE",
+          reason: "Source order marked done",
+          actor,
+        });
       }
     }
   }
@@ -911,7 +917,7 @@ export async function getFoodRewardWallet(
   const latestOrder = await db
     .prepare(
       `SELECT id FROM food_orders
-       WHERE payment_status = 'paid'
+       WHERE payment_status = 'paid' AND fulfillment_status = 'done'
          AND ('+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)) = ?1
          AND strftime('%Y-%m', created_at, 'unixepoch', '+5 hours', '+30 minutes') =
              strftime('%Y-%m', 'now', '+5 hours', '+30 minutes')
@@ -931,7 +937,7 @@ export async function getFoodRewardWallet(
   const count = await db
     .prepare(
       `SELECT count(*) AS qualifyingCount FROM food_orders
-       WHERE payment_status = 'paid' AND fulfillment_status != 'cancelled'
+       WHERE payment_status = 'paid' AND fulfillment_status = 'done'
          AND subtotal >= ?1
          AND ('+91' || substr(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), -10)) = ?2
          AND strftime('%Y-%m', created_at, 'unixepoch', '+5 hours', '+30 minutes') =

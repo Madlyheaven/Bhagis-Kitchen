@@ -198,7 +198,7 @@ export function FoodTestimonials() {
           className="mx-auto max-w-3xl overflow-hidden rounded-lg border border-[#E9E9EB] bg-white p-4 shadow-[0_14px_36px_rgba(28,54,40,0.07)] sm:p-6"
         >
           <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F2] text-[#E23744]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF1F2] text-[#C62835]">
               <Heart className="h-5 w-5" />
             </div>
             <div>
@@ -325,7 +325,7 @@ export function FoodTestimonials() {
               <button
                 type="submit"
                 disabled={isSubmitting || !canSubmit}
-                className="group relative flex min-h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#E23744] px-3 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#C62835] disabled:opacity-50"
+                className="group relative flex min-h-10 w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#D32F2F] px-3 py-2.5 text-xs font-bold text-white transition-all hover:bg-[#C62835] disabled:opacity-50"
               >
                 <span
                   className={
@@ -354,7 +354,7 @@ export function FoodTestimonials() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#E23744]"
+                    className="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-[#C62835]"
                   >
                     Submitted! Appears after review 🙏
                   </motion.p>

@@ -4,7 +4,7 @@ import { MyOrdersView } from "@/features/my-orders/components/MyOrdersView";
 export const metadata: Metadata = {
   title: "My Orders | Bhagi's Kitchen",
   description:
-    "View your Shelf Collection and Pulavs & Curries orders in one secure place.",
+    "View orders from your current Bhagi's Kitchen store, with an optional combined history.",
 };
 
 export default function MyOrdersPage() {

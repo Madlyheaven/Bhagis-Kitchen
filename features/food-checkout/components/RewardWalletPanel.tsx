@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { RewardWallet } from "@/features/food-checkout/types";
 
 type RewardWalletPanelProps = {
@@ -19,7 +20,7 @@ export function RewardWalletPanel({
             My reward trail
           </p>
           <p className="mt-1 text-sm font-bold text-[#1C1C1C]">
-            {wallet.progressInCurrentMilestone} of 7 paid orders toward Rs.500
+            {wallet.progressInCurrentMilestone} of 7 delivered orders toward Rs.500
           </p>
         </div>
         <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-[#9A6700] shadow-sm">
@@ -64,13 +65,19 @@ export function RewardWalletPanel({
                 {coupon.status === "ACTIVE"
                   ? "Select"
                   : coupon.status === "PENDING"
-                    ? "Activating"
+                    ? "After delivery"
                     : coupon.status.toLowerCase()}
               </span>
             </button>
           ))}
         </div>
       ) : null}
+      <Link
+        href="/food/rewards"
+        className="mt-3 inline-flex text-[10px] font-black uppercase tracking-[0.14em] text-[#9A6700] underline decoration-[#D6B267] underline-offset-4"
+      >
+        See how every reward works
+      </Link>
     </div>
   );
 }

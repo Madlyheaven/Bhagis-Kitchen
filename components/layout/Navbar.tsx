@@ -38,6 +38,7 @@ const storeNavLinks = [
 
 const foodNavLinks = [
   { label: "All Items", href: "/food/all" },
+  { label: "Rewards", href: "/food/rewards" },
   { label: "Starters & Fry Items", href: "/food/category/starters-fry-items" },
   { label: "Pulavs", href: "/food/category/pulavs" },
   { label: "Curries & Gravies", href: "/food/category/curries-gravies" },
@@ -161,33 +162,33 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
     headerShadow: "shadow-[0_3px_18px_rgba(28,28,28,0.07)]",
     logoBg: "from-[#E23744] to-[#FF9800]",
     logoText: "text-[#1C1C1C]",
-    logoSub: "text-[#E23744]",
+    logoSub: "text-[#C62835]",
     menuBtn: "border-[#E9E9EB] bg-[#F8F8F8] text-[#1C1C1C]",
     navText: "text-[#696969]",
-    navHover: "hover:bg-[#FFF1F2] hover:text-[#E23744]",
-    navActive: "bg-[#FFF1F2] text-[#E23744]",
+    navHover: "hover:bg-[#FFF1F2] hover:text-[#C62835]",
+    navActive: "bg-[#FFF1F2] text-[#C62835]",
     chevron: "text-[#9A9A9A]",
     dropdownBg: "border-[#E9E9EB] bg-white text-[#1C1C1C]",
-    dropdownHover: "hover:bg-[#FFF1F2] hover:text-[#E23744]",
+    dropdownHover: "hover:bg-[#FFF1F2] hover:text-[#C62835]",
     searchBorder: "border-[#E9E9EB] bg-[#F8F8F8] text-[#9A9A9A]",
     searchInput: "text-[#1C1C1C] placeholder:text-[#9A9A9A]",
-    searchGo: "text-[#E23744]",
-    searchIcon: "text-[#E23744]",
-    cartBtn: "bg-[#E23744]",
+    searchGo: "text-[#C62835]",
+    searchIcon: "text-[#C62835]",
+    cartBtn: "bg-[#D32F2F]",
     cartBadge: "bg-[#FFB300]",
     // mobile drawer
     drawerBg: "bg-white",
     drawerBorder: "border-[#E9E9EB]",
     drawerItemBg: "border-[#E9E9EB] bg-[#F8F8F8]",
     drawerItemText: "text-[#1C1C1C]",
-    drawerItemHover: "hover:border-[#E23744] hover:text-[#E23744]",
+    drawerItemHover: "hover:border-[#C62835] hover:text-[#C62835]",
     drawerSubText: "text-[#696969]",
-    drawerSubHover: "hover:bg-[#FFF1F2] hover:text-[#E23744]",
+    drawerSubHover: "hover:bg-[#FFF1F2] hover:text-[#C62835]",
     drawerCloseBtn: "border-[#E9E9EB] text-[#1C1C1C]",
     searchBarBg: "border-[#E9E9EB] bg-[#F8F8F8]",
     searchBarInput: "text-[#1C1C1C] placeholder:text-[#9A9A9A]",
-    searchBarBtn: "bg-[#E23744]",
-    mobileSearchIcon: "border-[#E9E9EB] bg-[#F8F8F8] text-[#E23744]",
+    searchBarBtn: "bg-[#D32F2F]",
+    mobileSearchIcon: "border-[#E9E9EB] bg-[#F8F8F8] text-[#C62835]",
     overlay: "bg-black/35",
   };
 
@@ -315,7 +316,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                   onClick={() =>
                     window.dispatchEvent(new CustomEvent("foodzone-open-cart"))
                   }
-                  className={`${hideCart ? "hidden" : "inline-flex"} relative items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
+                  className={`${hideCart ? "hidden" : "inline-flex"} relative items-center gap-1 rounded-full bg-[#D32F2F] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
                   <span>Cart</span>
@@ -370,7 +371,7 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
                   onClick={() =>
                     window.dispatchEvent(new CustomEvent("foodzone-open-cart"))
                   }
-                  className={`${hideCart ? "hidden" : "inline-flex"} relative h-9 shrink-0 items-center gap-1 rounded-full bg-[#E23744] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
+                  className={`${hideCart ? "hidden" : "inline-flex"} relative h-9 shrink-0 items-center gap-1 rounded-full bg-[#D32F2F] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#C62835]`}
                 >
                   <UtensilsCrossed className="h-3.5 w-3.5" />
                   <span>Cart</span>
@@ -442,6 +443,9 @@ export function Navbar({ preview = false }: { preview?: boolean }) {
 
       {/* Mobile drawer */}
       <aside
+        aria-hidden={!menuOpen}
+        aria-label="Main navigation"
+        inert={!menuOpen}
         className={`fixed left-0 top-0 z-[60] flex h-full w-[22rem] max-w-[88vw] flex-col shadow-2xl transition-transform duration-300 xl:hidden ${t.drawerBg} ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div

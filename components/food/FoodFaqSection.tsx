@@ -56,12 +56,12 @@ export function FoodFaqSection() {
           {/* Right: accordion */}
           <div>
             <header className="mb-4 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C62835]">
                 FAQ
               </p>
               <h2 className="mt-1 font-serif text-2xl font-semibold leading-tight text-[#1C1C1C] sm:text-3xl">
                 Frequently Asked{" "}
-                <span className="italic text-[#E23744]">Questions</span>
+                <span className="italic text-[#C62835]">Questions</span>
               </h2>
             </header>
 
@@ -72,7 +72,7 @@ export function FoodFaqSection() {
                   <div
                     key={item.q}
                     className={`overflow-hidden rounded-lg border bg-white transition ${
-                      open ? "border-[#E23744]" : "border-[#E9E9EB]"
+                      open ? "border-[#C62835]" : "border-[#E9E9EB]"
                     }`}
                   >
                     <button
@@ -84,7 +84,7 @@ export function FoodFaqSection() {
                       <span
                         className={`ml-3 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                           open
-                            ? "bg-[#E23744] text-white"
+                            ? "bg-[#D32F2F] text-white"
                             : "bg-[#F5F5F6] text-[#696969]"
                         }`}
                       >

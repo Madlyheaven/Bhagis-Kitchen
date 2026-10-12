@@ -49,12 +49,12 @@ export function FoodCategoryCircles() {
     <section className="bg-[#F8F8F8] py-6">
       <div className="site-container">
         <header className="mb-4 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C62835]">
             Browse by Category
           </p>
           <h2 className="mt-1 font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-3xl">
             What&apos;s on your{" "}
-            <span className="italic text-[#E23744]">mind?</span>
+            <span className="italic text-[#C62835]">mind?</span>
           </h2>
           <p className="mt-1 text-xs text-[#696969]">
             Order before 10 AM for lunch · 5 PM for dinner delivery.

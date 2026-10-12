@@ -58,18 +58,18 @@ export function OfferProgressBar({
         border: "border-[#E9E9EB]",
         shadow: "shadow-[0_10px_30px_rgba(28,28,28,0.07)]",
         header: "border-[#E9E9EB] bg-[#F8F8F8]",
-        icon: "bg-[#FFF1F2] text-[#E23744]",
-        eyebrow: "text-[#E23744]",
+        icon: "bg-[#FFF1F2] text-[#C62835]",
+        eyebrow: "text-[#C62835]",
         title: "text-[#1C1C1C]",
         subtotal: "border-[#E9E9EB]",
         muted: "text-[#696969]",
         strong: "text-[#1C1C1C]",
         track: "bg-[#F5F5F6]",
-        fill: "bg-[#E23744]",
+        fill: "bg-[#D32F2F]",
         unlocked:
-          "border-[#FF7A84] bg-[#E23744] text-white shadow-[0_0_0_3px_rgba(226,55,68,0.14),0_0_14px_rgba(226,55,68,0.72),inset_0_1px_1px_rgba(255,255,255,0.48)]",
+          "border-[#FF7A84] bg-[#D32F2F] text-white shadow-[0_0_0_3px_rgba(226,55,68,0.14),0_0_14px_rgba(226,55,68,0.72),inset_0_1px_1px_rgba(255,255,255,0.48)]",
         locked: "border-[#E9E9EB] bg-white text-[#9A9A9A]",
-        threshold: "text-[#E23744]",
+        threshold: "text-[#C62835]",
       }
     : {
         border: "border-[#DDE7E0]",
@@ -89,7 +89,7 @@ export function OfferProgressBar({
         threshold: "text-[#40916C]",
       };
 
-  const arrowColor = isFood ? "text-[#E23744]" : "text-[#1B4332]";
+  const arrowColor = isFood ? "text-[#C62835]" : "text-[#1B4332]";
 
   if (!isHydrated) return null;
 

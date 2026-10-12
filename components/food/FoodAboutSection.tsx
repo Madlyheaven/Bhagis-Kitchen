@@ -51,11 +51,11 @@ export function FoodAboutSection() {
           transition={{ duration: 0.45 }}
           className="mb-6 text-center"
         >
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E23744]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62835]">
             Behind the kitchen
           </p>
           <h2 className="mx-auto mt-2 max-w-2xl font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-2xl">
-            Meet <span className="italic text-[#E23744]">Bhagi</span>
+            Meet <span className="italic text-[#C62835]">Bhagi</span>
           </h2>
         </motion.header>
 
@@ -65,7 +65,7 @@ export function FoodAboutSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] as const }}
-            className="relative min-h-[360px] overflow-hidden rounded-lg bg-[#E23744] p-6 text-white sm:min-h-[420px]"
+            className="relative min-h-[360px] overflow-hidden rounded-lg bg-[#D32F2F] p-6 text-white sm:min-h-[420px]"
           >
             <div className="absolute inset-x-0 top-0 h-1.5 bg-[#FFB300]" />
             <div className="flex h-full flex-col justify-between gap-10">
@@ -97,7 +97,7 @@ export function FoodAboutSection() {
               className="font-serif text-2xl font-semibold leading-tight text-[#1C1C1C] sm:text-3xl"
             >
               Food that leaves the kitchen hot and reaches your table{" "}
-              <span className="italic text-[#E23744]">
+              <span className="italic text-[#C62835]">
                 with its character intact.
               </span>
             </motion.h3>
@@ -134,7 +134,7 @@ export function FoodAboutSection() {
             >
               {highlights.map(({ icon: Icon, label, description }) => (
                 <div key={label} className="flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF1F2] text-[#E23744]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF1F2] text-[#C62835]">
                     <Icon className="h-4 w-4" />
                   </span>
                   <div>
@@ -153,7 +153,7 @@ export function FoodAboutSection() {
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
-              className="mt-4 text-sm font-bold text-[#E23744]"
+              className="mt-4 text-sm font-bold text-[#C62835]"
             >
               From Bhagi&apos;s kitchen to your table.
             </motion.p>

@@ -246,6 +246,7 @@ export function FloatingActions() {
         role="group"
         aria-label="Quick actions"
         aria-hidden={!expanded}
+        inert={!expanded}
         className="absolute inset-0"
       >
         {actions.map((action, index) => {

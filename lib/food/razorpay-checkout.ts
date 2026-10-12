@@ -17,6 +17,7 @@ export interface FoodOrderPaymentSummary {
   paymentOption: "food_only" | "full";
   rewardCouponCode: string | null;
   rewardCouponExpiresAt: number | null;
+  rewardCouponStatus: "PENDING" | "ACTIVE" | null;
   rewardWallet: FoodRewardWallet | null;
   rewardWalletToken: string | null;
   customerOrdersToken: string | null;
@@ -107,6 +108,7 @@ export async function openFoodOrderCheckout(
       | "paymentId"
       | "rewardCouponCode"
       | "rewardCouponExpiresAt"
+      | "rewardCouponStatus"
       | "rewardWallet"
       | "rewardWalletToken"
       | "customerOrdersToken"
@@ -203,6 +205,7 @@ export async function openFoodOrderCheckout(
           ...createResponse.summary,
           rewardCouponCode: verifyData.rewardCouponCode ?? null,
           rewardCouponExpiresAt: verifyData.rewardCouponExpiresAt ?? null,
+          rewardCouponStatus: verifyData.rewardCouponStatus ?? null,
           rewardWallet: verifyData.rewardWallet ?? null,
           rewardWalletToken: verifyData.rewardWalletToken ?? null,
           customerOrdersToken: verifyData.customerOrdersToken ?? null,

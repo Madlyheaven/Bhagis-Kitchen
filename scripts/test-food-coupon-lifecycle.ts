@@ -46,12 +46,12 @@ async function main() {
     "Food reward earning threshold must stay at Rs.499",
   );
   assert(
-    FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL === 400,
-    "Food reward redemption minimum must stay at Rs.400",
+    FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL === 399,
+    "Food reward redemption minimum must stay at Rs.399",
   );
   assert(
-    FOOD_LOYALTY_ORDER_THRESHOLD === 400,
-    "Food loyalty order threshold must stay at Rs.400",
+    FOOD_LOYALTY_ORDER_THRESHOLD === 399,
+    "Food loyalty order threshold must stay at Rs.399",
   );
   assert(
     FIRSTBUY_THRESHOLD === 399,
@@ -90,6 +90,17 @@ async function main() {
     .filter(Boolean)) {
     await db.prepare(statement).run();
   }
+  const deliveryGateMigration = await readFile(
+    new URL("../drizzle/migrations/0012_delivery_gated_food_rewards.sql", import.meta.url),
+    "utf8",
+  );
+  for (const statement of deliveryGateMigration
+    .replace(/^--.*$/gm, "")
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean)) {
+    await db.prepare(statement).run();
+  }
   await db.prepare("CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_phone TEXT NOT NULL, normalized_phone TEXT, payment_status TEXT NOT NULL, fulfillment_status TEXT NOT NULL)").run();
   await db.prepare("CREATE TABLE checkout_idempotency (idempotency_key TEXT PRIMARY KEY, store TEXT NOT NULL, request_hash TEXT NOT NULL, status TEXT NOT NULL, order_id INTEGER, response_json TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
   await db.prepare("CREATE TABLE shelf_firstbuy_claims (normalized_phone TEXT PRIMARY KEY, reservation_token TEXT UNIQUE NOT NULL, idempotency_key TEXT UNIQUE NOT NULL, order_id INTEGER UNIQUE, status TEXT NOT NULL, reserved_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER, released_at INTEGER, release_reason TEXT)").run();
@@ -110,8 +121,14 @@ async function main() {
 
   await insertOrder(2, "9876543210", FOOD_REWARD_EARNING_THRESHOLD);
   const earned = await finalizeFoodOrderRewards(db, 2, "9876543210");
-  assert(earned.rewardCouponCode && /^BK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(earned.rewardCouponCode), "Active coupon was not issued");
-  assert(earned.rewardCouponStatus === "ACTIVE", "New coupon was not active after payment");
+  assert(earned.rewardCouponCode && /^BK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(earned.rewardCouponCode), "Pending coupon was not issued");
+  assert(earned.rewardCouponStatus === "PENDING", "New coupon did not wait for delivery");
+  assert(earned.rewardCouponExpiresAt === null, "Pending coupon validity started before delivery");
+  const locked = await validateFoodRewardCoupon(db, earned.rewardCouponCode, FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL, "9999999999");
+  assert(!locked.valid, "Pending coupon was redeemable before delivery");
+  await db.prepare("UPDATE food_orders SET fulfillment_status = 'done' WHERE id = 2").run();
+  const delivered = await processFoodFulfillmentRewards(db, 2, "done", "test");
+  assert(delivered.activatedCodes.includes(earned.rewardCouponCode), "Delivery did not activate the pending coupon");
   const shared = await validateFoodRewardCoupon(db, earned.rewardCouponCode, FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL, "9999999999");
   assert(shared.valid, "Shareable coupon was rejected for another phone");
   const belowMinimum = await validateFoodRewardCoupon(db, earned.rewardCouponCode, FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL - 1, "9876543210");
@@ -133,8 +150,9 @@ async function main() {
   assert(redeemed.redeemedCouponCode === earned.rewardCouponCode, "Paid order did not redeem coupon");
   assert(
     redeemed.rewardCouponCode && redeemed.rewardCouponCode !== earned.rewardCouponCode,
-    "A qualifying discounted order did not earn a fresh coupon",
+    "A qualifying discounted order did not earn a pending coupon",
   );
+  assert(redeemed.rewardCouponStatus === "PENDING", "Discounted order reward bypassed the delivery gate");
   const replay = await validateFoodRewardCoupon(db, earned.rewardCouponCode, redemptionSubtotal, "9876543210");
   assert(!replay.valid, "Redeemed coupon was accepted again");
 
@@ -162,15 +180,18 @@ async function main() {
   assert(cancelReward.rewardCouponCode, "Cancellation test coupon was not issued");
   await db.prepare("UPDATE food_orders SET fulfillment_status = 'cancelled' WHERE id = 4").run();
   const cancelled = await processFoodFulfillmentRewards(db, 4, "cancelled", "test");
-  assert(cancelled.revokedCodes.includes(cancelReward.rewardCouponCode), "Cancellation did not revoke active coupon");
+  assert(cancelled.revokedCodes.includes(cancelReward.rewardCouponCode), "Cancellation did not revoke pending coupon");
 
   let loyaltyCode: string | null = null;
   for (let id = 10; id < 10 + FOOD_LOYALTY_MILESTONE_SIZE; id += 1) {
     await insertOrder(id, "9123456789", FOOD_LOYALTY_ORDER_THRESHOLD);
     const result = await finalizeFoodOrderRewards(db, id, "9123456789");
-    loyaltyCode = result.loyaltyCodes[0] ?? loyaltyCode;
+    assert(result.loyaltyCodes.length === 0, "Paid but undelivered order advanced the loyalty reward");
+    await db.prepare("UPDATE food_orders SET fulfillment_status = 'done' WHERE id = ?1").bind(id).run();
+    const completion = await processFoodFulfillmentRewards(db, id, "done", "test");
+    loyaltyCode = completion.loyaltyCodes[0] ?? loyaltyCode;
   }
-  assert(loyaltyCode, "Seventh qualifying paid order did not issue loyalty coupon");
+  assert(loyaltyCode, "Seventh qualifying delivered order did not issue loyalty coupon");
   const loyalty = await validateFoodRewardCoupon(db, loyaltyCode, FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL - 1, "9123456789");
   assert(!loyalty.valid, `Loyalty coupon must reject carts below Rs.${FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL}`);
   const eligibleLoyalty = await validateFoodRewardCoupon(db, loyaltyCode, FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL, "9123456789");
@@ -209,11 +230,10 @@ async function main() {
   );
 
   await insertOrder(20, "9123456789", FOOD_LOYALTY_ORDER_THRESHOLD);
-  const restoredMilestone = await finalizeFoodOrderRewards(
-    db,
-    20,
-    "9123456789",
-  );
+  const pendingReplacement = await finalizeFoodOrderRewards(db, 20, "9123456789");
+  assert(pendingReplacement.loyaltyCodes.length === 0, "Undelivered replacement restored a loyalty milestone");
+  await db.prepare("UPDATE food_orders SET fulfillment_status = 'done' WHERE id = 20").run();
+  const restoredMilestone = await processFoodFulfillmentRewards(db, 20, "done", "test");
   assert(
     restoredMilestone.loyaltyCodes.includes(loyaltyCode),
     "A replacement qualifying order did not restore the loyalty milestone",
@@ -327,7 +347,8 @@ async function main() {
   console.log(JSON.stringify({
     nextOrderThreshold: FOOD_REWARD_EARNING_THRESHOLD,
     nextOrderRedemptionMinimum: FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL,
-    activeAfterPayment: true,
+    pendingAfterPayment: true,
+    activeAfterDelivery: true,
     shareableNextOrderCoupon: true,
     percentageCap: active.valid ? active.discount : null,
     redeemedOnlyAfterPayment: true,
@@ -336,7 +357,7 @@ async function main() {
     cancellationRevokesUnusedReward: true,
     loyaltyOrderThreshold: FOOD_LOYALTY_ORDER_THRESHOLD,
     loyaltyMilestone: FOOD_LOYALTY_MILESTONE_SIZE,
-    loyaltyCountsPaidOrders: true,
+    loyaltyCountsDeliveredOrders: true,
     loyaltyCancellationRollsBack: true,
     loyaltyRejectedBelow500: !loyalty.valid,
     loyaltyDiscountAt500: eligibleLoyalty.valid ? eligibleLoyalty.discount : null,

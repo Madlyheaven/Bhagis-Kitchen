@@ -42,8 +42,8 @@ export const heroSlides: HeroSlide[] = [
   {
     badge: "🏆 Our biggest reward",
     title: `Rs.${FOOD_LOYALTY_COUPON_VALUE} Cashback. Because 7 Deserves A Reward.`,
-    description: `Thala for a reason — ${FOOD_LOYALTY_MILESTONE_SIZE} is the GOAT after all. Complete ${FOOD_LOYALTY_MILESTONE_SIZE} orders in one calendar month and get Rs.${FOOD_LOYALTY_COUPON_VALUE} cashback on your 8th order.`,
-    cta: "Start My Reward Streak",
+    description: `Thala for a reason — ${FOOD_LOYALTY_MILESTONE_SIZE} is the GOAT after all. Complete ${FOOD_LOYALTY_MILESTONE_SIZE} delivered orders in one calendar month and unlock a Rs.${FOOD_LOYALTY_COUPON_VALUE} coupon.`,
+    cta: "See The Reward Map",
     emoji: "💸",
     gradient: "from-[#4A1008] via-[#A72B14] to-[#E59A16]",
     barBg: "#3C1008",
@@ -52,7 +52,7 @@ export const heroSlides: HeroSlide[] = [
     stat: `Rs.${FOOD_LOYALTY_COUPON_VALUE}`,
     statLabel: "Cashback coupon",
     finePrint: `${FOOD_LOYALTY_MILESTONE_SIZE} delivered orders · Rs.${FOOD_LOYALTY_ORDER_THRESHOLD}+ each · redeem on Rs.${FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL}+`,
-    href: "/food/all",
+    href: "/food/rewards",
   },
   {
     badge: "🍫 Dessert just invited itself",
@@ -72,8 +72,8 @@ export const heroSlides: HeroSlide[] = [
   {
     badge: "🎟️ A gift for future you",
     title: `Up To Rs.${FOOD_REWARD_MAX_DISCOUNT} OFF On Your Very Next Craving. We Love You.`,
-    description: `Spend Rs.${FOOD_REWARD_EARNING_THRESHOLD}+ and earn ${FOOD_REWARD_DISCOUNT_PERCENT}% off — up to Rs.${FOOD_REWARD_MAX_DISCOUNT} — on your next food order after delivery.`,
-    cta: "Earn My Reward",
+    description: `Spend Rs.${FOOD_REWARD_EARNING_THRESHOLD}+ and secure ${FOOD_REWARD_DISCOUNT_PERCENT}% off — up to Rs.${FOOD_REWARD_MAX_DISCOUNT}. The code unlocks only after this order is delivered.`,
+    cta: "How It Unlocks",
     emoji: "🎟️",
     gradient: "from-[#28113F] via-[#661A5C] to-[#B22C69]",
     barBg: "#241034",
@@ -81,8 +81,8 @@ export const heroSlides: HeroSlide[] = [
     kind: "offer",
     stat: `${FOOD_REWARD_DISCOUNT_PERCENT}% OFF`,
     statLabel: "Your next order",
-    finePrint: `Up to Rs.${FOOD_REWARD_MAX_DISCOUNT} · next order min Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}`,
-    href: "/food/all",
+    finePrint: `Up to Rs.${FOOD_REWARD_MAX_DISCOUNT} · unlocks after delivery · next order min Rs.${FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}`,
+    href: "/food/rewards",
   },
   {
     badge: "🛵 Delivery fee? We ate it",

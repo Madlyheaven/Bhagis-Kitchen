@@ -532,6 +532,7 @@ function OrderDetailsModal({
 
 export function MyOrdersView() {
   const { isRedZone } = useAppMode();
+  const currentStore: OrderStore = isRedZone ? "food" : "shelf";
   const pageTheme = isRedZone ? PAGE_THEMES.food : PAGE_THEMES.shelf;
   const [phone, setPhone] = useState("");
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
@@ -541,7 +542,8 @@ export function MyOrdersView() {
   const [rewardWallet, setRewardWallet] = useState<
     MyOrdersResponse["rewardWallet"]
   >(null);
-  const [filter, setFilter] = useState<OrderFilter>("all");
+  const [showAllStores, setShowAllStores] = useState(false);
+  const [allStoresFilter, setAllStoresFilter] = useState<OrderFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState<CustomerOrder | null>(
     null,
@@ -550,6 +552,7 @@ export function MyOrdersView() {
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ordersGridRef = useRef<HTMLDivElement>(null);
+  const filter: OrderFilter = showAllStores ? allStoresFilter : currentStore;
 
   const filteredOrders = useMemo(
     () =>
@@ -575,6 +578,90 @@ export function MyOrdersView() {
   const foodCount = summary?.foodOrders ?? 0;
   const totalOrderCount = summary?.totalOrders ?? 0;
   const totalSpent = summary?.totalSpent ?? 0;
+  const currentStoreCount =
+    currentStore === "food" ? foodCount : shelfCount;
+  const currentStoreSpent =
+    currentStore === "food"
+      ? (summary?.foodTotalSpent ?? 0)
+      : (summary?.shelfTotalSpent ?? 0);
+  const currentStoreName =
+    currentStore === "food" ? "Pulavs & Curries" : "Shelf Collection";
+  const currentStoreBrowseHref =
+    currentStore === "food" ? "/food/all" : "/products";
+  const currentStoreBrowseLabel =
+    currentStore === "food"
+      ? "Browse Pulavs & Curries"
+      : "Shop Shelf Collection";
+  const currentStoreIcon =
+    currentStore === "food" ? UtensilsCrossed : ShoppingBag;
+  const currentStoreGradient =
+    currentStore === "food"
+      ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/20"
+      : "from-[#123A2A] via-[#28724F] to-[#6BBC86] shadow-[#1B6845]/20";
+  const summaryTiles = showAllStores
+    ? ([
+        {
+          key: "spent",
+          label: "Total spent",
+          value: `Rs.${formatIndianAmount(totalSpent)}`,
+          note: "Both stores",
+          icon: WalletCards,
+          filter: "all",
+          gradient: isRedZone
+            ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/15"
+            : "from-[#123A2A] via-[#1F684A] to-[#55A876] shadow-[#1B6845]/15",
+        },
+        {
+          key: "all",
+          label: "All orders",
+          value: String(totalOrderCount),
+          note: "Both stores",
+          icon: PackageCheck,
+          filter: "all",
+          gradient:
+            "from-[#6B4505] via-[#B8790A] to-[#F6C257] shadow-[#B8790A]/20",
+        },
+        {
+          key: "shelf",
+          label: "Shelf",
+          value: String(shelfCount),
+          note: "Paid orders",
+          icon: ShoppingBag,
+          filter: "shelf",
+          gradient:
+            "from-[#123A2A] via-[#28724F] to-[#6BBC86] shadow-[#1B6845]/20",
+        },
+        {
+          key: "food",
+          label: "Pulav",
+          value: String(foodCount),
+          note: "Paid orders",
+          icon: UtensilsCrossed,
+          filter: "food",
+          gradient:
+            "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/20",
+        },
+      ] as const)
+    : ([
+        {
+          key: "spent",
+          label: `${currentStore === "food" ? "Pulav" : "Shelf"} spent`,
+          value: `Rs.${formatIndianAmount(currentStoreSpent)}`,
+          note: "This store",
+          icon: WalletCards,
+          filter: currentStore,
+          gradient: currentStoreGradient,
+        },
+        {
+          key: currentStore,
+          label: currentStore === "food" ? "Pulav orders" : "Shelf orders",
+          value: String(currentStoreCount),
+          note: "Paid orders",
+          icon: currentStoreIcon,
+          filter: currentStore,
+          gradient: currentStoreGradient,
+        },
+      ] as const);
 
   const onPhoneChange = (value: string) => {
     setPhone(value.replace(/\D/g, "").slice(0, 10));
@@ -584,13 +671,20 @@ export function MyOrdersView() {
       setRewardWallet(null);
       setHasSearched(false);
       setError(null);
-      setFilter("all");
+      setShowAllStores(false);
+      setAllStoresFilter("all");
       setCurrentPage(1);
     }
   };
 
   const changeFilter = (nextFilter: OrderFilter) => {
-    setFilter(nextFilter);
+    setAllStoresFilter(nextFilter);
+    setCurrentPage(1);
+  };
+
+  const toggleAllStores = () => {
+    setShowAllStores((isEnabled) => !isEnabled);
+    setAllStoresFilter("all");
     setCurrentPage(1);
   };
 
@@ -631,7 +725,8 @@ export function MyOrdersView() {
       setSummary(result.summary);
       setRewardWallet(result.rewardWallet);
       setHasSearched(true);
-      setFilter("all");
+      setShowAllStores(false);
+      setAllStoresFilter("all");
       setCurrentPage(1);
     } catch (lookupError) {
       setOrders([]);
@@ -686,7 +781,8 @@ export function MyOrdersView() {
                 </span>
               </h1>
               <p className="mx-auto mt-2 max-w-xl text-xs leading-5 text-[#6D796F] sm:text-sm lg:mx-0">
-                Enter the checkout mobile number to see both stores together.
+                Enter the checkout mobile number to see your {currentStoreName}
+                orders. You can optionally combine both stores after searching.
               </p>
             </div>
 
@@ -799,52 +895,49 @@ export function MyOrdersView() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {(
-                      [
-                        {
-                          key: "spent",
-                          label: "Total spent",
-                          value: `Rs.${formatIndianAmount(totalSpent)}`,
-                          note: "Paid online",
-                          icon: WalletCards,
-                          filter: "all",
-                          gradient: isRedZone
-                            ? "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/15"
-                            : "from-[#123A2A] via-[#1F684A] to-[#55A876] shadow-[#1B6845]/15",
-                        },
-                      {
-                        key: "all",
-                        label: "All orders",
-                        value: String(totalOrderCount),
-                        note: "Both stores",
-                        icon: PackageCheck,
-                        filter: "all",
-                        gradient:
-                          "from-[#6B4505] via-[#B8790A] to-[#F6C257] shadow-[#B8790A]/20",
-                      },
-                      {
-                        key: "shelf",
-                        label: "Shelf",
-                        value: String(shelfCount),
-                        note: "Paid orders",
-                        icon: ShoppingBag,
-                        filter: "shelf",
-                        gradient:
-                          "from-[#123A2A] via-[#28724F] to-[#6BBC86] shadow-[#1B6845]/20",
-                      },
-                      {
-                        key: "food",
-                        label: "Pulav",
-                        value: String(foodCount),
-                        note: "Paid orders",
-                        icon: UtensilsCrossed,
-                        filter: "food",
-                        gradient:
-                          "from-[#A9182C] via-[#E23744] to-[#FF7A32] shadow-[#E23744]/20",
-                      },
-                      ] as const
-                    ).map(
+                  <div>
+                    <div className="mb-2.5 flex items-center justify-between gap-3 rounded-xl border border-[#DDE5DF] bg-[#F8FAF8] px-3 py-2">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-black text-[#26342B]">
+                          Show all stores
+                        </p>
+                        <p className="truncate text-[9px] text-[#748078]">
+                          {showAllStores
+                            ? "Shelf and Pulav orders are combined"
+                            : `Only ${currentStoreName} orders are shown`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={showAllStores}
+                        aria-label="Show orders from all stores"
+                        onClick={toggleAllStores}
+                        className="inline-flex h-11 w-14 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C] focus-visible:ring-offset-2"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`relative inline-flex h-7 w-12 items-center rounded-full border transition-colors ${
+                            showAllStores
+                              ? "border-[#B8790A] bg-[#B8790A]"
+                              : "border-[#C9D3CB] bg-[#E4E9E5]"
+                          }`}
+                        >
+                          <span
+                            className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+                              showAllStores ? "translate-x-6" : "translate-x-1"
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    </div>
+
+                    <div
+                      role="group"
+                      aria-label="Order history filters"
+                      className={`grid gap-1.5 ${showAllStores ? "grid-cols-4" : "grid-cols-2"}`}
+                    >
+                    {summaryTiles.map(
                       ({
                         key,
                         label,
@@ -865,7 +958,7 @@ export function MyOrdersView() {
                             aria-pressed={isActive}
                             aria-label={
                               key === "spent"
-                                ? `${label}: ${value}. Show all orders`
+                                ? `${label}: ${value}. Show ${showAllStores ? "all" : currentStoreName} orders`
                                 : `Show ${label.toLowerCase()}`
                             }
                             className={`relative flex h-16 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br px-1.5 py-2 text-center text-white shadow-md transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17201A] focus-visible:ring-offset-2 ${gradient} ${isActive ? "ring-2 ring-[#17201A]/55 ring-offset-1" : ""}`}
@@ -884,70 +977,108 @@ export function MyOrdersView() {
                         );
                       },
                     )}
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {rewardWallet ? (
+              {rewardWallet && (showAllStores || currentStore === "food") ? (
                 <div className="mt-4">
                   <PirateRewardTrail wallet={rewardWallet} />
                 </div>
               ) : null}
 
-              <motion.div
-                ref={ordersGridRef}
-                layout
-                aria-live="polite"
-                className="mt-4 grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3"
-              >
-                <AnimatePresence mode="popLayout">
-                  {paginatedOrders.map((order) => (
-                    <OrderCard
-                      key={order.id}
-                      order={order}
-                      onOpen={setSelectedOrder}
-                    />
-                  ))}
-                </AnimatePresence>
-              </motion.div>
+              {filteredOrders.length > 0 ? (
+                <>
+                  <motion.div
+                    ref={ordersGridRef}
+                    layout
+                    aria-live="polite"
+                    className="mt-4 grid gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3"
+                  >
+                    <AnimatePresence mode="popLayout">
+                      {paginatedOrders.map((order) => (
+                        <OrderCard
+                          key={order.id}
+                          order={order}
+                          onOpen={setSelectedOrder}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </motion.div>
 
-              {totalPages > 1 ? (
-                <nav
-                  aria-label="Order history pagination"
-                  className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#DFE7E0] bg-white px-3 py-2.5 shadow-sm sm:ml-auto sm:w-fit sm:min-w-[360px]"
-                >
-                  <p className="text-[9px] font-semibold text-[#748078] sm:text-[10px]">
-                    {firstVisibleOrder}-{lastVisibleOrder} of {filteredOrders.length}
+                  {totalPages > 1 ? (
+                    <nav
+                      aria-label="Order history pagination"
+                      className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#DFE7E0] bg-white px-3 py-2.5 shadow-sm sm:ml-auto sm:w-fit sm:min-w-[360px]"
+                    >
+                      <p className="text-[9px] font-semibold text-[#748078] sm:text-[10px]">
+                        {firstVisibleOrder}-{lastVisibleOrder} of{" "}
+                        {filteredOrders.length}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <motion.button
+                          type="button"
+                          onClick={() => changePage(currentPage - 1)}
+                          disabled={currentPage === 1}
+                          whileTap={
+                            currentPage === 1 ? undefined : { scale: 0.9 }
+                          }
+                          aria-label="Previous page"
+                          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE5DD] text-[#405047] transition hover:bg-[#F4F7F4] disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </motion.button>
+                        <span className="min-w-16 text-center text-[10px] font-black text-[#334039]">
+                          Page {currentPage} of {totalPages}
+                        </span>
+                        <motion.button
+                          type="button"
+                          onClick={() => changePage(currentPage + 1)}
+                          disabled={currentPage === totalPages}
+                          whileTap={
+                            currentPage === totalPages
+                              ? undefined
+                              : { scale: 0.9 }
+                          }
+                          aria-label="Next page"
+                          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE5DD] text-[#405047] transition hover:bg-[#F4F7F4] disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </motion.button>
+                      </div>
+                    </nav>
+                  ) : null}
+                </>
+              ) : (
+                <div className="mt-4 rounded-[24px] border border-[#DDE6DF] bg-white px-5 py-9 text-center shadow-sm">
+                  <span
+                    className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${pageTheme.emptyIcon}`}
+                  >
+                    <Package className="h-6 w-6" />
+                  </span>
+                  <h2 className="mt-4 font-serif text-xl font-bold text-[#17201A]">
+                    No {filter === "food" ? "Pulav" : "Shelf"} orders yet
+                  </h2>
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#738078]">
+                    No paid orders from this store were found for the entered
+                    number.
                   </p>
-                  <div className="flex items-center gap-2">
-                    <motion.button
-                      type="button"
-                      onClick={() => changePage(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      whileTap={currentPage === 1 ? undefined : { scale: 0.9 }}
-                      aria-label="Previous page"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE5DD] text-[#405047] transition hover:bg-[#F4F7F4] disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </motion.button>
-                    <span className="min-w-16 text-center text-[10px] font-black text-[#334039]">
-                      Page {currentPage} of {totalPages}
-                    </span>
-                    <motion.button
-                      type="button"
-                      onClick={() => changePage(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      whileTap={
-                        currentPage === totalPages ? undefined : { scale: 0.9 }
-                      }
-                      aria-label="Next page"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE5DD] text-[#405047] transition hover:bg-[#F4F7F4] disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </motion.button>
-                  </div>
-                </nav>
-              ) : null}
+                  <button
+                    type="button"
+                    onClick={
+                      showAllStores
+                        ? () => changeFilter("all")
+                        : toggleAllStores
+                    }
+                    className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-[#D6DED7] bg-[#F7FAF8] px-5 text-xs font-black text-[#26342B] transition hover:bg-[#EEF4EF]"
+                  >
+                    {showAllStores
+                      ? "Show all orders"
+                      : "Show orders from both stores"}
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="mx-auto max-w-2xl rounded-[28px] border border-[#DDE6DF] bg-white px-6 py-12 text-center shadow-[0_15px_45px_rgba(30,63,43,0.07)]">
@@ -960,23 +1091,17 @@ export function MyOrdersView() {
                 No Orders Found{" "}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#738078]">
-                We could not find any orders associated with this number. Your
-                next Shelf or Pulav order will appear here automatically.
+                We could not find any paid {currentStoreName} orders associated
+                with this number.
               </p>
-              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                <Link
-                  href="/products"
-                  className="rounded-full bg-[#1B4332] px-6 py-3 text-xs font-black text-white"
-                >
-                  Shop Shelf Collection
-                </Link>
-                <Link
-                  href="/food/all"
-                  className="rounded-full bg-[#E23744] px-6 py-3 text-xs font-black text-white"
-                >
-                  Browse Pulavs & Curries
-                </Link>
-              </div>
+              <Link
+                href={currentStoreBrowseHref}
+                className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-full px-6 text-xs font-black text-white ${
+                  currentStore === "food" ? "bg-[#E23744]" : "bg-[#1B4332]"
+                }`}
+              >
+                {currentStoreBrowseLabel}
+              </Link>
             </div>
           )
         ) : !error ? (
@@ -994,8 +1119,8 @@ export function MyOrdersView() {
               },
               {
                 icon: Clock3,
-                title: "Everything together",
-                text: "Shelf and fresh-food orders appear in one chronological timeline.",
+                title: "Store-aware history",
+                text: `${currentStoreName} orders appear first. Turn on the combined view only when you need both stores.`,
               },
             ].map(({ icon: Icon, title, text }, index) => (
               <div

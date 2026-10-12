@@ -325,7 +325,7 @@ export function HeroSlider() {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-4">
+        <div className="pointer-events-none absolute -bottom-2 left-1/2 z-20 flex -translate-x-1/2 sm:-bottom-1">
           {slides.map((slide, slideIndex) => (
             <button
               key={slide.title}
@@ -333,10 +333,17 @@ export function HeroSlider() {
               onClick={() => setIndex(slideIndex)}
               aria-label={`Show slide ${slideIndex + 1}: ${slide.title}`}
               aria-current={slideIndex === index ? "true" : undefined}
-              className={`pointer-events-auto h-1.5 rounded-full bg-white/50 transition-all ${
-                slideIndex === index ? "w-7 bg-white" : "w-2 hover:bg-white/80"
-              }`}
-            />
+              className="group pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-8px] focus-visible:outline-white"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 rounded-full bg-white/50 transition-all ${
+                  slideIndex === index
+                    ? "w-7 bg-white"
+                    : "w-2 group-hover:bg-white/80"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </section>

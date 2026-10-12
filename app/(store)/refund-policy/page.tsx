@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PolicyHomeLink } from "@/components/legal/PolicyDocument";
 
 const supportEmail = "bhagiskitchen.helpdesk@gmail.com";
 const supportNumber = "918978298392";
@@ -8,6 +9,7 @@ export default function RefundPolicyPage() {
     <main className="bg-[#FFFDF7] py-12 sm:py-16">
       <div className="site-container max-w-4xl">
         <section className="rounded-[2rem] border border-[#D7E5D9] bg-white px-6 py-8 shadow-[0_24px_80px_rgba(15,23,42,0.06)] sm:px-10 sm:py-10">
+          <PolicyHomeLink />
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2D6A4F]">
             Bhagi&apos;s Kitchen
           </p>

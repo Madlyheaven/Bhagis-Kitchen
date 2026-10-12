@@ -67,8 +67,8 @@ export function PirateRewardTrail({
                 Sail toward the Rs.{FOOD_LOYALTY_COUPON_VALUE} treasure
               </h2>
               <p className="mt-1 text-xs font-semibold leading-5 text-[#75522C]">
-                This trail belongs to your mobile number. Paid qualifying
-                orders count immediately; cancelled orders leave the map.
+                This trail belongs to your mobile number. Only delivered
+                qualifying orders count; cancelled or pending orders do not.
               </p>
             </div>
           </div>

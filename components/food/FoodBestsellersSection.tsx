@@ -18,11 +18,11 @@ export function FoodBestsellersSection() {
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[#E9E9EB] pb-4 md:flex-row md:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E23744]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C62835]">
               Most loved dishes
             </p>
             <h2 className="mt-2 font-serif text-2xl font-semibold text-[#1C1C1C] sm:text-3xl">
-              Our <span className="italic text-[#E23744]">Best Sellers</span> ❤️‍🔥
+              Our <span className="italic text-[#C62835]">Best Sellers</span> ❤️‍🔥
             </h2>
             <p className="mt-2 max-w-md text-xs text-[#696969] sm:text-sm">
               Most loved dishes — tried, tested and ordered again by our happy
@@ -48,7 +48,7 @@ export function FoodBestsellersSection() {
             >
               <div className="absolute left-3 top-3 z-10 space-y-1 text-[9px] font-extrabold uppercase">
                 {dish.isChefSpecial && (
-                  <span className="inline-flex rounded-full bg-[#E23744] px-2 py-0.5 text-white">
+                  <span className="inline-flex rounded-full bg-[#D32F2F] px-2 py-0.5 text-white">
                     👨‍🍳 Chef&apos;s Special
                   </span>
                 )}
@@ -74,7 +74,7 @@ export function FoodBestsellersSection() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D32F2F]">
                   {dish.category}
                 </p>
-                <h3 className="text-[13px] font-bold text-[#1C1C1C] transition group-hover:text-[#E23744]">
+                <h3 className="text-[13px] font-bold text-[#1C1C1C] transition group-hover:text-[#C62835]">
                   {dish.name}
                 </h3>
                 <p className="text-[11px] text-[#696969] line-clamp-2">
@@ -94,7 +94,7 @@ export function FoodBestsellersSection() {
                       e.stopPropagation();
                       router.push(`/food/${dish.id}`);
                     }}
-                    className="rounded-md bg-[#E23744] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white hover:bg-[#C62835] transition-colors"
+                    className="rounded-md bg-[#D32F2F] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white hover:bg-[#C62835] transition-colors"
                   >
                     Order
                   </button>
@@ -107,7 +107,7 @@ export function FoodBestsellersSection() {
         <div className="mt-4 text-center">
           <button
             onClick={() => router.push("/food/all")}
-            className="inline-flex items-center rounded-full border border-[#F0B4B9] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#E23744] hover:bg-[#E23744] hover:text-white transition-all"
+            className="inline-flex items-center rounded-full border border-[#D88B92] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#C62835] hover:bg-[#D32F2F] hover:text-white transition-all"
           >
             View Full Menu →
           </button>

@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Customer avatar URLs are runtime-managed; native lazy loading avoids coupling the testimonial feed to a fixed image-host allowlist. */
+
 import React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -30,7 +32,7 @@ export const TestimonialCard = ({
   theme = "food",
 }: TestimonialCardProps) => {
   const isShelf = theme === "shelf";
-  const cardRef = React.useRef<HTMLElement>(null);
+  const cardRef = React.useRef<HTMLDivElement>(null);
   const holdTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdStartRef = React.useRef({ x: 0, y: 0 });
   const spotlightActiveRef = React.useRef(false);
@@ -170,7 +172,7 @@ export const TestimonialCard = ({
                     borderRadius={24}
                     className="w-full"
                   >
-                    <article
+                    <div
                       role="dialog"
                       aria-label={`Full review from ${authorName}`}
                       className={`max-h-[72vh] overflow-y-auto rounded-[22px] bg-white p-6 shadow-[0_24px_70px_rgba(7,30,20,0.3)] sm:p-7 ${
@@ -184,19 +186,23 @@ export const TestimonialCard = ({
                         <img
                           src={avatarUrl}
                           alt=""
+                          width={44}
+                          height={44}
+                          loading="lazy"
+                          decoding="async"
                           draggable={false}
                           className={`h-11 w-11 rounded-full border-2 object-cover ${
                             isShelf ? "border-[#D4E8DA]" : "border-[#F2C8CC]"
                           }`}
                         />
                         <div>
-                          <h4
+                          <p
                             className={`text-sm font-bold ${
                               isShelf ? "text-[#1B4332]" : "text-[#1C1C1C]"
                             }`}
                           >
                             {authorName}
-                          </h4>
+                          </p>
                           <p
                             className={`text-[11px] ${
                               isShelf ? "text-[#7A9580]" : "text-[#696969]"
@@ -213,7 +219,7 @@ export const TestimonialCard = ({
                       >
                         Release to continue
                       </p>
-                    </article>
+                    </div>
                   </BeamBorder>
                 </motion.div>
               </motion.div>
@@ -225,7 +231,7 @@ export const TestimonialCard = ({
 
   return (
     <>
-      <article
+      <div
         ref={cardRef}
         role="button"
         tabIndex={0}
@@ -260,7 +266,7 @@ export const TestimonialCard = ({
         } ${
           isShelf
             ? "border-[#D4E8DA] focus-visible:ring-[#40916C]"
-            : "border-[#E9E9EB] focus-visible:ring-[#E23744]"
+            : "border-[#E9E9EB] focus-visible:ring-[#C62835]"
         }`}
       >
         <div className="relative h-[3.9rem] w-full overflow-hidden">
@@ -286,19 +292,23 @@ export const TestimonialCard = ({
           <img
             src={avatarUrl}
             alt={authorName}
+            width={40}
+            height={40}
+            loading="lazy"
+            decoding="async"
             draggable={false}
             className={`h-10 w-10 rounded-full border-2 object-cover ${
               isShelf ? "border-[#D4E8DA]" : "border-[#E9E9EB]"
             }`}
           />
           <div>
-            <h4
+            <p
               className={`text-sm font-bold ${
                 isShelf ? "text-[#1B4332]" : "text-[#1C1C1C]"
               }`}
             >
               {authorName}
-            </h4>
+            </p>
             <p
               className={`text-[11px] ${
                 isShelf ? "text-[#7A9580]" : "text-[#696969]"
@@ -308,7 +318,7 @@ export const TestimonialCard = ({
             </p>
           </div>
         </div>
-      </article>
+      </div>
       {promotedCard}
     </>
   );
@@ -332,6 +342,7 @@ export const HorizontalScroller = ({
   const itemCount = React.Children.count(children);
   const viewportRef = React.useRef<HTMLDivElement>(null);
   const groupRef = React.useRef<HTMLDivElement>(null);
+  const groupWidthRef = React.useRef(0);
   const isPausedRef = React.useRef(false);
   const isSpotlightLockedRef = React.useRef(false);
   const resumeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
@@ -358,12 +369,13 @@ export const HorizontalScroller = ({
     const updateCopyCount = () => {
       const groupWidth = group.offsetWidth;
       if (groupWidth === 0) return;
+      groupWidthRef.current = groupWidth;
 
       // Keep enough repeated groups beyond the loop boundary to cover even a
       // wide viewport when a row contains only one or two live stories.
       const requiredCopies = Math.max(
         3,
-        Math.ceil(viewport.clientWidth / groupWidth) + 3,
+        Math.ceil(viewport.clientWidth / groupWidth) + 2,
       );
       setCopyCount((current) =>
         current === requiredCopies ? current : requiredCopies,
@@ -422,7 +434,7 @@ export const HorizontalScroller = ({
 
   const normalizeScrollPosition = React.useCallback(() => {
     const viewport = viewportRef.current;
-    const groupWidth = groupRef.current?.offsetWidth ?? 0;
+    const groupWidth = groupWidthRef.current;
     if (!viewport || groupWidth === 0) return;
 
     if (viewport.scrollLeft >= groupWidth * 2) {
@@ -434,7 +446,7 @@ export const HorizontalScroller = ({
 
   React.useEffect(() => {
     const viewport = viewportRef.current;
-    const groupWidth = groupRef.current?.offsetWidth ?? 0;
+    const groupWidth = groupWidthRef.current;
     if (!viewport || groupWidth === 0) return;
 
     viewport.scrollLeft = groupWidth;
@@ -450,7 +462,6 @@ export const HorizontalScroller = ({
       if (!isPausedRef.current && !motionQuery.matches) {
         const distance = (activePixelsPerSecond * elapsed) / 1000;
         viewport.scrollLeft += direction === "right" ? -distance : distance;
-        normalizeScrollPosition();
       }
 
       frameId = window.requestAnimationFrame(move);
@@ -463,7 +474,6 @@ export const HorizontalScroller = ({
     copyCount,
     direction,
     itemCount,
-    normalizeScrollPosition,
   ]);
 
   React.useEffect(() => clearResumeTimer, [clearResumeTimer]);
@@ -495,6 +505,7 @@ export const HorizontalScroller = ({
                 key={copy}
                 className="flex items-stretch gap-4 px-2 sm:gap-6 sm:px-3"
                 aria-hidden={copy === 1 ? undefined : "true"}
+                inert={copy === 1 ? undefined : true}
               >
                 {children}
               </div>
@@ -537,7 +548,7 @@ export default function TestimonialsSection({
   return (
     <section className="relative flex w-full flex-col items-center gap-4 overflow-hidden bg-[#F8F8F8] py-4 sm:py-5">
       <div className="flex flex-col items-center gap-3 text-center z-10 max-w-2xl px-4">
-        <div className="rounded-full border border-[#E7D8CE] bg-[#F7ECE5] px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#D32F2F]">
+        <div className="rounded-full border border-[#E7D8CE] bg-[#F7ECE5] px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#C62835]">
           Customer Stories
         </div>
         <h2
@@ -550,7 +561,7 @@ export default function TestimonialsSection({
           {data.title}
           {data.titleAccent ? " " : null}
           {data.titleAccent ? (
-            <span className="italic text-[#E23744]">{data.titleAccent}</span>
+            <span className="italic text-[#C62835]">{data.titleAccent}</span>
           ) : null}
         </h2>
         <p

@@ -1,4 +1,18 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
+
+export function PolicyHomeLink() {
+  return (
+    <Link
+      href="/"
+      className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#BFD2C2] bg-[#F7FBF8] px-4 py-2 text-sm font-semibold text-[#1B4332] transition-colors hover:border-[#40916C] hover:bg-[#EAF4EC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C] focus-visible:ring-offset-2"
+    >
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+      Back to Home
+    </Link>
+  );
+}
 
 export function PolicyDocument({
   title,
@@ -17,6 +31,7 @@ export function PolicyDocument({
     <main className="bg-[#FFFDF7] py-12 sm:py-16">
       <div className="site-container max-w-4xl">
         <article className="rounded-[2rem] border border-[#D7E5D9] bg-white px-6 py-8 shadow-[0_24px_80px_rgba(15,23,42,0.06)] sm:px-10 sm:py-10">
+          <PolicyHomeLink />
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#2D6A4F]">
             Bhagi&apos;s Kitchen
           </p>

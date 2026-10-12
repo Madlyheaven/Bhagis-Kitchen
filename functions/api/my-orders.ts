@@ -254,6 +254,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const foodSummary = foodSummaryRows[0];
   const shelfOrderCount = Number(shelfSummary?.orderCount) || 0;
   const foodOrderCount = Number(foodSummary?.orderCount) || 0;
+  const shelfTotalSpent = Number(shelfSummary?.totalSpent) || 0;
+  const foodTotalSpent = Number(foodSummary?.totalSpent) || 0;
   const authorization = request.headers.get("authorization") ?? "";
   const accessToken = authorization.startsWith("Bearer ")
     ? authorization.slice(7)
@@ -276,9 +278,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       totalOrders: shelfOrderCount + foodOrderCount,
       shelfOrders: shelfOrderCount,
       foodOrders: foodOrderCount,
-      totalSpent:
-        (Number(shelfSummary?.totalSpent) || 0) +
-        (Number(foodSummary?.totalSpent) || 0),
+      totalSpent: shelfTotalSpent + foodTotalSpent,
+      shelfTotalSpent,
+      foodTotalSpent,
     },
   };
 

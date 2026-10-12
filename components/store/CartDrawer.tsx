@@ -27,6 +27,7 @@ export function CartDrawer({
   return (
     <>
       <div
+        aria-hidden="true"
         className={
           "fixed inset-0 z-40 bg-black/40 transition-opacity " +
           (open ? "opacity-100" : "pointer-events-none opacity-0")
@@ -34,6 +35,9 @@ export function CartDrawer({
         onClick={() => onOpenChange(false)}
       />
       <aside
+        aria-hidden={!open}
+        aria-label="Shopping cart"
+        inert={!open}
         className={
           "fixed right-0 top-0 z-50 flex h-full w-80 flex-col bg-white shadow-2xl transition-transform duration-300 md:w-96 " +
           (open ? "translate-x-0" : "translate-x-full")
@@ -45,6 +49,7 @@ export function CartDrawer({
             type="button"
             onClick={() => onOpenChange(false)}
             className="text-lg text-[#7A9580]"
+            aria-label="Close cart"
           >
             ×
           </button>

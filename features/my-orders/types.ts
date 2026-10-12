@@ -43,5 +43,7 @@ export type MyOrdersResponse = {
     shelfOrders: number;
     foodOrders: number;
     totalSpent: number;
+    shelfTotalSpent: number;
+    foodTotalSpent: number;
   };
 };

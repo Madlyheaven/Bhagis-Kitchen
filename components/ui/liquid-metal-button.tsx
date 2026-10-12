@@ -95,6 +95,7 @@ export function LiquidMetalButton({
 }: LiquidMetalButtonProps) {
   const [isPressed, setIsPressed] = useState(false);
   const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [shouldMountShader, setShouldMountShader] = useState(false);
   const shaderElementRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const shaderMountRef = useRef<ShaderMount | null>(null);
@@ -124,7 +125,7 @@ export function LiquidMetalButton({
   useEffect(() => {
     let cancelled = false;
 
-    if (!enabled) {
+    if (!enabled || !shouldMountShader) {
       shaderMountRef.current?.dispose();
       shaderMountRef.current = null;
       return;
@@ -163,7 +164,7 @@ export function LiquidMetalButton({
       shaderMountRef.current?.dispose();
       shaderMountRef.current = null;
     };
-  }, [enabled, pixelSize, tone]);
+  }, [enabled, pixelSize, shouldMountShader, tone]);
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -181,6 +182,7 @@ export function LiquidMetalButton({
   const handlePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerEnter?.(event);
     if (event.defaultPrevented || disabled) return;
+    setShouldMountShader(true);
     isHoveredRef.current = true;
     setShaderSpeed(HOVER_SPEED);
   };
@@ -196,6 +198,7 @@ export function LiquidMetalButton({
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event);
     if (event.defaultPrevented || disabled) return;
+    setShouldMountShader(true);
     setIsPressed(true);
     setShaderSpeed(PRESS_SPEED);
   };
@@ -221,6 +224,7 @@ export function LiquidMetalButton({
     ) {
       return;
     }
+    setShouldMountShader(true);
     setIsPressed(true);
     setShaderSpeed(PRESS_SPEED);
   };

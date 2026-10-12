@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
 import { useAppMode } from "@/lib/app-mode";
 import { categoryToSlug } from "@/data/food-menu";
 
@@ -9,6 +11,40 @@ const whatsappNumber =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I need help with my order")}`;
 const foodWhatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi! I'd like to place a Pulavs & Curries order 🍛")}`;
+
+function handleInternalFooterLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+
+  const currentUrl = new URL(window.location.href);
+  const targetUrl = new URL(event.currentTarget.href);
+  const trimTrailingSlash = (pathname: string) =>
+    pathname === "/" ? pathname : pathname.replace(/\/+$/, "");
+  const isCurrentPage =
+    targetUrl.origin === currentUrl.origin &&
+    trimTrailingSlash(targetUrl.pathname) === trimTrailingSlash(currentUrl.pathname) &&
+    targetUrl.search === currentUrl.search &&
+    targetUrl.hash === currentUrl.hash;
+
+  if (!isCurrentPage) return;
+
+  event.preventDefault();
+  window.scrollTo({
+    top: 0,
+    left: 0,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+  });
+}
 
 export function Footer() {
   const { isRedZone } = useAppMode();
@@ -28,13 +64,13 @@ function FoodFooter() {
   return (
     <footer className="bg-[#F8F8F8] text-[13px] text-[#1C1C1C]">
       {/* Top CTA strip */}
-      <div className="border-t border-[#F06570] bg-[#E23744]">
+      <div className="border-t border-[#F06570] bg-[#D32F2F]">
         <div className="site-container flex flex-col items-start justify-between gap-4 py-6 md:flex-row md:items-center">
           <div>
             <h3 className="font-serif text-2xl font-semibold text-white">
               Order via WhatsApp
             </h3>
-            <p className="mt-1 text-xs text-white/60">
+            <p className="mt-1 text-xs text-white/90">
               Same-day delivery · Fresh made to order · Just send us a message
               and we&apos;ll handle the rest.
             </p>
@@ -43,7 +79,7 @@ function FoodFooter() {
             href={foodWhatsappHref}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#25D366]/30 transition hover:bg-[#1eb558] active:scale-95"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-[#0B2E1A] shadow-lg shadow-[#25D366]/30 transition hover:bg-[#20C65C] active:scale-95"
           >
             <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
@@ -62,7 +98,7 @@ function FoodFooter() {
               🥘
             </span>
             <span>
-              Bhagi&apos;s <span className="text-[#E23744]">Kitchen</span>
+              Bhagi&apos;s <span className="text-[#C62835]">Kitchen</span>
             </span>
           </div>
           <p className="mb-2 max-w-xs text-xs text-[#696969]">
@@ -73,7 +109,7 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C62835]">
             Our Menu
           </h4>
           <FoodLink href="#" cat="Starters &amp; Fry Items">
@@ -91,7 +127,7 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C62835]">
             Ordering Info
           </h4>
           <p className="mb-1.5 text-xs text-[#696969]">
@@ -112,13 +148,14 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C62835]">
             Need Help?
           </h4>
           <FoodLink href={foodWhatsappHref} external>
             WhatsApp Us
           </FoodLink>
           <FoodLink href="/my-orders">My Orders</FoodLink>
+          <FoodLink href="/food/rewards">Rewards &amp; Coupons</FoodLink>
           <FoodLink href="/contact-us">Contact Us</FoodLink>
           <FoodLink href="/faq">FAQ</FoodLink>
           <FoodLink href="/refund-policy">Cancellation Policy</FoodLink>
@@ -128,14 +165,16 @@ function FoodFooter() {
         </div>
 
         <div>
-          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E23744]">
+          <h4 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C62835]">
             Certified
           </h4>
           <div className="flex flex-col items-start gap-1.5">
             <div className="rounded-md bg-white p-1.5 shadow-sm">
-              <img
+              <Image
                 src="/fssai-seeklogo.png"
                 alt="FSSAI"
+                width={81}
+                height={40}
                 className="h-8 w-auto object-contain"
               />
             </div>
@@ -249,9 +288,11 @@ function StoreFooter() {
           </h4>
           <div className="flex flex-col items-start gap-1.5">
             <div className="rounded-md bg-white p-1.5 shadow-sm">
-              <img
+              <Image
                 src="/fssai-seeklogo.png"
                 alt="FSSAI"
+                width={81}
+                height={40}
                 className="h-8 w-auto object-contain"
               />
             </div>
@@ -296,7 +337,7 @@ function FooterLink({
         href={href}
         target="_blank"
         rel="noreferrer"
-        className="mb-1.5 block text-xs text-white/60 transition hover:text-white"
+        className="mb-0.5 flex min-h-6 w-fit items-center text-xs text-white/60 transition hover:text-white"
       >
         {children}
       </a>
@@ -305,7 +346,8 @@ function FooterLink({
   return (
     <Link
       href={href}
-      className="mb-1.5 block text-xs text-white/60 transition hover:text-white"
+      onClick={handleInternalFooterLinkClick}
+      className="mb-0.5 flex min-h-6 w-fit items-center text-xs text-white/60 transition hover:text-white"
     >
       {children}
     </Link>
@@ -331,7 +373,7 @@ function FooterPill({
     );
   }
   return (
-    <Link href={href} className={cls}>
+    <Link href={href} onClick={handleInternalFooterLinkClick} className={cls}>
       {children}
     </Link>
   );
@@ -354,7 +396,7 @@ function FoodLink({
         href={href}
         target="_blank"
         rel="noreferrer"
-        className="mb-1.5 block text-xs text-[#696969] transition hover:text-[#E23744]"
+        className="mb-0.5 flex min-h-6 w-fit items-center text-xs text-[#696969] transition hover:text-[#C62835]"
       >
         {children}
       </a>
@@ -365,7 +407,8 @@ function FoodLink({
   return (
     <Link
       href={targetHref}
-      className="mb-1.5 block text-xs text-[#696969] transition hover:text-[#E23744]"
+      onClick={handleInternalFooterLinkClick}
+      className="mb-0.5 flex min-h-6 w-fit items-center text-xs text-[#696969] transition hover:text-[#C62835]"
     >
       {children}
     </Link>

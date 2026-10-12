@@ -1,7 +1,7 @@
 import type { Dish } from "./types";
 
 export const prawnAndVegetarianPulavDishes: Dish[] = [
-{
+  {
     id: "kaju-prawns-pulav",
     name: "Kaju Prawns Pulav",
     category: "Pulavs",
@@ -190,4 +190,3 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     gradient: "from-[#F6D84A] to-[#A88D16]",
   },
 ];
-

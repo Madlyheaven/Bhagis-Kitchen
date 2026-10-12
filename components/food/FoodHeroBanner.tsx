@@ -21,8 +21,8 @@ export function FoodHeroBanner({
   const reduceMotion = useReducedMotion();
 
   const showPrev = () =>
-    setIndex((current) =>
-      (current - 1 + heroSlides.length) % heroSlides.length,
+    setIndex(
+      (current) => (current - 1 + heroSlides.length) % heroSlides.length,
     );
   const showNext = () =>
     setIndex((current) => (current + 1) % heroSlides.length);
@@ -30,8 +30,7 @@ export function FoodHeroBanner({
   useEffect(() => {
     if (isPaused) return;
     const id = window.setInterval(
-      () =>
-        setIndex((current) => (current + 1) % heroSlides.length),
+      () => setIndex((current) => (current + 1) % heroSlides.length),
       SLIDE_INTERVAL_MS,
     );
     return () => window.clearInterval(id);
@@ -57,8 +56,7 @@ export function FoodHeroBanner({
         onTouchEnd={(event) => {
           if (touchStartX === null) return;
           const deltaX =
-            touchStartX -
-            (event.changedTouches[0]?.clientX ?? touchStartX);
+            touchStartX - (event.changedTouches[0]?.clientX ?? touchStartX);
           if (Math.abs(deltaX) > 40) {
             if (deltaX > 0) showNext();
             else showPrev();
@@ -66,7 +64,7 @@ export function FoodHeroBanner({
           setTouchStartX(null);
         }}
       >
-        <div className="relative min-h-[390px] w-full sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+        <div className="relative min-h-[380px] w-full sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
           <AnimatePresence initial={false}>
             <motion.div
               key={slide.gradient}
@@ -81,7 +79,7 @@ export function FoodHeroBanner({
             </motion.div>
           </AnimatePresence>
 
-          <div className="site-container relative min-h-[390px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
+          <div className="site-container relative min-h-[380px] sm:min-h-[400px] lg:min-h-[440px] xl:min-h-[480px]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`copy-${index}`}
@@ -101,15 +99,6 @@ export function FoodHeroBanner({
                 <p className="max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm lg:text-base">
                   {slide.description}
                 </p>
-
-                <div className="flex flex-wrap items-center gap-2 md:hidden">
-                  <span className="rounded-full bg-white px-3 py-1.5 text-[10px] font-black text-[#54141B]">
-                    {slide.stat}
-                  </span>
-                  <span className="text-[10px] font-bold text-white/75">
-                    {slide.statLabel}
-                  </span>
-                </div>
 
                 {slide.href ? (
                   <Link href={slide.href} className={ctaClassName}>
@@ -190,7 +179,7 @@ export function FoodHeroBanner({
           </div>
         </div>
 
-        <div className="pointer-events-none absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-4">
+        <div className="pointer-events-none absolute -bottom-2 left-1/2 z-20 flex -translate-x-1/2 sm:-bottom-1">
           {heroSlides.map((item, slideIndex) => (
             <button
               key={item.title}
@@ -198,10 +187,17 @@ export function FoodHeroBanner({
               onClick={() => setIndex(slideIndex)}
               aria-label={`Show slide ${slideIndex + 1}: ${item.title}`}
               aria-current={slideIndex === index ? "true" : undefined}
-              className={`pointer-events-auto h-1.5 rounded-full bg-white/50 transition-all ${
-                slideIndex === index ? "w-7 bg-white" : "w-2 hover:bg-white/80"
-              }`}
-            />
+              className="group pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-8px] focus-visible:outline-white"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 rounded-full bg-white/50 transition-all ${
+                  slideIndex === index
+                    ? "w-7 bg-white"
+                    : "w-2 group-hover:bg-white/80"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </section>

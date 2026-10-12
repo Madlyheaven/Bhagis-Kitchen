@@ -123,8 +123,10 @@ export default function TermsOfServicePage() {
           </li>
           <li>
             Only one coupon code may be applied to an order. Pulavs &amp;
-            Curries next-order rewards become active after successful payment,
-            may be shared, and remain valid for 30 days. Loyalty treasure
+            Curries next-order rewards are created after successful payment but
+            become active only after the qualifying order is delivered and
+            marked done. They may be shared and remain valid for 30 days from
+            activation. Loyalty treasure
             rewards remain linked to the qualifying mobile number. Applying or
             reserving a coupon without successfully completing payment does not
             redeem it. Rewards have no cash value, and unused value on a

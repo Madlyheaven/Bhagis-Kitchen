@@ -102,10 +102,11 @@ export function FoodOrderConfirmationView({
                     50% off, up to Rs.100
                   </h2>
                   <p className="mt-2 max-w-xl text-sm leading-6 text-[#696969]">
-                    Active now for one use on a food subtotal above Rs.399.
-                    Share it with friends or family—the first successful use
-                    gets 50% off, up to Rs.100. Valid for{" "}
-                    {FOOD_REWARD_VALIDITY_DAYS} days.
+                    Your code is secured, but it stays locked until this order
+                    is delivered and marked done. Then it can be used once on
+                    a food subtotal of at least Rs.
+                    {FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}. The {FOOD_REWARD_VALIDITY_DAYS}-day
+                    validity starts only when it unlocks.
                   </p>
                 </div>
               </div>
@@ -400,7 +401,7 @@ export function FoodOrderConfirmationView({
                 <Gift className="h-8 w-8" />
               </span>
               <p className="mt-6 text-[10px] font-black uppercase tracking-[0.24em] text-[#E23744]">
-                Next-order reward earned
+                Next-order reward secured
               </p>
               <h2
                 id="food-reward-title"
@@ -413,8 +414,9 @@ export function FoodOrderConfirmationView({
                 <strong className="text-[#1C1C1C]">
                   50% off up to Rs.100
                 </strong>{" "}
-                for a food order above Rs.399. It is active now and may be
-                shared with friends or family.
+                for spending at least Rs.{FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}.
+                The code unlocks only after this order is delivered and marked
+                done by our team.
               </p>
 
               <button
@@ -442,9 +444,9 @@ export function FoodOrderConfirmationView({
               </button>
 
               <p className="mt-3 text-[11px] leading-5 text-[#9A9A9A]">
-                One successful use only. The first person to redeem it on a
-                food subtotal of at least Rs.
-                {FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL} receives the discount.
+                Locked until delivery. After activation, it is valid for {FOOD_REWARD_VALIDITY_DAYS} days
+                and one successful use on a food subtotal of at least Rs.
+                {FOOD_REWARD_MIN_REDEMPTION_SUBTOTAL}.
               </p>
               <button
                 type="button"

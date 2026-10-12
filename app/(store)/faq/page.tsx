@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useAppMode } from "@/lib/app-mode";
 import { BackButton } from "@/components/shared/BackButton";
+import {
+  FOOD_FREE_DELIVERY_RADIUS_KM,
+  FOOD_FREE_DELIVERY_THRESHOLD,
+} from "@/lib/food/rewards";
 
 const shelfFaqs = [
   {
@@ -66,7 +70,7 @@ const foodFaqs = [
   },
   {
     q: "Is free delivery available?",
-    a: "Yes! Orders within 3 km of our kitchen qualify for free delivery. A small delivery fee applies beyond that radius.",
+    a: `Yes. Food orders of Rs.${FOOD_FREE_DELIVERY_THRESHOLD}+ qualify for free delivery when the confirmed address is within ${FOOD_FREE_DELIVERY_RADIUS_KM} km of our kitchen. Other local orders show their delivery charge at checkout.`,
   },
   {
     q: "How do I place an order?",
