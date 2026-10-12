@@ -25,7 +25,7 @@ export function CategoryCircles() {
           </p>
         </header>
 
-        <div className="mx-auto flex max-w-3xl flex-wrap justify-center gap-x-1 gap-y-3 sm:gap-x-4 sm:gap-y-4">
+        <div className="mx-auto flex max-w-3xl flex-wrap justify-center gap-x-2 gap-y-3 sm:gap-x-4 sm:gap-y-4">
           {categories.map((cat) => (
             <Link
               key={cat.title}

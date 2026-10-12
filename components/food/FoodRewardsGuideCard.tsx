@@ -29,10 +29,6 @@ export function FoodRewardsGuideCard() {
                 >
                   Explore All Our Current Offers
                 </h2>
-                <p className="mt-1.5 max-w-2xl text-xs font-medium leading-relaxed text-white/80 sm:text-sm">
-                  See every reward threshold, when coupons unlock, and the rules
-                  for redeeming them before you order.
-                </p>
               </div>
             </div>
 
@@ -46,19 +42,6 @@ export function FoodRewardsGuideCard() {
                 className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5"
               />
             </Link>
-          </div>
-
-          <div className="relative mt-4 flex flex-wrap gap-2 border-t border-white/15 pt-3 text-[10px] font-bold text-white/75 sm:ml-[4.5rem] sm:mt-3 sm:pt-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/10 px-2.5 py-1">
-              <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-[#FFE29A]" />
-              Clear eligibility rules
-            </span>
-            <span className="rounded-full bg-black/10 px-2.5 py-1">
-              Coupon unlock timings
-            </span>
-            <span className="rounded-full bg-black/10 px-2.5 py-1">
-              Pirate reward map
-            </span>
           </div>
         </div>
       </div>
