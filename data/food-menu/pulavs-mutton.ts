@@ -7,7 +7,7 @@ export const muttonPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 399,
     description:
-      "Crispy fried mutton pieces served atop fragrant basmati rice. Bold flavours in every bite.",
+      "Tender mutton cooked with fragrant basmati rice and warming spices, letting every grain soak up its rich, meaty goodness.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
@@ -45,7 +45,7 @@ export const muttonPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 399,
     description:
-      "Crispy fried mutton pieces served atop fragrant basmati rice. Bold flavours in every bite.",
+      "Bold, crisp-edged mutton fry piled over fragrant basmati rice, deeply spiced, gloriously hearty, and worth every hungry bite.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
@@ -83,7 +83,7 @@ export const muttonPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 429,
     description:
-      "Crispy fried mutton pieces served atop fragrant basmati rice. Bold flavours in every bite.",
+      "Fragrant basmati rice loaded with spiced mutton fry and golden cashews, rich, crunchy, and made for a proper feast.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",

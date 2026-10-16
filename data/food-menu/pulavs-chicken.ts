@@ -7,7 +7,7 @@ export const chickenPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 299,
     description:
-      "Fragrant basmati rice cooked with tender boneless chicken, whole spices, and caramelised onions.",
+      "Tender boneless chicken and fragrant basmati rice cook with whole spices and caramelised onions for pure, comforting indulgence.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#8B4500]",
@@ -42,7 +42,7 @@ export const chickenPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 299,
     description:
-      "Classic Andhra-style pulav with crispy fried chicken pieces nestled in aromatic basmati rice.",
+      "Fragrant basmati rice crowned with spicy, crisp-edged chicken fry, an Andhra favourite built for big, satisfying bites.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#FF6B35] to-[#C41E2E]",
@@ -81,7 +81,7 @@ export const chickenPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 329,
     description:
-      "Premium chicken pulav with whole cashews, saffron, and aromatic basmati rice. Rich and indulgent.",
+      "Juicy chicken, golden cashews, saffron, and aromatic basmati rice come together in a rich pulav with a lovely buttery crunch.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#D4A017] to-[#E07B00]",
@@ -120,7 +120,7 @@ export const chickenPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 299,
     description:
-      "Classic pulav with full chicken joints slow-cooked in aromatic basmati rice and Andhra spices.",
+      "A full, juicy chicken joint nestled into fragrant, spice-soaked basmati rice, rustic, hearty, and wonderfully satisfying.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#E07B00] to-[#8B4500]",

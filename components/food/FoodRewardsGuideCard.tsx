@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Gift, ShieldCheck, Ticket } from "lucide-react";
+import { ArrowRight, Gift, Ticket } from "lucide-react";
 
 export function FoodRewardsGuideCard() {
   return (

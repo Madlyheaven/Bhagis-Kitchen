@@ -7,7 +7,7 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 359,
     description:
-      "Premium pulav with plump prawns and crunchy cashews slow-cooked in a rich spice blend with basmati rice.",
+      "Plump prawns, golden cashews, and fragrant basmati rice come together in a rich, festive pulav with irresistible crunch.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#D4A017] to-[#8B1A1A]",
@@ -42,7 +42,7 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 319,
     description:
-      "Plump prawns tossed with basmati rice in a coastal-style spice base with curry leaves.",
+      "Spicy, juicy prawn fry tossed through fragrant basmati rice with curry leaves, bold coastal flavour in every forkful.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E05A00] to-[#7A2D00]",
@@ -76,7 +76,7 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 329,
     description:
-      "Our signature prawn pulav made with a secret spice blend. The one everyone can't stop talking about!",
+      "Juicy prawns and fragrant basmati rice layered with our signature spice blend, a crowd-favourite pulav you will crave again.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E23744] to-[#7A0000]",
@@ -111,7 +111,7 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     category: "Pulavs",
     price: 119,
     description:
-      "Fragrant Hyderabadi-style bagara rice tempered with whole spices, fried onions, and fresh herbs.",
+      "Fragrant Hyderabadi bagara rice with whole spices, fried onions, and fresh herbs, simple, soulful, and ready for your favourite curry.",
     dietType: "veg",
     emoji: "🌾",
     gradient: "from-[#C8A200] to-[#6B5600]",
@@ -119,7 +119,7 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
       {
         label: "Mini",
         serves: "Serves - 1",
-        price: 1,
+        price: 119,
         servingQty: "650ml of Pulav Rice",
       },
       {
@@ -145,7 +145,7 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     rawMeatQty: "0 gms",
     pricePerKg: 249,
     description:
-      "Creamy curd mixed with soft rice, tempered with mustard seeds, curry leaves, and fresh pomegranate.",
+      "Soft rice folded into cool, creamy curd with mustard, curry leaves, and pomegranate, soothing comfort with a gentle crunch.",
     dietType: "veg",
     emoji: "🍚",
     gradient: "from-[#D4E8DA] to-[#7A9580]",
@@ -154,11 +154,11 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     id: "pongali",
     name: "Pongali",
     category: "Pulavs",
-    price: 0,
-    pricePerKg: 0,
+    price: 549,
+    pricePerKg: 549,
     kgOnly: true,
     description:
-      "A rich, festive Pongali made with pure buffalo milk, rice, ghee, bellam (jaggery), kishmish, cashews, and badam flakes.",
+      "A festive, ghee-rich Pongali with buffalo milk, jaggery, raisins, cashews, and badam, warm sweetness in every spoonful.",
     dietType: "veg",
     emoji: "🥣",
     gradient: "from-[#F8D77A] to-[#C58A16]",
@@ -167,11 +167,11 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     id: "semya-payasam",
     name: "Semya Payasam",
     category: "Pulavs",
-    price: 0,
-    pricePerKg: 0,
+    price: 499,
+    pricePerKg: 499,
     kgOnly: true,
     description:
-      "Creamy Semya Payasam prepared with pure buffalo milk, vermicelli, ghee, bellam (jaggery), kishmish, cashews, and badam flakes.",
+      "Silky vermicelli simmered in buffalo milk, ghee, and jaggery, then crowned with raisins, cashews, and badam for festive comfort.",
     dietType: "veg",
     emoji: "🥛",
     gradient: "from-[#FFF1BF] to-[#D8A83D]",
@@ -180,11 +180,11 @@ export const prawnAndVegetarianPulavDishes: Dish[] = [
     id: "pulihora",
     name: "Pulihora",
     category: "Pulavs",
-    price: 0,
-    pricePerKg: 0,
+    price: 469,
+    pricePerKg: 469,
     kgOnly: true,
     description:
-      "Traditional tangy Pulihora finished with crunchy cashews and groundnuts.",
+      "Bright, tangy rice tossed with a fragrant tempering, crunchy groundnuts, and cashews, a cheerful classic that keeps you coming back.",
     dietType: "veg",
     emoji: "🍋",
     gradient: "from-[#F6D84A] to-[#A88D16]",

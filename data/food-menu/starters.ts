@@ -10,7 +10,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "300-350 gms",
     pricePerKg: 949,
     description:
-      "Tender chicken pieces slow-roasted in rich ghee with aromatic spices and curry leaves. A chef's signature creation.",
+      "Tender chicken slow-roasted in fragrant ghee, curry leaves, and bold spices until every piece is glossy, juicy, and deeply addictive.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#FF6B35] to-[#E23744]",
@@ -26,7 +26,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "350 gms",
     pricePerKg: 899,
     description:
-      "Crispy fried chicken tossed with fresh curry leaves, green chillies, and Andhra spices. A must-try classic.",
+      "Crisp-edged chicken tossed with curry leaves, green chillies, and Andhra spices, fiery, fragrant, and utterly snackable.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#2D7A3A] to-[#1B4D25]",
@@ -42,7 +42,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "350 gms",
     pricePerKg: 1069,
     description:
-      "Premium chicken fried with whole cashews (kaju), butter, and signature spices. Rich, crunchy, and indulgent.",
+      "Juicy chicken, buttery cashews, and signature spices come together in a rich, crunchy fry made for one-more-bite moments.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#D4A017] to-[#7A5800]",
@@ -57,7 +57,7 @@ export const starterDishes: Dish[] = [
     servingQty: "300 gms",
     rawMeatQty: "300 gms",
     description:
-      "Premium chicken fried with whole cashews (kaju), butter, and signature spices. Rich, crunchy, and indulgent.",
+      "A hearty chicken joint fried until crisp at the edges and juicy within, coated in bold, homestyle Andhra masala.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#D4A017] to-[#7A5800]",
@@ -72,7 +72,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
     pricePerKg: 1299,
     description:
-      "Juicy prawns marinated in Andhra-style red chilli paste and pan-fried to golden perfection. Simply irresistible.",
+      "Juicy prawns coated in Andhra chilli masala and pan-fried until beautifully golden, spicy, succulent, and gone before you know it.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E05A00] to-[#7A2D00]",
@@ -86,7 +86,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
     pricePerKg: 1399,
     description:
-      "Plump prawns slow-roasted in ghee with aromatic whole spices and fresh herbs. A chef's special coastal delicacy.",
+      "Plump prawns slow-roasted in fragrant ghee and warm spices for a glossy coastal treat that melts into every bite.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E23744] to-[#8B0000]",
@@ -101,7 +101,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "250 gms Of De-shelled & De-veined Prawns",
     pricePerKg: 1499,
     description:
-      "Premium prawns fried with crunchy cashews in a rich buttery spice blend. The ultimate coastal indulgence.",
+      "Juicy prawns tossed with buttery cashews and rich spices, crunchy, succulent, and made for a little well-earned indulgence.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#D4A017] to-[#8B1A1A]",
@@ -116,7 +116,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "250 gms",
     pricePerKg: 1949,
     description:
-      "Succulent mutton pieces tossed in Andhra-style dry spices with curry leaves and fresh coriander.",
+      "Tender mutton tossed with curry leaves, coriander, and bold Andhra spices until dry, fragrant, and deliciously moreish.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#8B1A1A] to-[#5C0A0A]",
@@ -131,7 +131,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "250 gms",
     pricePerKg: 2299,
     description:
-      "Succulent mutton pieces tossed in Andhra-style dry spices with curry leaves and fresh coriander.",
+      "Slow-roasted mutton kissed with fragrant ghee and bold spices, rich, tender, and packed with deep, lingering flavour.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#8B1A1A] to-[#5C0A0A]",
@@ -146,7 +146,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "250 gms",
     pricePerKg: 2349,
     description:
-      "Succulent mutton pieces tossed in Andhra-style dry spices with curry leaves and fresh coriander.",
+      "Tender mutton fried with buttery cashews and warming spices for a rich, nutty bite that feels truly special.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#8B1A1A] to-[#5C0A0A]",
@@ -161,7 +161,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "4 Eggs",
     pricePerKg: 0,
     description:
-      "Light and airy egg omelette with onions, green chillies, and fresh coriander. A simple and satisfying starter.",
+      "Four eggs whipped into a soft, fluffy omelette with onions, green chillies, and coriander, simple comfort hot from the pan.",
     dietType: "non-veg",
     emoji: "🍳",
     gradient: "from-[#D4A017] to-[#7A5800]",
@@ -175,7 +175,7 @@ export const starterDishes: Dish[] = [
     rawMeatQty: "4 Eggs",
     pricePerKg: 0,
     description:
-      "Street-style scrambled eggs with onions, green chillies, tomatoes, and fresh coriander. Quick and comforting.",
+      "Four eggs scrambled street-style with onions, tomatoes, green chillies, and coriander, warm, lively, and perfect by the spoonful.",
     dietType: "non-veg",
     emoji: "🥚",
     gradient: "from-[#C8A200] to-[#6B5600]",

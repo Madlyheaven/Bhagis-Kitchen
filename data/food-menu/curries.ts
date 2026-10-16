@@ -1,16 +1,16 @@
 import type { Dish } from "./types";
 
 export const curryDishes: Dish[] = [
-//Chicken Curries--------------------------------------//
+  //Chicken Curries--------------------------------------//
   {
     id: "sambar",
     name: "Sambar",
     category: "Curries & Gravies",
-    price: 0,
-    pricePerKg: 0,
+    price: 499,
+    pricePerKg: 499,
     kgOnly: true,
     description:
-      "Homestyle vegetarian sambar, slow-cooked as a comforting accompaniment to rice and Pulihora.",
+      "A homely pot of slow-simmered sambar, bright with vegetables and comforting spices, made to pour generously over hot rice.",
     dietType: "veg",
     emoji: "🍲",
     gradient: "from-[#EFA342] to-[#A64219]",
@@ -24,7 +24,7 @@ export const curryDishes: Dish[] = [
     rawMeatQty: "300-350 gms",
     pricePerKg: 659,
     description:
-      "Home-style Andhra chicken curry with a rich, spicy gravy made from freshly ground masala and sun-ripened tomatoes.",
+      "Tender chicken simmered in freshly ground Andhra masala and tomato gravy, deep, comforting, and made for an extra scoop of rice.",
     dietType: "non-veg",
     emoji: "🍛",
     gradient: "from-[#E23744] to-[#8B0000]",
@@ -40,7 +40,7 @@ export const curryDishes: Dish[] = [
     rawMeatQty: "300-350 gms",
     pricePerKg: 899,
     description:
-      "Home-style Andhra chicken curry with a rich, spicy gravy made from freshly ground masala and sun-ripened tomatoes.",
+      "Tender chicken wrapped in a creamy, cashew-rich Andhra gravy, mildly spicy, luxuriously nutty, and impossible to stop spooning.",
     dietType: "non-veg",
     emoji: "🍛",
     gradient: "from-[#E23744] to-[#8B0000]",
@@ -57,7 +57,7 @@ export const curryDishes: Dish[] = [
     rawMeatQty: "300-350 gms",
     pricePerKg: 819,
     description:
-      "Tangy gongura (sorrel) leaves cooked with tender chicken in a robust Andhra-style masala.",
+      "Tender chicken meets the bold, tangy bite of gongura in a robust Andhra masala that wakes up every mouthful.",
     dietType: "non-veg",
     emoji: "🍛",
     gradient: "from-[#5D8A3C] to-[#2D5020]",
@@ -72,7 +72,7 @@ export const curryDishes: Dish[] = [
     rawMeatQty: "300-350 gms",
     pricePerKg: 719,
     description:
-      "Succulent chicken cooked in a vibrant green herb gravy with mint, coriander, and green chillies.",
+      "Juicy chicken simmered with mint, coriander, and green chillies for a fresh, fragrant gravy with a lively kick.",
     dietType: "non-veg",
     emoji: "🍛",
     gradient: "from-[#2D7A3A] to-[#1B4D25]",
@@ -88,7 +88,7 @@ export const curryDishes: Dish[] = [
     rawMeatQty: "350 gms",
     pricePerKg: 1799,
     description:
-      "Fall-off-the-bone mutton slow-cooked in a deep, spiced Andhra-style gravy. Perfect with rice or pulav.",
+      "Tender mutton slow-cooked until the gravy turns deep, spicy, and soul-warming, just waiting for hot rice or pulav.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
@@ -104,7 +104,7 @@ export const curryDishes: Dish[] = [
     rawMeatQty: "350 gms",
     pricePerKg: 1879,
     description:
-      "Fall-off-the-bone mutton slow-cooked in a deep, spiced Andhra-style gravy. Perfect with rice or pulav.",
+      "Slow-cooked mutton and tangy gongura come together in a bold Andhra gravy that is rich, rustic, and deeply satisfying.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
@@ -120,7 +120,7 @@ export const curryDishes: Dish[] = [
     rawMeatQty: "350 gms",
     pricePerKg: 1999,
     description:
-      "Fall-off-the-bone mutton slow-cooked in a deep, spiced Andhra-style gravy. Perfect with rice or pulav.",
+      "Tender mutton in a silky, aromatic Nizami gravy, richly spiced, slow-cooked, and worthy of the last swipe of rice.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
@@ -138,7 +138,7 @@ export const curryDishes: Dish[] = [
     servingQty: "450-500 ml",
     rawMeatQty: "4 eggs",
     description:
-      "Boiled eggs (4 pcs) simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
+      "Four boiled eggs simmered in a hearty onion-tomato Andhra gravy, simple, spicy comfort that tastes like a meal at home.",
     dietType: "non-veg",
     emoji: "🥚",
     gradient: "from-[#C04000] to-[#5A1500]",
@@ -151,10 +151,9 @@ export const curryDishes: Dish[] = [
     servingQty: "450-500 ml",
     rawMeatQty: "4 eggs",
     description:
-      "Boiled eggs (4 pcs) simmered in a robust Andhra-style onion-tomato masala. Hearty and packed with warmth.",
+      "Four boiled eggs tucked into a sweet-spicy, onion-rich masala, comforting, generous, and perfect for mixing into hot rice.",
     dietType: "non-veg",
     emoji: "🥚",
     gradient: "from-[#C04000] to-[#5A1500]",
   },
 ];
-

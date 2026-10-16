@@ -7,7 +7,7 @@ export const cookerPulavItems: Dish[] = [
     category: "Pulavs",
     price: 269,
     description:
-      "Rustic home-style pressure-cooked chicken pulav. Rich, hearty, and packed with the aroma of whole spices — just like Amma makes it.",
+      "Chicken and basmati rice pressure-cooked with whole spices, sealing in homestyle warmth, rich aroma, and proper comfort.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#6B3800]",
@@ -46,7 +46,7 @@ export const cookerPulavItems: Dish[] = [
     category: "Pulavs",
     price: 349,
     description:
-      "Fall-off-the-bone mutton slow-cooked in a pressure cooker with aromatic basmati rice. Bold, deep flavours that warm the soul.",
+      "Tender mutton and basmati rice pressure-cooked together until every grain is steeped in deep, slow-built flavour.",
     dietType: "non-veg",
     emoji: "🥩",
     gradient: "from-[#7A0000] to-[#3D0000]",
@@ -85,7 +85,7 @@ export const cookerPulavItems: Dish[] = [
     category: "Pulavs",
     price: 319,
     description:
-      "Plump prawns pressure-cooked with basmati rice in a coastal Andhra spice base. Simple, soulful, and absolutely delicious.",
+      "Plump prawns and basmati rice pressure-cooked with coastal Andhra spices for a fragrant, soulful pulav that tastes like home.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E05A00] to-[#5A2000]",

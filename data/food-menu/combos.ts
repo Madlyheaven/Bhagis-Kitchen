@@ -8,7 +8,7 @@ export const comboDishes: Dish[] = [
     price: 1148,
     originalPrice: 1227,
     description:
-      "Three headline starters, one very quiet table. You are ordering more, so we keep the combo price kinder—our way of looking after a table that came hungry.",
+      "Three show-stopping fry favourites, one happy table. Big flavours, generous portions, and a kinder combo price for the whole hungry crew.",
     dietType: "non-veg",
     emoji: "🍽️",
     gradient: "from-[#FF6B35] to-[#C41E2E]",
@@ -35,7 +35,7 @@ export const comboDishes: Dish[] = [
     price: 938,
     originalPrice: 1017,
     description:
-      "You planned one chicken dish. The plot brought three. When you order more together, we keep the combo price gentler without cutting the portions.",
+      "Three irresistible chicken favourites in one generous feast, juicy, fragrant, and ready to satisfy every craving at the table.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#E23744]",
@@ -58,7 +58,7 @@ export const comboDishes: Dish[] = [
     price: 1558,
     originalPrice: 1637,
     description:
-      "Serious mutton, zero serious decision-making. When the table orders more, we bring the combo price down with the same care we put into dinner.",
+      "Deep, hearty mutton favourites gathered into one generous feast, slow down, dig in, and let dinner take care of itself.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#E07B00] to-[#E23744]",
@@ -81,7 +81,7 @@ export const comboDishes: Dish[] = [
     price: 899,
     originalPrice: 978,
     description:
-      "When life gets complicated, prawns should not. Two favourites come together at a kinder combo price because a bigger order deserves thoughtful pricing.",
+      "Juicy prawns in two crave-worthy styles, a rich coastal pairing made for sharing, savouring, and forgetting every other plan.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#D4A017] to-[#005A7A]",
@@ -103,7 +103,7 @@ export const comboDishes: Dish[] = [
     price: 499,
     originalPrice: 557,
     description:
-      "When hunger says feed me, this proper comfort meal answers. More food on the table means a gentler combo price—our little way of taking care of dinner.",
+      "Fragrant rice, homestyle chicken curry, and a fluffy omelette, one warm meal that feels like someone cooked just for you.",
     dietType: "non-veg",
     emoji: "🍚",
     gradient: "from-[#F2B134] to-[#A63A21]",
@@ -122,7 +122,7 @@ export const comboDishes: Dish[] = [
     price: 529,
     originalPrice: 597,
     description:
-      "Chicken, rice and egg walk into a box. Nobody leaves hungry. You are ordering more in one go, so we keep the combo price lower and every portion satisfying.",
+      "Chicken pulav, a juicy joint fry, and egg bhurji, bold comfort packed for one big appetite or two happy sharers.",
     dietType: "non-veg",
     emoji: "🍗",
     gradient: "from-[#FF8A35] to-[#B71C1C]",
@@ -145,7 +145,7 @@ export const comboDishes: Dish[] = [
     price: 959,
     originalPrice: 1038,
     description:
-      "For days when something light was clearly a lie. A bigger order gets a kinder combo price because caring for the craving also means caring about what you pay.",
+      "Tender mutton pulav meets rich mutton curry in a deeply satisfying duo for days when only a proper feast will do.",
     dietType: "non-veg",
     emoji: "🐐",
     gradient: "from-[#8B4513] to-[#4A1018]",
@@ -163,7 +163,7 @@ export const comboDishes: Dish[] = [
     price: 879,
     originalPrice: 948,
     description:
-      "Two prawn favourites, zero menu overthinking. Order more together and we keep the combo price lighter—with the same generous food and fewer calculations.",
+      "Signature prawn pulav and spicy prawn fry make one joyful coastal feast, juicy, fragrant, and wonderfully easy to share.",
     dietType: "non-veg",
     emoji: "🦐",
     gradient: "from-[#E1A928] to-[#006064]",
@@ -181,7 +181,7 @@ export const comboDishes: Dish[] = [
     price: 419,
     originalPrice: 477,
     description:
-      "Your emergency exit from boring meals: rice, onion egg curry and a fluffy omelette. More comfort in one order comes with a gentler combo price because we care.",
+      "Fragrant rice, onion-rich egg curry, and a fluffy omelette, an easy, cheerful comfort feast with no boring bites allowed.",
     dietType: "non-veg",
     emoji: "🥚",
     gradient: "from-[#F5C542] to-[#D96C06]",

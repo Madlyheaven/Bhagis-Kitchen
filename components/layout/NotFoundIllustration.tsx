@@ -1,8 +1,6 @@
 
 "use client";
 
-import React from "react";
-
 interface NotFoundIllustrationProps {
   videoSrc?: string;
 }
