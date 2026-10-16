@@ -14,6 +14,7 @@ import { foodMenu } from "@/data/food-menu";
 import { useFoodCart } from "@/lib/food/cart";
 import { getFoodCartItemId } from "@/lib/food/cart-identity";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
+import { ExpandableDescription } from "@/components/store/ExpandableDescription";
 import { CartSheet } from "@/components/food/CartSheet";
 import { ProductReviews } from "@/components/shared/ProductReviews";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
@@ -243,9 +244,13 @@ export function FreshFoodProductClient({ id }: { id: string }) {
             <h1 className="mt-2 text-2xl font-bold leading-tight text-[#1C1C1C] sm:text-2xl">
               {dish.name}
             </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-[#696969] sm:text-base">
-              {dish.description}
-            </p>
+            <ExpandableDescription
+              text={dish.description}
+              className="mt-4 max-w-2xl"
+              textClassName="text-sm leading-7 text-[#696969] sm:text-base"
+              actionClassName="text-[#E23744]"
+              collapsedMaxHeight="3.5rem"
+            />
 
             {dish.comboItems?.length ? (
               <ComboContents

@@ -5,17 +5,30 @@ import { useState } from "react";
 type ExpandableDescriptionProps = {
   text: string;
   className?: string;
+  textClassName?: string;
+  actionClassName?: string;
+  collapsedMaxHeight?: string;
 };
 
-export function ExpandableDescription({ text, className = "" }: ExpandableDescriptionProps) {
+export function ExpandableDescription({
+  text,
+  className = "",
+  textClassName = "text-xs leading-5 text-[#4F664E]",
+  actionClassName = "text-[#40916C]",
+  collapsedMaxHeight = "2.5rem",
+}: ExpandableDescriptionProps) {
   const [expanded, setExpanded] = useState(false);
 
   return (
     <div className={`relative ${className}`}>
-      {/* Text is clamped to exactly 2 lines (text-xs leading-5 = 2 × 1.25rem = 2.5rem) */}
+      {/* Keep the preview at the configured two-line height until expanded. */}
       <p
-        className="text-xs leading-5 text-[#4F664E]"
-        style={expanded ? undefined : { maxHeight: "2.5rem", overflow: "hidden" }}
+        className={textClassName}
+        style={
+          expanded
+            ? undefined
+            : { maxHeight: collapsedMaxHeight, overflow: "hidden" }
+        }
       >
         {text}
       </p>
@@ -32,7 +45,8 @@ export function ExpandableDescription({ text, className = "" }: ExpandableDescri
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="text-[11px] font-semibold text-[#40916C] hover:underline focus-visible:outline-none"
+            aria-expanded={expanded}
+            className={`text-[11px] font-semibold hover:underline focus-visible:outline-none ${actionClassName}`}
           >
             ...more
           </button>
@@ -44,7 +58,8 @@ export function ExpandableDescription({ text, className = "" }: ExpandableDescri
         <button
           type="button"
           onClick={() => setExpanded(false)}
-          className="mt-0.5 text-[11px] font-semibold text-[#40916C] hover:underline focus-visible:outline-none"
+          aria-expanded={expanded}
+          className={`mt-0.5 text-[11px] font-semibold hover:underline focus-visible:outline-none ${actionClassName}`}
         >
           less
         </button>
