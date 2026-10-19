@@ -5,6 +5,7 @@
     "nodejs_compat"
   ],
   "main": "./worker/index.ts",
+  "workers_dev": false,
 
   "build": {
     "command": "npm run build"
