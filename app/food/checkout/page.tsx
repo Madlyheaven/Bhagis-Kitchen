@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useCallback,
@@ -30,7 +30,8 @@ import {
   FOOD_FREE_DELIVERY_THRESHOLD,
   FOOD_FREE_CHOCOLATE_THRESHOLD,
 } from "@/lib/food/rewards";
-import { bookSlot } from "@/lib/food/slots";
+import { clearFoodCheckoutAttempt, getFoodCheckoutAttempt } from "@/lib/food/checkout-attempt";
+import { getFoodCheckoutIssues, type CheckoutValidationField } from "@/features/food-checkout/validation";
 import {
   buildFoodOrderWhatsAppUrl,
   type FoodOrderNotifyParams,
@@ -49,7 +50,6 @@ import {
   type FoodPaymentOption,
   type RewardWallet,
 } from "@/features/food-checkout/types";
-import { buildFoodCheckoutWhatsAppUrl } from "@/features/food-checkout/whatsapp";
 import { formatIndianAmount as formatPrice } from "@/lib/formatters/currency";
 import {
   CouponCelebration,
@@ -58,8 +58,6 @@ import {
 
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918978298392";
-
-type CheckoutValidationField = "slot" | "delivery" | "name" | "phone";
 
 export default function FoodCheckoutPage() {
   const {
@@ -113,7 +111,8 @@ export default function FoodCheckoutPage() {
   const [showRewardModal, setShowRewardModal] = useState(false);
   const [couponCopied, setCouponCopied] = useState(false);
   const [rewardWallet, setRewardWallet] = useState<RewardWallet | null>(null);
-  const checkoutAttemptKeyRef = useRef<string | null>(null);
+  const paymentInFlightRef = useRef(false);
+  const [slotRefreshKey, setSlotRefreshKey] = useState(0);
   const previousItemCountRef = useRef(items.length);
 
   useLayoutEffect(() => {
@@ -204,18 +203,17 @@ export default function FoodCheckoutPage() {
     chargeNow + (isRapido && paymentOption === "food_only" ? deliveryFee : 0);
 
   const phoneValid = /^\d{10}$/.test(customerPhone);
-  const customerValid = customerName.trim().length > 0 && phoneValid;
   const deliveryConfirmed =
     deliverySelection.mode !== null &&
     deliverySelection.isConfirmed &&
     !deliverySelection.isTooFar;
-  const hasRequiredCheckoutDetails =
-    selectedSlot !== null &&
-    deliverySelection.mode !== null &&
-    customerValid &&
-    deliveryConfirmed &&
-    foodItems.length > 0;
-  const canSubmitOrder = hasRequiredCheckoutDetails && !isPaymentLoading;
+  const checkoutIssues = getFoodCheckoutIssues({
+    slotSelected: selectedSlot !== null,
+    deliveryConfirmed,
+    name: customerName,
+    phone: customerPhone,
+  });
+  const hasRequiredCheckoutDetails = checkoutIssues.length === 0 && foodItems.length > 0;
 
   const clearCheckoutValidationField = useCallback(
     (field: CheckoutValidationField) => {
@@ -333,34 +331,9 @@ export default function FoodCheckoutPage() {
     }
   };
 
-  const buildWhatsAppMessage = () => {
-    return buildFoodCheckoutWhatsAppUrl({
-      whatsappNumber: WHATSAPP_NUMBER,
-      items,
-      selectedSlot,
-      deliverySelection,
-      customerName,
-      customerPhone,
-      deliveryFee,
-      couponCode: activeCoupon,
-      couponDiscount,
-      orderTotal: finalTotal,
-      paymentOption,
-      freeChocolates: totalPrice >= FOOD_FREE_CHOCOLATE_THRESHOLD,
-      freeDelivery: freeDeliveryUnlocked,
-    });
-  };
-
   const handlePayNow = async () => {
-    const firstInvalidField: CheckoutValidationField | null = !selectedSlot
-      ? "slot"
-      : !deliveryConfirmed
-        ? "delivery"
-        : customerName.trim().length === 0
-          ? "name"
-          : !phoneValid
-            ? "phone"
-            : null;
+    if (paymentInFlightRef.current) return;
+    const firstInvalidField = checkoutIssues[0]?.field ?? null;
 
     if (firstInvalidField) {
       setCheckoutValidationField(firstInvalidField);
@@ -382,6 +355,7 @@ export default function FoodCheckoutPage() {
     ) {
       return;
     }
+    paymentInFlightRef.current = true;
     setIsPaymentLoading(true);
     setPaymentError(null);
 
@@ -397,10 +371,7 @@ export default function FoodCheckoutPage() {
     const effectivePaymentOption =
       deliverySelection.mode === "pickup" ? "full" : paymentOption;
 
-    const idempotencyKey = checkoutAttemptKeyRef.current ?? crypto.randomUUID();
-    checkoutAttemptKeyRef.current = idempotencyKey;
-
-    await openFoodOrderCheckout({
+    const checkoutPayload = {
       customer: { name: customerName.trim(), phone: customerPhone.trim() },
       items: items.map((item) => ({
         id: item.id,
@@ -417,86 +388,103 @@ export default function FoodCheckoutPage() {
       },
       delivery,
       paymentOption: effectivePaymentOption,
-      idempotencyKey,
       couponCode: activeCoupon ?? undefined,
-      onSuccess: (paymentSummary) => {
-        checkoutAttemptKeyRef.current = null;
-        if (paymentSummary.rewardWallet) {
-          setRewardWallet(paymentSummary.rewardWallet);
-        }
-        if (paymentSummary.rewardWalletToken) {
-          window.localStorage.setItem(
-            FOOD_REWARD_WALLET_STORAGE.token,
-            paymentSummary.rewardWalletToken,
-          );
-          window.localStorage.setItem(
-            FOOD_REWARD_WALLET_STORAGE.phone,
-            customerPhone.trim(),
-          );
-        }
-        if (paymentSummary.customerOrdersToken) {
-          saveCustomerOrderAccess(
-            customerPhone.trim(),
-            paymentSummary.customerOrdersToken,
-          );
-        }
-        const notifyParams: FoodOrderNotifyParams = {
-          orderId: paymentSummary.publicOrderId,
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
-          slot: { meal: selectedSlot.meal, dateLabel: selectedSlot.dateLabel },
-          deliveryMode: delivery.mode,
-          coordinates:
-            delivery.mode === "rapido"
-              ? { lat: delivery.lat, lon: delivery.lon }
-              : null,
-          items: items.map((item) => ({
-            name: item.dish.name,
-            quantity: item.quantity,
-            itemPrice: item.itemPrice,
-          })),
-          subtotal: paymentSummary.subtotal - paymentSummary.discount,
-          deliveryFee: paymentSummary.estimatedDeliveryFee,
-          paymentOption: effectivePaymentOption,
-          amountPaid: paymentSummary.amountPaid,
-        };
+    };
 
-        bookSlot(selectedSlot.dateStr, selectedSlot.meal);
-        setConfirmation({
-          ...paymentSummary,
-          ownerWhatsAppUrl: buildFoodOrderWhatsAppUrl(notifyParams),
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
-          confirmedAt: new Date().toISOString(),
-          slot: selectedSlot,
-          deliveryMode: delivery.mode,
-          deliveryCoordinates:
-            delivery.mode === "rapido"
-              ? { lat: delivery.lat, lon: delivery.lon }
-              : null,
-          distanceKm: paymentSummary.deliveryDistanceKm,
-          items: items.map((item) => ({
-            ...item,
-            addOns: item.addOns ? [...item.addOns] : undefined,
-          })),
-          couponCode: paymentSummary.couponCode,
-          freeChocolates:
-            paymentSummary.subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD,
-        });
-        if (paymentSummary.rewardCouponCode) {
-          setShowRewardModal(true);
-        }
-        clearCart();
-        setIsPaymentLoading(false);
-      },
-      onError: (message) => {
-        setPaymentError(message);
-        setIsPaymentLoading(false);
-      },
-      onDismiss: () => {
-        setIsPaymentLoading(false);
-      },
-    });
+    try {
+      const idempotencyKey = await getFoodCheckoutAttempt(checkoutPayload);
+      await openFoodOrderCheckout({
+        ...checkoutPayload,
+        idempotencyKey,
+        onSuccess: (paymentSummary) => {
+          clearFoodCheckoutAttempt();
+          if (paymentSummary.rewardWallet) {
+            setRewardWallet(paymentSummary.rewardWallet);
+          }
+          if (paymentSummary.rewardWalletToken) {
+            window.localStorage.setItem(
+              FOOD_REWARD_WALLET_STORAGE.token,
+              paymentSummary.rewardWalletToken,
+            );
+            window.localStorage.setItem(
+              FOOD_REWARD_WALLET_STORAGE.phone,
+              customerPhone.trim(),
+            );
+          }
+          if (paymentSummary.customerOrdersToken) {
+            saveCustomerOrderAccess(
+              customerPhone.trim(),
+              paymentSummary.customerOrdersToken,
+            );
+          }
+          const notifyParams: FoodOrderNotifyParams = {
+            orderId: paymentSummary.publicOrderId,
+            customerName: customerName.trim(),
+            customerPhone: customerPhone.trim(),
+            slot: { meal: selectedSlot.meal, dateLabel: selectedSlot.dateLabel },
+            deliveryMode: delivery.mode,
+            coordinates:
+              delivery.mode === "rapido"
+                ? { lat: delivery.lat, lon: delivery.lon }
+                : null,
+            items: items.map((item) => ({
+              name: item.dish.name,
+              quantity: item.quantity,
+              itemPrice: item.itemPrice,
+            })),
+            subtotal: paymentSummary.subtotal - paymentSummary.discount,
+            deliveryFee: paymentSummary.estimatedDeliveryFee,
+            paymentOption: effectivePaymentOption,
+            amountPaid: paymentSummary.amountPaid,
+          };
+
+          setConfirmation({
+            ...paymentSummary,
+            ownerWhatsAppUrl: buildFoodOrderWhatsAppUrl(notifyParams),
+            customerName: customerName.trim(),
+            customerPhone: customerPhone.trim(),
+            confirmedAt: new Date().toISOString(),
+            slot: selectedSlot,
+            deliveryMode: delivery.mode,
+            deliveryCoordinates:
+              delivery.mode === "rapido"
+                ? { lat: delivery.lat, lon: delivery.lon }
+                : null,
+            distanceKm: paymentSummary.deliveryDistanceKm,
+            items: items.map((item) => ({
+              ...item,
+              addOns: item.addOns ? [...item.addOns] : undefined,
+            })),
+            couponCode: paymentSummary.couponCode,
+            freeChocolates:
+              paymentSummary.subtotal >= FOOD_FREE_CHOCOLATE_THRESHOLD,
+          });
+          if (paymentSummary.rewardCouponCode) {
+            setShowRewardModal(true);
+          }
+          clearCart();
+          paymentInFlightRef.current = false;
+          setIsPaymentLoading(false);
+        },
+        onError: (message, code) => {
+          if (code === "SLOT_UNAVAILABLE") {
+            setSelectedSlot(null);
+            setSlotRefreshKey((value) => value + 1);
+          }
+          setPaymentError(message);
+          paymentInFlightRef.current = false;
+          setIsPaymentLoading(false);
+        },
+        onDismiss: () => {
+          paymentInFlightRef.current = false;
+          setIsPaymentLoading(false);
+        },
+      });
+    } catch {
+      paymentInFlightRef.current = false;
+      setIsPaymentLoading(false);
+      setPaymentError("Could not open secure payment. Please try again.");
+    }
   };
 
   if (confirmation) {
@@ -567,7 +555,7 @@ export default function FoodCheckoutPage() {
                   description="Reserve an available lunch or dinner slot."
                 />
                 <SlotPicker
-                  whatsappNumber={WHATSAPP_NUMBER}
+                  refreshKey={slotRefreshKey}
                   onSelectionChange={handleSlotSelectionChange}
                 />
                 {checkoutValidationField === "slot" ? (
@@ -884,7 +872,7 @@ export default function FoodCheckoutPage() {
                 </div>
 
                 {paymentError ? (
-                  <div className="mt-4 border border-[#E23744] bg-[#FFF1F2] px-3 py-3 text-xs leading-5 text-[#C62835]">
+                  <div role="alert" className="mt-4 border border-[#E23744] bg-[#FFF1F2] px-3 py-3 text-xs leading-5 text-[#C62835]">
                     {paymentError}
                   </div>
                 ) : null}
@@ -894,6 +882,17 @@ export default function FoodCheckoutPage() {
                     Add at least one dish before placing the order.
                   </p>
                 ) : null}
+
+                {checkoutIssues.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-[#F1D8D1] bg-[#FFFAF7] p-3">
+                    <p className="text-xs font-bold text-[#805443]">A few little details before we cook</p>
+                    <ul className="mt-2 space-y-1.5">
+                      {checkoutIssues.map((issue) => <li key={issue.field}>
+                        <button type="button" onClick={() => { setCheckoutValidationField(issue.field); focusCheckoutField(issue.field); }} className="text-left text-xs leading-5 text-[#9D4B3B] underline decoration-[#D6AEA1] underline-offset-2">{issue.message}</button>
+                      </li>)}
+                    </ul>
+                  </div>
+                )}
 
                 <button
                   type="button"
@@ -941,26 +940,15 @@ export default function FoodCheckoutPage() {
                   .
                 </p>
 
-                {canSubmitOrder ? (
                   <a
-                    href={buildWhatsAppMessage()}
+                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Bhagi! I need a little help with my meal checkout.")}`}
                     target="_blank"
                     rel="noreferrer"
                     className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#25D366] px-4 py-3 text-sm font-bold text-[#1A9D4C] transition hover:bg-[#F0FFF5]"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    Order via WhatsApp instead
+                    Need a hand? Chat with Bhagi
                   </a>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="mt-3 flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[#D1D1D1] bg-[#F7F7F7] px-4 py-3 text-sm font-bold text-[#9A9A9A]"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Order via WhatsApp instead
-                  </button>
-                )}
               </div>
             </aside>
           </div>

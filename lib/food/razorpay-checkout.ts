@@ -45,7 +45,7 @@ export interface FoodOrderCheckoutParams {
   idempotencyKey: string;
   couponCode?: string;
   onSuccess: (summary: FoodOrderPaymentSummary) => void;
-  onError: (message: string) => void;
+  onError: (message: string, code?: string) => void;
   onDismiss?: () => void;
 }
 
@@ -114,6 +114,7 @@ export async function openFoodOrderCheckout(
       | "customerOrdersToken"
     >;
     error?: string;
+    code?: string;
   };
 
   try {
@@ -132,7 +133,7 @@ export async function openFoodOrderCheckout(
     });
     createResponse = await res.json();
     if (!res.ok || !createResponse.ok) {
-      onError(createResponse.error ?? "Failed to create order. Please try again.");
+      onError(createResponse.error ?? "Failed to create order. Please try again.", createResponse.code);
       return;
     }
   } catch {

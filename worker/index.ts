@@ -14,6 +14,7 @@ import * as upload from "../functions/api/upload";
 import * as razorpayWebhook from "../functions/api/webhooks/razorpay";
 import * as foodOrdersCreate from "../functions/api/food-orders/create";
 import * as foodOrdersVerify from "../functions/api/food-orders/verify";
+import * as foodOrdersAvailability from "../functions/api/food-orders/availability";
 import * as myOrders from "../functions/api/my-orders";
 import * as foodCouponsValidate from "../functions/api/food-coupons/validate";
 import * as foodCouponsRelease from "../functions/api/food-coupons/release";
@@ -162,6 +163,7 @@ export default {
     // ── Food Orders (Pulavs & Curries) ────────────────────────────────────────────
     if (!response && path === "/api/food-orders/create") response = await call(foodOrdersCreate, request, env, ctx, {});
     else if (!response && path === "/api/food-orders/verify") response = await call(foodOrdersVerify, request, env, ctx, {});
+    else if (!response && path === "/api/food-orders/availability") response = await call(foodOrdersAvailability, request, env, ctx, {});
     else if (!response && path === "/api/food-coupons/validate") response = await call(foodCouponsValidate, request, env, ctx, {});
     else if (!response && path === "/api/food-coupons/release") response = await call(foodCouponsRelease, request, env, ctx, {});
     else if (!response && path === "/api/food-rewards/summary") response = await call(foodRewardsSummary, request, env, ctx, {});

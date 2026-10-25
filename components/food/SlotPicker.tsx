@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Clock, AlertTriangle, Calendar } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarDays, Check, ChefHat, Clock3, RefreshCw, Sunrise, MoonStar } from "lucide-react";
 import {
-  getAvailableDates,
-  getCountdown,
-  isOrderingOpen,
-  todayStr,
-  type DateOption,
-  type MealType,
+  getAvailableDates, getCountdown, isOrderingOpen, todayStr,
+  type MealType, type SlotAvailability,
 } from "@/lib/food/slots";
 
 export interface SlotSelection {
@@ -16,281 +12,150 @@ export interface SlotSelection {
   dateLabel: string;
   meal: MealType;
 }
-
 interface SlotPickerProps {
-  whatsappNumber: string;
-  onSelectionChange: (sel: SlotSelection | null) => void;
+  onSelectionChange: (selection: SlotSelection | null) => void;
+  refreshKey?: number;
 }
 
-// ── Countdown hook ────────────────────────────────────────────────────────────
-function useCountdown(meal: MealType) {
-  const [cd, setCd] = useState(() => getCountdown(meal));
+export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProps) {
+  const [now, setNow] = useState(() => new Date());
+  const today = todayStr(now);
+  const dates = useMemo(() => getAvailableDates(new Date(`${today}T00:00:00+05:30`)), [today]);
+  const [requestedDate, setRequestedDate] = useState(() => todayStr());
+  const date = dates.some((option) => option.dateStr === requestedDate)
+    ? requestedDate : dates[0].dateStr;
+  const selectedDate = dates.find((option) => option.dateStr === date)!;
+  const [meal, setMeal] = useState<MealType | null>(null);
+  const [snapshot, setSnapshot] = useState<SlotAvailability | null>(null);
+  const [failedDate, setFailedDate] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+
   useEffect(() => {
-    const id = setInterval(() => setCd(getCountdown(meal)), 1000);
-    return () => clearInterval(id);
-  }, [meal]);
-  return cd;
-}
-
-// ── Main component ────────────────────────────────────────────────────────────
-export function SlotPicker({
-  whatsappNumber,
-  onSelectionChange,
-}: SlotPickerProps) {
-  const [dates] = useState<DateOption[]>(() => getAvailableDates());
-  const [requestedDateStr, setDateStr] = useState(dates[0].dateStr);
-  const [requestedMeal, setMeal] = useState<MealType>("lunch");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const requestedDateIsToday = requestedDateStr === todayStr();
-  const requestedLunchOpen = isOrderingOpen(requestedDateStr, "lunch");
-  const requestedDinnerOpen = isOrderingOpen(requestedDateStr, "dinner");
-  const shouldAdvanceDate =
-    requestedDateIsToday &&
-    !requestedLunchOpen &&
-    !requestedDinnerOpen &&
-    dates.length > 1;
-  const dateStr = shouldAdvanceDate ? dates[1].dateStr : requestedDateStr;
-  const isToday = dateStr === todayStr();
-  const lunchOpen = isOrderingOpen(dateStr, "lunch");
-  const dinnerOpen = isOrderingOpen(dateStr, "dinner");
-  const meal =
-    isToday && requestedMeal === "lunch" && !lunchOpen && dinnerOpen
-      ? "dinner"
-      : requestedMeal;
-  const currentMealOpen = meal === "lunch" ? lunchOpen : dinnerOpen;
-  const countdownToday = useCountdown(meal);
-
-  const selectedDate = dates.find((d) => d.dateStr === dateStr)!;
-
-  // Notify parent whenever selection changes
-  useEffect(() => {
-    if (!currentMealOpen) {
-      onSelectionChange(null);
-    } else {
-      onSelectionChange({
-        dateStr,
-        dateLabel: selectedDate.label,
-        meal,
-      });
-    }
-  }, [
-    dateStr,
-    meal,
-    currentMealOpen,
-    selectedDate.dateStr,
-    selectedDate.label,
-    onSelectionChange,
-  ]);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setIsDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
   }, []);
 
-  const pad = (n: number) => String(n).padStart(2, "0");
-
-  const overflowWhatsApp = (reason: "full" | "closed") => {
-    const meal_label = meal === "lunch" ? "Lunch" : "Dinner";
-    let msg = "";
-    if (reason === "full") {
-      msg = encodeURIComponent(
-        `Hi! All ${meal_label} slots are full for ${selectedDate.shortLabel} but I'd still like to place an order.\n\nI understand it might get delayed.\n\nPlease let me know if you can accommodate. Thank you! 🙏`,
-      );
-    } else {
-      msg = encodeURIComponent(
-        `Hi! I know the ordering window for ${meal_label} is closed for today, but I'd like to place an urgent order.\n\nPlease let me know if you can accommodate. Thank you! 🙏`,
-      );
+  useEffect(() => {
+    const controller = new AbortController();
+    let loading = false;
+    async function refresh() {
+      if (loading) return;
+      loading = true;
+      try {
+        const response = await fetch(`/api/food-orders/availability?date=${date}`, {
+          cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Availability unavailable");
+        const data: SlotAvailability = await response.json();
+        if (controller.signal.aborted) return;
+        setSnapshot(data);
+        setFailedDate(null);
+      } catch {
+        if (!controller.signal.aborted) setFailedDate(date);
+      } finally {
+        loading = false;
+      }
     }
-    return `https://wa.me/${whatsappNumber}?text=${msg}`;
-  };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 20_000);
+    const onFocus = () => void refresh();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [date, retry, refreshKey]);
+
+  const availability = failedDate !== date && snapshot?.date === date ? snapshot : null;
+  const chosen = meal && availability?.meals[meal];
+  const selectable = !!(meal && chosen?.open && chosen.remaining > 0 && isOrderingOpen(date, meal, now));
+  const dateLabel = selectedDate.label;
+  useEffect(() => {
+    onSelectionChange(selectable && meal ? { dateStr: date, dateLabel, meal } : null);
+  }, [date, dateLabel, meal, selectable, onSelectionChange]);
+
+  const countdown = meal && date === todayStr(now) ? getCountdown(meal, now) : null;
+  const pad = (value: number) => String(value).padStart(2, "0");
 
   return (
-    <div className="rounded-2xl border border-[#FFE0E3] bg-gradient-to-br from-[#FFF5F6] to-white p-4 space-y-4">
-      {/* Header */}
-      <div className="flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E23744]">
-          <Calendar className="h-4 w-4 text-white" />
-        </div>
+    <div className="overflow-hidden rounded-2xl border border-[#F2D9D2] bg-[#FFFCF8]">
+      <div className="flex items-start gap-3 bg-gradient-to-r from-[#FFF0E6] to-[#FFF7F1] p-4 sm:p-5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-[#B45132] shadow-sm"><ChefHat className="h-5 w-5" /></span>
         <div>
-          <p className="text-sm font-bold text-[#1C1C1C]">
-            Choose Your Delivery Slot
-          </p>
-          <p className="text-[10px] text-[#9A9A9A]">
-            Pre-book up to 30 days in advance
-          </p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#A45034]">One cook. A little kitchen. Lots of love.</p>
+          <p className="mt-1 font-serif text-xl font-bold text-[#39251E]">Freshly cooked, just for you</p>
+          <p className="mt-1 text-xs leading-5 text-[#805F50]">Just 7 orders per meal, so every dish gets the care it deserves.</p>
         </div>
       </div>
 
-      {/* ── Date Selector (rolling dropdown) ── */}
-      <div ref={dropdownRef} className="relative">
-        <button
+      <div className="space-y-4 p-4 sm:p-5">
+        <label htmlFor="food-checkout-slot-control" className="flex items-center gap-2 text-xs font-bold text-[#62483C]">
+          <CalendarDays className="h-4 w-4" /> When shall we cook for you?
+        </label>
+        <select
           id="food-checkout-slot-control"
-          type="button"
-          onClick={() => setIsDropdownOpen((v) => !v)}
-          className="flex w-full items-center justify-between rounded-lg border border-[#E9E9EB] bg-white px-4 py-3 text-sm font-semibold text-[#1C1C1C] shadow-sm transition hover:border-[#E23744]"
+          value={date}
+          onChange={(event) => { setRequestedDate(event.target.value); setMeal(null); onSelectionChange(null); }}
+          className="min-h-12 w-full min-w-0 rounded-xl border border-[#E8D8CC] bg-white px-3 text-sm font-semibold text-[#39251E] outline-none focus:border-[#E23744] focus:ring-2 focus:ring-[#FFE0E3]"
         >
-          <span className="flex items-center gap-2">
-            <span className="text-base">📅</span>
-            {selectedDate.label}
-          </span>
-          <ChevronDown
-            className={`h-4 w-4 text-[#696969] transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
-          />
-        </button>
+          {dates.map((option) => <option key={option.dateStr} value={option.dateStr}>{option.label}</option>)}
+        </select>
 
-        {isDropdownOpen && (
-          <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[#E9E9EB] bg-white shadow-xl">
-            {dates.map((d) => (
-              <button
-                key={d.dateStr}
-                type="button"
-                onClick={() => {
-                  setDateStr(d.dateStr);
-                  setIsDropdownOpen(false);
-                }}
-                className={`flex w-full items-center px-4 py-2.5 text-left text-sm transition hover:bg-[#FFF5F6] ${
-                  d.dateStr === dateStr
-                    ? "bg-[#FFF1F2] font-bold text-[#E23744]"
-                    : "text-[#1C1C1C]"
+        <div role="group" aria-label="Choose lunch or dinner" className="grid grid-cols-2 gap-3">
+          {(["lunch", "dinner"] as MealType[]).map((option) => {
+            const data = availability?.meals[option];
+            const closed = !isOrderingOpen(date, option, now) || data?.open === false;
+            const full = data?.remaining === 0;
+            const disabled = !data || closed || full;
+            const selected = meal === option && !disabled;
+            const held = data?.kitchenHeld ?? 0;
+            const taken = data ? data.capacity - data.remaining - held : 0;
+            const Icon = option === "lunch" ? Sunrise : MoonStar;
+            return (
+              <button key={option} type="button" disabled={disabled} aria-pressed={selected}
+                onClick={() => { setMeal(option); onSelectionChange({ dateStr: date, dateLabel, meal: option }); }}
+                className={`relative min-w-0 rounded-2xl border-2 p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E23744] sm:p-4 ${
+                  selected ? "border-[#E23744] bg-white shadow-[0_6px_20px_rgba(226,55,68,0.1)]" :
+                    disabled ? "border-[#EAE2DB] bg-[#F4F0EB]" : "border-[#EAE2DB] bg-white hover:border-[#E9A79F]"
                 }`}
               >
-                {d.label}
+                {selected && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#E23744] text-white"><Check className="h-3 w-3" /></span>}
+                <Icon className={`mb-2 h-6 w-6 ${option === "lunch" ? "text-[#D18B25]" : "text-[#7467A5]"}`} />
+                <span className="block text-sm font-bold capitalize text-[#39251E]">{option}</span>
+                <span className="mt-1 block text-[10px] text-[#806B5F]">Order by {option === "lunch" ? "10 AM" : "5 PM"} IST</span>
+                <span className={`mt-3 block text-xs font-bold ${disabled ? "text-[#8C7C70]" : data.remaining <= 2 ? "text-[#C63836]" : "text-[#387451]"}`}>
+                  {closed ? "Ordering closed" : !data ? "Checking availability…" : full ? "Fully booked" : `${data.remaining} of ${data.capacity} order slots left`}
+                </span>
+                <span aria-hidden="true" className="mt-2 flex gap-1">
+                  {Array.from({ length: data?.capacity ?? 7 }, (_, index) => <span key={index} className={`h-2 min-w-0 flex-1 rounded-full ${!data ? "bg-[#E4DDD5]" : index < taken ? "bg-[#D57A79]" : index < taken + held ? "bg-[#D5A254]" : "bg-[#B9D8BF]"}`} />)}
+                </span>
+                {taken > 0 && <span className="mt-2 block text-[10px] text-[#9E6864]">{taken} booked / in checkout</span>}
+                {held > 0 && <span className="mt-2 block text-[10px] text-[#92713D]">{held} kitchen reserved</span>}
               </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* ── Meal Type Tabs ── */}
-      <div className="grid grid-cols-2 gap-2">
-        {(["lunch", "dinner"] as MealType[]).map((m) => {
-          const open = isOrderingOpen(dateStr, m);
-          const selected = meal === m;
-          const isClosedToday = !open && isToday;
-          const isActive = selected && !isClosedToday;
-
-          return (
-            <button
-              key={m}
-              type="button"
-              disabled={isClosedToday}
-              onClick={() => (!isClosedToday ? setMeal(m) : undefined)}
-              className={`relative flex flex-col items-start rounded-xl border-2 px-4 py-3 text-left transition ${
-                isActive
-                  ? "border-[#E23744] bg-[#E23744] text-white shadow-md shadow-[#E23744]/20"
-                  : isClosedToday
-                    ? "border-[#E9E9EB] bg-[#F8F8F8] text-[#BBBBBB] cursor-not-allowed opacity-60"
-                    : "border-[#E9E9EB] bg-white text-[#1C1C1C] hover:border-[#E23744]"
-              }`}
-            >
-              <span className="text-xl mb-1">
-                {m === "lunch" ? "🌞" : "🌙"}
-              </span>
-              <span className="text-sm font-bold capitalize">{m}</span>
-              <span
-                className={`text-[10px] mt-0.5 ${isActive ? "text-white/80" : "text-[#9A9A9A]"}`}
-              >
-                {m === "lunch" ? "Order by 10 AM" : "Order by  5 PM"}
-              </span>
-              {isClosedToday ? (
-                <span className="mt-1 text-[10px] font-semibold text-[#E23744]">
-                  Closed today
-                </span>
-              ) : (
-                <span
-                  className={`mt-1 text-[10px] font-semibold ${isActive ? "text-white/90" : "text-[#43A047]"}`}
-                >
-                  Available
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ── Countdown timer (only for today) ── */}
-      {isToday && currentMealOpen && !countdownToday.closed && (
-        <div className="flex items-center gap-2 rounded-xl bg-[#1C1C1C] px-4 py-2.5">
-          <Clock className="h-4 w-4 shrink-0 text-[#E23744]" />
-          <p className="text-xs text-white">
-            <span className="font-semibold text-[#FFB3B8]">
-              Order window closes in
-            </span>{" "}
-            <span className="font-mono font-bold text-white">
-              {pad(countdownToday.hours)}:{pad(countdownToday.minutes)}:
-              {pad(countdownToday.seconds)}
-            </span>
-          </p>
+            );
+          })}
         </div>
-      )}
 
-      {/* ── Notifications ── */}
-      {!currentMealOpen && isToday && !shouldAdvanceDate && (
-        <UrgentOrderBanner
-          meal={meal}
-          dateLabel={selectedDate.shortLabel}
-          overflowUrl={overflowWhatsApp("closed")}
-          reason="closed"
-        />
-      )}
-    </div>
-  );
-}
-
-// ── Urgent Order / Full Capacity Notification ──────────────────────────────
-function UrgentOrderBanner({
-  meal,
-  dateLabel,
-  overflowUrl,
-  reason,
-}: {
-  meal: MealType;
-  dateLabel: string;
-  overflowUrl: string;
-  reason: "full" | "closed";
-}) {
-  return (
-    <div className="rounded-xl border border-[#FFE0B2] bg-[#FFF8F0] p-4 space-y-3">
-      <div className="flex items-start gap-2.5">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF6B35]" />
-        <div>
-          <p className="text-sm font-bold text-[#7A3500]">
-            {reason === "full"
-              ? `Oh Oo… We are at max capacity ${meal === "lunch" ? "🌞" : "🌙"} ${dateLabel}!`
-              : `Order window closed for ${meal === "lunch" ? "🌞 Lunch" : "🌙 Dinner"} today!`}
-          </p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-[#A05000]">
-            {reason === "full"
-              ? `All ${meal} slots are full. Still want to order? You can reach us directly on WhatsApp — but please note, the order might get delayed.`
-              : `Want to order Urgent? Contact us on whatsapp and we will check if we can serve you.`}
-          </p>
+        <div aria-live="polite" className="text-xs leading-5">
+          {failedDate === date ? (
+            <div role="alert" className="rounded-xl bg-[#FFF0EB] p-3 text-[#9E3C2F]">
+              We couldn’t check the kitchen just now. Please retry before choosing a meal.
+              <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 flex items-center gap-1 font-bold underline"><RefreshCw className="h-3 w-3" /> Check availability</button>
+            </div>
+          ) : availability && !["lunch", "dinner"].some((value) => { const meal = value as MealType; return availability.meals[meal].open && availability.meals[meal].remaining > 0 && isOrderingOpen(date, meal, now); }) ? (
+            <p className="rounded-xl bg-[#F3EAE0] p-3 text-[#705344]">We’re not taking any more orders for this date. Choose another day above — we’d love to cook for you.</p>
+          ) : selectable ? (
+            <p className="flex items-center gap-2 text-[#387451]"><Check className="h-4 w-4 shrink-0" /> {meal === "lunch" ? "Lunch" : "Dinner"} selected. Your order slot is reserved when payment checkout starts.</p>
+          ) : <p className="text-[#806B5F]">Pick an available meal above. You can pre-book up to 30 days ahead.</p>}
         </div>
+
+        {countdown && selectable && !countdown.closed && <div className="flex items-center gap-2 rounded-xl bg-[#39251E] px-3 py-2.5 text-xs text-[#FFF5E8]">
+          <Clock3 className="h-4 w-4 shrink-0 text-[#E8BB78]" />
+          <span>Orders close in <span className="font-mono font-bold">{pad(countdown.hours)}:{pad(countdown.minutes)}:{pad(countdown.seconds)}</span></span>
+        </div>}
+        <p className="border-t border-[#EDDFD2] pt-3 text-[10px] leading-4 text-[#8C7769]">Availability includes orders and checkouts in progress. We keep a few order slots for kitchen prep, so every meal gets the care it deserves.</p>
       </div>
-      <a
-        href={overflowUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-sm font-bold text-white shadow transition hover:bg-[#1ebe5d] active:scale-95"
-      >
-        <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
-          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.117.554 4.104 1.523 5.83L.057 23.886a.5.5 0 0 0 .606.61l6.198-1.42A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.807 9.807 0 0 1-5.026-1.38l-.36-.214-3.732.855.883-3.62-.235-.373A9.818 9.818 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z" />
-        </svg>
-        {reason === "full"
-          ? "Still want to order? Click here →"
-          : "Order Urgent via WhatsApp →"}
-      </a>
     </div>
   );
 }

@@ -5,6 +5,7 @@
   real,
   index,
   uniqueIndex,
+  primaryKey,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
@@ -509,6 +510,29 @@ export const foodOrders = sqliteTable(
 );
 
 // ─────────────────────────────────────────────────────────────────────────────
+export const foodKitchenHolds = sqliteTable("food_meal_kitchen_holds", {
+  slotDate: text("slot_date").notNull(),
+  slotMeal: text("slot_meal").notNull(),
+  firstAt: integer("first_at").notNull(),
+  secondAt: integer("second_at"),
+  thirdAt: integer("third_at"),
+}, (t) => [primaryKey({ columns: [t.slotDate, t.slotMeal] })]);
+
+export const foodSlotReservations = sqliteTable(
+  "food_slot_reservations",
+  {
+    checkoutKey: text("checkout_key").primaryKey(),
+    slotDate: text("slot_date").notNull(),
+    slotMeal: text("slot_meal").notNull(),
+    // Retained independently from food_orders so housekeeping cannot reopen
+    // capacity while a gateway order is still payable.
+    orderId: integer("order_id").unique(),
+    expiresAt: integer("expires_at"),
+    createdAt: integer("created_at").notNull().default(nowSql),
+  },
+  (t) => [index("food_slot_reservations_date_meal_idx").on(t.slotDate, t.slotMeal)],
+);
+
 // 17. customer_stories  (general testimonials — no auth / product FK required)
 // ─────────────────────────────────────────────────────────────────────────────
 // One-time reward issued after a customer's first paid Pulavs & Curries order.
