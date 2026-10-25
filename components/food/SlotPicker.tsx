@@ -41,9 +41,13 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
     async function refresh() {
       if (loading) return;
       loading = true;
+      const requestController = new AbortController();
+      const abortRequest = () => requestController.abort();
+      controller.signal.addEventListener("abort", abortRequest, { once: true });
+      const timeout = window.setTimeout(abortRequest, 10_000);
       try {
         const response = await fetch(`/api/food-orders/availability?date=${date}`, {
-          cache: "no-store", signal: controller.signal,
+          cache: "no-store", signal: requestController.signal,
         });
         if (!response.ok) throw new Error("Availability unavailable");
         const data: SlotAvailability = await response.json();
@@ -53,6 +57,8 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
       } catch {
         if (!controller.signal.aborted) setFailedDate(date);
       } finally {
+        window.clearTimeout(timeout);
+        controller.signal.removeEventListener("abort", abortRequest);
         loading = false;
       }
     }
@@ -125,7 +131,7 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
                 <span className="block text-sm font-bold capitalize text-[#39251E]">{option}</span>
                 <span className="mt-1 block text-[10px] text-[#806B5F]">Order by {option === "lunch" ? "10 AM" : "5 PM"} IST</span>
                 <span className={`mt-3 block text-xs font-bold ${disabled ? "text-[#8C7C70]" : data.remaining <= 2 ? "text-[#C63836]" : "text-[#387451]"}`}>
-                  {closed ? "Ordering closed" : !data ? "Checking availability…" : full ? "Fully booked" : `${data.remaining} of ${data.capacity} order slots left`}
+                  {closed ? "Ordering closed" : failedDate === date ? "Availability unavailable" : !data ? "Checking availability…" : full ? "Fully booked" : `${data.remaining} of ${data.capacity} order slots left`}
                 </span>
                 <span aria-hidden="true" className="mt-2 flex gap-1">
                   {Array.from({ length: data?.capacity ?? 7 }, (_, index) => <span key={index} className={`h-2 min-w-0 flex-1 rounded-full ${!data ? "bg-[#E4DDD5]" : index < taken ? "bg-[#D57A79]" : index < taken + held ? "bg-[#D5A254]" : "bg-[#B9D8BF]"}`} />)}

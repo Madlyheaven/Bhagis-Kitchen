@@ -1,5 +1,16 @@
 # Meal capacity
 
+## Local setup
+
+Run `npm.cmd run dev`, which starts both Next.js and the local Cloudflare Worker
+and applies pending local D1 migrations first. The Next.js dev server proxies
+`/api/*` to the Worker; Next.js alone cannot serve `functions/api/` handlers.
+Startup checks slot availability before making the storefront available.
+Run `npm.cmd run check:local-api` to verify the complete local request path.
+This setup does not run remote migrations or use production data.
+
+## Capacity and kitchen holds
+
 Each India calendar day has seven lunch and seven dinner order slots. One checkout
 uses one slot, regardless of dish quantity. The server checks the ordering
 window and atomically claims capacity before creating a payment order.

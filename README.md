@@ -26,6 +26,20 @@ npm.cmd run dev
 
 Open `http://localhost:3000`.
 
+`npm run dev` applies pending migrations to **local D1**, starts the Cloudflare
+API on `127.0.0.1:8787`, checks that slot availability is ready, and then starts
+Next.js. Next proxies `/api/*` to that local Worker. Both services stop together
+with Ctrl+C. Production bindings and data are not used.
+
+If either port is occupied, stop its existing dev command first. Set
+`BHAGI_API_PORT` to choose another API port, or pass `-- --port 3001` to choose
+another storefront port. `npm run dev:web` starts only Next.js and requires an
+already-running API; use `npm run dev` for the complete application.
+
+After startup, run `npm run check:local-api` to verify availability and API
+routing through the storefront. For another storefront port, set
+`BHAGI_WEB_URL` to its localhost URL before running that check.
+
 ## Validation
 
 ```bash

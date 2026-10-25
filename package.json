@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "next dev",
+    "check:local-api": "node scripts/check-local-api.mjs",
     "build": "next build --webpack",
     "preview": "wrangler dev",
     "deploy": "npm run build && wrangler deploy",

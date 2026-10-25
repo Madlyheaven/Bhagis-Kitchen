@@ -7,6 +7,12 @@ const nextConfig = {
   // through to the 404 page instead of showing the "missing generateStaticParams"
   // error overlay.
   ...(isProd ? { output: "export" } : {}),
+  ...(!isProd ? {
+    async rewrites() {
+      const port = process.env.BHAGI_API_PORT ?? "8787";
+      return [{ source: "/api/:path*", destination: `http://127.0.0.1:${port}/api/:path*` }];
+    },
+  } : {}),
   images: {
     unoptimized: true,
   },
