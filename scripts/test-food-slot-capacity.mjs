@@ -6,7 +6,7 @@ import {
   pinFoodSlot, releaseUncreatedFoodSlot, reserveFoodSlot,
 } from "../lib/food/slot-capacity.ts";
 import {
-  getAvailableDates, getCountdown, isBookableDate, isOrderingOpen, todayStr,
+  getAvailableDates, getCountdown, isBookableDate, isOrderingOpen, todayStr, toPublicSlotAvailability,
 } from "../lib/food/slots.ts";
 import { getFoodCheckoutIssues } from "../features/food-checkout/validation.ts";
 import { clearFoodCheckoutAttempt, getFoodCheckoutAttempt } from "../lib/food/checkout-attempt.ts";
@@ -78,6 +78,11 @@ holds.sqlite.prepare("INSERT INTO food_orders VALUES (1, ?, 'lunch', 'real', 'pa
 const afterRealOrder = (await getFoodSlotAvailability(holds, date, now)).meals.lunch;
 assert.equal(afterRealOrder.kitchenHeld, 3);
 assert.equal(afterRealOrder.remaining, 3, "At 7:40 three kitchen holds plus one real order leave three places");
+const publicAvailability = toPublicSlotAvailability(await getFoodSlotAvailability(holds, date, now));
+assert.deepEqual(Object.keys(publicAvailability.meals.lunch).sort(), ["capacity", "open", "remaining"]);
+assert.equal(publicAvailability.meals.lunch.remaining, 3);
+assert.equal(publicAvailability.meals.lunch.capacity - publicAvailability.meals.lunch.remaining, 4, "Customer count combines all reserved capacity");
+assert.ok(!JSON.stringify(publicAvailability).includes("kitchenHeld"), "Public availability never identifies kitchen-held slots");
 const heldBuyers = await Promise.all(Array.from({ length: 12 }, (_, index) => reserveFoodSlot(holds, `held-${index}`, date, "lunch", now)));
 assert.equal(heldBuyers.filter(Boolean).length, 3, "Morning holds are enforced by the server");
 

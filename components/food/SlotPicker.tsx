@@ -115,8 +115,7 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
             const full = data?.remaining === 0;
             const disabled = !data || closed || full;
             const selected = meal === option && !disabled;
-            const held = data?.kitchenHeld ?? 0;
-            const taken = data ? data.capacity - data.remaining - held : 0;
+            const reserved = data ? data.capacity - data.remaining : 0;
             const Icon = option === "lunch" ? Sunrise : MoonStar;
             return (
               <button key={option} type="button" disabled={disabled} aria-pressed={selected}
@@ -134,10 +133,9 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
                   {closed ? "Ordering closed" : failedDate === date ? "Availability unavailable" : !data ? "Checking availability…" : full ? "Fully booked" : `${data.remaining} of ${data.capacity} order slots left`}
                 </span>
                 <span aria-hidden="true" className="mt-2 flex gap-1">
-                  {Array.from({ length: data?.capacity ?? 7 }, (_, index) => <span key={index} className={`h-2 min-w-0 flex-1 rounded-full ${!data ? "bg-[#E4DDD5]" : index < taken ? "bg-[#D57A79]" : index < taken + held ? "bg-[#D5A254]" : "bg-[#B9D8BF]"}`} />)}
+                  {Array.from({ length: data?.capacity ?? 7 }, (_, index) => <span key={index} className={`h-2 min-w-0 flex-1 rounded-full ${!data ? "bg-[#E4DDD5]" : index < reserved ? "bg-[#D57A79]" : "bg-[#B9D8BF]"}`} />)}
                 </span>
-                {taken > 0 && <span className="mt-2 block text-[10px] text-[#9E6864]">{taken} booked / in checkout</span>}
-                {held > 0 && <span className="mt-2 block text-[10px] text-[#92713D]">{held} kitchen reserved</span>}
+                {reserved > 0 && <span className="mt-2 block text-[10px] text-[#9E6864]">{reserved} {reserved === 1 ? "slot" : "slots"} reserved</span>}
               </button>
             );
           })}
@@ -160,7 +158,7 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
           <Clock3 className="h-4 w-4 shrink-0 text-[#E8BB78]" />
           <span>Orders close in <span className="font-mono font-bold">{pad(countdown.hours)}:{pad(countdown.minutes)}:{pad(countdown.seconds)}</span></span>
         </div>}
-        <p className="border-t border-[#EDDFD2] pt-3 text-[10px] leading-4 text-[#8C7769]">Availability includes orders and checkouts in progress. We keep a few order slots for kitchen prep, so every meal gets the care it deserves.</p>
+        <p className="border-t border-[#EDDFD2] pt-3 text-[10px] leading-4 text-[#8C7769]">Small batches, freshly cooked. Choose your meal before orders close.</p>
       </div>
     </div>
   );

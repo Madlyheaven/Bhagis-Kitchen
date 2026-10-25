@@ -13,7 +13,7 @@ import { z } from "zod";
 import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
-import { isBookableDate, isOrderingOpen } from "../../../lib/food/slots";
+import { isBookableDate, isOrderingOpen, toPublicSlotAvailability } from "../../../lib/food/slots";
 import {
   attachFoodSlot,
   getFoodSlotAvailability,
@@ -291,7 +291,7 @@ export const onRequestPost = async (context: any) => {
           ? "This meal slot has just filled up. Please choose another meal or date."
           : "This ordering window is closed. Please choose an available meal or date.",
         code: "SLOT_UNAVAILABLE",
-        availability: await getFoodSlotAvailability(d1, slot.date),
+        availability: toPublicSlotAvailability(await getFoodSlotAvailability(d1, slot.date)),
       }, { status: 409 });
     }
     slotReservationKey = idempotencyKey;

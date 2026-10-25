@@ -1,7 +1,11 @@
 import type { getDb } from "../db";
-import { isOrderingOpen, SLOTS_PER_MEAL, type MealType, type SlotAvailability } from "./slots";
+import { isOrderingOpen, SLOTS_PER_MEAL, type MealAvailability, type MealType, type SlotAvailability } from "./slots";
 
 type SlotDatabase = Pick<Parameters<typeof getDb>[0], "prepare">;
+
+interface KitchenSlotAvailability extends SlotAvailability {
+  meals: Record<MealType, MealAvailability & { kitchenHeld: number }>;
+}
 
 // Failed payment attempts can be retried against the same Razorpay order.
 // Count them too, and retain linked places through pending-order housekeeping.
@@ -47,7 +51,7 @@ export async function ensureKitchenHoldPlan(db: SlotDatabase, date: string, meal
 
 export async function getFoodSlotAvailability(
   db: SlotDatabase, date: string, now = new Date(),
-): Promise<SlotAvailability> {
+): Promise<KitchenSlotAvailability> {
   await ensureKitchenHoldPlan(db, date, "lunch");
   await ensureKitchenHoldPlan(db, date, "dinner");
   const result = await db.prepare(

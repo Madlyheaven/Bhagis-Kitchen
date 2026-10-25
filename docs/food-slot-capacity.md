@@ -37,17 +37,21 @@ lunch plans and keeps the legacy table for rollback.
 
 Future dates only acquire their holds as that date's scheduled times arrive.
 Holds only use free capacity and cannot displace
-existing orders. They are labelled “kitchen reserved”; they are not orders or
-invented customer bookings. Real orders and checkout reservations add to them.
+existing orders. They remain internal capacity records and never become customer
+orders or admin order notifications. Real orders and checkout reservations add
+to them. Customers see one combined “1 slot reserved” / “N slots reserved” count
+and one colour for all reserved slots. Customer copy does not describe internal
+kitchen holds, and public availability responses omit the `kitchenHeld` field.
 
 At 7:40 AM, a day with three scheduled holds and one actual lunch order shows
-three kitchen-held slots, one order/payment reservation, and three lunch order slots left.
+“4 slots reserved” and “3 of 7 order slots left.” Internally this is three
+kitchen-held slots plus one order/payment reservation.
 The customer limit after all holds arrive is four to six orders per meal,
 depending on the day's plan. Earlier bookings are honoured up to the hard seven.
 
 At 4:50 PM, if all three dinner holds have arrived and one real dinner order
-exists, dinner similarly shows three kitchen-held slots and three order slots
-left. Dinner availability is not reduced by the morning lunch holds.
+exists, dinner similarly shows “4 slots reserved” and “3 of 7 order slots left.”
+Dinner availability is not reduced by the morning lunch holds.
 
 ## Payment reservations
 

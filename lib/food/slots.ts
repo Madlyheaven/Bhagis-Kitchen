@@ -9,12 +9,25 @@ export type MealType = "lunch" | "dinner";
 export interface MealAvailability {
   capacity: number;
   remaining: number;
-  kitchenHeld: number;
   open: boolean;
 }
 export interface SlotAvailability {
   date: string;
   meals: Record<MealType, MealAvailability>;
+}
+
+/** Only customer-facing availability leaves the server; reservation sources
+ * remain internal to the capacity calculation. */
+export function toPublicSlotAvailability(availability: SlotAvailability): SlotAvailability {
+  const publicMeal = ({ capacity, remaining, open }: MealAvailability): MealAvailability =>
+    ({ capacity, remaining, open });
+  return {
+    date: availability.date,
+    meals: {
+      lunch: publicMeal(availability.meals.lunch),
+      dinner: publicMeal(availability.meals.dinner),
+    },
+  };
 }
 function indiaDate(now: Date): Date {
   return new Date(now.getTime() + INDIA_OFFSET_MS);

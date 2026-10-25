@@ -14,7 +14,7 @@ assert.equal(availability.date, date);
 for (const meal of ["lunch", "dinner"]) {
   assert.equal(availability.meals[meal].capacity, 7);
   assert.ok(availability.meals[meal].remaining >= 0 && availability.meals[meal].remaining <= 7);
-  assert.ok(availability.meals[meal].kitchenHeld >= 0 && availability.meals[meal].kitchenHeld <= 3);
+  assert.deepEqual(Object.keys(availability.meals[meal]).sort(), ["capacity", "open", "remaining"], "Internal reservation sources stay out of the public response");
 }
 assert.equal((await request("/api/food-orders/availability?date=not-a-date")).status, 400);
 assert.equal((await request("/api/admin/food-orders")).status, 401);
