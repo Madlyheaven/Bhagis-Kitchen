@@ -7,25 +7,14 @@ interface KitchenSlotAvailability extends SlotAvailability {
   meals: Record<MealType, MealAvailability & { kitchenHeld: number }>;
 }
 
-// Failed payment attempts can be retried against the same Razorpay order.
-// Count them too, and retain linked places through pending-order housekeeping.
+// Checkout creation, failed attempts and old reservation-ledger rows do not
+// consume order capacity. Only payment-confirmed customer orders count.
 const usedPlacesSql = `
-  SELECT slot_meal FROM food_slot_reservations
-  WHERE slot_date = ?1 AND (expires_at IS NULL OR expires_at > ?2)
-  UNION ALL
-  SELECT o.slot_meal FROM food_orders o
-  WHERE o.slot_date = ?1 AND NOT EXISTS (
-    SELECT 1 FROM food_slot_reservations r
-    WHERE (r.order_id = o.id OR r.checkout_key = o.idempotency_key)
-      AND (r.expires_at IS NULL OR r.expires_at > ?2)
-  )
+  SELECT slot_meal FROM food_orders
+  WHERE slot_date = ?1 AND payment_status = 'paid'
 `;
 
 const dueHoldsExpression = "(?2 >= first_at) + COALESCE(?2 >= second_at, 0) + COALESCE(?2 >= third_at, 0)";
-const dueKitchenHoldsSql = `COALESCE((
-  SELECT ${dueHoldsExpression}
-  FROM food_meal_kitchen_holds WHERE slot_date = ?1 AND slot_meal = ?4
-), 0)`;
 
 /** Each meal gets its own persisted daily plan, shared across all visitors. */
 export async function ensureKitchenHoldPlan(db: SlotDatabase, date: string, meal: MealType): Promise<void> {
@@ -57,7 +46,7 @@ export async function getFoodSlotAvailability(
   const result = await db.prepare(
     `SELECT slot_meal AS meal, COUNT(*) AS used
      FROM (${usedPlacesSql}) GROUP BY slot_meal`,
-  ).bind(date, Math.floor(now.getTime() / 1000))
+  ).bind(date)
     .all<{ meal: MealType; used: number }>();
   const plans = await db.prepare(
     `SELECT slot_meal AS meal, ${dueHoldsExpression} AS held
@@ -76,44 +65,32 @@ export async function getFoodSlotAvailability(
   return { date, meals: { lunch: availability("lunch"), dinner: availability("dinner") } };
 }
 
-/** A single conditional SQL write arbitrates buyers of the last place. */
-export async function reserveFoodSlot(
-  db: SlotDatabase, key: string, date: string, meal: MealType, now = new Date(),
-): Promise<boolean> {
-  if (!isOrderingOpen(date, meal, now)) return false;
-  await ensureKitchenHoldPlan(db, date, meal);
-  const epoch = Math.floor(now.getTime() / 1000);
+/** Only call with a verified captured payment. Pending checkouts never claim
+ * capacity. Extra captured payments are accepted and flagged for the owner.
+ * The conditional write also elects one notifier across callback/webhook races. */
+export async function confirmFoodOrderPayment(
+  db: SlotDatabase,
+  order: { id: number; slotDate: string; slotMeal: string; razorpayOrderId: string | null },
+  payment: { id: string; signature?: string },
+  now = new Date(),
+): Promise<{ newlyPaid: boolean; overCapacity: boolean }> {
+  if (order.slotMeal !== "lunch" && order.slotMeal !== "dinner") throw new Error("Invalid meal on food order.");
+  await ensureKitchenHoldPlan(db, order.slotDate, order.slotMeal);
   const result = await db.prepare(
-    `INSERT INTO food_slot_reservations
-       (checkout_key, slot_date, slot_meal, expires_at, created_at)
-     SELECT ?3, ?1, ?4, ?5, ?2
-     WHERE (SELECT COUNT(*) FROM (${usedPlacesSql}) WHERE slot_meal = ?4)
-       + ${dueKitchenHoldsSql} < ?6
-     ON CONFLICT(checkout_key) DO NOTHING`,
-  ).bind(date, epoch, key, meal, epoch + 300, SLOTS_PER_MEAL).run();
-  return (result.meta?.changes ?? 0) === 1;
-}
-
-export async function attachFoodSlot(db: SlotDatabase, key: string, orderId: number): Promise<void> {
-  // Never silently recycle a payable gateway order's place: a late payment
-  // or retry must not become an eighth kitchen order.
-  const result = await db.prepare(
-    `UPDATE food_slot_reservations SET order_id = ?1, expires_at = NULL
-     WHERE checkout_key = ?2`,
-  ).bind(orderId, key).run();
-  if ((result.meta?.changes ?? 0) !== 1) throw new Error("Could not attach the meal reservation.");
-}
-
-export async function pinFoodSlot(db: SlotDatabase, key: string): Promise<void> {
-  const result = await db.prepare(
-    `UPDATE food_slot_reservations SET expires_at = NULL
-     WHERE checkout_key = ?1 AND expires_at > ?2`,
-  ).bind(key, Math.floor(Date.now() / 1000)).run();
-  if ((result.meta?.changes ?? 0) !== 1) throw new Error("Meal reservation expired. Please try again.");
-}
-
-export async function releaseUncreatedFoodSlot(db: SlotDatabase, key: string): Promise<void> {
-  await db.prepare(
-    "DELETE FROM food_slot_reservations WHERE checkout_key = ?1 AND order_id IS NULL",
-  ).bind(key).run();
+    `UPDATE food_orders SET
+       payment_status = 'paid', razorpay_payment_id = ?5,
+       razorpay_signature = COALESCE(?6, razorpay_signature),
+       over_capacity = CASE WHEN (
+         SELECT COUNT(*) FROM food_orders
+         WHERE slot_date = ?2 AND slot_meal = ?3 AND payment_status = 'paid'
+       ) + COALESCE((
+         SELECT (?4 >= first_at) + COALESCE(?4 >= second_at, 0) + COALESCE(?4 >= third_at, 0)
+         FROM food_meal_kitchen_holds WHERE slot_date = ?2 AND slot_meal = ?3
+       ), 0) >= ?8 THEN 1 ELSE 0 END
+     WHERE id = ?1 AND razorpay_order_id = ?7 AND payment_status IN ('pending', 'failed')
+     RETURNING over_capacity AS overCapacity`,
+  ).bind(order.id, order.slotDate, order.slotMeal, Math.floor(now.getTime() / 1000),
+    payment.id, payment.signature ?? null, order.razorpayOrderId, SLOTS_PER_MEAL)
+    .first<{ overCapacity: number }>();
+  return { newlyPaid: result !== null, overCapacity: result?.overCapacity === 1 };
 }

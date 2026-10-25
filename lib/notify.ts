@@ -134,6 +134,7 @@ export interface ReadyToEatNotification {
   deliveryFee: number;
   total: number;
   paymentOption: string;  // "food_only" | "full"
+  overCapacity?: boolean;
   items: { name: string; quantity: number; price: number; variantLabel?: string }[];
 }
 
@@ -170,6 +171,7 @@ export function buildReadyToEatMessage(o: ReadyToEatNotification): string {
     `\u{1F464} <b>${escapeTelegramHtml(o.customerName)}</b>`,
     `\u{1F4F1} +91 ${o.customerPhone}`,
     `${mealEmoji} <b>${mealLabel}</b> on ${o.slotDate}`,
+    ...(o.overCapacity ? ["\u26A0\uFE0F <b>EXTRA PAID ORDER — this payment arrived after meal capacity filled. Accepted; please include it in preparation.</b>"] : []),
     locationLine,
     ``,
     `<code>\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 ITEMS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</code>`,

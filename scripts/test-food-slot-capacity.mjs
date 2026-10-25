@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import {
-  attachFoodSlot, ensureKitchenHoldPlan, getFoodSlotAvailability,
-  pinFoodSlot, releaseUncreatedFoodSlot, reserveFoodSlot,
+  confirmFoodOrderPayment, ensureKitchenHoldPlan, getFoodSlotAvailability,
 } from "../lib/food/slot-capacity.ts";
 import {
   getAvailableDates, getCountdown, isBookableDate, isOrderingOpen, todayStr, toPublicSlotAvailability,
@@ -47,23 +46,24 @@ const now = new Date("2026-10-23T07:40:00+05:30");
 const date = todayStr(now);
 const db = database();
 noKitchenHolds(db, date);
-const buyers = await Promise.all(Array.from({ length: 40 }, (_, index) => reserveFoodSlot(db, `buyer-${index}`, date, "lunch", now)));
-assert.equal(buyers.filter(Boolean).length, 7, "Only seven simultaneous buyers can claim lunch");
+for (let index = 1; index <= 40; index++) {
+  db.sqlite.prepare("INSERT INTO food_orders VALUES (?, ?, 'lunch', ?, ?)").run(index, date, `buyer-${index}`, index % 2 ? "pending" : "failed");
+  db.sqlite.prepare("INSERT INTO food_slot_reservations VALUES (?, ?, 'lunch', ?, NULL, 0)").run(`buyer-${index}`, date, index);
+}
+assert.equal((await getFoodSlotAvailability(db, date, now)).meals.lunch.remaining, 7, "Pending, failed and legacy pinned checkouts never fill order slots");
+db.sqlite.prepare("UPDATE food_orders SET payment_status = 'paid' WHERE id <= 7").run();
 assert.equal((await getFoodSlotAvailability(db, date, now)).meals.lunch.remaining, 0);
-assert.equal(await reserveFoodSlot(db, "dinner-buyer", date, "dinner", now), true, "Meals have independent capacity");
-assert.equal(await reserveFoodSlot(db, "buyer-0", date, "lunch", now), false, "Duplicate key cannot consume another place");
+assert.equal((await getFoodSlotAvailability(db, date, now)).meals.dinner.remaining, 7, "Meals have independent capacity");
 
 const legacy = database();
 noKitchenHolds(legacy, date);
 for (let index = 1; index <= 6; index++) {
   legacy.sqlite.prepare("INSERT INTO food_orders VALUES (?, ?, 'lunch', ?, ?)").run(index, date, `old-${index}`, index % 2 ? "paid" : "failed");
 }
-assert.equal(await reserveFoodSlot(legacy, "new", date, "lunch", now), true);
 legacy.sqlite.prepare("INSERT INTO food_orders VALUES (7, ?, 'lunch', 'new', 'pending')").run(date);
-assert.equal((await getFoodSlotAvailability(legacy, date, now)).meals.lunch.remaining, 0, "Persisted order and matching reservation count only once");
-await attachFoodSlot(legacy, "new", 7);
+assert.equal((await getFoodSlotAvailability(legacy, date, now)).meals.lunch.remaining, 4, "Only the three confirmed payments reduce availability");
 legacy.sqlite.prepare("DELETE FROM food_orders WHERE id = 7").run();
-assert.equal((await getFoodSlotAvailability(legacy, date, now)).meals.lunch.remaining, 0, "Housekeeping does not free a payable reservation");
+assert.equal((await getFoodSlotAvailability(legacy, date, now)).meals.lunch.remaining, 4, "Removing unpaid checkout records has no effect on availability");
 
 const holds = database();
 const epoch = (time) => Math.floor(new Date(`${date}T${time}+05:30`).getTime() / 1000);
@@ -83,8 +83,10 @@ assert.deepEqual(Object.keys(publicAvailability.meals.lunch).sort(), ["capacity"
 assert.equal(publicAvailability.meals.lunch.remaining, 3);
 assert.equal(publicAvailability.meals.lunch.capacity - publicAvailability.meals.lunch.remaining, 4, "Customer count combines all reserved capacity");
 assert.ok(!JSON.stringify(publicAvailability).includes("kitchenHeld"), "Public availability never identifies kitchen-held slots");
-const heldBuyers = await Promise.all(Array.from({ length: 12 }, (_, index) => reserveFoodSlot(holds, `held-${index}`, date, "lunch", now)));
-assert.equal(heldBuyers.filter(Boolean).length, 3, "Morning holds are enforced by the server");
+holds.sqlite.prepare("INSERT INTO food_orders VALUES (2, ?, 'lunch', 'waiting', 'pending')").run(date);
+assert.equal((await getFoodSlotAvailability(holds, date, now)).meals.lunch.remaining, 3, "A pending payment does not add to the scheduled holds or paid orders");
+holds.sqlite.prepare("UPDATE food_orders SET payment_status = 'paid' WHERE id = 2").run();
+assert.equal((await getFoodSlotAvailability(holds, date, now)).meals.lunch.remaining, 2, "A successful payment fills exactly one order slot");
 
 const early = database();
 early.sqlite.prepare("INSERT INTO food_meal_kitchen_holds VALUES (?, 'lunch', ?, ?, ?)").run(date, epoch("06:12:00"), epoch("06:47:00"), epoch("07:22:00"));
@@ -126,10 +128,10 @@ for (const [time, held] of [["14:59:59", 0], ["15:09:59", 0], ["15:10:00", 1], [
 const eveningNow = new Date(`${date}T16:50:00+05:30`);
 evening.sqlite.prepare("INSERT INTO food_orders VALUES (1, ?, 'dinner', 'real-dinner', 'paid')").run(date);
 assert.equal((await getFoodSlotAvailability(evening, date, eveningNow)).meals.dinner.remaining, 3);
-const eveningBuyers = await Promise.all(Array.from({ length: 15 }, (_, index) => reserveFoodSlot(evening, `evening-${index}`, date, "dinner", eveningNow)));
-assert.equal(eveningBuyers.filter(Boolean).length, 3, "Real dinner orders add to evening holds within the hard seven-slot cap");
-assert.equal((await getFoodSlotAvailability(evening, date, eveningNow)).meals.dinner.remaining, 0);
-assert.equal(await reserveFoodSlot(evening, "after-five", date, "dinner", new Date(`${date}T17:00:00+05:30`)), false);
+evening.sqlite.prepare("INSERT INTO food_orders VALUES (2, ?, 'dinner', 'pending-dinner', 'pending')").run(date);
+assert.equal((await getFoodSlotAvailability(evening, date, eveningNow)).meals.dinner.remaining, 3, "Evening checkouts also wait for payment confirmation");
+assert.equal((await getFoodSlotAvailability(evening, date, new Date(`${date}T17:00:00+05:30`))).meals.dinner.open, false);
+evening.sqlite.prepare("DELETE FROM food_orders WHERE id = 2").run();
 assert.equal(evening.sqlite.prepare("SELECT COUNT(*) AS count FROM food_orders").get().count, 1, "Kitchen holds never become admin order records");
 
 const migrated = database([date, epoch("06:12:00"), epoch("06:47:00"), null]);
@@ -142,26 +144,10 @@ const migratedAvailability = await getFoodSlotAvailability(migrated, date, now);
 assert.equal(migratedAvailability.meals.lunch.kitchenHeld, 2);
 assert.equal(migratedAvailability.meals.dinner.kitchenHeld, 0);
 
-const failure = database();
-noKitchenHolds(failure, date);
-assert.equal(await reserveFoodSlot(failure, "failed-create", date, "lunch", now), true);
-await releaseUncreatedFoodSlot(failure, "failed-create");
-assert.equal((await getFoodSlotAvailability(failure, date, now)).meals.lunch.remaining, 7);
-await reserveFoodSlot(failure, "expires", date, "lunch", now);
-assert.equal((await getFoodSlotAvailability(failure, date, new Date(now.getTime() + 300_000))).meals.lunch.remaining, 7, "Unfinished preparation holds expire");
-failure.sqlite.prepare("UPDATE food_slot_reservations SET expires_at = ? WHERE checkout_key = 'expires'").run(Math.floor(Date.now() / 1000) - 1);
-await assert.rejects(() => pinFoodSlot(failure, "expires"), /expired/, "An expired hold cannot become a payable checkout");
-failure.sqlite.prepare("UPDATE food_slot_reservations SET expires_at = ? WHERE checkout_key = 'expires'").run(Math.floor(Date.now() / 1000) + 60);
-await pinFoodSlot(failure, "expires");
-await attachFoodSlot(failure, "expires", 99);
-await releaseUncreatedFoodSlot(failure, "expires");
-assert.equal((await getFoodSlotAvailability(failure, date, now)).meals.lunch.remaining, 6, "Linked payable holds cannot be released by error cleanup");
-
 assert.equal(todayStr(new Date("2026-10-23T18:30:00Z")), "2026-10-24", "India date rolls over independently of host time zone");
 assert.equal(isOrderingOpen(date, "lunch", new Date(`${date}T09:59:59+05:30`)), true);
 assert.equal(isOrderingOpen(date, "lunch", new Date(`${date}T10:00:00+05:30`)), false);
 assert.equal(isOrderingOpen(date, "dinner", new Date(`${date}T17:00:00+05:30`)), false);
-assert.equal(await reserveFoodSlot(db, "closed", date, "lunch", new Date(`${date}T10:00:00+05:30`)), false);
 assert.equal(isBookableDate("2026-02-30", new Date("2026-02-01")), false);
 assert.equal(isBookableDate("2026-10-22", now), false);
 assert.equal(isBookableDate("2026-11-21", now), true);
@@ -188,4 +174,42 @@ for (const value of storage.values()) assert.deepEqual(Object.keys(JSON.parse(va
 clearFoodCheckoutAttempt();
 assert.equal(storage.size, 0);
 
-console.log("PASS: capacity races, legacy migration, independent morning/evening hold schedules, evening capacity, payment reservations, India cutoffs, validation and retry identity.");
+function paymentDatabase() {
+  const value = database();
+  value.sqlite.exec("ALTER TABLE food_orders ADD COLUMN razorpay_order_id TEXT; ALTER TABLE food_orders ADD COLUMN razorpay_payment_id TEXT; ALTER TABLE food_orders ADD COLUMN razorpay_signature TEXT;");
+  value.sqlite.exec(readFileSync(new URL("../drizzle/migrations/0015_food_paid_capacity_alert.sql", import.meta.url), "utf8"));
+  return value;
+}
+function pendingOrder(db, id, meal = "lunch") {
+  db.sqlite.prepare("INSERT INTO food_orders (id, slot_date, slot_meal, idempotency_key, payment_status, razorpay_order_id) VALUES (?, ?, ?, ?, 'pending', ?)")
+    .run(id, date, meal, `checkout-${id}`, `order-${id}`);
+  return { id, slotDate: date, slotMeal: meal, razorpayOrderId: `order-${id}` };
+}
+const paidRace = paymentDatabase();
+noKitchenHolds(paidRace, date);
+const pendingOrders = Array.from({ length: 12 }, (_, index) => pendingOrder(paidRace, index + 1));
+assert.equal((await getFoodSlotAvailability(paidRace, date, now)).meals.lunch.remaining, 7);
+const confirmations = await Promise.all(pendingOrders.map(order => confirmFoodOrderPayment(paidRace, order, { id: `pay-${order.id}` }, now)));
+assert.equal(confirmations.filter(result => result.newlyPaid).length, 12, "Every captured payment is accepted, including simultaneous overflow");
+assert.equal(confirmations.filter(result => result.overCapacity).length, 5, "Only payments beyond the first seven get an owner alert");
+assert.equal(paidRace.sqlite.prepare("SELECT COUNT(*) AS n FROM food_orders WHERE payment_status = 'paid'").get().n, 12);
+assert.equal((await getFoodSlotAvailability(paidRace, date, now)).meals.lunch.remaining, 0, "Availability stops at zero even when extra paid orders are accepted");
+const dinnerOrder = pendingOrder(paidRace, 13, "dinner");
+const duplicateConfirmations = await Promise.all(Array.from({ length: 10 }, () => confirmFoodOrderPayment(paidRace, dinnerOrder, { id: "pay-dinner" }, now)));
+assert.equal(duplicateConfirmations.filter(result => result.newlyPaid).length, 1, "Callback and webhook races elect exactly one notifier");
+assert.equal(duplicateConfirmations.some(result => result.overCapacity), false, "Lunch overflow does not flag an independent dinner payment");
+assert.equal((await getFoodSlotAvailability(paidRace, date, now)).meals.dinner.remaining, 6);
+await confirmFoodOrderPayment(paidRace, pendingOrders[11], { id: "pay-12" }, now);
+assert.equal(paidRace.sqlite.prepare("SELECT over_capacity FROM food_orders WHERE id = 12").get().over_capacity, 1, "Replay never loses the extra-order flag");
+
+const plannedRace = paymentDatabase();
+plannedRace.sqlite.prepare("INSERT INTO food_meal_kitchen_holds VALUES (?, 'lunch', ?, ?, ?)").run(date, epoch("06:12:00"), epoch("06:47:00"), epoch("07:22:00"));
+for (let id = 1; id <= 5; id++) {
+  const order = pendingOrder(plannedRace, id);
+  const result = await confirmFoodOrderPayment(plannedRace, order, { id: `held-pay-${id}` }, now);
+  assert.equal(result.overCapacity, id === 5, "The extra paid order is flagged when scheduled capacity was already full");
+}
+assert.equal((await getFoodSlotAvailability(plannedRace, date, now)).meals.lunch.remaining, 0);
+assert.equal(plannedRace.sqlite.prepare("SELECT COUNT(*) AS n FROM food_orders WHERE payment_status = 'paid'").get().n, 5, "Scheduled holds never discard a captured payment");
+
+console.log("PASS: paid-only availability, abandoned checkout exclusion, concurrent extra payments accepted and flagged, duplicate callback/webhook election, independent hold schedules, India cutoffs, validation and retry identity.");

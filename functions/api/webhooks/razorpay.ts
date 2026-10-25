@@ -27,6 +27,7 @@ import {
 } from "../../../lib/food/reward-coupons";
 import { consumeFirstBuy } from "../../../lib/shelf-firstbuy";
 import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
+import { confirmFoodOrderPayment } from "../../../lib/food/slot-capacity";
 
 
 /** Verify Razorpay webhook signature (different from payment signature). */
@@ -117,18 +118,14 @@ export const onRequestPost = async (context: any) => {
             break;
           }
 
-          await db
-            .update(foodOrders)
-            .set({ paymentStatus: "paid", razorpayPaymentId })
-            .where(eq(foodOrders.id, foodOrder.id));
-
-          await finalizeFoodOrderRewards(
-            d1 as FoodCouponDatabase,
-            foodOrder.id,
-            foodOrder.customerPhone,
-          );
+          if (payment.status !== "captured" || payment.currency !== "INR" ||
+              payment.amount !== (foodOrder.totalPaise ?? Math.round(foodOrder.total * 100))) {
+            throw new Error("Captured payment does not match the food order.");
+          }
+          const confirmation = await confirmFoodOrderPayment(d1, foodOrder, { id: razorpayPaymentId });
 
           context.waitUntil((async () => {
+            if (!confirmation.newlyPaid) return;
             try {
               const items = JSON.parse(foodOrder.itemsJson ?? "[]");
               const message = buildReadyToEatMessage({
@@ -146,6 +143,7 @@ export const onRequestPost = async (context: any) => {
                 deliveryFee: foodOrder.deliveryFee,
                 total: foodOrder.total,
                 paymentOption: foodOrder.paymentOption,
+                overCapacity: confirmation.overCapacity,
                 items,
               });
               await notifyOwnerTelegram(message, context.env);
@@ -153,6 +151,11 @@ export const onRequestPost = async (context: any) => {
               console.error("[Webhook/Razorpay] Food order notification failed:", notificationError);
             }
           })());
+          await finalizeFoodOrderRewards(
+            d1 as FoodCouponDatabase,
+            foodOrder.id,
+            foodOrder.customerPhone,
+          );
           break;
         }
 
@@ -215,11 +218,10 @@ export const onRequestPost = async (context: any) => {
             .from(foodOrders)
             .where(eq(foodOrders.razorpayOrderId, razorpayOrderId))
             .limit(1);
-          if (foodOrder && foodOrder.paymentStatus !== "paid") {
-            await db
-              .update(foodOrders)
-              .set({ paymentStatus: "failed" })
-              .where(eq(foodOrders.id, foodOrder.id));
+          if (foodOrder) {
+            // A delayed failure for another attempt must never undo a payment.
+            await d1.prepare("UPDATE food_orders SET payment_status = 'failed' WHERE id = ?1 AND payment_status = 'pending'")
+              .bind(foodOrder.id).run();
           }
           break;
         }

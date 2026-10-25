@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, ChefHat, Clock3, RefreshCw, Sunrise, MoonStar } from "lucide-react";
+import { MealDatePicker } from "@/components/food/MealDatePicker";
 import {
   getAvailableDates, getCountdown, isOrderingOpen, todayStr,
   type MealType, type SlotAvailability,
@@ -99,14 +100,11 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
         <label htmlFor="food-checkout-slot-control" className="flex items-center gap-2 text-xs font-bold text-[#62483C]">
           <CalendarDays className="h-4 w-4" /> When shall we cook for you?
         </label>
-        <select
-          id="food-checkout-slot-control"
+        <MealDatePicker
+          dates={dates}
           value={date}
-          onChange={(event) => { setRequestedDate(event.target.value); setMeal(null); onSelectionChange(null); }}
-          className="min-h-12 w-full min-w-0 rounded-xl border border-[#E8D8CC] bg-white px-3 text-sm font-semibold text-[#39251E] outline-none focus:border-[#E23744] focus:ring-2 focus:ring-[#FFE0E3]"
-        >
-          {dates.map((option) => <option key={option.dateStr} value={option.dateStr}>{option.label}</option>)}
-        </select>
+          onChange={(nextDate) => { setRequestedDate(nextDate); setMeal(null); onSelectionChange(null); }}
+        />
 
         <div role="group" aria-label="Choose lunch or dinner" className="grid grid-cols-2 gap-3">
           {(["lunch", "dinner"] as MealType[]).map((option) => {
@@ -150,7 +148,7 @@ export function SlotPicker({ onSelectionChange, refreshKey = 0 }: SlotPickerProp
           ) : availability && !["lunch", "dinner"].some((value) => { const meal = value as MealType; return availability.meals[meal].open && availability.meals[meal].remaining > 0 && isOrderingOpen(date, meal, now); }) ? (
             <p className="rounded-xl bg-[#F3EAE0] p-3 text-[#705344]">We’re not taking any more orders for this date. Choose another day above — we’d love to cook for you.</p>
           ) : selectable ? (
-            <p className="flex items-center gap-2 text-[#387451]"><Check className="h-4 w-4 shrink-0" /> {meal === "lunch" ? "Lunch" : "Dinner"} selected. Your order slot is reserved when payment checkout starts.</p>
+            <p className="flex items-center gap-2 text-[#387451]"><Check className="h-4 w-4 shrink-0" /> {meal === "lunch" ? "Lunch" : "Dinner"} selected. Your order slot is confirmed after successful payment.</p>
           ) : <p className="text-[#806B5F]">Pick an available meal above. You can pre-book up to 30 days ahead.</p>}
         </div>
 

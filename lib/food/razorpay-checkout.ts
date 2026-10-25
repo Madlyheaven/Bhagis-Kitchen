@@ -181,21 +181,28 @@ export async function openFoodOrderCheckout(
     }) => {
       // 4. Verify payment on server
       try {
-        const verifyRes = await fetch("/api/food-orders/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            razorpayOrderId: response.razorpay_order_id,
-            razorpayPaymentId: response.razorpay_payment_id,
-            razorpaySignature: response.razorpay_signature,
-            orderId: createResponse.orderId,
-          }),
-        });
-        const verifyData = await verifyRes.json();
+        const verifyPayment = () => fetch("/api/food-orders/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+              orderId: createResponse.orderId,
+            }),
+          });
+        let verifyRes = await verifyPayment();
+        let verifyData = await verifyRes.json();
+        for (let attempt = 0; attempt < 5 && verifyRes.status === 202 && verifyData.code === "PAYMENT_PENDING"; attempt++) {
+          await new Promise((resolve) => window.setTimeout(resolve, 1500));
+          verifyRes = await verifyPayment();
+          verifyData = await verifyRes.json();
+        }
         if (!verifyRes.ok || !verifyData.ok) {
           onError(
             verifyData.error ??
-              "Payment received but verification failed. Please contact us on WhatsApp."
+              "Payment received but verification failed. Please contact us on WhatsApp.",
+            verifyData.code,
           );
           return;
         }

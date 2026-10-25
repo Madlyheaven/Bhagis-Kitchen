@@ -494,6 +494,9 @@ export const foodOrders = sqliteTable(
     // "pending" | "paid" | "failed"
     paymentStatus: text("payment_status").notNull().default("pending"),
 
+    // Owner-only warning when this payment arrived after meal capacity filled.
+    overCapacity: integer("over_capacity", { mode: "boolean" }).notNull().default(false),
+
     // `upcoming` | `done` | `cancelled`
     fulfillmentStatus: text("fulfillment_status").notNull().default("upcoming"),
 

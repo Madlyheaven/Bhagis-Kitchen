@@ -46,6 +46,31 @@ export async function createRazorpayOrder(
   return { id: data.id, amount: data.amount, currency: data.currency };
 }
 
+export interface RazorpayPayment {
+  id: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  captured: boolean;
+}
+
+/** A signed checkout response alone does not prove that payment was captured. */
+export async function fetchRazorpayPayment(
+  paymentId: string,
+  env: Record<string, string | undefined>,
+): Promise<RazorpayPayment> {
+  const keyId = env.RAZORPAY_KEY_ID;
+  const keySecret = env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) throw new Error("Razorpay credentials not configured.");
+  const response = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+    headers: { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}` },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error(`Could not fetch Razorpay payment (${response.status}).`);
+  return response.json() as Promise<RazorpayPayment>;
+}
+
 export function verifyRazorpaySignature(
   razorpayOrderId: string,
   razorpayPaymentId: string,

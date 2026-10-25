@@ -9,13 +9,14 @@ import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
-import { verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
+import { fetchRazorpayPayment, verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
 import { notifyOwnerTelegram, buildReadyToEatMessage } from "../../../lib/notify";
 import {
   type FoodCouponDatabase,
   finalizeFoodOrderRewards,
 } from "../../../lib/food/reward-coupons";
 import { createRewardWalletToken } from "../../../lib/food/reward-wallet-token";
+import { confirmFoodOrderPayment } from "../../../lib/food/slot-capacity";
 
 const verifySchema = z.object({
   razorpayOrderId: z.string(),
@@ -106,28 +107,26 @@ export const onRequestPost = async (context: any) => {
       });
     }
 
-    // ── 4. Mark as paid ───────────────────────────────────────────────────────
-    await db
-      .update(foodOrders)
-      .set({
-        paymentStatus: "paid",
-        razorpayPaymentId,
-        razorpaySignature,
-      })
-      .where(eq(foodOrders.id, orderId));
+    const payment = await fetchRazorpayPayment(razorpayPaymentId, context.env);
+    if (payment.id !== razorpayPaymentId || payment.order_id !== razorpayOrderId ||
+        payment.currency !== "INR" || payment.amount !== (order.totalPaise ?? Math.round(order.total * 100))) {
+      return Response.json({ error: "Payment does not match this order." }, { status: 400 });
+    }
+    if (payment.status !== "captured" || payment.captured !== true) {
+      return Response.json({
+        error: "Your payment is still being confirmed. Your order slot will be confirmed once payment succeeds.",
+        code: "PAYMENT_PENDING",
+      }, { status: 202 });
+    }
 
-    const rewards = await finalizeFoodOrderRewards(
-      d1 as FoodCouponDatabase,
-      orderId,
-      order.customerPhone,
-    );
-    const walletSecret = context.env.ORDER_TOKEN_SECRET ?? context.env.RAZORPAY_KEY_SECRET;
-    const rewardWalletToken = walletSecret
-      ? await createRewardWalletToken(order.customerPhone, walletSecret)
-      : null;
+    // ── 4. Mark as paid ───────────────────────────────────────────────────────
+    const confirmation = await confirmFoodOrderPayment(d1, order, {
+      id: razorpayPaymentId, signature: razorpaySignature,
+    });
 
     // ── 5. Telegram owner notification (non-blocking) ───────────────────────────
     const notificationTask = (async () => {
+      if (!confirmation.newlyPaid) return;
       try {
         // itemsJson is a JSON string stored at order creation time
         const items = JSON.parse(order.itemsJson ?? "[]") as {
@@ -152,6 +151,7 @@ export const onRequestPost = async (context: any) => {
           deliveryFee: order.deliveryFee,
           total: order.total,
           paymentOption: order.paymentOption,
+          overCapacity: confirmation.overCapacity,
           items,
         });
 
@@ -167,6 +167,16 @@ export const onRequestPost = async (context: any) => {
     } else {
       await notificationTask;
     }
+
+    const rewards = await finalizeFoodOrderRewards(
+      d1 as FoodCouponDatabase,
+      orderId,
+      order.customerPhone,
+    );
+    const walletSecret = context.env.ORDER_TOKEN_SECRET ?? context.env.RAZORPAY_KEY_SECRET;
+    const rewardWalletToken = walletSecret
+      ? await createRewardWalletToken(order.customerPhone, walletSecret)
+      : null;
 
     return Response.json({
       ok: true,

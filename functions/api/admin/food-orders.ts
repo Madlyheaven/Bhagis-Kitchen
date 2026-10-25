@@ -103,6 +103,7 @@ export const onRequestGet = async (context: any) => {
       total: o.total,
       paymentOption: o.paymentOption,
       paymentStatus: o.paymentStatus,
+      overCapacity: o.overCapacity,
       fulfillmentStatus: (o as any).fulfillmentStatus ?? "upcoming",
       createdAt: o.createdAt,
       // Parse items JSON safely

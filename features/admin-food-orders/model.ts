@@ -24,6 +24,7 @@ export interface FoodOrder {
   total: number;
   paymentOption: string;
   paymentStatus: string;
+  overCapacity?: boolean;
   fulfillmentStatus: string;
   createdAt: number;
   items: FoodOrderItem[];

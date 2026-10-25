@@ -11,12 +11,14 @@ This setup does not run remote migrations or use production data.
 
 ## Capacity and kitchen holds
 
-Each India calendar day has seven lunch and seven dinner order slots. One checkout
-uses one slot, regardless of dish quantity. The server checks the ordering
-window and atomically claims capacity before creating a payment order.
+Each India calendar day normally has seven lunch and seven dinner order slots.
+One successfully paid order uses one slot, regardless of dish quantity. Opening
+Razorpay, abandoning checkout, or failing payment does not use an order slot.
+The server checks the ordering window and current availability before creating
+a payment order, and stops new checkouts when that meal is full.
 
 Apply migrations `0013_food_slot_capacity.sql` and
-`0014_food_meal_kitchen_holds.sql` to D1 before deploying
+`0014_food_meal_kitchen_holds.sql` and `0015_food_paid_capacity_alert.sql` to D1 before deploying
 the accompanying Worker and frontend. There are no changes to shelf checkout.
 
 The first availability request creates independent random kitchen-hold plans
@@ -38,44 +40,50 @@ lunch plans and keeps the legacy table for rollback.
 Future dates only acquire their holds as that date's scheduled times arrive.
 Holds only use free capacity and cannot displace
 existing orders. They remain internal capacity records and never become customer
-orders or admin order notifications. Real orders and checkout reservations add
+orders or admin order notifications. Only confirmed paid customer orders add
 to them. Customers see one combined “1 slot reserved” / “N slots reserved” count
 and one colour for all reserved slots. Customer copy does not describe internal
 kitchen holds, and public availability responses omit the `kitchenHeld` field.
 
 At 7:40 AM, a day with three scheduled holds and one actual lunch order shows
 “4 slots reserved” and “3 of 7 order slots left.” Internally this is three
-kitchen-held slots plus one order/payment reservation.
+kitchen-held slots plus one confirmed paid order.
 The customer limit after all holds arrive is four to six orders per meal,
-depending on the day's plan. Earlier bookings are honoured up to the hard seven.
+depending on the day's plan. Earlier paid orders are honoured. The exception
+for payments completing simultaneously is described below.
 
 At 4:50 PM, if all three dinner holds have arrived and one real dinner order
 exists, dinner similarly shows “4 slots reserved” and “3 of 7 order slots left.”
 Dinner availability is not reduced by the morning lunch holds.
 
-## Payment reservations
+## Payment confirmation and simultaneous payments
 
-An order whose Razorpay modal has opened keeps its slot, including after a
-failed payment attempt or modal dismissal. The same gateway order remains
-payable; automatically expiring it could oversell the kitchen if payment arrives
-late. The server reuses the same checkout for unchanged details through a stored
-request hash and idempotency key. The picker still needs a reliable resume path
-when that customer's reservation has taken the last available slot; polling can
-currently disable their selected meal once general availability reaches zero.
+Availability counts only `food_orders.payment_status = 'paid'` alongside the
+scheduled kitchen holds. Old `food_slot_reservations` rows are ignored, including
+permanent rows from abandoned or failed checkouts; no ledger cleanup is required
+to restore their availability. New checkouts do not write that legacy ledger.
 
-Preparation holds expire in five minutes if a request dies before it is pinned
-for gateway creation. Normal gateway-creation failures release uncreated holds.
-Once a payable checkout exists, its capacity is intentionally retained. Abandoned
-payable checkouts can therefore reduce available order slots for that meal. They
-must only be released after payment operations establishes that the gateway
-order cannot receive a later payment; no automatic timeout is safe here.
+The checkout callback verifies the signature and fetches Razorpay's payment to
+check its order, currency, amount and captured status. An authorized payment
+does not fill a slot; the browser briefly retries while capture is pending.
+The signed `payment.captured` webhook also confirms payment if the customer
+closes the page. Callback and webhook use the same conditional database update,
+so only the first successful transition schedules an owner order notification.
+A delayed `payment.failed` event cannot undo a confirmed payment.
 
-Those abandoned-payment and last-slot retry issues remain launch blockers.
-Splitting lunch and dinner kitchen schedules does not resolve them.
+Without checkout holds, multiple customers can open payment while one slot is
+available. The owner explicitly chose to **accept extra captured payments and
+notify her**, rather than refund them. A payment that arrives after paid orders
+plus the scheduled holds fill the planned capacity is saved as paid with
+`over_capacity = 1`. It appears as a real paid order in the admin dashboard with
+an extra-order warning, and its normal Telegram order message includes a
+prominent extra-paid-order alert. The customer receives their normal confirmation.
+The flag is recorded atomically with payment confirmation and survives retries.
 
-The ledger survives pending-order housekeeping. Existing orders made before this
-feature also consume capacity. Already-overbooked dates close to new orders;
-existing bookings are preserved.
+Seven orders per meal is therefore the normal checkout limit, not a hard limit
+on already-open payments completing. Availability never goes below zero and no
+new checkout is opened once the meal is full. No payment is automatically refunded.
+Only real paid orders enter admin lists, totals and notifications.
 
 The checkout picker refreshes every 20 seconds and on window focus. The Pay
 button stays usable with missing details, lists what remains, and focuses the

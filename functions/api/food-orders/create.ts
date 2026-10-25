@@ -14,13 +14,7 @@ import { getDb } from "../../../lib/db";
 import { foodOrders } from "../../../drizzle/schema";
 import { createRazorpayOrder } from "../../../lib/razorpay";
 import { isBookableDate, isOrderingOpen, toPublicSlotAvailability } from "../../../lib/food/slots";
-import {
-  attachFoodSlot,
-  getFoodSlotAvailability,
-  pinFoodSlot,
-  releaseUncreatedFoodSlot,
-  reserveFoodSlot,
-} from "../../../lib/food/slot-capacity";
+import { getFoodSlotAvailability } from "../../../lib/food/slot-capacity";
 import {
   getDrivingDistance,
   getStraightLineDistance,
@@ -162,7 +156,6 @@ export const onRequestPost = async (context: any) => {
   } | null = null;
   let idempotencyOwner: { key: string; requestHash: string } | null = null;
   let persistedOrderId: number | null = null;
-  let slotReservationKey: string | null = null;
 
   try {
     const d1 = context.env.DB;
@@ -282,7 +275,8 @@ export const onRequestPost = async (context: any) => {
     }
     idempotencyOwner = { key: idempotencyKey, requestHash: checkoutClaim.requestHash };
 
-    if (!await reserveFoodSlot(d1, idempotencyKey, slot.date, slot.meal)) {
+    const availability = await getFoodSlotAvailability(d1, slot.date);
+    if (!availability.meals[slot.meal].open || availability.meals[slot.meal].remaining === 0) {
       await abandonCheckout(d1 as CheckoutDatabase, idempotencyKey, checkoutClaim.requestHash);
       idempotencyOwner = null;
       const open = isOrderingOpen(slot.date, slot.meal);
@@ -291,10 +285,9 @@ export const onRequestPost = async (context: any) => {
           ? "This meal slot has just filled up. Please choose another meal or date."
           : "This ordering window is closed. Please choose an available meal or date.",
         code: "SLOT_UNAVAILABLE",
-        availability: toPublicSlotAvailability(await getFoodSlotAvailability(d1, slot.date)),
+        availability: toPublicSlotAvailability(availability),
       }, { status: 409 });
     }
-    slotReservationKey = idempotencyKey;
 
     let normalizedCoupon: string | null = null;
     let discount = 0;
@@ -306,8 +299,6 @@ export const onRequestPost = async (context: any) => {
         customer.phone,
       );
       if (!reservation.reserved) {
-        await releaseUncreatedFoodSlot(d1, idempotencyKey);
-        slotReservationKey = null;
         await abandonCheckout(d1 as CheckoutDatabase, idempotencyKey, checkoutClaim.requestHash);
         idempotencyOwner = null;
         return Response.json({ error: reservation.message }, { status: 400 });
@@ -357,9 +348,7 @@ export const onRequestPost = async (context: any) => {
       notes.coupon_code = normalizedCoupon ?? "none";
     }
 
-    // Pin before creating any payable gateway order. Payment failure or modal
-    // dismissal must not free a place that can still receive a late payment.
-    await pinFoodSlot(d1, idempotencyKey);
+    // Opening payment checkout does not hold or fill an order slot.
     const rzpOrder = await createRazorpayOrder(grandTotal, receipt, context.env, notes);
 
     // ── Persist pending food_order ───────────────────────────────────────────
@@ -429,7 +418,6 @@ export const onRequestPost = async (context: any) => {
       })
       .returning({ id: foodOrders.id });
     persistedOrderId = newOrder.id;
-    await attachFoodSlot(d1, idempotencyKey, newOrder.id);
 
     if (couponReservation) {
       const attached = await attachFoodCouponReservation(
@@ -483,13 +471,6 @@ export const onRequestPost = async (context: any) => {
     });
     return Response.json(response);
   } catch (err) {
-    if (slotReservationKey && !persistedOrderId) {
-      try {
-        await releaseUncreatedFoodSlot(context.env.DB, slotReservationKey);
-      } catch (releaseError) {
-        console.error("[food-orders/create] Slot release failed:", releaseError);
-      }
-    }
     if (couponReservation) {
       try {
         await releaseFoodCouponReservation(couponReservation.db, couponReservation.token);

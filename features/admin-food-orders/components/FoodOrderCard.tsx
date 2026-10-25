@@ -88,6 +88,9 @@ export function FoodOrderCard({
       </div>
 
       {/* Delivery */}
+      {order.overCapacity && <p style={{ margin: "0 0 12px", padding: "10px 12px", borderRadius: "8px", background: "rgba(251,113,133,0.12)", color: "#FDA4AF", fontSize: "12px", fontWeight: 600 }}>
+        Extra paid order — accepted after meal capacity filled. Include this order in preparation.
+      </p>}
       <div style={s.deliveryRow}>
         {order.deliveryMode === "pickup" ? (
           <span style={s.deliveryBadge}>🏠 Self Pickup</span>
