@@ -29,6 +29,7 @@ export async function generateMetadata({
   return {
     title: `${category} | Bhagi's Kitchen - Pulavs & Curries`,
     description: `Order fresh ${category} from Bhagi's Kitchen. Made daily, delivered hot. Order before 10 AM for lunch,  5 PM for dinner.`,
+    alternates: { canonical: `/food/category/${cat}` },
   };
 }
 

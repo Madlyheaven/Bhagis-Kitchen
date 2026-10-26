@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PolicyHomeLink } from "@/components/legal/PolicyDocument";
 
 const supportEmail = "bhagiskitchen.helpdesk@gmail.com";
 const supportNumber = "918978298392";
+
+export const metadata: Metadata = {
+  title: "Cancellation & Refund Policy | Bhagi's Kitchen",
+  description:
+    "Read Bhagi's Kitchen's cancellation, refund and support terms for fresh food and Shelf Collection orders.",
+  alternates: { canonical: "/refund-policy" },
+};
 
 export default function RefundPolicyPage() {
   return (

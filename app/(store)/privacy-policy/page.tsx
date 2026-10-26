@@ -1,17 +1,26 @@
+import type { Metadata } from "next";
 import {
   PolicyDocument,
   PolicyList,
   PolicySection,
   policyLinkClass,
 } from "@/components/legal/PolicyDocument";
+import { AnalyticsPreferences } from "@/components/analytics/AnalyticsPreferences";
 
 const email = "bhagiskitchen.helpdesk@gmail.com";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | Bhagi's Kitchen",
+  description:
+    "Read how Bhagi's Kitchen handles customer information, orders, reviews and optional website analytics.",
+  alternates: { canonical: "/privacy-policy" },
+};
 
 export default function PrivacyPolicyPage() {
   return (
     <PolicyDocument
       title="Privacy Policy"
-      updated="27 September 2026"
+      updated="26 October 2026"
       intro={
         <p>
           This policy explains how Bhagi&apos;s Kitchen collects, uses, stores,
@@ -144,6 +153,10 @@ export default function PrivacyPolicyPage() {
             operation.
           </li>
           <li>
+            <strong>Google Analytics</strong> for optional website usage
+            measurement, only if you allow analytics.
+          </li>
+          <li>
             <strong>WhatsApp, email, and authorized internal messaging tools</strong>{" "}
             when you contact us or when order details are sent to authorized
             team members for fulfilment.
@@ -181,6 +194,13 @@ export default function PrivacyPolicyPage() {
           essential cookies or collect technical data under their policies. We
           do not sell data for cross-site advertising.
         </p>
+        <p className="mt-3">
+          If you allow optional analytics, Google Analytics may use cookies and
+          collect page visits, browser and device information to help us
+          understand website use. The analytics tag does not load until you
+          choose to allow it. You can change that choice here at any time.
+        </p>
+        {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? <AnalyticsPreferences /> : null}
       </PolicySection>
 
       <PolicySection number={8} title="Retention and Deletion">

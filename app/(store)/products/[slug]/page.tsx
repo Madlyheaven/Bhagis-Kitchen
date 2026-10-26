@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { BackButton } from "@/components/shared/BackButton";
 import { ProductAccordions } from "@/components/store/ProductAccordions";
 import { ProductFaqs } from "@/components/store/ProductFaqs";
@@ -12,6 +13,7 @@ import {
   getProductContentBySlug,
   slugifyProductName,
 } from "@/lib/product-content";
+import { searchDescription } from "@/lib/seo";
 
 // Statically generated pages (via generateStaticParams) are always cached.
 // This revalidate covers the rare fallback case: a slug that exists in D1 but
@@ -27,6 +29,18 @@ export async function generateStaticParams() {
   return getAllProductContent().map((product) => ({
     slug: slugifyProductName(product.name),
   }));
+}
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = getProductContentBySlug(slug);
+  if (!product) return {};
+
+  return {
+    title: `${product.name} | Bhagi's Kitchen`,
+    description: searchDescription(product.description),
+    alternates: { canonical: `/products/${slug}` },
+  };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {

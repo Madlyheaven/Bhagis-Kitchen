@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   PolicyDocument,
@@ -9,6 +10,13 @@ import {
 const email = "bhagiskitchen.helpdesk@gmail.com";
 const phoneDisplay = "+91 89782 98392";
 const phoneLink = "918978298392";
+
+export const metadata: Metadata = {
+  title: "Contact Bhagi's Kitchen | Orders & Support",
+  description:
+    "Contact Bhagi's Kitchen for help with fresh food, Shelf Collection orders, delivery, payments or feedback.",
+  alternates: { canonical: "/contact-us" },
+};
 
 export default function ContactUsPage() {
   return (

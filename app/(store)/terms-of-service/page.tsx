@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   PolicyDocument,
@@ -7,6 +8,13 @@ import {
 } from "@/components/legal/PolicyDocument";
 
 const email = "bhagiskitchen.helpdesk@gmail.com";
+
+export const metadata: Metadata = {
+  title: "Terms of Service | Bhagi's Kitchen",
+  description:
+    "Read the terms for ordering, payments, delivery and customer content at Bhagi's Kitchen.",
+  alternates: { canonical: "/terms-of-service" },
+};
 
 export default function TermsOfServicePage() {
   return (

@@ -33,6 +33,7 @@ export const metadata: Metadata = {
   title: "Food Rewards & Coupons | Bhagi's Kitchen",
   description:
     "Explore current food offers and see how every Bhagi's Kitchen reward works.",
+  alternates: { canonical: "/food/rewards" },
 };
 
 const guideWallet: FoodRewardWallet = {

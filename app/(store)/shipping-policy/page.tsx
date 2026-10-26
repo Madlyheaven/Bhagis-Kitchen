@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   PolicyDocument,
   PolicyList,
@@ -6,6 +7,13 @@ import {
 } from "@/components/legal/PolicyDocument";
 
 const email = "bhagiskitchen.helpdesk@gmail.com";
+
+export const metadata: Metadata = {
+  title: "Shipping & Delivery Policy | Bhagi's Kitchen",
+  description:
+    "Learn about Bhagi's Kitchen's local fresh food delivery, Shelf Collection shipping and delivery support.",
+  alternates: { canonical: "/shipping-policy" },
+};
 
 export default function ShippingPolicyPage() {
   return (
