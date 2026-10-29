@@ -6,11 +6,7 @@ import { chocolates } from "@/data/products/chocolates";
 import { mixtures } from "@/data/products/mixtures";
 import { hairOils } from "@/data/products/hair-oils";
 import { nonVegPickles } from "@/data/products/non-veg-pickles";
-import {
-  SHOW_HAIR_OILS,
-  SHOW_MIXTURES,
-  SHOW_NON_VEG_PICKLES,
-} from "@/lib/feature-flags";
+import { SHOW_HAIR_OILS, SHOW_MIXTURES, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const productContentEntries = [
   ...sugarFreeSweets,
@@ -48,17 +44,17 @@ export function getProductContent(product: {
   slug?: string | null;
   name?: string | null;
 }) {
-  const bySlug = product.slug
-    ? productContentBySlug.get(slugifyProductName(product.slug))
-    : undefined;
+  const bySlug = product.slug ? productContentBySlug.get(slugifyProductName(product.slug)) : undefined;
 
   if (bySlug) {
     return bySlug;
   }
 
-  return product.name
-    ? productContentBySlug.get(slugifyProductName(product.name))
-    : undefined;
+  return product.name ? productContentBySlug.get(slugifyProductName(product.name)) : undefined;
 }
 
 export type { ProductContentEntry };
+
+
+
+

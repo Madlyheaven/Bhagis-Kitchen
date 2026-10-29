@@ -1,9 +1,5 @@
 import Link from "next/link";
-import {
-  SHOW_HAIR_OILS,
-  SHOW_MIXTURES,
-  SHOW_NON_VEG_PICKLES,
-} from "@/lib/feature-flags";
+import { SHOW_HAIR_OILS, SHOW_MIXTURES, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 import { SHELF_CATEGORIES } from "@/lib/shelf-categories";
 
 const categories = SHELF_CATEGORIES.filter((category) => {
