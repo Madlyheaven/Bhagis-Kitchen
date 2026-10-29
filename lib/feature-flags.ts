@@ -9,7 +9,10 @@
  */
 
 /** Non-Veg Pickles launch flag — keep false until stock is ready */
-export const SHOW_NON_VEG_PICKLES = false;
+export const SHOW_NON_VEG_PICKLES = true;
+
+/** Mixtures launch flag — set true when ready to show on the site */
+export const SHOW_MIXTURES = false;
 
 /** Hair Oils launch flag — keep false until inventory is confirmed */
 export const SHOW_HAIR_OILS = false;

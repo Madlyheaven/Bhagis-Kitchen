@@ -5,7 +5,11 @@ import { useEffect, useState, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
-import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
+import {
+  SHOW_HAIR_OILS,
+  SHOW_MIXTURES,
+  SHOW_NON_VEG_PICKLES,
+} from "@/lib/feature-flags";
 import {
   FIRSTBUY_THRESHOLD,
   FLAT100_THRESHOLD,
@@ -99,7 +103,7 @@ const ALL_SLIDES = [
     stat: "CRUNCH",
     statLabel: "Tea-time approved",
     finePrint: "Wholesome snacking · familiar ingredients",
-    flag: true,
+    flag: SHOW_MIXTURES,
   },
   {
     badge: "🍫 Pure indulgence, no judgement",

@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { SHOW_HAIR_OILS, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
+import {
+  SHOW_HAIR_OILS,
+  SHOW_MIXTURES,
+  SHOW_NON_VEG_PICKLES,
+} from "@/lib/feature-flags";
 import { SHELF_CATEGORIES } from "@/lib/shelf-categories";
 
 const categories = SHELF_CATEGORIES.filter((category) => {
   if (category.title === "Non Veg Pickles") return SHOW_NON_VEG_PICKLES;
   if (category.title === "Hair Oils") return SHOW_HAIR_OILS;
+  if (category.title === "Mixtures") return SHOW_MIXTURES;
   return true;
 });
 

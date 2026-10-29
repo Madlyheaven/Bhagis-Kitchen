@@ -16,7 +16,7 @@ import { CartDrawer } from "../store/CartDrawer";
 import { useAppMode } from "@/lib/app-mode";
 import { useFoodCart } from "@/lib/food/cart";
 
-import { SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
+import { SHOW_MIXTURES, SHOW_NON_VEG_PICKLES } from "@/lib/feature-flags";
 
 const storeNavLinks = [
   { label: "All Products", href: "/products" },
@@ -25,7 +25,9 @@ const storeNavLinks = [
     href: "/products?category=Sugar%20Free%20Sweets",
   },
   { label: "Chocolates", href: "/products?category=Chocolates" },
-  { label: "Mixtures", href: "/products?category=Mixtures" },
+  ...(SHOW_MIXTURES
+    ? [{ label: "Mixtures", href: "/products?category=Mixtures" }]
+    : []),
   ...(SHOW_NON_VEG_PICKLES
     ? [
         {
