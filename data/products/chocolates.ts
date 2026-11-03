@@ -210,8 +210,8 @@ export const chocolates: ProductContentEntry[] = [
     category: "Chocolates",
     priceOptions: [
       { quantity: "5 Piece", price: 299, weightGrams: 350 },
-      { quantity: "8 Piece", price: 349, weightGrams: 550 },
-      { quantity: "10 Piece", price: 389, weightGrams: 700 },
+      { quantity: "8 Piece", price: 469, weightGrams: 550 },
+      { quantity: "10 Piece", price: 589, weightGrams: 700 },
     ],
     description:
       "Kunafa Bites are small indulgent treats made with kataifi-style kunafa pastry, condensed milk, pistachio paste, roasted pistachios, butter, and white, milk, and dark chocolate. They deliver a delicious fusion of crispy, creamy, and chocolatey textures in bite-sized form.",
