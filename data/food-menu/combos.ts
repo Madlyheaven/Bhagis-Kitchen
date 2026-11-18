@@ -5,7 +5,7 @@ export const comboDishes: Dish[] = [
     id: "starter-trio-combo",
     name: "The Fry-Day Night Trio",
     category: "Combos",
-    price: 1148,
+    price: 1158,
     originalPrice: 1227,
     description:
       "Three show-stopping fry favourites, one happy table. Big flavours, generous portions, and a kinder combo price for the whole hungry crew.",
@@ -32,7 +32,7 @@ export const comboDishes: Dish[] = [
     id: "chicken-pulav-feast",
     name: "The Chicken Plot Twist",
     category: "Combos",
-    price: 938,
+    price: 948,
     originalPrice: 1017,
     description:
       "Three irresistible chicken favourites in one generous feast, juicy, fragrant, and ready to satisfy every craving at the table.",
@@ -55,7 +55,7 @@ export const comboDishes: Dish[] = [
     id: "mutton-pulav-feast",
     name: "Mutton Says Relax",
     category: "Combos",
-    price: 1558,
+    price: 1568,
     originalPrice: 1637,
     description:
       "Deep, hearty mutton favourites gathered into one generous feast, slow down, dig in, and let dinner take care of itself.",
@@ -78,7 +78,7 @@ export const comboDishes: Dish[] = [
     id: "seafood-combo",
     name: "Prawns Before Problems",
     category: "Combos",
-    price: 899,
+    price: 909,
     originalPrice: 978,
     description:
       "Juicy prawns in two crave-worthy styles, a rich coastal pairing made for sharing, savouring, and forgetting every other plan.",
@@ -142,7 +142,7 @@ export const comboDishes: Dish[] = [
     id: "mutton-maniac-combo",
     name: "Mutton Maniac",
     category: "Combos",
-    price: 959,
+    price: 969,
     originalPrice: 1038,
     description:
       "Tender mutton pulav meets rich mutton curry in a deeply satisfying duo for days when only a proper feast will do.",

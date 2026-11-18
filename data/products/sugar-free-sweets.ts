@@ -138,9 +138,9 @@ export const sugarFreeSweets: ProductContentEntry[] = [
       { quantity: "1kg", price: 1069, weightGrams: 1000 },
     ],
     description:
-      "Gondh Laddu is a rich traditional sweet made with gond, makhana, wheat flour, jaggery, cashew nuts, almonds, pistachio, cardamom powder, dry ginger, nutmeg, Buffalo Ghee, and dry coconut. It is deeply aromatic, flavorful, and wonderfully satisfying. Crafted in a festive homestyle style, it brings warmth, richness, and tradition to every bite.",
+      "Gondh Laddu is a rich traditional sweet made with gond, wheat flour, jaggery, cashew nuts, almonds, pistachio, cardamom powder, dry ginger, Buffalo Ghee, and dry coconut. It is deeply aromatic, flavorful, and wonderfully satisfying. Crafted in a festive homestyle style, it brings warmth, richness, and tradition to every bite.",
     healthBenefits: [
-      "Gond and makhana make this sweet hearty and satisfying.",
+      "Gond make this sweet hearty and satisfying.",
       "Nuts and dry fruits add richness and a premium texture.",
       "Dry ginger and nutmeg contribute warmth and depth of flavor.",
       "Jaggery keeps the sweetness rooted in a traditional recipe style.",
@@ -153,7 +153,6 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     ],
     ingredients: [
       "Gond",
-      "Makhana",
       "Wheat Flour",
       "Jaggery",
       "Cashew Nuts",
@@ -169,52 +168,25 @@ export const sugarFreeSweets: ProductContentEntry[] = [
       "Store in an airtight container in a cool, dry place away from moisture. Refrigerate during warmer months for better shelf life.",
   },
   {
-    name: "Omega 3 Booster Laddu",
-    isTrending: true,
-    category: "Sugar Free Sweets",
-    priceOptions: [
-      { quantity: "250g", price: 259, weightGrams: 250 },
-      { quantity: "500g", price: 499, weightGrams: 500 },
-      { quantity: "1kg", price: 949, weightGrams: 1000 },
-    ],
-    description:
-      "Omega 3 Booster Laddu is made with flax seeds, sesame seeds, Buffalo Ghee, dates, and pure organic honey for a rich and naturally sweet snacking experience. It has a deep earthy taste balanced by the sweetness of dates and honey. This laddu is a wholesome option for those looking for a mindful sweet with everyday appeal.",
-    healthBenefits: [
-      "Flax seeds are commonly valued for omega-rich nourishment.",
-      "Dates provide natural sweetness and quick energy.",
-      "Sesame seeds add a wholesome traditional element.",
-      "A smart snack option when you want something rich yet simple.",
-      "Essential Omega-3 fatty acids help maintain skin care, hydration, and smoothness.",
-    ],
-    howToUse: [
-      "Enjoy 1 laddu as a morning, evening, or pre-workout snack.",
-      "Best paired with warm water, milk, or tea.",
-      "Can be had as a quick bite when you need a satisfying sweet.",
-    ],
-    ingredients: ["Flax Seeds", "Sesame Seeds", "Buffalo Ghee", "Dates"],
-    storageInformation:
-      "Store in an airtight container in a cool and dry place. Refrigeration is recommended in warm climates to maintain freshness and texture.",
-  },
-  {
     name: "Everyday Assorted Sweet Pack",
     category: "Sugar Free Sweets",
     priceOptions: [
       {
         quantity: "3 varieties · 250g each",
-        price: 719,
-        originalPrice: 799,
+        price: 730,
+        originalPrice: 777,
         weightGrams: 750,
       },
     ],
     description:
-      "Taste three everyday favourites in one 750g assorted pack. You receive a full 250g pack of every included sweet and save Rs.80 compared with buying them separately.",
+      "Taste three everyday favourites in one 750g assorted pack. You receive a full 250g pack of every included sweet and save Rs.47 compared with buying them separately.",
     bundleContents: [
       "250g Sunnundalu",
       "250g Ragi Dry Fruit Laddu",
-      "250g Omega 3 Booster Laddu",
+      "250g Gondh Laddu",
     ],
     healthBenefits: [
-      "Three distinct recipes bring grain, nuts, seeds, and dry fruits into one pack.",
+      "Three distinct recipes bring black gram, ragi, gondh, and nuts into one pack.",
       "Individually portioned 250g varieties make sharing and tasting easier.",
       "A practical assortment for family snacking or gifting.",
     ],
@@ -227,9 +199,7 @@ export const sugarFreeSweets: ProductContentEntry[] = [
       "Black Gram",
       "Ragi Flour",
       "Nuts",
-      "Flax Seeds",
-      "Sesame Seeds",
-      "Dates",
+      "Gondh",
       "Jaggery",
       "Buffalo Ghee",
     ],
@@ -243,13 +213,13 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       {
         quantity: "3 varieties · 250g each",
-        price: 739,
-        originalPrice: 829,
+        price: 760,
+        originalPrice: 777,
         weightGrams: 750,
       },
     ],
     description:
-      "A comforting trio of traditional laddus with 250g of each variety. This 750g combo saves you Rs.90 compared with purchasing the three packs individually.",
+      "A comforting trio of traditional laddus with 250g of each variety. This 750g combo saves you Rs.17 compared with purchasing the three packs individually.",
     bundleContents: [
       "250g Sunnundalu",
       "250g Gondh Laddu",
@@ -269,7 +239,7 @@ export const sugarFreeSweets: ProductContentEntry[] = [
       "Black Gram",
       "Ragi Flour",
       "Gondh",
-      "Makhana",
+
       "Jaggery",
       "Nuts",
       "Buffalo Ghee",
@@ -285,37 +255,30 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     category: "Sugar Free Sweets",
     priceOptions: [
       {
-        quantity: "3 varieties · 250g each",
-        price: 799,
-        originalPrice: 899,
-        weightGrams: 750,
+        quantity: "2 varieties · 250g each",
+        price: 519,
+        originalPrice: 588,
+        weightGrams: 500,
       },
     ],
     description:
-      "Explore three nutty and seed-rich recipes with a full 250g of every variety. The 750g assorted pack saves you Rs.100 against the individual pack prices.",
-    bundleContents: [
-      "250g Dry Fruit Laddu",
-      "250g Ragi Dry Fruit Laddu",
-      "250g Omega 3 Booster Laddu",
-    ],
+      "Explore two nutty recipes with a full 250g of every variety. The 500g assorted pack saves you Rs.69 against the individual pack prices.",
+    bundleContents: ["250g Dry Fruit Laddu", "250g Ragi Dry Fruit Laddu"],
     healthBenefits: [
-      "Combines dry fruits, ragi, flax seeds, and sesame across three recipes.",
+      "Combines dry fruits, ragi, nuts, and seeds across two recipes.",
       "Each 250g variety offers a different flavour and texture.",
       "A satisfying assortment for mindful snacking and sharing.",
     ],
     howToUse: [
-      "Rotate between the three varieties for a different snack each day.",
+      "Alternate between the two varieties for a different snack each day.",
       "Serve as part of a festive platter or gift hamper.",
       "Enjoy in moderation with milk, tea, or coffee.",
     ],
     ingredients: [
       "Dry Fruits",
       "Ragi Flour",
-      "Flax Seeds",
-      "Sesame Seeds",
       "Dates",
       "Jaggery",
-      "Honey",
       "Buffalo Ghee",
     ],
     storageInformation:
@@ -329,13 +292,13 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       {
         quantity: "3 varieties · 250g each",
-        price: 819,
-        originalPrice: 899,
+        price: 830,
+        originalPrice: 867,
         weightGrams: 750,
       },
     ],
     description:
-      "Bring home three rich festive favourites, with no tiny sampler portions: every sweet comes as a complete 250g pack. The 750g combo saves Rs.80 versus buying each pack separately.",
+      "Bring home three rich festive favourites, with no tiny sampler portions: every sweet comes as a complete 250g pack. The 750g combo saves Rs.37 versus buying each pack separately.",
     bundleContents: [
       "250g Dry Fruit Laddu",
       "250g Gondh Laddu",
@@ -354,7 +317,7 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     ingredients: [
       "Dry Fruits",
       "Gondh",
-      "Makhana",
+
       "Black Gram",
       "Jaggery",
       "Dates",
@@ -371,28 +334,27 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     category: "Sugar Free Sweets",
     priceOptions: [
       {
-        quantity: "All 5 varieties · 250g each",
-        price: 1329,
-        originalPrice: 1449,
-        weightGrams: 1250,
+        quantity: "All 4 varieties · 250g each",
+        price: 1047,
+        originalPrice: 1116,
+        weightGrams: 1000,
       },
     ],
     description:
-      "Taste the complete sweet collection in one generous combo. It includes a full 250g pack of all five varieties, for 1.25kg in total, and saves you Rs.120 against their individual prices.",
+      "Taste the complete sweet collection in one generous combo. It includes a full 250g pack of all four varieties, for 1kg in total, and saves you Rs.69 against their individual prices.",
     bundleContents: [
       "250g Sunnundalu",
       "250g Ragi Dry Fruit Laddu",
       "250g Dry Fruit Laddu",
       "250g Gondh Laddu",
-      "250g Omega 3 Booster Laddu",
     ],
     healthBenefits: [
       "The complete assortment lets everyone discover their favourite recipe.",
-      "Five full 250g packs offer plenty of variety for families and gatherings.",
+      "Four full 250g packs offer plenty of variety for families and gatherings.",
       "Includes traditional grain, dry fruit, gondh, nut, and seed-based sweets.",
     ],
     howToUse: [
-      "Serve all five varieties together for celebrations or family gatherings.",
+      "Serve all four varieties together for celebrations or family gatherings.",
       "Open packs as needed to keep the remaining varieties fresh.",
       "Share as a complete tasting gift for someone who wants to try everything.",
     ],
@@ -401,9 +363,6 @@ export const sugarFreeSweets: ProductContentEntry[] = [
       "Ragi Flour",
       "Dry Fruits",
       "Gondh",
-      "Makhana",
-      "Flax Seeds",
-      "Sesame Seeds",
       "Dates",
       "Jaggery",
       "Buffalo Ghee",

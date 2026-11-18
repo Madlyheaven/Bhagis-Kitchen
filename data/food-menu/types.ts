@@ -30,7 +30,7 @@ export interface ComboItem {
   referencePrice: number;
 }
 
-export const MAX_COMBO_DISCOUNT = 79;
+export const MAX_COMBO_DISCOUNT = 69;
 
 export interface BonelessPricing {
   boneLabel?: string;
