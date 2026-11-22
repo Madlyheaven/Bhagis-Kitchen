@@ -208,61 +208,19 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     tags: ["combo", "assorted", "kids"],
   },
   {
-    name: "Traditional Laddu Trio Combo",
-    category: "Sugar Free Sweets",
-    priceOptions: [
-      {
-        quantity: "3 varieties · 250g each",
-        price: 760,
-        originalPrice: 777,
-        weightGrams: 750,
-      },
-    ],
-    description:
-      "A comforting trio of traditional laddus with 250g of each variety. This 750g combo saves you Rs.17 compared with purchasing the three packs individually.",
-    bundleContents: [
-      "250g Sunnundalu",
-      "250g Gondh Laddu",
-      "250g Ragi Dry Fruit Laddu",
-    ],
-    healthBenefits: [
-      "A varied selection of classic grain, gondh, jaggery, and nut-based sweets.",
-      "Full 250g packs make it easy to share each recipe with the family.",
-      "A homestyle assortment suited to festive serving and gifting.",
-    ],
-    howToUse: [
-      "Serve the trio together on a festive sweet plate.",
-      "Enjoy one laddu as a snack or after-meal sweet.",
-      "Pair with warm milk, tea, or coffee.",
-    ],
-    ingredients: [
-      "Black Gram",
-      "Ragi Flour",
-      "Gondh",
-
-      "Jaggery",
-      "Nuts",
-      "Buffalo Ghee",
-      "Cardamom",
-    ],
-    storageInformation:
-      "Keep every variety sealed in a cool, dry place away from moisture. Refrigerate during hot weather.",
-    tags: ["combo", "traditional", "kids"],
-  },
-  {
     name: "Dry Fruit Wellness Assorted Pack",
     isTrending: true,
     category: "Sugar Free Sweets",
     priceOptions: [
       {
         quantity: "2 varieties · 250g each",
-        price: 519,
+        price: 529,
         originalPrice: 588,
         weightGrams: 500,
       },
     ],
     description:
-      "Explore two nutty recipes with a full 250g of every variety. The 500g assorted pack saves you Rs.69 against the individual pack prices.",
+      "Explore two nutty recipes with a full 250g of every variety. The 500g assorted pack saves you Rs.59 against the individual pack prices.",
     bundleContents: ["250g Dry Fruit Laddu", "250g Ragi Dry Fruit Laddu"],
     healthBenefits: [
       "Combines dry fruits, ragi, nuts, and seeds across two recipes.",
@@ -335,13 +293,13 @@ export const sugarFreeSweets: ProductContentEntry[] = [
     priceOptions: [
       {
         quantity: "All 4 varieties · 250g each",
-        price: 1047,
+        price: 1057,
         originalPrice: 1116,
         weightGrams: 1000,
       },
     ],
     description:
-      "Taste the complete sweet collection in one generous combo. It includes a full 250g pack of all four varieties, for 1kg in total, and saves you Rs.69 against their individual prices.",
+      "Taste the complete sweet collection in one generous combo. It includes a full 250g pack of all four varieties, for 1kg in total, and saves you Rs.59 against their individual prices.",
     bundleContents: [
       "250g Sunnundalu",
       "250g Ragi Dry Fruit Laddu",

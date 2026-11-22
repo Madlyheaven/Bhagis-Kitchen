@@ -5,7 +5,7 @@ export const comboDishes: Dish[] = [
     id: "starter-trio-combo",
     name: "The Fry-Day Night Trio",
     category: "Combos",
-    price: 1158,
+    price: 1168,
     originalPrice: 1227,
     description:
       "Three show-stopping fry favourites, one happy table. Big flavours, generous portions, and a kinder combo price for the whole hungry crew.",
@@ -32,7 +32,7 @@ export const comboDishes: Dish[] = [
     id: "chicken-pulav-feast",
     name: "The Chicken Plot Twist",
     category: "Combos",
-    price: 948,
+    price: 958,
     originalPrice: 1017,
     description:
       "Three irresistible chicken favourites in one generous feast, juicy, fragrant, and ready to satisfy every craving at the table.",
@@ -55,7 +55,7 @@ export const comboDishes: Dish[] = [
     id: "mutton-pulav-feast",
     name: "Mutton Says Relax",
     category: "Combos",
-    price: 1568,
+    price: 1578,
     originalPrice: 1637,
     description:
       "Deep, hearty mutton favourites gathered into one generous feast, slow down, dig in, and let dinner take care of itself.",
@@ -78,7 +78,7 @@ export const comboDishes: Dish[] = [
     id: "seafood-combo",
     name: "Prawns Before Problems",
     category: "Combos",
-    price: 909,
+    price: 919,
     originalPrice: 978,
     description:
       "Juicy prawns in two crave-worthy styles, a rich coastal pairing made for sharing, savouring, and forgetting every other plan.",
@@ -119,7 +119,7 @@ export const comboDishes: Dish[] = [
     id: "cluck-rice-roll-combo",
     name: "Cluck, Rice & Roll",
     category: "Combos",
-    price: 529,
+    price: 538,
     originalPrice: 597,
     description:
       "Chicken pulav, a juicy joint fry, and egg bhurji, bold comfort packed for one big appetite or two happy sharers.",
@@ -142,7 +142,7 @@ export const comboDishes: Dish[] = [
     id: "mutton-maniac-combo",
     name: "Mutton Maniac",
     category: "Combos",
-    price: 969,
+    price: 979,
     originalPrice: 1038,
     description:
       "Tender mutton pulav meets rich mutton curry in a deeply satisfying duo for days when only a proper feast will do.",
@@ -160,7 +160,7 @@ export const comboDishes: Dish[] = [
     id: "prawn-this-way-combo",
     name: "Prawn This Way",
     category: "Combos",
-    price: 879,
+    price: 889,
     originalPrice: 948,
     description:
       "Signature prawn pulav and spicy prawn fry make one joyful coastal feast, juicy, fragrant, and wonderfully easy to share.",
