@@ -7,6 +7,7 @@ import {
   LogOut,
   MessageSquareQuote,
   PackageOpen,
+  Ticket,
   UtensilsCrossed,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ const navigation = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/food-orders", label: "Food Orders", icon: UtensilsCrossed },
   { href: "/admin/orders", label: "Shelf Orders", icon: PackageOpen },
+  { href: "/admin/coupons", label: "Coupons", icon: Ticket },
   { href: "/admin/stories", label: "Reviews", icon: MessageSquareQuote },
 ];
 

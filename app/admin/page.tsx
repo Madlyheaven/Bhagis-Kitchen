@@ -5,6 +5,7 @@ import {
   PackageOpen,
   ShieldCheck,
   Sparkles,
+  Ticket,
   UtensilsCrossed,
 } from "lucide-react";
 
@@ -60,8 +61,16 @@ export default function AdminDashboardPage() {
           <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
             Your live operating desk for both stores—from fresh food preparation to shelf dispatch and customer feedback.
           </p>
-          <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/[0.08] px-3.5 py-2 text-[11px] font-bold text-emerald-300">
-            <ShieldCheck size={14} /> Protected admin session active
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/[0.08] px-3.5 py-2 text-[11px] font-bold text-emerald-300">
+              <ShieldCheck size={14} /> Protected admin session active
+            </div>
+            <Link
+              href="/admin/coupons"
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-200"
+            >
+              <Ticket size={16} aria-hidden="true" /> Manage coupons
+            </Link>
           </div>
         </div>
       </section>

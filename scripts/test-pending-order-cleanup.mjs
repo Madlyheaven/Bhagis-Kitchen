@@ -76,6 +76,7 @@ db.sqlite.exec(`
   CREATE TABLE promotion_coupons (
     id INTEGER PRIMARY KEY,
     store TEXT NOT NULL,
+    reward_type TEXT NOT NULL,
     status TEXT NOT NULL,
     reservation_token TEXT,
     reserved_order_id INTEGER,
@@ -117,6 +118,7 @@ insertOrder.run(2, "paid", "confirmed", "upcoming", "pay_paid", eightDaysAgo);
 insertOrder.run(3, "pending", "pending", "upcoming", null, oneDayAgo);
 insertOrder.run(4, "pending", "pending", "upcoming", "pay_safety", eightDaysAgo);
 insertOrder.run(5, "pending", "confirmed", "upcoming", null, eightDaysAgo);
+insertOrder.run(6, "pending", "pending", "upcoming", null, eightDaysAgo);
 db.sqlite.exec(`
   INSERT INTO order_items VALUES (1, 1);
   INSERT INTO order_status_history VALUES (1, 1);
@@ -125,6 +127,8 @@ db.sqlite.exec(`
   INSERT INTO promotion_audit_log VALUES (1, 'shelf', 1);
   INSERT INTO checkout_idempotency VALUES ('shelf-stale', 'shelf', 1);
   INSERT INTO checkout_idempotency VALUES ('shelf-recent', 'shelf', 3);
+  INSERT INTO checkout_idempotency VALUES ('shelf-gift', 'shelf', 6);
+  INSERT INTO promotion_coupons VALUES (2, 'shelf', 'FREE_SHELF_ITEM', 'ACTIVE', 'gift-token', 6, ${eightDaysAgo});
 `);
 
 const insertFoodOrder = db.sqlite.prepare(
@@ -136,7 +140,7 @@ insertFoodOrder.run(13, "pending", "upcoming", null, oneDayAgo);
 insertFoodOrder.run(14, "pending", "done", null, eightDaysAgo);
 insertFoodOrder.run(15, "pending", "upcoming", "pay_food_safety", eightDaysAgo);
 db.sqlite.exec(`
-  INSERT INTO promotion_coupons VALUES (1, 'food', 'ACTIVE', 'promo-token', 11, ${eightDaysAgo});
+  INSERT INTO promotion_coupons VALUES (1, 'food', 'NEXT_ORDER', 'ACTIVE', 'promo-token', 11, ${eightDaysAgo});
   INSERT INTO food_reward_coupons VALUES (1, 'legacy-token', 11, ${eightDaysAgo});
   INSERT INTO promotion_review_flags VALUES (2, 'food', 11);
   INSERT INTO promotion_audit_log VALUES (2, 'food', 11);
@@ -154,7 +158,7 @@ assert.equal(summary.food.legacyReservationsReleased, 1);
 
 assert.deepEqual(
   db.sqlite.prepare("SELECT id FROM orders ORDER BY id").all().map((row) => row.id),
-  [2, 3, 4, 5],
+  [2, 3, 4, 5, 6],
   "Only an old, untouched Shelf pending order should be deleted",
 );
 assert.deepEqual(
@@ -175,7 +179,7 @@ assert.deepEqual({ ...firstBuy }, {
 });
 
 const promotion = db.sqlite.prepare(
-  "SELECT status, reservation_token, reserved_order_id, reserved_at FROM promotion_coupons",
+  "SELECT status, reservation_token, reserved_order_id, reserved_at FROM promotion_coupons WHERE store = 'food'",
 ).get();
 assert.deepEqual({ ...promotion }, {
   status: "ACTIVE",
@@ -183,6 +187,10 @@ assert.deepEqual({ ...promotion }, {
   reserved_order_id: null,
   reserved_at: null,
 });
+assert.equal(
+  db.sqlite.prepare("SELECT reserved_order_id FROM promotion_coupons WHERE store = 'shelf'").get().reserved_order_id,
+  6,
+);
 
 const legacy = db.sqlite.prepare(
   "SELECT reservation_token, reserved_order_id, reserved_at FROM food_reward_coupons",
@@ -198,7 +206,7 @@ assert.deepEqual(
     .prepare("SELECT idempotency_key FROM checkout_idempotency ORDER BY idempotency_key")
     .all()
     .map((row) => ({ ...row })),
-  [{ idempotency_key: "food-recent" }, { idempotency_key: "shelf-recent" }],
+  [{ idempotency_key: "food-recent" }, { idempotency_key: "shelf-gift" }, { idempotency_key: "shelf-recent" }],
 );
 assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS count FROM promotion_review_flags").get().count, 0);
 assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS count FROM promotion_audit_log").get().count, 0);

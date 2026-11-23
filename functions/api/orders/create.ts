@@ -20,6 +20,19 @@ import {
 } from "../../../lib/services/shipping-fees";
 import { reserveOrderNumber } from "../../../lib/order-number";
 import { getProductContentBySlug, slugifyProductName } from "../../../lib/product-content";
+import {
+  getFreeShelfItem,
+  getShelfCouponOptionId,
+  SHELF_PRODUCT_COUPON_CODE,
+  type ShelfCouponOffer,
+} from "../../../lib/shelf-product-coupon";
+import {
+  abortShelfGiftCheckout,
+  canResumeShelfGiftCheckout,
+  completeShelfGiftCheckout,
+  getAvailableShelfCoupon,
+  reserveShelfProductCoupon,
+} from "../../../lib/shelf-product-coupon-ledger";
 
 import {
   abandonCheckout,
@@ -32,6 +45,8 @@ import {
   releaseFirstBuy,
   reserveFirstBuy,
 } from "../../../lib/shelf-firstbuy";
+
+const GIFT_CHECKOUT_UNAVAILABLE = "This gift code expired or was claimed by another checkout.";
 
 const cartItemSchema = z.object({
   id: z.string().min(1).max(180),
@@ -71,6 +86,7 @@ export const onRequestPost = async (context: any) => {
   let idempotencyOwner: { key: string; requestHash: string } | null = null;
   let checkoutRequestHash: string | null = null;
   let firstBuyReservationToken: string | null = null;
+  let giftReservationToken: string | null = null;
   let persistedOrderId: number | null = null;
 
   try {
@@ -129,7 +145,11 @@ export const onRequestPost = async (context: any) => {
       submittedCoupon === "FREESHIPPING" ? null : submittedCoupon;
     let activeCoupon: string | null = null;
     let orderDiscount = 0;
-    if (normalizedCoupon) {
+    let freeItem: ShelfCouponOffer | null = null;
+    const giftCode = normalizedCoupon && SHELF_PRODUCT_COUPON_CODE.test(normalizedCoupon)
+      ? normalizedCoupon
+      : null;
+    if (normalizedCoupon && !giftCode) {
       const validation = applyShippingCoupon(normalizedCoupon, subtotal);
       if (!validation.success) {
         return Response.json({ error: validation.message }, { status: 400 });
@@ -139,11 +159,6 @@ export const onRequestPost = async (context: any) => {
     }
 
     // ── Shipping fee (Delhivery, server-side, tamper-proof) ─────────────────
-    let shippingFee = 0;
-    const automaticFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
-    const firstBuyFreeShipping = activeCoupon === "FIRSTBUY";
-    const isFreeShipping = hasFreeShelfShipping(subtotal, activeCoupon);
-
     const totalWeightKg = calculateTotalWeightKg(
       items.map((i) => ({
         name: i.name,
@@ -153,19 +168,27 @@ export const onRequestPost = async (context: any) => {
       }))
     );
 
-    const rateResult = await getDelhiveryRate(
-      { weightKg: totalWeightKg, destinationPin: customer.pincode },
-      context.env
-    );
-
     const checkoutClaim = await claimCheckout(d1 as CheckoutDatabase, {
       key: idempotencyKey,
       store: "shelf",
       payload: parsed.data,
     });
-    if (checkoutClaim.kind === "replay") return Response.json(checkoutClaim.response);
+    if (checkoutClaim.kind === "replay") {
+      const orderId = checkoutClaim.response.orderId;
+      if (giftCode && (
+        typeof orderId !== "number" ||
+        !(await canResumeShelfGiftCheckout(d1, giftCode, orderId))
+      )) {
+        return Response.json({ error: "This gift checkout has expired." }, { status: 409 });
+      }
+      return Response.json(checkoutClaim.response);
+    }
     if (checkoutClaim.kind === "conflict") {
-      return Response.json({ error: checkoutClaim.message }, { status: 409 });
+      return Response.json({
+        error: giftCode
+          ? "This gift checkout already has an order. Restore the original cart and delivery details to retry payment."
+          : checkoutClaim.message,
+      }, { status: 409 });
     }
     if (checkoutClaim.kind === "processing") {
       return Response.json(
@@ -175,6 +198,36 @@ export const onRequestPost = async (context: any) => {
     }
     checkoutRequestHash = checkoutClaim.requestHash;
     idempotencyOwner = { key: idempotencyKey, requestHash: checkoutClaim.requestHash };
+
+    if (giftCode) {
+      const offers = await getAvailableShelfCoupon(d1, giftCode);
+      freeItem = offers ? getFreeShelfItem(
+        items.map((item) => getShelfCouponOptionId(item.slug, item.quantityLabel)),
+        offers,
+      ) : null;
+      if (!freeItem) {
+        await abandonCheckout(d1, idempotencyKey, checkoutClaim.requestHash);
+        return Response.json(
+          { error: offers ? "Add an eligible product option to use this gift code." : "This gift code is invalid, expired or already in use." },
+          { status: 400 },
+        );
+      }
+      activeCoupon = giftCode;
+      orderDiscount = freeItem.price;
+    }
+
+    const shippingSubtotal = freeItem ? subtotal - orderDiscount : subtotal;
+    const automaticFreeShipping = shippingSubtotal >= FREE_SHIPPING_THRESHOLD;
+    const firstBuyFreeShipping = activeCoupon === "FIRSTBUY";
+    const isFreeShipping = hasFreeShelfShipping(shippingSubtotal, activeCoupon);
+    const rateResult = await getDelhiveryRate(
+      { weightKg: totalWeightKg, destinationPin: customer.pincode },
+      context.env,
+    );
+    if (giftCode && !isFreeShipping && !(rateResult.fee > 0 && Number.isFinite(rateResult.fee))) {
+      await abandonCheckout(d1, idempotencyKey, checkoutClaim.requestHash);
+      return Response.json({ error: "Could not quote delivery for this order. Please try again." }, { status: 503 });
+    }
 
     if (activeCoupon === "FIRSTBUY") {
       const reservation = await reserveFirstBuy(
@@ -190,10 +243,18 @@ export const onRequestPost = async (context: any) => {
       firstBuyReservationToken = reservation.token;
     }
 
+    if (giftCode) {
+      giftReservationToken = await reserveShelfProductCoupon(d1, giftCode);
+      if (!giftReservationToken) {
+        await abandonCheckout(d1, idempotencyKey, checkoutClaim.requestHash);
+        return Response.json({ error: GIFT_CHECKOUT_UNAVAILABLE }, { status: 409 });
+      }
+    }
+
     const shippingSaving = isFreeShipping ? rateResult.fee : 0;
     const couponDiscount = orderDiscount;
     const totalSavings = orderDiscount + shippingSaving;
-    shippingFee = isFreeShipping ? 0 : rateResult.fee;
+    const shippingFee = isFreeShipping ? 0 : rateResult.fee;
 
     // Charge the server-calculated delivery fee unless a valid free-shipping reward applies.
     const grandTotal = Math.ceil(subtotal - orderDiscount + shippingFee);
@@ -213,7 +274,7 @@ export const onRequestPost = async (context: any) => {
       item_names: items.map((i) => `${i.name} ×${i.quantity}`).join(", ").slice(0, 255),
       subtotal_rs: String(subtotal),
       shipping_fee_rs: String(shippingFee),
-      coupon_code: activeCoupon ?? "none",
+      coupon_code: giftCode ? "FREE_SHELF_ITEM" : (activeCoupon ?? "none"),
       grand_total_rs: String(grandTotal),
       order_number: String(publicOrderId),
       source: "bhagis-kitchen-web",
@@ -256,6 +317,7 @@ export const onRequestPost = async (context: any) => {
         promotionSnapshotJson: JSON.stringify({
           couponCode: activeCoupon,
           merchandiseDiscount: orderDiscount,
+          ...(freeItem ? { freeItem: { ...freeItem, quantity: 1 } } : {}),
           shippingBeforeDiscount: rateResult.fee,
           shippingCharged: shippingFee,
           shippingReward: firstBuyFreeShipping
@@ -264,7 +326,7 @@ export const onRequestPost = async (context: any) => {
               ? "AUTO_FREE_SHIPPING_1299"
               : null,
           totalSavings,
-          rulesVersion: "2026-10-firstbuy-phone-v3",
+          rulesVersion: freeItem ? "shelf-product-gift-v1" : "2026-10-firstbuy-phone-v3",
         }),
         razorpayOrderId: rzpOrder.id,
         paymentStatus: "pending",
@@ -322,26 +384,44 @@ export const onRequestPost = async (context: any) => {
         shippingFee,
         couponCode: activeCoupon,
         couponDiscount,
+        ...(freeItem ? { freeItem: { ...freeItem, quantity: 1 } } : {}),
         totalSavings,
         orderTotal: grandTotal,
       },
     };
-    await completeCheckout(d1 as CheckoutDatabase, {
+    const completedCheckout = {
       key: idempotencyKey,
       requestHash: checkoutRequestHash!,
       orderId: newOrder.id,
       response,
-    });
+    };
+    if (giftReservationToken) {
+      const giftCheckout = { ...completedCheckout, token: giftReservationToken };
+      if (!(await completeShelfGiftCheckout(db, giftCheckout))) {
+        await abortShelfGiftCheckout(db, giftCheckout);
+        return Response.json({ error: GIFT_CHECKOUT_UNAVAILABLE }, { status: 409 });
+      }
+    } else {
+      await completeCheckout(d1 as CheckoutDatabase, completedCheckout);
+    }
     return Response.json(response);
   } catch (err) {
     const d1 = context.env.DB as CheckoutDatabase | undefined;
+    if (context.env.DB && giftReservationToken && idempotencyOwner) {
+      await abortShelfGiftCheckout(getDb(context.env.DB), {
+        ...idempotencyOwner,
+        token: giftReservationToken,
+      }).catch((cleanupError) => {
+        console.error("[/api/orders/create] Could not roll back the unpublished gift checkout:", cleanupError);
+      });
+    }
     if (d1 && firstBuyReservationToken && !persistedOrderId) {
       await releaseFirstBuy(d1, {
         token: firstBuyReservationToken,
         reason: "Checkout creation failed before an order was saved",
       }).catch(() => undefined);
     }
-    if (d1 && idempotencyOwner && !persistedOrderId) {
+    if (d1 && idempotencyOwner && !persistedOrderId && !giftReservationToken) {
       await abandonCheckout(
         d1,
         idempotencyOwner.key,

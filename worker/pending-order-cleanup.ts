@@ -26,6 +26,7 @@ export type PendingOrderCleanupSummary = {
   };
 };
 
+// Keep orders with issued gift payments available to the capture webhook.
 const SHELF_STALE_ORDER_IDS = `
   SELECT id
   FROM orders
@@ -34,6 +35,11 @@ const SHELF_STALE_ORDER_IDS = `
     AND fulfillment_status = 'upcoming'
     AND razorpay_payment_id IS NULL
     AND created_at < ?1
+    AND NOT EXISTS (
+      SELECT 1 FROM promotion_coupons
+      WHERE store = 'shelf' AND reward_type = 'FREE_SHELF_ITEM'
+        AND reserved_order_id = orders.id
+    )
 `;
 
 const FOOD_STALE_ORDER_IDS = `

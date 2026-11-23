@@ -15,6 +15,13 @@ import {
 } from "@/lib/services/shipping-fees";
 import { OfferProgressBar } from "@/components/store/OfferProgressBar";
 import { calculateTotalWeightKg } from "@/lib/product-weights";
+import { slugifyProductName } from "@/lib/product-content";
+import {
+  getFreeShelfItem,
+  getShelfCouponOptionId,
+  SHELF_PRODUCT_COUPON_CODE,
+  type ShelfCouponOffer,
+} from "@/lib/shelf-product-coupon";
 import { usePincodeAutofill } from "@/hooks/usePincodeAutofill";
 import {
   CHECKOUT_FORM_STORAGE_KEY,
@@ -39,12 +46,17 @@ declare global {
   }
 }
 
+const GIFT_STORAGE_KEY = "bhagis-shelf-gift";
+type AppliedGift = { code: string; offers: ShelfCouponOffer[]; checkoutKey: string };
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, updateQuantity } = useCart();
 
   const [couponCode, setCouponCode] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [appliedGift, setAppliedGift] = useState<AppliedGift | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
   const [couponMessage, setCouponMessage] = useState({ type: "", text: "" });
   const [isCouponModalOpen, setIsCouponModalOpen] = useState(false);
   const [firstBuyEligibility, setFirstBuyEligibility] =
@@ -68,10 +80,18 @@ export default function CheckoutPage() {
     reset: resetPincode,
   } = usePincodeAutofill();
   const [paymentError, setPaymentError] = useState<string | null>(null);
-  const couponPreview = appliedCoupon
+  const cartOptionIds = useMemo(() => items.flatMap((item) =>
+    item.quantityLabel && item.quantity > 0
+      ? [getShelfCouponOptionId(item.slug || slugifyProductName(item.name.split(" - ")[0]), item.quantityLabel)]
+      : [],
+  ), [items]);
+  const freeItem = appliedGift
+    ? getFreeShelfItem(cartOptionIds, appliedGift.offers)
+    : null;
+  const couponPreview = appliedCoupon && !appliedGift
     ? applyShippingCoupon(appliedCoupon, subtotal)
     : null;
-  const activeCoupon = couponPreview?.success ? appliedCoupon : null;
+  const activeCoupon = freeItem ? appliedGift?.code ?? null : couponPreview?.success ? appliedCoupon : null;
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({
     firstName: "",
@@ -86,6 +106,16 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     setFormData(getStoredCheckoutForm());
+    try {
+      const stored = window.sessionStorage.getItem(GIFT_STORAGE_KEY);
+      if (stored) {
+        const gift: AppliedGift = JSON.parse(stored);
+        setAppliedGift(gift);
+        setCouponCode(gift.code);
+      }
+    } catch {
+      window.sessionStorage.removeItem(GIFT_STORAGE_KEY);
+    }
   }, []);
 
   useEffect(() => {
@@ -232,7 +262,8 @@ export default function CheckoutPage() {
     dismissCouponCelebration,
   ]);
 
-  const hasAutomaticFreeShippingReward = isEligibleForFreeShipping(subtotal);
+  const shippingSubtotal = freeItem ? subtotal - freeItem.price : subtotal;
+  const hasAutomaticFreeShippingReward = isEligibleForFreeShipping(shippingSubtotal);
   const firstBuyPhone = formData.mobile.trim();
   const hasCompleteFirstBuyPhone = /^\d{10}$/.test(firstBuyPhone);
   const firstBuyStatusMatchesPhone =
@@ -260,10 +291,12 @@ export default function CheckoutPage() {
           ? "Eligible! Use code FIRSTBUY in the Order Summary to make shipping free."
           : firstBuyEligibility.message;
   const hasFirstBuyFreeShipping = activeCoupon === "FIRSTBUY";
-  const hasFreeShipping = hasFreeShelfShipping(subtotal, activeCoupon);
-  const orderDiscount = couponPreview?.success
+  const hasFreeShipping = hasFreeShelfShipping(shippingSubtotal, activeCoupon);
+  const giftDeliveryQuotePending = !!freeItem && !hasFreeShipping &&
+    (shippingFee === null || shippingFee <= 0 || shippingLoading);
+  const orderDiscount = freeItem?.price ?? (couponPreview?.success
     ? couponPreview.orderDiscount
-    : 0;
+    : 0);
   const shippingDisplay = hasFreeShipping ? 0 : (shippingFee ?? 0);
 
   // Shipping rewards stack with an eligible merchandise discount coupon.
@@ -291,16 +324,53 @@ export default function CheckoutPage() {
     normalizedCouponInput === "FIRSTBUY" &&
     (!isFirstBuyVerified || subtotal < FIRSTBUY_THRESHOLD);
   const isCouponApplyDisabled =
-    normalizedCouponInput.length === 0 || isFirstBuyInputBlocked;
+    normalizedCouponInput.length === 0 || isFirstBuyInputBlocked || isApplyingCoupon || isProcessing;
 
   // ── Coupon handlers ───────────────────────────────────────────────────────
   const handleApplyCoupon = useCallback(
-    (codeToApply?: string | React.MouseEvent) => {
+    async (codeToApply?: string | React.MouseEvent) => {
+      if (isApplyingCoupon || isProcessing) return;
       setCouponMessage({ type: "", text: "" });
       const rawCode =
         typeof codeToApply === "string" ? codeToApply : couponCode;
       const code = rawCode.trim().toUpperCase();
       if (!code) return;
+
+      if (SHELF_PRODUCT_COUPON_CODE.test(code)) {
+        if (appliedGift?.code === code && !freeItem) {
+          setCouponMessage({ type: "error", text: "Add an eligible product option to use this gift code." });
+          return;
+        }
+        setIsApplyingCoupon(true);
+        try {
+          const response = await fetch("/api/shelf-coupons/validate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code }),
+          });
+          const result: { offers?: ShelfCouponOffer[]; error?: string } = await response.json();
+          if (!response.ok || !result.offers) {
+            setCouponMessage({ type: "error", text: result.error ?? "Could not check this gift code." });
+            return;
+          }
+          const item = getFreeShelfItem(cartOptionIds, result.offers);
+          if (!item) {
+            setCouponMessage({ type: "error", text: "Add an eligible product option to use this gift code." });
+            return;
+          }
+          const gift = { code, offers: result.offers, checkoutKey: crypto.randomUUID() };
+          window.sessionStorage.setItem(GIFT_STORAGE_KEY, JSON.stringify(gift));
+          setAppliedCoupon(null);
+          setAppliedGift(gift);
+          setCouponCode(code);
+          celebrateCoupon(`One ${item.name} is free.`);
+        } catch {
+          setCouponMessage({ type: "error", text: "Could not check this gift code. Please try again." });
+        } finally {
+          setIsApplyingCoupon(false);
+        }
+        return;
+      }
 
       if (code === "FIRSTBUY" && !isFirstBuyVerified) {
         setCouponMessage({
@@ -312,6 +382,8 @@ export default function CheckoutPage() {
 
       const result = applyShippingCoupon(code, subtotal);
       if (result.success) {
+        setAppliedGift(null);
+        window.sessionStorage.removeItem(GIFT_STORAGE_KEY);
         setAppliedCoupon(code);
         if (typeof codeToApply === "string") {
           setCouponCode(code);
@@ -324,19 +396,27 @@ export default function CheckoutPage() {
     },
     [
       celebrateCoupon,
+      appliedGift?.code,
+      cartOptionIds,
       couponCode,
       firstBuyStatusMessage,
+      freeItem,
+      isApplyingCoupon,
       isFirstBuyVerified,
+      isProcessing,
       subtotal,
     ],
   );
 
   const handleRemoveCoupon = useCallback(() => {
+    if (isProcessing) return;
+    setAppliedGift(null);
+    window.sessionStorage.removeItem(GIFT_STORAGE_KEY);
     setAppliedCoupon(null);
     setCouponCode("");
     setCouponMessage({ type: "", text: "" });
     dismissCouponCelebration();
-  }, [dismissCouponCelebration]);
+  }, [dismissCouponCelebration, isProcessing]);
 
   // ── Form handlers ─────────────────────────────────────────────────────────
   const validateField = useCallback((name: string, value: string) => {
@@ -457,11 +537,12 @@ export default function CheckoutPage() {
 
   // ── Razorpay payment flow ─────────────────────────────────────────────────
   const handlePayNow = useCallback(async () => {
-    if (!isFormValid || items.length === 0 || isProcessing) return;
+    if (!isFormValid || items.length === 0 || isProcessing || isApplyingCoupon) return;
     setPaymentError(null);
     setIsProcessing(true);
-    const idempotencyKey = checkoutAttemptKeyRef.current ?? crypto.randomUUID();
-    checkoutAttemptKeyRef.current = idempotencyKey;
+    const giftCheckoutKey = freeItem ? appliedGift?.checkoutKey : undefined;
+    const idempotencyKey = giftCheckoutKey ?? checkoutAttemptKeyRef.current ?? crypto.randomUUID();
+    if (!giftCheckoutKey) checkoutAttemptKeyRef.current = idempotencyKey;
 
     try {
       // 1. Load Razorpay SDK
@@ -571,6 +652,7 @@ export default function CheckoutPage() {
 
           // 5. Clear cart and redirect to confirmation using opaque Razorpay Order ID
           window.sessionStorage.removeItem("bhagis-kitchen-cart");
+          window.sessionStorage.removeItem(GIFT_STORAGE_KEY);
           checkoutAttemptKeyRef.current = null;
           window.dispatchEvent(new Event("bhagis-cart-updated"));
           if (!verifyData.confirmationToken) {
@@ -621,7 +703,7 @@ export default function CheckoutPage() {
       setPaymentError("Something went wrong. Please try again.");
       setIsProcessing(false);
     }
-  }, [isFormValid, items, isProcessing, formData, activeCoupon, router]);
+  }, [isFormValid, items, isProcessing, isApplyingCoupon, formData, activeCoupon, appliedGift, freeItem, router]);
 
   return (
     <main className="bg-[#FFFDF7] py-10 sm:py-16">
@@ -640,7 +722,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Offer progress bar */}
-        <OfferProgressBar className="mx-auto mb-8 max-w-5xl" collapsible />
+        <OfferProgressBar className="mx-auto mb-8 max-w-5xl" collapsible subtotalOverride={shippingSubtotal} />
 
         {items.length === 0 ? (
           <div className="mx-auto max-w-md rounded-[28px] border border-dashed border-[#D4E8DA] bg-white px-6 py-12 text-center shadow-sm">
@@ -742,7 +824,7 @@ export default function CheckoutPage() {
               </div>
 
               {/* Offer progress bar inside order summary */}
-              <OfferProgressBar className="mt-4" collapsible />
+              <OfferProgressBar className="mt-4" collapsible subtotalOverride={shippingSubtotal} />
 
               {hasAutomaticFreeShippingReward && (
                 <div className="mt-4 rounded-2xl border border-[#A9D2B7] bg-[#F0FAF3] px-4 py-3">
@@ -768,6 +850,7 @@ export default function CheckoutPage() {
                       <input
                         type="text"
                         value={couponCode}
+                        disabled={isApplyingCoupon}
                         onChange={(e) => setCouponCode(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" && !isCouponApplyDisabled) {
@@ -782,7 +865,7 @@ export default function CheckoutPage() {
                         onClick={handleApplyCoupon}
                         className="rounded-xl bg-[#1B4332] px-5 font-semibold text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed"
                       >
-                        Apply
+                        {isApplyingCoupon ? "Checking…" : "Apply"}
                       </Button>
                     </div>
                     {normalizedCouponInput === "FIRSTBUY" ? (
@@ -796,11 +879,11 @@ export default function CheckoutPage() {
                         {firstBuyStatusMessage}
                       </p>
                     ) : null}
-                    {couponMessage.text && (
+                    {(couponMessage.text || (appliedGift && !freeItem)) && (
                       <p
                         className={`text-xs font-semibold ${couponMessage.type === "success" ? "text-[#40916C]" : "text-red-500"}`}
                       >
-                        {couponMessage.text}
+                        {couponMessage.text || "Add an eligible product option to use this gift code."}
                       </p>
                     )}
                   </div>
@@ -814,6 +897,7 @@ export default function CheckoutPage() {
                       type="checkbox"
                       checked
                       readOnly
+                      disabled={isProcessing}
                       onChange={handleRemoveCoupon}
                       className="sr-only"
                     />
@@ -838,7 +922,7 @@ export default function CheckoutPage() {
                   onClick={() => setIsCouponModalOpen(true)}
                   className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#40916C] underline underline-offset-2 hover:text-[#1B4332]"
                 >
-                  <Info className="h-3.5 w-3.5" /> View all valid coupon codes
+                  <Info className="h-3.5 w-3.5" /> View public offers
                 </button>
               </div>
 
@@ -901,7 +985,7 @@ export default function CheckoutPage() {
                 {orderDiscount > 0 && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold text-[#40916C]">
-                      Coupon discount ({activeCoupon})
+                      {freeItem ? `Free item: ${freeItem.name}` : `Coupon discount (${activeCoupon})`}
                     </span>
                     <span className="font-bold text-[#40916C]">
                       -₹{orderDiscount}
@@ -934,7 +1018,7 @@ export default function CheckoutPage() {
                     Grand Total
                   </span>
                   <span className="text-2xl font-bold text-[#1B4332]">
-                    ₹{grandTotal}
+                    {giftDeliveryQuotePending ? "Awaiting delivery quote" : `₹${grandTotal}`}
                   </span>
                 </div>
               </div>
@@ -959,7 +1043,7 @@ export default function CheckoutPage() {
                 )}
                 <Button
                   onClick={handlePayNow}
-                  disabled={!isFormValid || isProcessing}
+                  disabled={!isFormValid || isProcessing || isApplyingCoupon}
                   id="pay-now-btn"
                   className="w-full flex items-center justify-center gap-2 rounded-full bg-[#1B4332] py-6 text-[13px] font-bold uppercase tracking-[0.14em] text-white hover:bg-[#2D6A4F] disabled:bg-[#A5C9B3] disabled:cursor-not-allowed transition-all"
                 >
@@ -969,7 +1053,7 @@ export default function CheckoutPage() {
                       Processing…
                     </>
                   ) : (
-                    <>🔒 Pay ₹{grandTotal} Securely</>
+                    <>🔒 {giftDeliveryQuotePending ? "Continue to payment" : `Pay ₹${grandTotal} Securely`}</>
                   )}
                 </Button>
                 <p className="text-center text-[10px] leading-5 text-[#7A9580]">

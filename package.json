@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "security:audit": "npm audit --omit=dev",
     "test:coupons": "npx tsx scripts/test-food-coupon-lifecycle.ts",
+    "test:shelf-coupons": "tsx scripts/test-shelf-product-coupons.ts",
     "test:pending-order-cleanup": "tsx scripts/test-pending-order-cleanup.mjs",
     "db:push": "drizzle-kit push",
     "db:migrate": "wrangler d1 migrations apply bhagis-kitchen-db --remote",

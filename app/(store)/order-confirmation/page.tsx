@@ -160,6 +160,7 @@ function OrderConfirmationContent() {
     shippingBeforeDiscount?: number;
     shippingCharged?: number;
     merchandiseDiscount?: number;
+    freeItem?: { name: string };
     shippingReward?: string | null;
     rulesVersion?: string;
   } = {};
@@ -326,7 +327,9 @@ function OrderConfirmationContent() {
                 {merchandiseDiscount > 0 && (
                   <div className="flex justify-between">
                     <span className="text-[#40916C] font-medium">
-                      Coupon Discount {order.couponCode ? `(${order.couponCode})` : ""}
+                      {promotionSnapshot.freeItem
+                        ? `Free item · ${promotionSnapshot.freeItem.name}`
+                        : `Coupon Discount${order.couponCode ? ` (${order.couponCode})` : ""}`}
                     </span>
                     <span className="font-semibold text-[#40916C]">− ₹{merchandiseDiscount}</span>
                   </div>

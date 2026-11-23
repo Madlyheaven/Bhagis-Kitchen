@@ -15,7 +15,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import crypto from "crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { foodOrders, orders, orderStatusHistory } from "../../../drizzle/schema";
 import { executePostPaymentTasks } from "../../../lib/post-payment";
@@ -26,6 +26,7 @@ import {
   finalizeFoodOrderRewards,
 } from "../../../lib/food/reward-coupons";
 import { consumeFirstBuy } from "../../../lib/shelf-firstbuy";
+import { SHELF_PRODUCT_COUPON_CODE } from "../../../lib/shelf-product-coupon";
 import type { CheckoutDatabase } from "../../../lib/checkout-idempotency";
 import { confirmFoodOrderPayment } from "../../../lib/food/slot-capacity";
 
@@ -168,8 +169,13 @@ export const onRequestPost = async (context: any) => {
           break;
         }
 
-        // Mark confirmed
-        await db
+        if (order.couponCode && SHELF_PRODUCT_COUPON_CODE.test(order.couponCode) &&
+            (payment.status !== "captured" || payment.currency !== "INR" ||
+             payment.amount !== (order.totalPaise ?? Math.round(order.total * 100)))) {
+          throw new Error("Captured payment does not match the gift order.");
+        }
+
+        const [confirmed] = await db
           .update(orders)
           .set({
             paymentStatus: "paid",
@@ -177,7 +183,9 @@ export const onRequestPost = async (context: any) => {
             status: "confirmed",
             updatedAt: nowEpoch,
           })
-          .where(eq(orders.id, order.id));
+          .where(and(eq(orders.id, order.id), ne(orders.paymentStatus, "paid")))
+          .returning({ id: orders.id });
+        if (!confirmed) break;
 
         await db.insert(orderStatusHistory).values({
           orderId: order.id,
@@ -227,14 +235,16 @@ export const onRequestPost = async (context: any) => {
         }
         if (order.paymentStatus === "paid") break;
 
-        await db
+        const [failed] = await db
           .update(orders)
           .set({
             paymentStatus: "failed",
             status: "pending",
             updatedAt: nowEpoch,
           })
-          .where(eq(orders.id, order.id));
+          .where(and(eq(orders.id, order.id), ne(orders.paymentStatus, "paid")))
+          .returning({ id: orders.id });
+        if (!failed) break;
 
         await db.insert(orderStatusHistory).values({
           orderId: order.id,

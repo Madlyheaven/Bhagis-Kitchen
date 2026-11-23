@@ -14,10 +14,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { z } from "zod";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { getDb } from "../../../lib/db";
 import { orders, orderStatusHistory } from "../../../drizzle/schema";
-import { verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
+import { fetchRazorpayPayment, verifyRazorpaySignatureAsync } from "../../../lib/razorpay";
+import { SHELF_PRODUCT_COUPON_CODE } from "../../../lib/shelf-product-coupon";
 import { generateOrderToken } from "../../../lib/order-token";
 import { createCustomerAccessToken } from "../../../lib/customer-access-token";
 import { executePostPaymentTasks } from "../../../lib/post-payment";
@@ -115,24 +116,38 @@ export const onRequestPost = async (context: any) => {
     );
 
     // ── 3. Idempotency — already processed (e.g. webhook beat us here) ────────
+    const confirmedResponse = {
+      ok: true,
+      orderId,
+      publicOrderId: order.publicOrderId,
+      confirmationToken,
+      trackingToken,
+      customerOrdersToken,
+    };
     if (order.paymentStatus === "paid") {
       if (order.couponCode === "FIRSTBUY") {
         await consumeFirstBuy(d1 as CheckoutDatabase, order.id);
       }
-      return Response.json({
-        ok: true,
-        orderId: order.id,
-        publicOrderId: order.publicOrderId,
-        confirmationToken,
-        trackingToken,
-        customerOrdersToken,
-      });
+      return Response.json(confirmedResponse);
+    }
+
+    if (order.couponCode && SHELF_PRODUCT_COUPON_CODE.test(order.couponCode)) {
+      const payment = await fetchRazorpayPayment(razorpayPaymentId, context.env);
+      if (!payment.captured || payment.status !== "captured" ||
+          payment.id !== razorpayPaymentId || payment.order_id !== razorpayOrderId ||
+          payment.currency !== "INR" ||
+          payment.amount !== (order.totalPaise ?? Math.round(order.total * 100))) {
+        return Response.json(
+          { error: "Payment has not been confirmed for this gift order." },
+          { status: 409 },
+        );
+      }
     }
 
     const nowEpoch = Math.floor(Date.now() / 1000);
 
     // ── 4. Mark order confirmed ───────────────────────────────────────────────
-    await db
+    const [confirmed] = await db
       .update(orders)
       .set({
         paymentStatus: "paid",
@@ -141,7 +156,9 @@ export const onRequestPost = async (context: any) => {
         status: "confirmed",
         updatedAt: nowEpoch,
       })
-      .where(eq(orders.id, orderId));
+      .where(and(eq(orders.id, orderId), ne(orders.paymentStatus, "paid")))
+      .returning({ id: orders.id });
+    if (!confirmed) return Response.json(confirmedResponse);
 
     // ── 5. Audit trail ────────────────────────────────────────────────────────
     await db.insert(orderStatusHistory).values({
@@ -156,18 +173,10 @@ export const onRequestPost = async (context: any) => {
     // ── 6. Post-payment background tasks (non-blocking) ──────────────────────
     context.waitUntil(executePostPaymentTasks(orderId, context.env));
 
-    return Response.json({
-      ok: true,
-      orderId,
-      publicOrderId: order.publicOrderId,
-      confirmationToken,
-      trackingToken,
-      customerOrdersToken,
-    });
-
     if (order.couponCode === "FIRSTBUY") {
       await consumeFirstBuy(d1 as CheckoutDatabase, orderId);
     }
+    return Response.json(confirmedResponse);
   } catch (err) {
     console.error("[/api/orders/verify] Error:", err);
     return Response.json(

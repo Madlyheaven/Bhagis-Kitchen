@@ -8,6 +8,7 @@ import * as products from "../functions/api/products";
 import * as reels from "../functions/api/reels";
 import * as customerStories from "../functions/api/customer-stories";
 import * as adminAuth from "../functions/api/admin/auth";
+import * as adminCoupons from "../functions/api/admin/coupons";
 import * as adminOrders from "../functions/api/admin/orders";
 import * as adminFoodOrders from "../functions/api/admin/food-orders";
 import * as upload from "../functions/api/upload";
@@ -22,6 +23,7 @@ import * as foodRewardsSummary from "../functions/api/food-rewards/summary";
 import * as foodLocationSearch from "../functions/api/food-location/search";
 import * as shelfCouponsRelease from "../functions/api/shelf-coupons/release";
 import * as shelfCouponsEligibility from "../functions/api/shelf-coupons/eligibility";
+import * as shelfCouponsValidate from "../functions/api/shelf-coupons/validate";
 import * as testTelegram from "../functions/api/test-telegram";
 import {
   cleanupStalePendingOrders,
@@ -61,7 +63,7 @@ async function enforceRateLimit(
     limiter = env.ORDER_RATE_LIMITER;
   } else if (
     request.method !== "GET" &&
-    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release", "/api/food-rewards/summary", "/api/my-orders", "/api/shelf-coupons/eligibility", "/api/shelf-coupons/release"].includes(path)
+    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release", "/api/food-rewards/summary", "/api/my-orders", "/api/shelf-coupons/eligibility", "/api/shelf-coupons/release", "/api/shelf-coupons/validate"].includes(path)
   ) {
     limiter = env.PUBLIC_WRITE_RATE_LIMITER;
   } else if (path === "/api/shipping/rate" || path === "/api/food-location/search" || path.startsWith("/api/pincode/")) {
@@ -170,6 +172,7 @@ export default {
     else if (!response && path === "/api/my-orders") response = await call(myOrders, request, env, ctx, {});
     else if (!response && path === "/api/food-location/search") response = await call(foodLocationSearch, request, env, ctx, {});
     else if (!response && path === "/api/shelf-coupons/eligibility") response = await call(shelfCouponsEligibility, request, env, ctx, {});
+    else if (!response && path === "/api/shelf-coupons/validate") response = await call(shelfCouponsValidate, request, env, ctx, {});
     else if (!response && path === "/api/shelf-coupons/release") response = await call(shelfCouponsRelease, request, env, ctx, {});
 
     // ── Shipping ──────────────────────────────────────────────────────────────
@@ -182,6 +185,7 @@ export default {
     else if (!response && path === "/api/reels") response = await call(reels, request, env, ctx, {});
     else if (!response && path === "/api/customer-stories") response = await call(customerStories, request, env, ctx, {});
     else if (!response && path === "/api/admin/auth") response = await call(adminAuth, request, env, ctx, {});
+    else if (!response && path === "/api/admin/coupons") response = await call(adminCoupons, request, env, ctx, {});
     else if (!response && path === "/api/admin/orders") response = await call(adminOrders, request, env, ctx, {});
     else if (!response && path === "/api/admin/food-orders") response = await call(adminFoodOrders, request, env, ctx, {});
     else if (!response && path === "/api/upload") response = await call(upload, request, env, ctx, {});
@@ -215,6 +219,7 @@ export default {
         const loginUrl = new URL("/admin/login", request.url);
         const adminRoute = [
           "/admin/food-orders",
+          "/admin/coupons",
           "/admin/orders",
           "/admin/stories",
         ].find(

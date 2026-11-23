@@ -14,6 +14,7 @@ import { CartRewardProgress } from "@/features/rewards/components/CartRewardProg
 
 interface OfferProgressBarProps {
   className?: string;
+  subtotalOverride?: number;
   store?: "shelf" | "food";
   /** When true, reward details can be opened and closed. */
   collapsible?: boolean;
@@ -23,6 +24,7 @@ interface OfferProgressBarProps {
 
 export function OfferProgressBar({
   className = "",
+  subtotalOverride,
   store = "shelf",
   collapsible = false,
   placement = "page",
@@ -35,7 +37,7 @@ export function OfferProgressBar({
   const rewards = isFood
     ? FOOD_REWARD_MILESTONES
     : SHELF_REWARD_MILESTONES;
-  const subtotal = isFood ? foodCart.totalPrice : shelfCart.subtotal;
+  const subtotal = subtotalOverride ?? (isFood ? foodCart.totalPrice : shelfCart.subtotal);
   const isHydrated = isFood || shelfCart.isHydrated;
   const finalThreshold = rewards[rewards.length - 1].threshold;
 
