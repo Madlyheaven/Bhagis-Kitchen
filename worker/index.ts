@@ -43,7 +43,7 @@ import {
 } from "../lib/security";
 
 const JSON_BODY_LIMIT = 64 * 1024;
-const CHAT_BODY_LIMIT = 6 * 1024;
+const CHAT_BODY_LIMIT = 52 * 1024;
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
 const UPLOAD_BODY_LIMIT = 101 * 1024 * 1024;
 

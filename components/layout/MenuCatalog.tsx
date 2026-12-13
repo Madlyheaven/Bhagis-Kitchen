@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -309,6 +309,15 @@ export function MenuCatalog() {
 
   const groups = isRedZone ? foodGroups : shelfGroups;
 
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLButtonElement>("[data-floating-actions-trigger]")
+        ?.focus();
+    });
+  }, []);
+
   useEffect(() => {
     const openMenu = () => setOpen(true);
     window.addEventListener(OPEN_MENU_CATALOG_EVENT, openMenu);
@@ -323,7 +332,7 @@ export function MenuCatalog() {
     closeRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closeMenu();
     };
     document.addEventListener("keydown", handleKeyDown);
 
@@ -331,16 +340,7 @@ export function MenuCatalog() {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
-
-  const closeMenu = () => {
-    setOpen(false);
-    window.requestAnimationFrame(() => {
-      document
-        .querySelector<HTMLButtonElement>("[data-floating-actions-trigger]")
-        ?.focus();
-    });
-  };
+  }, [open, closeMenu]);
 
   const scrollToCategory = (category: string) => {
     const target = scrollRef.current?.querySelector<HTMLElement>(

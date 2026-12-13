@@ -10,8 +10,9 @@ import type {
   KeyboardEvent,
   MouseEvent,
   PointerEvent,
+  Ref,
 } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./liquid-metal-button.module.css";
 
@@ -69,6 +70,7 @@ const TONE_UNIFORMS: Record<
 type Ripple = { id: number; x: number; y: number };
 
 type LiquidMetalButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  ref?: Ref<HTMLButtonElement>;
   enabled?: boolean;
   reducedMotion?: boolean;
   size?: keyof typeof BUTTON_SIZES;
@@ -88,6 +90,7 @@ export function LiquidMetalButton({
   onPointerEnter,
   onPointerLeave,
   onPointerUp,
+  ref,
   reducedMotion = false,
   size = "lg",
   tone = "green",
@@ -98,6 +101,18 @@ export function LiquidMetalButton({
   const [shouldMountShader, setShouldMountShader] = useState(false);
   const shaderElementRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const attachButton = useCallback((button: HTMLButtonElement | null) => {
+    buttonRef.current = button;
+    if (typeof ref === "function") {
+      const cleanup = ref(button);
+      if (cleanup) return () => {
+        buttonRef.current = null;
+        cleanup();
+      };
+    } else if (ref) {
+      ref.current = button;
+    }
+  }, [ref]);
   const shaderMountRef = useRef<ShaderMount | null>(null);
   const isHoveredRef = useRef(false);
   const reducedMotionRef = useRef(reducedMotion);
@@ -281,7 +296,7 @@ export function LiquidMetalButton({
         <div className={styles.innerCore} aria-hidden="true" />
         <div className={styles.content}>{children}</div>
         <button
-          ref={buttonRef}
+          ref={attachButton}
           className={styles.hitArea}
           disabled={disabled}
           onClick={handleClick}

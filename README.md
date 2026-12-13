@@ -58,12 +58,13 @@ Next.js generates the storefront assets. `worker/index.ts` is the Cloudflare Wor
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detailed request, cart, checkout, payment, reward, and admin flows.
 
-### Kitchen Chat in production
+### Chitti in production
 
-Kitchen Chat answers recognized questions directly from the public catalog and
-store policies. For other questions the Worker uses IBM Granite 4.0 H Micro to
-select approved answers. If the model is unavailable or has no matching answer,
-the chat links to the kitchen’s contact page.
+Chitti introduces itself and offers English, Telugu and Hindi. The Worker uses
+Gemma 4 26B A4B on Workers AI to write short replies from the public catalog and
+store policies. The widget sends prior questions, answers and public references
+from the same conversation. Once a conversation exceeds 16 completed turns, it
+keeps the first two and the latest 14 for each AI request.
 
 The `AI` binding is configured in `wrangler.json` and is applied when deploying
 the existing `bhagiskitchen` Worker. It uses the Worker’s Cloudflare account
@@ -74,13 +75,15 @@ After deployment, verify the `AI` binding in the Worker dashboard and monitor
 usage under [Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai).
 Cloudflare currently includes 10,000 Neurons per day. On Workers Free,
 AI calls fail after the allowance is used. Workers Paid bills for overage.
-Direct catalog and policy replies use zero Neurons. See
+Normal chat messages use AI. The welcome screen and fallback replies use no AI. See
 [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/).
 
 The chat handler receives only the AI and chat rate-limit bindings. It answers
 from published store content and provides a link to My Orders for order
 lookups. The browser sends chat requests without session cookies. The model
-receives the question and public answer index, and the Worker accepts only
-matching answer IDs. Cloudflare applies a per-client IP limit of five AI
-calls per minute at each location. If the limiter is unavailable or the limit is
-reached, direct answers and the contact fallback remain available.
+receives a redacted conversation and public store facts. The Worker resolves
+links from approved answer IDs. Cloudflare applies a per-client IP limit of ten
+AI calls per minute at each location. The AI deadline is three seconds. If the
+model or limiter is unavailable, the Worker can still provide known English
+answers or the contact fallback. Questions without verified details get a
+separate contact reply in the selected language.

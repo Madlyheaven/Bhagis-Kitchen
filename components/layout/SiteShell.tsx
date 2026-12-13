@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { MenuCatalog } from "./MenuCatalog";
-import { FloatingActions } from "./FloatingActions";
 import { CartProvider } from "@/components/store/CartProvider";
 import { AppModeProvider, useAppMode } from "@/lib/app-mode";
 import { FoodCartProvider } from "@/lib/food/cart";
@@ -53,7 +52,6 @@ function ShellInner({ children }: Props) {
         </main>
         <Footer />
         <MenuCatalog />
-        <FloatingActions />
       </div>
     </>
   );

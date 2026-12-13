@@ -39,6 +39,11 @@ const supportReply = {
 } satisfies StoreChatReply;
 
 const topics = {
+  aboutChitti: {
+    title: "Chitti’s name, introduction and greetings",
+    text: "Chitti is Bhagi’s Kitchen’s chat helper for its food menu, Shelf Collection, offers and delivery. It can chat in English, Telugu and Hindi.",
+    links: [],
+  },
   foodDelivery: {
     title: "Ready-to-Eat local delivery, service areas, and pickup",
     text: "Fresh meals are available for local delivery in our Hyderabad service area or for self pickup. Enter your address at checkout to confirm coverage and see the delivery estimate.",
@@ -76,7 +81,7 @@ const topics = {
   },
   shelfCatalog: {
     title: "Browse or shop Shelf Collection sweets, chocolates and packaged products",
-    text: "Browse the Shelf Collection for packaged sweets, chocolates and more. Each product page shows available pack sizes, prices, ingredients and storage instructions.",
+    text: `The Shelf Collection ships packaged products within India to serviceable pincodes. Current catalog categories: ${[...new Set(shelfProducts.map(({ category }) => category))].join(", ")}. Use checkout to confirm coverage and shipping fees.`,
     links: [shelfCatalogLink],
   },
   bulk: {
@@ -193,10 +198,19 @@ export function hasStoreChatAnswer(id: string) {
   return answers.has(id);
 }
 
-export const answerIndex = [
-  ...Object.entries(topics).map(([id, { title }]) => `${id}: ${title}`),
-  ...items.map(({ id, title }) => `${id}: ${title}`),
-].join("\n");
+const storeFacts = Object.entries(topics).map(([id, { title, text }]) => `${id} (${title}): ${text}`).join("\n");
+const catalogIndex = items.map(({ id, title }) => `${id}: ${title}`).join("\n");
+
+export function getStoreChatFacts(page: string, store: Store, messages: string[], previousSources: string[]) {
+  const mentioned = messages.map((message) => findItem(normalize(message), store)?.id);
+  const detailIds = [...new Set([page, ...mentioned, ...previousSources])].filter((id) => id?.startsWith("/")).slice(0, 4);
+  const productDetails = detailIds.flatMap((id) => {
+    const entry = id && answers.get(id);
+    return entry ? `${id}: ${entry.text}` : [];
+  }).join("\n");
+
+  return { storeFacts, catalogIndex, productDetails };
+}
 
 export function getStoreChatReply(ids: string[]): StoreChatReply {
   const entries = [...new Set(ids)].flatMap((id) => answers.get(id) ?? []);
