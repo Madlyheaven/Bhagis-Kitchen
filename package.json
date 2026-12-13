@@ -16,6 +16,7 @@
     "test:coupons": "npx tsx scripts/test-food-coupon-lifecycle.ts",
     "test:shelf-coupons": "tsx scripts/test-shelf-product-coupons.ts",
     "test:pending-order-cleanup": "tsx scripts/test-pending-order-cleanup.mjs",
+    "test:store-chat": "tsx --test scripts/test-store-chat.ts",
     "db:push": "drizzle-kit push",
     "db:migrate": "wrangler d1 migrations apply bhagis-kitchen-db --remote",
     "db:migrate:local": "wrangler d1 migrations apply bhagis-kitchen-db --local"
@@ -48,6 +49,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261210.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

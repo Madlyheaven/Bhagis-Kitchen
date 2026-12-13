@@ -40,6 +40,8 @@ interface Env {
   R2_BUCKET_NAME?: string;
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_CHAT_ID?: string;
+  AI?: Pick<import("@cloudflare/workers-types").Ai, "run">;
+  CHAT_AI_RATE_LIMITER?: import("@cloudflare/workers-types").RateLimit;
 }
 
 type PagesFunction<TEnv = Env> = (context: {

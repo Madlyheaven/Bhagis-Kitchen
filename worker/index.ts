@@ -25,6 +25,7 @@ import * as shelfCouponsRelease from "../functions/api/shelf-coupons/release";
 import * as shelfCouponsEligibility from "../functions/api/shelf-coupons/eligibility";
 import * as shelfCouponsValidate from "../functions/api/shelf-coupons/validate";
 import * as testTelegram from "../functions/api/test-telegram";
+import { handleStoreChat } from "../functions/api/store-chat";
 import {
   cleanupStalePendingOrders,
   type PendingOrderCleanupDatabase,
@@ -42,6 +43,7 @@ import {
 } from "../lib/security";
 
 const JSON_BODY_LIMIT = 64 * 1024;
+const CHAT_BODY_LIMIT = 6 * 1024;
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
 const UPLOAD_BODY_LIMIT = 101 * 1024 * 1024;
 
@@ -63,7 +65,7 @@ async function enforceRateLimit(
     limiter = env.ORDER_RATE_LIMITER;
   } else if (
     request.method !== "GET" &&
-    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release", "/api/food-rewards/summary", "/api/my-orders", "/api/shelf-coupons/eligibility", "/api/shelf-coupons/release", "/api/shelf-coupons/validate"].includes(path)
+    ["/api/customer-stories", "/api/upload", "/api/reels", "/api/food-coupons/validate", "/api/food-coupons/release", "/api/food-rewards/summary", "/api/my-orders", "/api/shelf-coupons/eligibility", "/api/shelf-coupons/release", "/api/shelf-coupons/validate", "/api/store-chat"].includes(path)
   ) {
     limiter = env.PUBLIC_WRITE_RATE_LIMITER;
   } else if (path === "/api/shipping/rate" || path === "/api/food-location/search" || path.startsWith("/api/pincode/")) {
@@ -127,7 +129,7 @@ export default {
         ? UPLOAD_BODY_LIMIT
         : path === "/api/webhooks/razorpay"
           ? WEBHOOK_BODY_LIMIT
-          : JSON_BODY_LIMIT;
+          : path === "/api/store-chat" ? CHAT_BODY_LIMIT : JSON_BODY_LIMIT;
       if (path === "/api/upload") {
         const bodyError = rejectOversizedBody(request, maximumBytes);
         if (bodyError) return withSecurityHeaders(bodyError, requestId);
@@ -182,6 +184,12 @@ export default {
 
     // ── Other existing routes ─────────────────────────────────────────────────
     if (!response && path === "/api/products") response = await call(products, request, env, ctx, {});
+    else if (!response && path === "/api/store-chat") {
+      response = await handleStoreChat(request, {
+        AI: env.AI,
+        CHAT_AI_RATE_LIMITER: env.CHAT_AI_RATE_LIMITER,
+      });
+    }
     else if (!response && path === "/api/reels") response = await call(reels, request, env, ctx, {});
     else if (!response && path === "/api/customer-stories") response = await call(customerStories, request, env, ctx, {});
     else if (!response && path === "/api/admin/auth") response = await call(adminAuth, request, env, ctx, {});

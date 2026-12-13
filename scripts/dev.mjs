@@ -67,11 +67,12 @@ try {
   await requireFreePort(apiPort);
   await requireFreePort(webPort);
   const config = JSON.parse(await readFile(path.join(root, "wrangler.json"), "utf8"));
-  // Use the real bindings and the usual local state, with no production build
-  // or scheduled jobs. Keep the config beside .dev.vars so Wrangler loads it.
+  // Use the usual local state without production builds, scheduled jobs,
+  // or hosted AI calls. Keep the config beside .dev.vars so Wrangler loads it.
   delete config.build;
   delete config.triggers;
   delete config.routes;
+  delete config.ai;
   config.main = "./worker/dev.ts";
   const assets = path.join(root, ".wrangler", "dev-assets");
   await mkdir(assets, { recursive: true });

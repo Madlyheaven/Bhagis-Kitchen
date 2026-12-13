@@ -47,6 +47,7 @@ npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run build
 npm.cmd run test:coupons
+npm.cmd run test:store-chat
 ```
 
 Use focused lint while refactoring a feature, then run the full validation set before release.
@@ -56,3 +57,30 @@ Use focused lint while refactoring a feature, then run the full validation set b
 Next.js generates the storefront assets. `worker/index.ts` is the Cloudflare Worker entry point: it applies request guards and rate limits, dispatches `/api/*` requests to `functions/api/`, protects admin pages, and serves the generated assets through the `ASSETS` binding.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detailed request, cart, checkout, payment, reward, and admin flows.
+
+### Kitchen Chat in production
+
+Kitchen Chat answers recognized questions directly from the public catalog and
+store policies. For other questions the Worker uses IBM Granite 4.0 H Micro to
+select approved answers. If the model is unavailable or has no matching answer,
+the chat links to the kitchen’s contact page.
+
+The `AI` binding is configured in `wrangler.json` and is applied when deploying
+the existing `bhagiskitchen` Worker. It uses the Worker’s Cloudflare account
+and requires no model download or separate API key. When ready to publish, run
+`npm.cmd run deploy` from an authenticated Wrangler session on that account.
+
+After deployment, verify the `AI` binding in the Worker dashboard and monitor
+usage under [Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai).
+Cloudflare currently includes 10,000 Neurons per day. On Workers Free,
+AI calls fail after the allowance is used. Workers Paid bills for overage.
+Direct catalog and policy replies use zero Neurons. See
+[Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+
+The chat handler receives only the AI and chat rate-limit bindings. It answers
+from published store content and provides a link to My Orders for order
+lookups. The browser sends chat requests without session cookies. The model
+receives the question and public answer index, and the Worker accepts only
+matching answer IDs. Cloudflare applies a per-client IP limit of five AI
+calls per minute at each location. If the limiter is unavailable or the limit is
+reached, direct answers and the contact fallback remain available.

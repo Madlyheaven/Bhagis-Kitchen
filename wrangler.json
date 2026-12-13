@@ -13,6 +13,10 @@
 
   "keep_vars": true,
 
+  "ai": {
+    "binding": "AI"
+  },
+
   "triggers": {
     "crons": [
       "30 21 * * *"
@@ -76,6 +80,11 @@
       "name": "EXTERNAL_API_RATE_LIMITER",
       "namespace_id": "2104",
       "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      "name": "CHAT_AI_RATE_LIMITER",
+      "namespace_id": "2105",
+      "simple": { "limit": 5, "period": 60 }
     }
   ],
   "observability": {

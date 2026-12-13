@@ -15,6 +15,7 @@ import {
 } from "@/lib/store-transition";
 import { StoreReveal } from "./StoreReveal";
 import { StoreSwitch } from "./StoreSwitch";
+import { StoreChat } from "./StoreChat";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -28,8 +29,7 @@ function ShellInner({ children }: Props) {
   const isAdmin =
     pathname.startsWith("/(admin") || pathname.startsWith("/admin");
 
-  // Admin pages get a clean, distraction-free shell — no announcement bar,
-  // nav, footer, or floating buttons. Only the admin layout header is shown.
+  // The admin layout supplies its own navigation and bypasses the storefront shell.
   if (isAdmin) {
     return <>{children}</>;
   }
@@ -66,6 +66,7 @@ export function SiteShell({ children }: Props) {
         <CartProvider>
           <StoreTransitionProvider>
             <ShellInner>{children}</ShellInner>
+            <StoreChat />
           </StoreTransitionProvider>
         </CartProvider>
       </FoodCartProvider>
