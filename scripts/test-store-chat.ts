@@ -106,11 +106,11 @@ test("chicken answers include both catalogs and mixed combos", async () => {
 test("offer replies explain both public programs and respect an explicit store", async () => {
   const mock = mockBindings({ hasLimiter: false });
   const both = await ask(chatRequest("Can you explain the ongoing offers in each store?"), mock.env);
-  assert.match(both.text, /Three free Brown Chocolates.*₹350/);
-  assert.match(both.text, /₹500 loyalty coupon after 7 delivered food orders/);
+  assert.match(both.text, /3 free Brown Chocolates.*₹350/);
+  assert.match(both.text, /₹500 loyalty coupon after 7 qualifying deliveries/);
   assert.match(both.text, /FIRSTBUY.*₹399/);
-  assert.match(both.text, /FLAT50 takes ₹50 off a Shelf subtotal of ₹499/);
-  assert.match(both.text, /FLAT100 takes ₹100 off a Shelf subtotal of ₹999/);
+  assert.match(both.text, /FLAT50: ₹50 off ₹499\+/);
+  assert.match(both.text, /FLAT100: ₹100 off ₹999\+/);
   assert.deepEqual(both.links.map(({ href }) => href), ["/food/rewards", "/products"]);
 
   const food = await ask(chatRequest("What are the fresh food offers?"), mock.env);
@@ -119,6 +119,48 @@ test("offer replies explain both public programs and respect an explicit store",
   assert.deepEqual(shelf.links.map(({ href }) => href), ["/products"]);
   assert.equal(mock.modelCalls.length, 0);
   assert.equal(mock.databaseReads, 0);
+});
+
+test("unanswered bestseller, current offer, and refund questions get public guidance", async () => {
+  const mock = mockBindings();
+  mock.setModelResult(async () => mockCompletion({ mode: "unknown", text: "", ids: [] }));
+
+  const favourites = await ask(chatRequest("which is your best seller?"), mock.env);
+  assert.match(favourites.text, /signature taste and plenty of rich flavour/);
+  assert.equal(favourites.links[0].href, "/food/all");
+
+  const offers = await ask(chatRequest("what are the current offers"), mock.env);
+  assert.match(offers.text, /₹350/);
+  assert.match(offers.text, /FIRSTBUY.*₹399/);
+  assert.deepEqual(offers.links.map(({ href }) => href), ["/food/rewards", "/products"]);
+
+  const refund = await ask(chatRequest("you guys provide refund?"), mock.env);
+  assert.match(refund.text, /we’ll refund the affected food once we verify the damage/);
+  assert.match(refund.text, /refuse the parcel before accepting it and contact us promptly/);
+  assert.deepEqual(refund.links.map(({ href }) => href), ["/refund-policy", "/contact-us"]);
+  assert.match(String(mock.modelCalls[2].input.messages[0].content), /Other approved refunds are initiated within 7 business days/);
+  assert.equal(mock.modelCalls.length, 3);
+  assert.equal(mock.databaseReads, 0);
+
+  const answer = "Yes, a missing paid item can qualify after we check what happened.";
+  mock.setModelResult(async () => mockCompletion({ mode: "answer", text: answer, ids: ["refunds"] }));
+  assert.equal((await ask(chatRequest("you guys provide refund?"), mock.env)).text, answer);
+});
+
+test("transport damage guidance covers pickup, refused delivery and accepted parcels", async () => {
+  const mock = mockBindings();
+  mock.setModelResult(async () => mockCompletion({ mode: "unknown", text: "", ids: [] }));
+
+  const pickup = await ask(chatRequest("What if the food spilled on the way to my pickup point?"), mock.env);
+  assert.match(pickup.text, /self-pickup point.*refund the affected food/);
+
+  const delivery = await ask(chatRequest("What if the parcel arrives leaking?"), mock.env);
+  assert.match(delivery.text, /rider or courier.*refuse the parcel before accepting it/);
+  assert.match(delivery.text, /once we verify the damage and refusal/);
+
+  const accepted = await ask(chatRequest("I accepted the parcel and found a broken seal."), mock.env);
+  assert.match(accepted.text, /Already accepted it\? Let us know promptly so we can review it/);
+  assert.deepEqual(accepted.links.map(({ href }) => href), ["/refund-policy", "/contact-us"]);
 });
 
 test("invalid requests are rejected before using the model", async () => {

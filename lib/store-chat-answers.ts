@@ -1,4 +1,5 @@
 import { foodMenu } from "@/data/food-menu";
+import { kitchenTransportDamage, refusingDamagedDelivery } from "@/lib/delivery-damage-policy";
 import {
   FOOD_FREE_CHOCOLATE_THRESHOLD,
   FOOD_FREE_DELIVERY_RADIUS_KM,
@@ -15,8 +16,8 @@ import {
 } from "@/lib/food/rewards";
 import { DINNER_DEADLINE_HOUR, LUNCH_DEADLINE_HOUR } from "@/lib/food/slots";
 import { getAllProductContent, getProductHref } from "@/lib/product-content";
-import { ALL_COUPONS, applyShippingCoupon, FREE_SHIPPING_THRESHOLD } from "@/lib/services/shipping-fees";
-import type { StoreChatReply } from "@/lib/store-chat";
+import { ALL_COUPONS, applyShippingCoupon, FIRSTBUY_THRESHOLD, FREE_SHIPPING_THRESHOLD } from "@/lib/services/shipping-fees";
+import type { ChatLanguage, StoreChatReply } from "@/lib/store-chat";
 
 type Store = "food" | "shelf";
 
@@ -33,6 +34,12 @@ const shelfChickenLinks = shelfProducts
   .filter((product) => [product.name, ...product.ingredients, ...(product.bundleContents ?? [])].some(containsChicken))
   .map(({ name }) => ({ label: name, href: getProductHref(name), group: "Shelf Collection" }));
 const shelfDeliveryEstimate = "Standard delivery is generally estimated at 5–7 business days after dispatch.";
+const featuredDishes = foodMenu.filter((dish) => dish.isMustTry || dish.isChefSpecial || dish.isPopular);
+const shelfDiscounts = ALL_COUPONS.filter(({ code }) => code !== "FIRSTBUY").map(({ code, minOrder }) => ({
+  code,
+  minOrder,
+  discount: applyShippingCoupon(code, minOrder).orderDiscount,
+}));
 const supportReply = {
   text: "I can help with Bhagi’s Kitchen’s menu, Shelf products, offers, delivery and store policies. For anything I haven’t covered, ask the kitchen directly.",
   links: [supportLink],
@@ -79,6 +86,16 @@ const topics = {
     text: "Browse made-to-order pulavs, curries, starters and combos. The menu shows vegetarian options and lets you pick a dish and size before choosing a meal slot at checkout.",
     links: [foodMenuLink],
   },
+  menuFavourites: {
+    title: "Bestsellers, favourites and dish recommendations",
+    text: `Each dish has its own signature taste and rich flavours. The food menu features ${featuredDishes.slice(0, 8).map(({ name }) => name).join(", ")}. These are featured picks. No sales ranking is available.`,
+    guidance: {
+      en: "Every dish has its own signature taste and plenty of rich flavour. Craving a pulav, curry or starter? I’ll help you pick.",
+      te: "ప్రతి వంటకం దాని ప్రత్యేకమైన రుచితో అదిరిపోతుంది. పులావ్, కర్రీ, స్టార్టర్‌లో ఏది తినాలనిపిస్తోంది? ఎంచుకోవడంలో నేను సాయం చేస్తాను.",
+      hi: "हर डिश का अपना ख़ास स्वाद है। पुलाव, करी या स्टार्टर में से क्या खाने का मन है? मैं चुनने में मदद कर सकता हूँ।",
+    },
+    links: [foodMenuLink],
+  },
   shelfCatalog: {
     title: "Browse or shop Shelf Collection sweets, chocolates and packaged products",
     text: `The Shelf Collection ships packaged products within India to serviceable pincodes. Current catalog categories: ${[...new Set(shelfProducts.map(({ category }) => category))].join(", ")}. Use checkout to confirm coverage and shipping fees.`,
@@ -90,8 +107,21 @@ const topics = {
     links: [supportLink],
   },
   refunds: {
-    title: "Cancellation, returns and refunds for both stores",
-    text: "Cancellation and refund eligibility depends on the store and how far the order has progressed. Contact the kitchen promptly about your order and check the policy for the applicable deadlines and conditions.",
+    title: "Refunds, spills on the way to a pickup point, damaged delivery refusal, returns and cancellations",
+    text: [
+      kitchenTransportDamage,
+      refusingDamagedDelivery,
+      "The doorstep refusal process also applies to a rider the customer booked. If the customer already accepted the parcel and then noticed damage, have them contact kitchen support promptly for review. Ordinary transport concerns with a customer-booked rider go to the transport provider after sealed handover.",
+      "A verified missing or wrong item, a material mismatch, spoilage, unsafe or seal-compromising damage, a missed accepted preparation instruction, or a qualifying material delay may lead to a refund, replacement or other remedy. Change of mind and taste preferences do not qualify for refunds. Food is not eligible for general returns.",
+      "Report visible issues to kitchen support within 2 hours of Ready-to-Eat delivery or pickup, or within 24 hours of Shelf Collection delivery. Share order details and photos or video with support. These windows do not limit mandatory consumer rights.",
+      "For Shelf Collection, request cancellation within 2 hours of ordering and before processing starts. For Ready-to-Eat, contact the kitchen immediately while the order is still unaccepted and no work has begun. Confirmed kilogram, customized, party and bulk orders cannot be cancelled.",
+      "If we cannot accept a paid order, we refund the amount collected. When the kitchen cancels due to unavailability, it initiates the refund to the original payment method within 24–48 hours. Other approved refunds are initiated within 7 business days. Payment providers can take longer to credit the refund.",
+    ].join(" "),
+    guidance: {
+      en: `${kitchenTransportDamage}\n\n${refusingDamagedDelivery} Already accepted it? Let us know promptly so we can review it.`,
+      te: "పికప్ పాయింట్‌కి తీసుకొస్తున్నప్పుడు సహా, మా టీమ్ తీసుకొచ్చే దారిలో ఆహారం ఒలికినా లేదా దెబ్బతిన్నా, పరిశీలించి దెబ్బతిన్న ఆహారానికి చెల్లించిన డబ్బు తిరిగి ఇస్తాం.\n\nరైడర్ లేదా కొరియర్ తెచ్చిన పార్సిల్ లీక్ అవుతున్నా, సీల్ తెరుచుకున్నా లేదా ఆహారం దెబ్బతిన్నట్టు కనిపించినా, పార్సిల్ తీసుకోకుండా మాకు వెంటనే చెప్పండి. నష్టం జరిగిందనీ, మీరు పార్సిల్ తీసుకోలేదనీ నిర్ధారించుకున్నాక రీఫండ్ ఇస్తాం. ఇప్పటికే తీసుకున్నారా? పరిశీలించడానికి వీలుగా వెంటనే మాకు చెప్పండి.",
+      hi: "अगर हमारी टीम के लाते समय खाना छलक जाए या ख़राब हो जाए, चाहे वह तय पिकअप पॉइंट के रास्ते में हो, तो पुष्टि के बाद प्रभावित खाने का रिफ़ंड देंगे।\n\nअगर राइडर या कूरियर का पैकेट लीक हो रहा है, सील टूटी है या खाने को नुकसान दिख रहा है, तो पैकेट लेने से मना करें और हमें तुरंत बताएँ। नुकसान और पैकेट लेने से इनकार की पुष्टि के बाद रिफ़ंड देंगे। अगर पैकेट ले चुके हैं, तो तुरंत हमें बताएँ ताकि हम जाँच कर सकें।",
+    },
     links: [{ label: "Cancellation & refund policy", href: "/refund-policy" }, supportLink],
   },
   orders: {
@@ -138,6 +168,11 @@ const topics = {
       `• Get a ₹${FOOD_LOYALTY_COUPON_VALUE} loyalty coupon after ${FOOD_LOYALTY_MILESTONE_SIZE} delivered food orders in the same calendar month, each with a subtotal of at least ₹${FOOD_LOYALTY_ORDER_THRESHOLD}, using the same mobile number. Use it once within ${FOOD_REWARD_VALIDITY_DAYS} days on a food subtotal of ₹${FOOD_LOYALTY_REDEMPTION_MIN_SUBTOTAL} or more.`,
       "Use one reward coupon per order. Qualifying food subtotals exclude delivery fees and are calculated before coupon discounts.",
     ].join("\n\n"),
+    guidance: {
+      en: `Pulavs & Curries offers\n• 3 free Brown Chocolates on ₹${FOOD_FREE_CHOCOLATE_THRESHOLD}+\n• Spend ₹${FOOD_REWARD_EARNING_THRESHOLD}+ to earn ${FOOD_REWARD_DISCOUNT_PERCENT}% off a later order (up to ₹${FOOD_REWARD_MAX_DISCOUNT})\n• Free delivery on ₹${FOOD_FREE_DELIVERY_THRESHOLD}+ within ${FOOD_FREE_DELIVERY_RADIUS_KM} km\n• ₹${FOOD_LOYALTY_COUPON_VALUE} loyalty coupon after ${FOOD_LOYALTY_MILESTONE_SIZE} qualifying deliveries in a month`,
+      te: `Pulavs & Curries ఆఫర్లు\n• ₹${FOOD_FREE_CHOCOLATE_THRESHOLD}+ ఆర్డర్‌పై 3 Brown Chocolates ఉచితం\n• ₹${FOOD_REWARD_EARNING_THRESHOLD}+ ఆర్డర్‌తో తర్వాతి ఆర్డర్‌పై ${FOOD_REWARD_DISCOUNT_PERCENT}% తగ్గింపు (₹${FOOD_REWARD_MAX_DISCOUNT} వరకు)\n• ₹${FOOD_FREE_DELIVERY_THRESHOLD}+ ఆర్డర్‌పై ${FOOD_FREE_DELIVERY_RADIUS_KM} కి.మీ.లో ఉచిత డెలివరీ\n• ఒక నెలలో ${FOOD_LOYALTY_MILESTONE_SIZE} అర్హమైన డెలివరీల తర్వాత ₹${FOOD_LOYALTY_COUPON_VALUE} కూపన్`,
+      hi: `Pulavs & Curries ऑफ़र\n• ₹${FOOD_FREE_CHOCOLATE_THRESHOLD}+ पर 3 Brown Chocolates मुफ़्त\n• ₹${FOOD_REWARD_EARNING_THRESHOLD}+ के ऑर्डर से अगले ऑर्डर पर ${FOOD_REWARD_DISCOUNT_PERCENT}% छूट (₹${FOOD_REWARD_MAX_DISCOUNT} तक)\n• ₹${FOOD_FREE_DELIVERY_THRESHOLD}+ पर ${FOOD_FREE_DELIVERY_RADIUS_KM} किमी के अंदर मुफ़्त डिलीवरी\n• एक महीने में ${FOOD_LOYALTY_MILESTONE_SIZE} योग्य डिलीवरी के बाद ₹${FOOD_LOYALTY_COUPON_VALUE} का कूपन`,
+    },
     links: [{ label: "Food offers and full rules", href: "/food/rewards" }],
   },
   shelfOffers: {
@@ -149,9 +184,14 @@ const topics = {
         : `• ${code} takes ₹${applyShippingCoupon(code, minOrder).orderDiscount} off a Shelf subtotal of ₹${minOrder} or more.`),
       `• Free shipping applies automatically on eligible Shelf orders from ₹${FREE_SHIPPING_THRESHOLD}. You can combine this automatic shipping benefit with an eligible merchandise discount.`,
     ].join("\n\n"),
+    guidance: {
+      en: `Shelf Collection offers\n• ${shelfDiscounts.map(({ code, discount, minOrder }) => `${code}: ₹${discount} off ₹${minOrder}+`).join(" or ")}\n• FIRSTBUY: Free shipping on eligible first orders from ₹${FIRSTBUY_THRESHOLD}\n• Automatic free shipping from ₹${FREE_SHIPPING_THRESHOLD} on eligible orders`,
+      te: `Shelf Collection ఆఫర్లు\n• ${shelfDiscounts.map(({ code, discount, minOrder }) => `${code}: ₹${minOrder}+ పై ₹${discount} తగ్గింపు`).join(" లేదా ")}\n• FIRSTBUY: అర్హమైన తొలి ఆర్డర్‌పై ₹${FIRSTBUY_THRESHOLD} నుంచి ఉచిత షిప్పింగ్\n• అర్హమైన ₹${FREE_SHIPPING_THRESHOLD}+ ఆర్డర్‌పై కూపన్ లేకుండానే ఉచిత షిప్పింగ్`,
+      hi: `Shelf Collection ऑफ़र\n• ${shelfDiscounts.map(({ code, discount, minOrder }) => `${code}: ₹${minOrder}+ पर ₹${discount} की छूट`).join(" या ")}\n• FIRSTBUY: ₹${FIRSTBUY_THRESHOLD} से योग्य पहले ऑर्डर पर मुफ़्त शिपिंग\n• ₹${FREE_SHIPPING_THRESHOLD}+ के योग्य ऑर्डर पर बिना कूपन मुफ़्त शिपिंग`,
+    },
     links: [shelfCatalogLink],
   },
-} satisfies Record<string, StoreChatReply & { title: string }>;
+} satisfies Record<string, StoreChatReply & { title: string; guidance?: Record<ChatLanguage, string> }>;
 
 const products = shelfProducts.map((product) => {
   const href = getProductHref(product.name);
@@ -222,6 +262,16 @@ export function getStoreChatReply(ids: string[]): StoreChatReply {
   };
 }
 
+export function getStoreChatGuidance(ids: string[], language: ChatLanguage): StoreChatReply | undefined {
+  const guidance = ids.flatMap((id) => {
+    const topic = topics[id as keyof typeof topics];
+    return topic && "guidance" in topic ? [topic.guidance[language]] : [];
+  });
+  if (!guidance.length || guidance.length !== ids.length) return;
+
+  return { text: guidance.join("\n\n"), links: getStoreChatReply(ids).links, sources: ids };
+}
+
 function normalize(text: string) {
   const words = text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   return ` ${words.replace(/\b(?:choclates|chocolates)\b/g, "chocolate").replace(/\bpulao\b/g, "pulav")} `;
@@ -246,13 +296,16 @@ export function matchStoreQuestion(question: string, store: Store, page: string,
   const words = normalize(question);
   const namedItem = findItem(words, store);
   const placeOrder = /\b(place (?:an?|my|the) order|order (?:something|here|through|via)|order from (?:the )?chat(?:bot)?|buy|purchase|add to (?:my )?cart|how (?:do|can) i order)\b/.test(words);
-  if (/\b(refund|refunds|cancell?ation|cancel|return policy|returns)\b/.test(words)) return ["refunds"];
+  if (/\b(refunds?|refunded|cancell?ation|cancel|return policy|returns)\b/.test(words) || /రీఫండ్|రిఫండ్|रिफ़ंड|रिफंड|रिफण्ड/.test(question)) return ["refunds"];
+  if (/\b(damage[ds]?|spill(?:s|ed|ing)?|spilt|leak(?:s|ed|ing|age)?|broken seal|seal (?:is )?broken)\b/.test(words) &&
+      /\b(food|order|meal|parcel|package|packet|courier|delivery|pickup|pick up|rider|arrived)\b/.test(words)) return ["refunds"];
   if (/\b(track|tracking|order status|order history|payment failed)\b/.test(words)) return ["orders"];
   if (/\b(bulk|catering|office lunch|party order|customisation|customization|spice level)\b/.test(words)) return ["bulk"];
   if (/\b(contact|whatsapp|email|phone|customer support)\b/.test(words)) return ["contact"];
-  if (/\b(offers?|promotions?|discounts?|coupons?|rewards?|cashback|first ?buy|flat ?(?:50|100)|free shipping|free chocolates?)\b/.test(words)) {
+  if (/\b(offers?|promotions?|discounts?|coupons?|rewards?|cashback|first ?buy|flat ?(?:50|100)|free shipping|free chocolates?)\b/.test(words) || /ఆఫర్|డిస్కౌంట్|ऑफ़र|ऑफर|डिस्काउंट/.test(question)) {
     return matchingStoreTopics(words, namedItem?.store, "foodOffers", "shelfOffers");
   }
+  if (/\b(best ?sellers?|top selling|most popular|most ordered|customer favou?rites?)\b/.test(words) || /బెస్ట్ సెల్లర్|बेस्ट सेलर/.test(question)) return ["menuFavourites"];
   if (!placeOrder && /\bmy (?:food |shelf )?orders?\b/.test(words)) return ["orders"];
   if (/\b(free delivery|free shipping|shipping free|delivery free)\b/.test(words) && store === "food" && !/\b(shelf|parcel|packaged|shipping)\b/.test(words)) return ["freeDelivery"];
   if (/\b(timeline|timelines|how long|how many days|when|time|times|timing|timings|eta)\b/.test(words) &&

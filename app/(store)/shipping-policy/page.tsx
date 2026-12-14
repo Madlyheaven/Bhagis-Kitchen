@@ -5,6 +5,7 @@ import {
   PolicySection,
   policyLinkClass,
 } from "@/components/legal/PolicyDocument";
+import { kitchenTransportDamage, refusingDamagedDelivery } from "@/lib/delivery-damage-policy";
 
 const email = "bhagiskitchen.helpdesk@gmail.com";
 
@@ -19,7 +20,7 @@ export default function ShippingPolicyPage() {
   return (
     <PolicyDocument
       title="Shipping & Delivery Policy"
-      updated="27 September 2026"
+      updated="14 December 2026"
       intro={
         <p>
           This policy covers parcel shipping for Shelf Collection products and
@@ -161,10 +162,12 @@ export default function ShippingPolicyPage() {
       </PolicySection>
 
       <PolicySection number={6} title="Failed Delivery and Refused Orders">
+        <p className="mt-3">{refusingDamagedDelivery}</p>
         <p className="mt-3">
           If a delivery fails because the customer is unavailable,
-          unreachable, refuses the parcel, supplies an incorrect location,
-          denies access, or requests an unsupported destination change:
+          unreachable, refuses an undamaged parcel for a change of mind,
+          supplies an incorrect location, denies access, or requests an
+          unsupported destination change:
         </p>
         <PolicyList>
           <li>
@@ -190,15 +193,17 @@ export default function ShippingPolicyPage() {
             Self-pickup orders are fulfilled when handed over at the confirmed
             pickup point. The customer must collect within the confirmed window.
           </li>
+          <li>{kitchenTransportDamage}</li>
           <li>
             Quality loss caused solely by delayed pickup, delayed consumption,
             or storage after the handover is the customer&apos;s responsibility.
           </li>
           <li>
             If the customer independently books or authorizes a rider, that
-            rider acts as the customer&apos;s collection agent. Transport risk
-            after sealed handover, including delay, loss, mishandling, and rider
-            charges, must be addressed with that provider.
+            rider acts as the customer&apos;s collection agent. The damaged-delivery
+            refusal process above applies at your doorstep. Other transport
+            delays, loss, mishandling, or rider charges after sealed handover
+            must be addressed with that provider.
           </li>
         </PolicyList>
         <p className="mt-3">
@@ -234,9 +239,10 @@ export default function ShippingPolicyPage() {
             24 hours.
           </li>
           <li>
-            Provide the order number and unedited images or video of the outer
-            packaging, label, seal, item, and reported issue. Keep all packaging
-            until the investigation is complete.
+            Provide the order number and describe the issue. Where you can safely
+            do so, include unedited images or video of the packaging, label, seal,
+            and item. If you accepted the parcel, keep the packaging until the
+            investigation is complete.
           </li>
           <li>
             Report a Shelf parcel that has not arrived within 48 hours after the

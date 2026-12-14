@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PolicyHomeLink } from "@/components/legal/PolicyDocument";
+import { kitchenTransportDamage, refusingDamagedDelivery } from "@/lib/delivery-damage-policy";
 
 const supportEmail = "bhagiskitchen.helpdesk@gmail.com";
 const supportNumber = "918978298392";
@@ -25,7 +26,7 @@ export default function RefundPolicyPage() {
             Cancellation &amp; Refund Policy
           </h1>
           <p className="mt-3 text-sm text-[#52796F]">
-            Last updated: 4 October 2026
+            Last updated: 14 December 2026
           </p>
           <p className="mt-6 text-sm leading-7 text-[#2F3E34]">
             This policy applies to both our Shelf Collection and Ready-to-Eat
@@ -132,11 +133,11 @@ export default function RefundPolicyPage() {
                 </li>
                 <li>
                   If delivery fails because the customer is unavailable,
-                  unreachable, provides an incorrect location, refuses the
-                  order, or asks the rider to wait or travel to a different
-                  destination, the food amount is non-refundable. Re-delivery,
-                  waiting, cancellation, or return charges are payable by the
-                  customer.
+                  unreachable, provides an incorrect location, refuses an
+                  undamaged order for a change of mind, or asks the rider to
+                  wait or travel to a different destination, the food amount
+                  is non-refundable. Re-delivery, waiting, cancellation, or
+                  return charges are payable by the customer.
                 </li>
                 <li>
                   Self-pickup orders are considered fulfilled when handed over
@@ -147,10 +148,11 @@ export default function RefundPolicyPage() {
                 <li>
                   When a customer independently books or authorizes a rider, the
                   order is treated as handed over to the customer once the
-                  sealed package is given to that rider. Transport delay,
-                  mishandling, loss, or charges after handover must be taken up
-                  with that delivery provider. This does not exclude a verified
-                  defect that existed before handover.
+                  sealed package is given to that rider. The damaged-delivery
+                  refusal process below applies at your doorstep. Other
+                  transport delays, mishandling, loss, or rider charges after
+                  handover must be taken up with the provider. We will still
+                  review a verified defect that existed before handover.
                 </li>
                 <li>
                   When we arrange the rider, report verified loss, unsafe
@@ -169,8 +171,14 @@ export default function RefundPolicyPage() {
             </PolicySection>
 
             <PolicySection number="5" title="When a Refund or Replacement May Apply">
+              <ul className="mt-3 list-disc space-y-2 pl-5">
+                <li>{kitchenTransportDamage}</li>
+                <li>{refusingDamagedDelivery}</li>
+              </ul>
               <p className="mt-3">
-                After verification, an appropriate remedy may be offered when:
+                If you notice damage after accepting a parcel, report it within
+                the window below so we can review it. After verification, an
+                appropriate remedy may also be offered when:
               </p>
               <ul className="mt-3 list-disc space-y-2 pl-5">
                 <li>A paid item is missing or the wrong item was supplied.</li>
@@ -208,14 +216,15 @@ export default function RefundPolicyPage() {
                   24 hours of delivery.
                 </li>
                 <li>
-                  Send the order number, item name, a clear description, and
-                  unedited photographs or video showing the item, outer
-                  packaging, seal, label, and the reported issue.
+                  Send the order number, item name, and a clear description.
+                  Where you can safely do so, include unedited photos or video
+                  of the item, packaging, seal, label, and issue. If you refused
+                  delivery, tell us what you saw at handover.
                 </li>
                 <li>
-                  Keep the product and packaging until we complete the review or
-                  tell you they may be discarded. Do not consume food that you
-                  believe is unsafe.
+                  If you accepted the parcel, keep the product and packaging
+                  until we complete the review or tell you they may be discarded.
+                  Do not consume food that you believe is unsafe.
                 </li>
                 <li>
                   We may request additional photographs, a live video check,
